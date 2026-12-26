@@ -1,0 +1,25 @@
+{
+  "format": "ray.scene/1",
+  "assets": {
+    "showcase/cornell": {
+      "file": "showcase/cornell.scene",
+      "forms": ["choice", "include", "physics", "render", "var", "shape", "sun", "material"]
+    },
+    "optics/gem-spectrum": {
+      "file": "optics/gem-spectrum.scene",
+      "forms": ["choice", "include", "physics", "render", "var", "shape", "sun", "material", "bounds", "view", "projector", "background", "body", "emitter", "on"]
+    },
+    "showcase/basic": {
+      "file": "showcase/basic.scene",
+      "forms": ["choice", "include", "physics", "render", "var", "shape", "floor", "sun", "material", "newell-patch", "instance"]
+    },
+    "showcase/lighting": {
+      "file": "showcase/lighting.scene",
+      "forms": ["choice", "include", "physics", "render", "var", "shape", "floor", "background", "sun", "light", "spot", "material", "newell-patch", "instance"]
+    },
+    "showcase/teapot": {
+      "file": "showcase/teapot.scene",
+      "forms": ["choice", "include", "physics", "render", "var", "shape", "floor", "sun", "material", "newell-patch", "instance"]
+    }
+  }
+}

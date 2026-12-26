@@ -1,0 +1,18 @@
+# Showcase resources
+
+[The catalog](catalog.json) maps logical asset IDs to trusted native scene files and the top-level Ray forms each one needs.
+The application selects this directory. An instance can request only an ID in the catalog.
+An ID stays the same when a file moves. Different instances can refer to the same asset.
+
+The five example scenes and their local includes come from [Ray at 46f71555](https://github.com/splativerse/ray/tree/46f71555/scenes), under the accompanying [license](LICENSE).
+They form an independent set of application examples. The original Ray scenes remain available as standalone renderer tests.
+The Utah teapot uses Martin Newell's 1975 patch data.
+Keep authored assets and includes here. Generated caches and user output belong outside this tree.
+
+- `showcase/cornell` exercises an emissive room and mirror spheres.
+- `optics/gem-spectrum` exercises faceted gems and dispersion.
+- `showcase/basic` exercises analytic shapes, a patch mesh and reflections.
+- `showcase/lighting` exercises point and spot lights, patterned illumination and glass.
+- `showcase/teapot` exercises transmission and caustics through tessellated patches.
+
+The catalog format `ray.scene/1` selects a complete local scene. A future adapter for composable instances will need explicit bounds and policies for floors, cameras and global lights.

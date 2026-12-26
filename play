@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run from a checkout with sibling modules or a configured workspace.
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+parts=${SPLATIVERSE_PARTS:-"$here/.."}
+exec python3 "$parts/navigator/line/play.py" --resources "$here/resources" "$@" < "$here/worlds/showcase.jsonl"

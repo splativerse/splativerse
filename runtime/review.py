@@ -1,4 +1,4 @@
-"""Select a time range in a Ray recording and match pictures to camera samples."""
+"""Match frames from a Ray or Navigator recording with camera or session samples."""
 import argparse
 import json
 import math
@@ -39,13 +39,26 @@ def review(args):
     if not rows:
         parser.error("no frames in the requested time range")
     count = min(len(rows), opt.frames)
-    samples = [rows[i * len(rows) // count] for i in range(count)]
+    # Include arrival even when it occupies only the final second.
+    samples = [rows[round(i * (len(rows) - 1) / max(1, count - 1))] for i in range(count)]
     for pose in samples:
         if opt.json:
             print(json.dumps(pose, separators=(",", ":")))
+        elif pose.get("interface") == "Navigator":
+            camera = pose["observer"]
+            view = "pending" if pose.get("posePending") or "heightM" not in camera else (
+                f'{camera["body"]} {camera["latitudeDeg"]:.5f},{camera["longitudeDeg"]:.5f} '
+                f'{camera["heightM"]:.2f} m')
+            print(f'{pose["timeMs"]/1000:8.3f}s  {pose["step"]}  '
+                  f'candidate={pose["spot"] or "none"}  observer={view}')
         else:
             location = pose.get("address") or pose["position"]
-            print(f'{pose["timeMs"]/1000:8.3f}s  {pose["navigation"]:8}  {location}')
+            active = pose.get("spectralMapping")
+            requested = pose.get("requestedSpectralMapping")
+            mapping = f"  spectrum={active}" if active else ""
+            if requested and requested != active:
+                mapping += f" (requested {requested})"
+            print(f'{pose["timeMs"]/1000:8.3f}s  {pose["navigation"]:8}  {location}{mapping}')
 
     if opt.sheet:
         # Select by frame index so repeated poses still match the exact MP4 frame.

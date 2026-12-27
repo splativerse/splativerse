@@ -128,6 +128,50 @@ also check that removing air preserves the source and terrain.
    adapter identifies the fallback. Preserve a vacuum scene and a local
    geometry scene as controls without any dependency on planetary physics.
 
+## Observe, orient, decide, act
+
+An observer has a current pose. A Navigator client can compare several
+places while that pose stays put or continues to change under direct
+flight controls. A picked point is a candidate destination. Store the
+candidate separately from the last confirmed observer sample and from
+any travel in progress.
+
+```mermaid
+flowchart LR
+    A[Observe current pose and time] --> B[Orient with map and graph]
+    B --> C[Decide on a candidate and expected change]
+    C -->|Dismiss or inspect another| B
+    C -->|Commit travel| D[Act through the session]
+    D --> E[Observe progress and compare actual pose]
+    E -->|Arrived, stopped or failed| A
+    E -->|Pending| E
+```
+
+Ask what each input is allowed to change. During a stationary map check,
+clicking changes the candidate. Esc clears it. Neither should move the
+camera. For a moving observer, the equivalent expectation is continued
+motion without a redirect. At commit, bind the intended destination,
+record where the observer actually is and detect a stale candidate.
+Use the resulting pose to decide whether travel achieved the expected
+change. Cancellation preserves the actual stopping point. A loading
+response leaves arrival unconfirmed.
+
+![Navigator beside Ray before and after a Standpoint jump](figures/standpoint-journey.png)
+
+In the top row Navigator has selected 1.2993198° N, 21.8827526° W.
+Ray remains at 22° N, 47.1856614° W and 5,000 km. In the lower row,
+after **Jump here**, the map marker and Ray agree on the selected
+coordinates. Ray reports walking at 284.67 m above the reference
+surface. This establishes coordinate agreement. The map and Ray still
+have different shoreline models.
+
+The [recorded journey](../../programs/README.md#drive-and-record-navigator)
+uses the two clients' independent samples. It compares coordinates to
+0.001° per axis, wrapping longitude, requires a change from orbit to a
+low altitude and checks Ray's walking mode. It cannot prove which
+camera frame the compositor presented. Keep presentation evidence and
+persistent resume as separate work.
+
 ## Acceptance journey
 
 **Runnable today.** The [explorer program](../../programs/README.md)

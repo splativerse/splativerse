@@ -1,0 +1,124 @@
+"""Record and drive only an application we start inside a fresh Xvfb."""
+from contextlib import contextmanager
+import json
+import os
+import subprocess as sp
+import time
+
+WIDTH, HEIGHT, FPS = 1440, 960, 10
+
+
+@contextmanager
+def desktop(command):
+    from Xlib import X, display
+    # The child receives a private cookie and the virtual display number.
+    # Never fall back to the operator's display for synthetic input.
+    env = dict(os.environ, QT_QPA_PLATFORM="xcb", QT_SCALE_FACTOR="1", QT_FONT_DPI="96")
+    for key in ("DISPLAY", "WAYLAND_DISPLAY", "QT_SCREEN_SCALE_FACTORS"):
+        env.pop(key, None)
+    launch = ['xvfb-run', '-a', '-s', f'-screen 0 {WIDTH}x{HEIGHT}x24 -nolisten tcp',
+              'sh', '-ec', 'printf "%s\\n%s\\n" "$DISPLAY" "$XAUTHORITY"; exec cat']
+    with sp.Popen(launch, env=env, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as keeper:
+        name, cookie = keeper.stdout.readline().strip(), keeper.stdout.readline().strip()
+        if not name.startswith(":") or not cookie:
+            raise OSError("Cannot open the private X display")
+        old = os.environ.get("XAUTHORITY")
+        os.environ["XAUTHORITY"] = cookie
+        try:
+            server = display.Display(name)
+        finally:
+            if old is None:
+                os.environ.pop("XAUTHORITY", None)
+            else:
+                os.environ["XAUTHORITY"] = old
+        env.update(DISPLAY=name, XAUTHORITY=cookie)
+        proc = sp.Popen(command, env=env)
+        try:
+            root = server.screen().root
+            deadline = time.monotonic() + 12
+            while proc.poll() is None and time.monotonic() < deadline:
+                for window in root.query_tree().children:
+                    if window.get_wm_name() == 'Navigator' and window.get_attributes().map_state == X.IsViewable:
+                        window.configure(x=0, y=0, width=WIDTH, height=HEIGHT)
+                        window.set_input_focus(X.RevertToParent, X.CurrentTime)
+                        server.sync()
+                        yield Desktop(server)
+                        return
+                time.sleep(.1)
+            raise TimeoutError("Navigator did not appear")
+        finally:
+            server.close()
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(3)
+                except sp.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+
+
+class Desktop:
+    def __init__(self, server):
+        self.server = server
+        self.root = server.screen().root
+        self.pointer = None
+
+    def click(self, x, y):
+        from Xlib import X
+        from Xlib.ext import xtest
+        self.pointer = (x, y)
+        xtest.fake_input(self.server, X.MotionNotify, x=x, y=y)
+        xtest.fake_input(self.server, X.ButtonPress, 1)
+        xtest.fake_input(self.server, X.ButtonRelease, 1)
+        self.server.sync()
+
+    def key(self, name):
+        from Xlib import X, XK
+        from Xlib.ext import xtest
+        code = self.server.keysym_to_keycode(XK.string_to_keysym(name))
+        if not code:
+            raise ValueError(f"Unknown key {name}")
+        xtest.fake_input(self.server, X.KeyPress, code)
+        xtest.fake_input(self.server, X.KeyRelease, code)
+        self.server.sync()
+
+    def pixels(self):
+        from Xlib import X
+        from PIL import Image, ImageDraw
+        raw = self.root.get_image(0, 0, WIDTH, HEIGHT, X.ZPixmap, 0xffffffff)
+        image = Image.frombytes('RGB', (WIDTH, HEIGHT), raw.data, "raw", "BGRX")
+        if self.pointer:
+            x, y = self.pointer
+            ImageDraw.Draw(image).ellipse((x-11, y-11, x+11, y+11), outline='#ff9955', width=2)
+        return image.tobytes()
+
+
+@contextmanager
+def recording(ui, folder):
+    command = ['ffmpeg', '-nostdin', '-v', 'error', '-n', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+               '-s', f'{WIDTH}x{HEIGHT}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264',
+               '-preset', 'veryfast', '-pix_fmt', 'yuv420p', str(folder / 'navigator.mp4')]
+    with (folder / 'navigator.jsonl').open('x') as stream, sp.Popen(command, stdin=sp.PIPE) as encoder:
+        start = time.monotonic()
+        number = 0
+
+        def frame(state, step, expectation, departure):
+            nonlocal number
+            time.sleep(max(0, start + number / FPS - time.monotonic()))
+            pixels = ui.pixels()
+            elapsed = time.monotonic() - start
+            encoder.stdin.write(pixels)
+            row = dict(state, frameNumber=number, timeMs=round(number * 1000 / FPS),
+                       elapsedMs=round(elapsed * 1000), interface="Navigator", step=step,
+                       expected=expectation, departure=departure)
+            if state['loading'] or 'latitudeDeg' not in state['observer']:
+                row['posePending'] = True
+            stream.write(json.dumps(row) + "\n")
+            stream.flush()
+            number += 1
+            return row
+
+        yield frame
+        encoder.stdin.close()
+        if encoder.wait():
+            raise OSError("Navigator recording failed")

@@ -1,0 +1,27 @@
+# Working on the application
+
+Start with [the roadmap](docs/reference/integration-roadmap.md) and the
+[programming guide](programs/README.md). Keep this checkout responsible for
+the launcher, module selection, trusted resources and application programs.
+One repository can supply multiple independently selected modules.
+
+- The session dispatcher lives in Navigator. Put reusable sequences in
+  programs/*.splat. Launcher utilities belong in runtime/. The registered
+  Python tool interface is planned in issue #17. A Python file in programs/
+  has no command registration or execution privileges.
+- Keep the programming guide current with changes to scripts, tools,
+  camera controls and report formats. Document both manual and programmed
+  use, errors and output paths. Distinguish proposals from working commands.
+- Check a profile change with ./splat graph --resolve cornell and
+  python3 tests/profiles.py. Use python3 tests/session.py for session changes.
+  See README.md for the sibling builds and environment overrides.
+- For motion, use ./splat 190 --terminal --run explorer --exit-after on a
+  visible display. Review a short interval of the MP4 with ./splat review
+  and the matching JSONL. Compare source time, pose, lens and active mapping.
+  The example covers a local descent. The full acceptance journey remains open.
+- Run ./splat journey standpoint for a recorded Navigator visit. Read checks.jsonl,
+  then compare the two movies and their separate timelines. Keep test input
+  on the virtual display. Never inject it into a user desktop.
+- Keep generated outputs outside version control. For architecture changes,
+  update the relevant decision or reference, include a diagram where it
+  clarifies ownership, and run scripts/doc lint from docs/.

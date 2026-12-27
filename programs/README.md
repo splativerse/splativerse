@@ -1,4 +1,27 @@
-# Running and reviewing a command file
+# Splativerse programming guide
+
+Use a command file to repeat an exploration. Use a diagnostic tool when
+you need to compute something from a graph query, a camera sample or an
+image. A person and an agent can collect the same evidence.
+
+| I want to… | Entry point | Availability |
+| --- | --- | --- |
+| [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
+| [Measure one shoreline](#measure-one-shoreline) | Ray’s standalone wind-fetch tool | Available |
+| [Record a flight](#record-a-flight) | `./splat 190 --terminal --run explorer --exit-after` | Available |
+| [Sequence commands](#writing-a-program) | `run NAME` in a session, with directives in `NAME.splat` | Available |
+| [Investigate a moving defect](#investigate-a-moving-defect) | `ray record` in the session and `./splat review` from the shell | Available |
+| Inspect a live session without steering | [`./splat observe`](../README.md#observe-without-steering) | Available |
+| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Planned in [#17](https://github.com/splativerse/splativerse/issues/17) |
+
+`./splat` examples are shell commands from the application checkout.
+Inside a running session, the terminal, Navigator and Ray's command
+panel share one command language. Directives such as `wait` belong in a
+file. The Python launcher already implements commands such as `review`
+outside the session. A Python file placed in this directory has no
+effect on the session's vocabulary.
+
+## Record a flight
 
 Run the installed [explorer](explorer.splat) from the application checkout.
 
@@ -19,6 +42,86 @@ current line. `run stop` cancels the remaining commands and runs cleanup.
 It leaves the camera where the last command took it. A flight already
 in progress can still be stopped with Esc in Ray. The example leaves
 the HUD on minimal. It changes the camera and lens.
+
+## Drive and record Navigator
+
+From a Linux shell with a Vulkan display available for Ray, run
+
+```sh
+./splat journey standpoint --output output/first-visit
+./splat review output/first-visit/navigator.mp4 --seconds 30 --sheet output/first-visit/ui.png
+./splat review output/first-visit/viewpoint-*.mp4 --seconds 30 --sheet output/first-visit/ray.png
+```
+
+Choose a new directory per run or omit `--output` for a timestamped one.
+The route uses the built siblings, system 190, FFmpeg with libx264,
+Xvfb, xvfb-run, xauth, Python Xlib and Pillow. It starts its own session
+and settings. **Ray opens on the supplied GPU display.** Only Navigator
+receives synthetic mouse and keyboard events, on a fresh 1440 × 960
+virtual X display. The test cannot be aimed at a running user session.
+Navigator uses CPU encoding at 10 fps. Ray chooses its usual encoder.
+
+The launcher sets up p12 in orbit through the command interface. From
+there the test clicks an actual map point, presses Esc, picks another
+point and clicks **Jump here**. It reads the candidate coordinates from
+the session and checks the arrival against them. The read-only watch
+socket never sends input. A changed layout can cause a missed click.
+Keep the failed recording and inspect the UI before updating the fixture.
+
+| File | What to check |
+| --- | --- |
+| `navigator.mp4` and `navigator.jsonl` | Actual Navigator pixels, including cards and popups. An added orange ring marks the last click. Rows give the step, expectation, departure, selected spot, observer and loading state. |
+| `checks.jsonl` | Input, expectation, before and after states, final Navigator frame number, playback time and any failed check. |
+| `viewpoint-*.mp4` and matching JSONL | Ray's own output and camera samples. The first and last samples independently check departure and arrival. |
+| `session.log` | Session commands, acknowledgements, selected encoder and errors. |
+
+Compare the two clips by **action and observed state**. Each recorder
+has its own start and frame rate. The UI log pairs the latest session
+sample with a captured frame. `timeMs` is playback time and `elapsedMs`
+is elapsed capture time. Neither establishes compositor presentation.
+A gap in the pose stream is reported as pending. A nonzero exit leaves
+the evidence collected so far. See [the illustrated loop](../docs/reference/integration-roadmap.md#observe-orient-decide-act).
+
+This first route is an application test in [runtime](../runtime/journey.py).
+Keep desktop input outside the in-session command language. A trusted
+command file can still automate the underlying operations without a UI.
+Spatial navigation, Ray input, terminal interaction, restart and the
+interstellar journey need their own coverage.
+
+## Compare camera and spectral settings
+
+Edit profiles in Navigator's **Light** pane. An unsaved draft stays in
+the editor. Use `list mappings` and `set mapping vegetation` to request a
+validated saved profile. For a hand-authored file use the
+[mapping syntax](https://github.com/splativerse/navigator/blob/main/line/README.md#mappings).
+
+The HUD, `whereami` and recent camera logs distinguish the active
+`spectralMapping` from an optional `requestedSpectralMapping`. Ray currently
+draws `eye`. Hold pose, light, field of view, focus and exposure fixed
+when comparing two runs. Check `exposureMode` and `exposureStops` when
+available. Older clips can lack these fields. The camera controls still
+need a shared capability description for autofocus, depth of field,
+sensitivity, projection, FOV, exposure, HDR, tone mapping and saved profiles.
+
+## Measure one shoreline
+
+The first regional diagnostic already runs from a configured **Ray**
+checkout. Keep the address and wind direction fixed and vary the speed.
+
+```sh
+cmake --build build --target wind_fetch
+site='1-plates-sea0.11@27.6936909,-86.8752053,194.65,58.95,-11.30'
+python3 tools/liquid/fetch.py "$site" --speed 9 --toward 65 -o inlet-9.html
+python3 tools/liquid/fetch.py "$site" --speed 4.5 --toward 65 -o inlet-4.5.html
+```
+
+Open the two HTML files locally. The wind blows **toward** 65°. The maps
+sample 320 × 320 cells at 32 m. Compare the same water mask and five
+Gaussian-weighted upwind bearings. At this inlet both runs counted
+22,748 water cells. The estimated waves differed. The 500 km reference
+is a comparison for local wind fetch. This estimate assumes open liquid
+water and Earth gravity. It excludes lakes, ice and swell propagating
+from remote storms. See [Ray's map notes](https://github.com/splativerse/ray/blob/main/tools/README.md#shoreline-map).
 
 ## Writing a program
 
@@ -90,6 +193,101 @@ elapsed recording time. The report includes the live lens, position,
 orientation and scene path. Generated scene paths can be temporary.
 The camera report describes capture and cannot certify desktop presentation.
 
+## Investigate a moving defect
+
+A still can show the dark edge of a shadow. A short clip can show
+whether the edge follows the camera, stays on the surface or catches up
+after the camera stops. Preserve the motion that distinguishes those cases.
+
+1. **Start from a known view.** Record the system or authored scene,
+   body, place, time or lighting preset, lens and relevant build revisions.
+   Save `whereami` before moving. Its short address omits the roll and lens.
+2. **Leave a lead-in.** In the session run `ray overlay navigation on`
+   and `ray record shadow`. Hold still briefly, make one motion, reverse
+   it and pause. Use `ray record stop` and wait for the saved paths. If
+   the HUD might be involved, hide it for a comparison. The log continues.
+3. **Find the transition.** Start with a sparse sheet. Narrow the time
+   range until you have the last good and first bad samples. For example,
+   use the following shell commands with the actual recording path.
+
+```sh
+take=output/TAKE.mp4
+./splat review "$take" --at 0 --seconds 12 --frames 6 --sheet output/overview.png
+./splat review "$take" --at 7 --seconds 1 --frames 10 --sheet output/transition.png
+./splat review "$take" --at 7.40 --seconds 0.04 --frames 1 --json
+```
+
+4. **Check the evidence.** Sheets sample at even intervals. To check
+   adjacent frames, read the matching JSONL rows and compare
+   `frameNumber`, `sourceTimeMs`, `address` or `position`, `forward`, `up`
+   and field of view. Two rows with the same source time represent one
+   capture. The video clock and the simulation clock serve different
+   purposes.
+5. **Replay the cause.** Preserve the original clip and log together.
+   Put the starting view and motion in a short command file when the
+   commands can express them. For a flight, use `ray goto` for the start,
+   set the same lens, issue `ray fly-to` and use `wait idle`. Replay
+   against the fix and compare the same pose and direction of motion.
+   A pose log alone cannot reproduce the exact input sequence, frame
+   timing or cache history.
+
+For a handoff, include the recording name, time interval, frame numbers,
+what changed and the smallest replay you have. Keep raw recordings in
+the output directory. Check for local paths before sharing camera logs.
+
+## Tool registration and composition
+
+**Planned contract.** A Python tool can add a calculation that ordinary
+commands cannot express. The host will resolve a registered command
+name to a trusted implementation. A command file can then call it by
+the same name a person uses at the prompt. The runner continues to
+schedule commands without knowing which language implements them.
+
+| Participant | Responsibility |
+| --- | --- |
+| Tool provider | Declare a stable name, short help, arguments and units, required data or capabilities, result fields and possible artifacts. Own the calculation and a direct diagnostic entry point. |
+| Application host | Select trusted providers at startup, reject conflicts or missing requirements, validate requests and allocate output locations. |
+| Session dispatcher | Offer registered names through help and completion. Resolve explicit inputs or a snapshot of the selection, camera and graph at invocation. Return completion, cancellation or a useful error to the caller. |
+| Command file | Order ordinary commands and tool calls, wait for results and register cleanup. An asynchronous file still runs its own steps in order. |
+| Clients | Present a short answer, structured data or a link to a report. Keep results usable from the host filesystem without Navigator. |
+
+The first candidate is the wind-fetch study. An operator could select
+a shore and call the registered study directly. A comparison program
+could use the same site, time and wind direction for two speeds, wait
+for both results and open the report. The following is a **design
+example only**. The two wind commands are provisional.
+
+```text
+mode async
+go p12 coast
+wait ready
+wind-fetch --speed 9 --direction 65 --output full
+wind-fetch --site-from full --speed 4.5 --direction 65 --output half
+compare-wind full half
+```
+
+For a valid comparison, both calls must receive the same captured
+site and environmental inputs even if someone moves the camera during
+the run. The integration still needs a way to hold that snapshot.
+Record the provider version, inputs, units and sample time with each
+result. Distinguish missing data from a measured zero.
+
+Keep execution bounded to installed operations. A command argument
+must never select a Python module, executable or shell fragment. A
+registry limits what users can invoke. It does not sandbox Python or
+make an untrusted provider safe. Keep installed code and user output
+separate, validate artifact paths and preserve the standalone tools
+while the adapters mature.
+
+### Keeping this guide current
+
+When a capability lands, move it into the available section with an
+example exercised against the shipping dispatcher. Cover direct and
+scripted invocation, required providers, completion behavior, failure
+and where the result goes. Update the relevant repository's
+`AGENTS.md` when ownership or the verification workflow changes.
+Use live command help and exported schemas for exhaustive vocabulary.
+
 ## Ownership
 
 ```mermaid
@@ -99,6 +297,9 @@ flowchart LR
     T[Terminal, Navigator, Ray prompt] --> S
     S --> G[Graph query]
     S --> V[Ray viewer commands]
+    S -. planned .-> P[Registered tool]
+    P -. result or error .-> S
+    P -. artifacts .-> O[Host output directory]
     G -->|Result| A
     V -->|Command receipt and motion state| A
     V --> H[Window and optional navigation HUD]

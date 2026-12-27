@@ -27,6 +27,9 @@ def prefetch(folder):
 
 
 def main():
+    if sys.argv[1:2] == ["journey"]:
+        from runtime.journey import journey
+        return journey(sys.argv[2:])
     if sys.argv[1:2] == ["review"]:
         from runtime.review import review
         return review(sys.argv[2:])
@@ -49,7 +52,7 @@ def main():
     line = parts / "navigator/build/bin/ray_line"
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
                                      usage="splat [190|278|1797|kinds|sun|SEED|FILE] [options]",
-                                     epilog="Use splat graph --help for headless queries or splat play --help for catalog scenes. Use splat review --help for movies. "
+                                     epilog="Use splat graph --help for headless queries or splat play --help for catalog scenes. Use splat journey --help for UI tests and splat review --help for movies. "
                                            "Other options pass through to ray_line. Use --session-help to list them. "
                                             "Start with --socket FILE for splat attach FILE and --watch-socket PATH for splat observe PATH.")
     mode = parser.add_mutually_exclusive_group()

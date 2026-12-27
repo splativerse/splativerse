@@ -6,7 +6,7 @@ This repository holds the [example worlds](worlds/showcase.jsonl), [resource cat
 
 ## Start an interactive system
 
-Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/ac12202/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
+Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/21ea8ad/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
 
 ```sh
 ./splat 190
@@ -35,9 +35,9 @@ From another terminal in this checkout, inspect the current system, request a te
 
 The session sends a snapshot followed by changes on connection. The client computes `stats` locally by counting objects in that snapshot. `now` prints the snapshot, including property origins and units where available. `events` follows the stream. Only `frame` sends a request back. Copy the PNG before the next four captures or session exit.
 
-`at` is the selection and can differ from what Ray shows. Observers share the session's history and local paths. Keep the separate command socket for trusted controllers. See the [protocol and capture limits](https://github.com/splativerse/navigator/blob/ac12202/line/README.md#observe-a-session).
+`at` is the selection and can differ from what Ray shows. Observers share the session's history and local paths. Keep the separate command socket for trusted controllers. See the [protocol and capture limits](https://github.com/splativerse/navigator/blob/21ea8ad/line/README.md#observe-a-session).
 
-This session still uses the generated system model. The general graph browser, independent cameras, universal startup and continuous travel are proposals. Use the separate launcher below for authored graph scenes.
+This session still uses the generated system model. The general graph browser, independent cameras, universal startup and continuous travel are planned. Use the separate launcher below for authored graph scenes.
 
 ## Play a local scene
 
@@ -63,24 +63,22 @@ A reality is one graph instance. Its implicit `world` frame can hold a scene dir
 | [Navigator](https://github.com/splativerse/navigator) | Select a world and viewpoint, inspect the graph, check the resource catalog and convey Ray's capabilities to the graph. |
 | [Ray](https://github.com/splativerse/ray) | Render and simulate local scenes. Ray owns geometry, light transport, dynamics and the meaning of its scene language. It can play scenes independently. |
 
-A repository can supply several modules. Each declares the kinds, relationships, properties or engine forms it requires. A missing requirement blocks that extension. Independent modules remain usable. Potential providers include [life](https://github.com/splativerse/life), [structures](https://github.com/splativerse/structures) and [events](https://github.com/splativerse/events).
+A repository can supply several modules. Each declares the kinds, relationships, properties or engine forms it requires. A missing requirement blocks that extension. Independent modules remain usable. Repositories for future modules include [life](https://github.com/splativerse/life), [structures](https://github.com/splativerse/structures) and [events](https://github.com/splativerse/events).
 
 Run `./play --schema` to see the vocabulary assembled for local playback. [Compare the three exports](docs/reference/scene-nodes-and-renderer-resources.md#compare-the-schemas) to see what the engine and the optional atlas each add. The executable declarations are the source of truth.
 
-## What to build next
+## Integration plan
 
-1. **Compose two local scenes.** Place a second instance of one asset beside the first. Define how their cameras and lights combine. Compare local hits, reflections and frame cost against standalone Ray.
-2. **Select nearby instances.** Build a spatial index that can be discarded and rebuilt. Move the observer across a cell boundary and verify the same IDs and local offsets. Keep graph queries outside the ray tracing loop.
-3. **Connect surface providers.** Ray still has built-in landscape logic. Move domain facts behind providers and adapters. Check that a surface query and a rendered scene agree at the same place and time.
-4. **Travel between bodies.** Switch from distant light to local geometry without moving the object or changing its illumination. Verify that teleporting and returning at a fixed simulation time preserves the world.
+The [integration roadmap](docs/reference/integration-roadmap.md) maps repositories to capabilities, shows gallery, meadow and settlement profiles, and defines the journey that will exercise the first integrated build. Each repository can supply several modules. A session selects the capabilities it needs.
 
 ## References
 
-- [ADR-104](docs/architecture/world/ADR-104-make-the-user-interface-a-replaceable-module.md) defines the proposed UI module boundary and shows the four overlay presets.
-- [ADR-102](docs/architecture/world/ADR-102-keep-observer-addresses-independent-of-travel.md) proposes a graph browser, universal addresses, bookmarks and startup behaviour.
-- [ADR-103](docs/architecture/world/ADR-103-use-camera-trajectories-to-schedule-rendering-and-generation.md) proposes cancellable travel and scheduling from predicted camera views.
+- [ADR-105](docs/architecture/world/ADR-105-select-modules-independently-of-repository-boundaries.md) defines how to select modules independently of repository boundaries.
+- [ADR-104](docs/architecture/world/ADR-104-make-the-user-interface-a-replaceable-module.md) defines the UI module boundary and shows the four overlay presets.
+- [ADR-102](docs/architecture/world/ADR-102-keep-observer-addresses-independent-of-travel.md) specifies a graph browser, universal addresses, bookmarks and startup behaviour.
+- [ADR-103](docs/architecture/world/ADR-103-use-camera-trajectories-to-schedule-rendering-and-generation.md) specifies cancellable travel and scheduling from predicted camera views.
 - [ADR-101](docs/architecture/world/ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) explains why the reality graph, spatial index and rendering hierarchy evolve independently.
-- [ADR-100](docs/architecture/world/ADR-100-anchored-entities-and-point-queries.md) specifies placements, point queries and the proposed composition contract.
+- [ADR-100](docs/architecture/world/ADR-100-anchored-entities-and-point-queries.md) specifies placements, point queries and the composition contract.
 
 ## License
 

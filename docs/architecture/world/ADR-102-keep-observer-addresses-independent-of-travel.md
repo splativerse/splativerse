@@ -25,7 +25,7 @@ considered:
     said: "navigator sketch: yes, its only when you commit to it. we need to be able to remember where we were at, like a breadcrumb ghost or something though"
     via: Splativerse design discussion, 2026-12-26, after viewing the Navigator sketch, before adding the From breadcrumb
     covers: [browse]
-status: proposed
+status: accepted
 date: 2026-12-26
 deciders:
   - Aaron Bockelie

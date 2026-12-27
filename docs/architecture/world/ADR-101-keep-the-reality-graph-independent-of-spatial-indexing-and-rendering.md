@@ -10,11 +10,11 @@ basis:
 agent:
   name: codex
   model: gpt-6
-status: proposed
+status: accepted
 date: 2026-12-26
 deciders:
   - splativerse
-related: [ADR-100]
+related: [ADR-100, ADR-105]
 ---
 
 # ADR-101: Keep the reality graph independent of spatial indexing and rendering

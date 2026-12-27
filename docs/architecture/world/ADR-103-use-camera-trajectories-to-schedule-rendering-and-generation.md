@@ -25,7 +25,7 @@ considered:
     said: "for the travel sketc, ray should protect the view and let the destination fnish refining after arrival"
     via: Splativerse design discussion, 2026-12-26, after viewing the turn and arrival sketch
     covers: [arrival]
-status: proposed
+status: accepted
 date: 2026-12-26
 deciders:
   - Aaron Bockelie

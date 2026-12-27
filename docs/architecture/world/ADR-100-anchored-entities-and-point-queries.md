@@ -4,7 +4,7 @@ kind: spec
 capability: entities
 decided_by:
   - ADR-101
-status: proposed
+status: accepted
 deciders: [splativerse]
 date: 2026-12-26
 related: [ADR-101]

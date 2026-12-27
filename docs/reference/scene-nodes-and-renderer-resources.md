@@ -32,7 +32,7 @@ A world is JSON Lines. These two entries have everything the graph needs to loca
 
 ## Interface boundaries
 
-Use sibling checkouts named `splativerse`, `latentverse`, `navigator` and `ray`. The prototype uses `docs/point-properties` in the application and `feat/point-properties` in Latentverse and Navigator. From the parent directory, build and query Latentverse with CMake and a C++17 compiler. These commands need neither Navigator nor Ray.
+Use sibling checkouts named `splativerse`, `latentverse`, `navigator` and `ray`. Use `main` in each repository. From the parent directory, build and query Latentverse with CMake and a C++17 compiler. These commands need neither Navigator nor Ray.
 
 ```sh
 cmake -S latentverse -B latentverse/build
@@ -53,7 +53,7 @@ The [default world](../../worlds/showcase.jsonl) also offers `cornell`, `gallery
 
 ## Optional domains
 
-Use the matching `feat/point-properties` checkout of Bodies. Its `atlas` command adds named frames and typed references without loading the physical generator. Its `sample` command extends the existing star system and needs Qt 6 Core. The original `system` command retains its star root and saved worlds.
+Add a sibling `bodies` checkout on `main`. Its `atlas` command adds named frames and typed references without loading the physical generator. Its `sample` command extends the existing star system and needs Qt 6 Core. The original `system` command retains its star root and saved worlds.
 
 ```sh
 cmake -S bodies -B bodies/build
@@ -67,6 +67,21 @@ bodies/build/bin/system - --inspect p4.m1.gravity < bodies/system/kept-190.jsonl
 ```
 
 The atlas example contains a binary system with a shared barycenter. The [sampler example](../../worlds/anchored.jsonl) places a gallery 100 metres above a moon's reference sphere. Its studio is 25 metres west in the local frame. No terrain height correction is applied. These examples share assets and use different placement rules.
+
+## Interactive system build
+
+With the sibling layout above, configure Ray using its build instructions first. Install NumPy for the Python interpreter used by CMake and allow it to write to Ray’s planet scene directory. The `planet_models` target generates vegetation and town resources omitted from Git. The interactive session also requires Qt 6 and the Bodies programs.
+
+```sh
+cmake --build ray/build --target ray planet_models
+cmake -S bodies -B bodies/build
+cmake --build bodies/build
+cmake -S navigator -B navigator/build
+cmake --build navigator/build
+./splativerse/splat 190
+```
+
+For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. The initial compatible source revisions are [Latentverse](https://github.com/splativerse/latentverse/commit/8d90657), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
 
 ## Compare the schemas
 

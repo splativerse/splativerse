@@ -24,11 +24,11 @@ considered:
   - operator: aaronsb
     said: "otherwise we're going to get code coupling we dont want"
     via: Splativerse design discussion, 2026-12-26, after the four-mode HUD sketch and before the formal probe
-status: proposed
+status: accepted
 date: 2026-12-26
 deciders:
   - Aaron Bockelie
-related: [ADR-101, ADR-102, ADR-103]
+related: [ADR-101, ADR-102, ADR-103, ADR-105]
 ---
 
 # ADR-104: Make the user interface a replaceable module

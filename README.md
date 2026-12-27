@@ -39,9 +39,20 @@ The session sends a snapshot followed by changes on connection. The client compu
 
 This session still uses the generated system model. The general graph browser, independent cameras, universal startup and continuous travel are planned. Use the separate launcher below for authored graph scenes.
 
+## Inspect a graph without a window
+
+```sh
+./splat graph --resolve cornell
+./splat graph --profile planet --schema
+./splat graph --profile atlas --path studio
+./splat graph --with-ray --schema
+```
+
+The default profile uses Latentverse alone. The planet and atlas profiles select different extensions from one Bodies build. The last command asks Ray for its supported forms without opening a window. See the [profile reference](docs/reference/scene-nodes-and-renderer-resources.md#graph-profiles) for custom selections. These queries run independently of a live system. Use `splat observe` to inspect that session.
+
 ## Play a local scene
 
-From this checkout, try the following with Latentverse, Navigator and Ray available. Bodies is optional.
+Use `./splat play cornell` or the standalone `./play` launcher. From this checkout, try the following with Latentverse, Navigator and Ray available. Bodies is optional.
 
 ```sh
 ./play minimal --inspect

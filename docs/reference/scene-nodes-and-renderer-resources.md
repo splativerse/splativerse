@@ -81,7 +81,27 @@ cmake --build navigator/build
 ./splativerse/splat 190
 ```
 
-For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. The initial compatible source revisions are [Latentverse](https://github.com/splativerse/latentverse/commit/8d90657), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
+For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. The initial compatible source revisions are [Latentverse](https://github.com/splativerse/latentverse/commit/f97be30), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
+
+## Graph profiles
+
+`splat graph` starts a resolver for one query. It needs Python 3 and the selected graph executable. It runs without the terminal editor, Navigator or a display. Add `--with-ray` to register the configured engine's forms.
+
+| Profile | Resolver | Modules | Default world for queries |
+| --- | --- | --- | --- |
+| `local` (default) | Latentverse scene | Base frames and scenes | Application showcase |
+| `planet` | Bodies atlas | Planets and moons | Application showcase |
+| `atlas` | Bodies atlas | Seven named extensions | Bodies atlas example |
+
+Select one of `--schema`, `--path ID`, `--resolve ID` or `--inspect ID.PROPERTY`. Schema export reads no instances. Its `extensions` list gives the registered names and requirements. Other queries accept `--world FILE` to override the example. A module makes a kind available. The selected world still has to supply or generate the instance.
+
+For a custom selection, pass `--profile FILE.json` with the same two keys as the [planet profile](../../profiles/planet.json). For example, this profile enables just stellar and planetary frames.
+
+```json
+{"graph":"bodies.atlas","modules":["bodies.stars","bodies.planets"]}
+```
+
+Custom profiles default to the showcase. The application maps provider IDs to installed binaries. Profiles cannot name executables. An empty atlas selection is an error because the underlying atlas command would enable every module. A local scene requires an empty extension list. Run `python3 tests/profiles.py` in the application checkout with Latentverse and Bodies built to verify profile selection. These profiles currently apply to graph queries only. The generated system session and catalog playback keep their own configurations.
 
 ## Compare the schemas
 

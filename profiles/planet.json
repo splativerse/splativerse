@@ -1,0 +1,4 @@
+{
+  "graph": "bodies.atlas",
+  "modules": ["bodies.planets"]
+}

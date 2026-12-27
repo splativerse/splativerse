@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Start one foreground Navigator session in this terminal."""
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import socket
+import sys
+
+
+def prefetch(folder):
+    """Hint to the file cache. Vulkan pipelines stay with Ray."""
+    if not hasattr(os, "posix_fadvise") or not hasattr(os, "POSIX_FADV_WILLNEED"):
+        return
+    budget = 24 * 1024 * 1024
+    for shader in folder.glob("*.spv"):
+        try:
+            if not shader.is_file():
+                continue
+            with shader.open("rb") as f:
+                size = min(budget, os.fstat(f.fileno()).st_size)
+                if size:
+                    os.posix_fadvise(f.fileno(), 0, size, os.POSIX_FADV_WILLNEED)
+                    budget -= size
+            if not budget:
+                break
+        except OSError:
+            continue
+
+
+def observe(args):
+    parser = argparse.ArgumentParser(prog="splat observe", description="Inspect a local session without changing its selection.")
+    parser.add_argument("socket", help="path supplied to --watch-socket")
+    parser.add_argument("action", choices=["now", "events", "frame", "stats"], nargs="?", default="stats")
+    options = parser.parse_args(args)
+    with socket.socket(socket.AF_UNIX) as link:
+        link.settimeout(15)
+        link.connect(options.socket)
+        with link.makefile("rb") as stream:
+            first = stream.readline()
+            if not first:
+                sys.exit("No session snapshot.")
+            now = json.loads(first)["now"]
+            if options.action == "stats":
+                print(json.dumps({"scope": "loaded system", "source": now["seed"], "at": now["at"],
+                                  "running": now["running"], "shown": now["shown"],
+                                  "counts": Counter(row["kind"] for row in now["bodies"])}))
+            elif options.action == "now":
+                print(json.dumps(now))
+            elif options.action == "events":
+                link.settimeout(None)
+                sys.stdout.buffer.write(first)
+                sys.stdout.buffer.flush()
+                for row in stream:
+                    sys.stdout.buffer.write(row)
+                    sys.stdout.buffer.flush()
+            else:
+                link.sendall(b"frame\n")
+                for row in stream:
+                    event = json.loads(row)
+                    if "frameError" in event:
+                        sys.exit(event["frameError"])
+                    if "frame" in event:
+                        print(event["frame"])
+                        return
+                sys.exit("Session ended before capture.")
+
+
+def main():
+    if sys.argv[1:2] == ["observe"]:
+        return observe(sys.argv[2:])
+    parts = Path(os.environ.get("SPLATIVERSE_PARTS", Path(__file__).resolve().parents[1])).resolve()
+    bodies = parts / "bodies"
+    programs = bodies / "build/bin"
+    line = parts / "navigator/build/bin/ray_line"
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     usage="splat [190|278|1797|kinds|sun|SEED|FILE] [options]",
+                                     epilog="Other options pass through to ray_line. Use --session-help to list them. "
+                                            "Start with --watch-socket FILE for splat observe FILE [stats|now|events|frame].")
+    parser.add_argument("--terminal", action="store_true", help="start without a Navigator window")
+    parser.add_argument("--no-prefetch", action="store_true", help="skip shader file read-ahead")
+    parser.add_argument("--session-help", action="store_true", help="show the session options")
+    parser.add_argument("--ray", type=Path, default=os.environ.get("RAY", parts / "ray/build/ray"))
+    parser.add_argument("--scenes", type=Path, default=os.environ.get("SCENES", parts / "ray/scenes"))
+    args = sys.argv[1:]
+    system = args.pop(0) if args and not args[0].startswith("-") else "190"
+    options, extra = parser.parse_known_args(args)
+    if options.session_help:
+        os.execv(line, [line, "--help"])
+    systems = bodies / "system"
+    initial = {"190": "p12", "278": "p4", "1797": "p4", "kinds": "lakes"}
+    if system in ("190", "1797", "278"):
+        source = systems / f"kept-{system}.jsonl"
+    elif system in ("sun", "kinds"):
+        source = systems / f"{system}.jsonl"
+    else:
+        source = system
+    ray = options.ray.resolve()
+    command = [line, source, "--systems", systems, "--ray", ray, "--scenes", options.scenes.resolve(),
+               "--generator", programs / "system", "--looks", programs / "looks",
+               "--regions", programs / "regions", "--neighborhood", programs / "neighborhood"]
+    if system in initial:
+        command.extend(["--shown", initial[system]])
+    if not options.terminal:
+        command.append("--navigator")
+    if (programs / "plate").is_file():
+        command.extend(["--plate", programs / "plate"])
+    if os.environ.get("SPLATIVERSE_PLATES"):
+        command.extend(["--plates", os.environ["SPLATIVERSE_PLATES"]])
+    if not options.no_prefetch and ray.is_file():
+        prefetch(ray.parent / "shaders")
+    # Preserve stdin, stdout, stderr, terminal graphics and signal delivery.
+    os.execv(line, command + extra)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except BrokenPipeError:
+        sys.exit(0)
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(f"splat: {error}")

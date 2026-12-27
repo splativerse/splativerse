@@ -1,39 +1,84 @@
 # Splativerse
 
-A universe that grows from one graph, drawn at its real size: from a leaf to a planet as a whole and on to the stars, without a cut in between. The hope behind it is to give a little of the overview effect, what people feel who see the Earth from orbit.
+Splativerse aims to let you travel from a leaf to a whole planet and on to the stars at their real relative scales. The smallest world you can open today is a camera, a sphere and a light.
 
-This is the meta repository. It holds no code of its own. It ties the parts together as submodules, in versions that work with each other, and it is the place to clone.
+This repository holds the [example worlds](worlds/showcase.jsonl), [resource catalog](resources/README.md), launcher and shared architecture. The prototype uses separate sibling checkouts. Follow the [build and checkout instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) first.
 
-**It is being set up.** Today everything still lives in [aaronsb/ray](https://github.com/aaronsb/ray). The work under way there gets finished first, and then the parts move here one by one, with their history.
+## Start an interactive system
 
-## The parts
-
-| Part | What it is | Knows nothing of |
-|---|---|---|
-| **ray** | The engine, Ray's Bouncy Castle (RBC): shapes, light, splats, streaming, physics | planets, plants, seeds |
-| **latentverse** | The graph. It builds entries out of entries by rules, brings data from any source into one form, and gives the same answer wherever and in whatever order you look | what a star is |
-| **navigator** | The application: figures, a command line and windows, for the graph, the engine and every plugin | how a ray is traced |
-| **bodies** | Plugin: stars, planets, moons, from dust to galaxies | life |
-| **life** | Plugin: what grows where, beginning with today's trees and grass. The name is not settled | the renderer |
-| **structures** | Plugin: what life builds | the renderer |
-| **events** | Plugin: what happens, and when | the renderer |
-
-A plugin has two contracts. With latentverse it shares facts: it reads the graph and adds to it under its own name, and it changes nothing that another has said. With ray it answers one question in the engine's own words: what stands in this box at this size, and what stands in for it from afar? Take a plugin out, and everything else is as before.
-
-A first version of a plugin may look like programmer's art. What counts is that it reacts to its causes.
-
-## How to work here
-
-Once the parts are in:
+Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/21ea8ad/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
 
 ```sh
-git clone --recursive https://github.com/splativerse/splativerse
+./splat 190
 ```
 
-- **Work happens inside a part.** Each submodule is a repository like any other, with its own branches, pull requests and tests. Several people or agents take a worktree each of the part that they change.
-- **This repository says what fits together.** A commit here names one version of every part. A set is tried as a branch here, and it reaches `main` when it builds and passes its tests as a whole.
-- **No worktrees of this repository itself.** Git's support for a repository with submodules in several worktrees is incomplete. To try two sets at once, clone twice.
-- **Every part also builds and passes its tests alone.** If it needs another one for that, the line between them is in the wrong place.
+Try `at p12`, then `why water`. Use `go p12 coast` to open Ray with its planet assets installed. In a running view, `frame` requests the current image for Kitty and Navigator. Ctrl+C cancels input. Type `quit yes` to end the interactive session. Closing either window leaves the terminal usable.
+
+`--terminal` skips the initial Navigator window. `--log FILE` records events in a new file. `--session-help` lists the session options. Use `SPLATIVERSE_PARTS` for an alternate directory of sibling builds, or `--ray FILE` and `--scenes DIRECTORY` for a separate engine. The launcher requests up to 24 MiB of shader file read-ahead when supported. Disable it with `--no-prefetch`. Ray builds Vulkan pipelines when it opens the scene.
+
+### Observe without steering
+
+To let another local client follow along, start the session with a private socket.
+
+```sh
+./splat 190 --watch-socket "$XDG_RUNTIME_DIR/splat-watch"
+```
+
+From another terminal in this checkout, inspect the current system, request a temporary PNG path from a running Ray, or follow changes until Ctrl+C.
+
+```sh
+./splat observe "$XDG_RUNTIME_DIR/splat-watch" stats
+./splat observe "$XDG_RUNTIME_DIR/splat-watch" now
+./splat observe "$XDG_RUNTIME_DIR/splat-watch" frame
+./splat observe "$XDG_RUNTIME_DIR/splat-watch" events
+```
+
+The session sends a snapshot followed by changes on connection. The client computes `stats` locally by counting objects in that snapshot. `now` prints the snapshot, including property origins and units where available. `events` follows the stream. Only `frame` sends a request back. Copy the PNG before the next four captures or session exit.
+
+`at` is the selection and can differ from what Ray shows. Observers share the session's history and local paths. Keep the separate command socket for trusted controllers. See the [protocol and capture limits](https://github.com/splativerse/navigator/blob/21ea8ad/line/README.md#observe-a-session).
+
+This session still uses the generated system model. The general graph browser, independent cameras, universal startup and continuous travel are planned. Use the separate launcher below for authored graph scenes.
+
+## Play a local scene
+
+From this checkout, try the following with Latentverse, Navigator and Ray available. Bodies is optional.
+
+```sh
+./play minimal --inspect
+./play minimal
+./play cornell
+./play gems
+```
+
+Inspection shows the placement path and selected resource. Playback uses the scene's own camera and lighting. You can also open `gallery`, `studio` and `optics`. A nested scene currently opens on its own, without its surroundings.
+
+## How a world fits together
+
+A reality is one graph instance. Its implicit `world` frame can hold a scene directly. Modules can add a galaxy, a planetary system or a vehicle carrying the same scene. Placement answers where the scene is. Other relationships can describe what an object orbits or what supports it.
+
+| Component | Responsibility |
+| --- | --- |
+| [Latentverse](https://github.com/splativerse/latentverse) | Resolve identities and relationships, evaluate properties and explain their origin. Export the registered vocabulary. |
+| [Bodies](https://github.com/splativerse/bodies) | Supply optional modules for astronomical entities, space and time. The physical system generator is one particular configuration. |
+| [Navigator](https://github.com/splativerse/navigator) | Select a world and viewpoint, inspect the graph, check the resource catalog and convey Ray's capabilities to the graph. |
+| [Ray](https://github.com/splativerse/ray) | Render and simulate local scenes. Ray owns geometry, light transport, dynamics and the meaning of its scene language. It can play scenes independently. |
+
+A repository can supply several modules. Each declares the kinds, relationships, properties or engine forms it requires. A missing requirement blocks that extension. Independent modules remain usable. Repositories for future modules include [life](https://github.com/splativerse/life), [structures](https://github.com/splativerse/structures) and [events](https://github.com/splativerse/events).
+
+Run `./play --schema` to see the vocabulary assembled for local playback. [Compare the three exports](docs/reference/scene-nodes-and-renderer-resources.md#compare-the-schemas) to see what the engine and the optional atlas each add. The executable declarations are the source of truth.
+
+## Integration plan
+
+The [integration roadmap](docs/reference/integration-roadmap.md) maps repositories to capabilities, shows gallery, meadow and settlement profiles, and defines the journey that will exercise the first integrated build. Each repository can supply several modules. A session selects the capabilities it needs.
+
+## References
+
+- [ADR-105](docs/architecture/world/ADR-105-select-modules-independently-of-repository-boundaries.md) defines how to select modules independently of repository boundaries.
+- [ADR-104](docs/architecture/world/ADR-104-make-the-user-interface-a-replaceable-module.md) defines the UI module boundary and shows the four overlay presets.
+- [ADR-102](docs/architecture/world/ADR-102-keep-observer-addresses-independent-of-travel.md) specifies a graph browser, universal addresses, bookmarks and startup behaviour.
+- [ADR-103](docs/architecture/world/ADR-103-use-camera-trajectories-to-schedule-rendering-and-generation.md) specifies cancellable travel and scheduling from predicted camera views.
+- [ADR-101](docs/architecture/world/ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) explains why the reality graph, spatial index and rendering hierarchy evolve independently.
+- [ADR-100](docs/architecture/world/ADR-100-anchored-entities-and-point-queries.md) specifies placements, point queries and the composition contract.
 
 ## License
 

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="394" viewBox="0 0 960 394">
+<title>Predicted views during a turn and approach</title>
+<style>
+text {font-family: DejaVu Sans, sans-serif; font-size: 17px; fill: #e5eff7}
+.head {font-size: 22px; font-weight: bold}
+.label {font-size: 14px; fill: #9eb6cf; letter-spacing: 1.3px}
+.small {font-size: 15px; fill: #bbd0e4}
+.a {fill: #70ead5}
+.b {fill: #ffc87c}
+</style>
+<rect width="960" height="394" rx="14" fill="#101c2c"/>
+<defs>
+  <g id="view">
+    <path d="M0 0 L114 -39 V39 Z" fill="#24485a" stroke="#527b8e" stroke-dasharray="4 4"/>
+    <path d="M0 0 L114 -11 V11 Z" fill="#35736e"/>
+    <path d="M-9 -7 L11 0 L-9 7 Z" fill="#70ead5"/>
+  </g>
+</defs>
+<text x="28" y="39" class="head">A destination behind the camera</text>
+<text x="932" y="38" class="label" text-anchor="end">PLAN VIEW   /   TIME RUNS ALONG THE CURVE</text>
+<path d="M28 58 H932 M28 272 H932" stroke="#354b63"/>
+<use href="#view" transform="translate(662 209)"/>
+<use href="#view" transform="translate(827 160) rotate(-136) scale(.75)"/>
+<use href="#view" transform="translate(594 120) rotate(177)"/>
+<use href="#view" transform="translate(289 147) rotate(164)"/>
+<path d="M662 209 C800 209 860 208 827 160 S674 116 594 120 S370 126 289 147 S165 184 123 205" stroke="#70ead5" stroke-width="2.5" fill="none"/>
+<circle cx="123" cy="205" r="15" stroke="#ffc87c" stroke-width="2" fill="none"/>
+<circle cx="123" cy="205" r="6" fill="#ffc87c"/>
+<circle cx="411" cy="130" r="7" fill="#101c2c" stroke="#fff" stroke-width="2.5"/>
+<path d="M411 141 V188" stroke="#c9d9e9" stroke-dasharray="4 4"/>
+<text x="393" y="211" text-anchor="middle">Stop anywhere</text>
+<text x="393" y="235" text-anchor="middle" class="small">Keep that pose</text>
+<text x="54" y="248" class="b">Arrive</text>
+<text x="570" y="246" class="a">Start facing right</text>
+<text x="847" y="154" class="small">Turn</text>
+<text x="261" y="92" class="small">Refine the approach</text>
+<text x="563" y="92" class="small">Cruise</text>
+<text x="29" y="308" class="a">Render now</text>
+<text x="211" y="308">Protect the current view, with extra detail along the line of sight.</text>
+<text x="29" y="341" class="b">Prepare ahead</text>
+<text x="211" y="341">Start costly destination work early, even while facing away.</text>
+<text x="29" y="374" class="small">After a stop</text>
+<text x="211" y="374">Discard obsolete predictions and refine the surroundings here.</text>
+</svg>

@@ -1,0 +1,6 @@
+{"id":"minimal","kind":"scene","asset":"showcase/minimal"}
+{"id":"cornell","kind":"scene","asset":"showcase/cornell"}
+{"id":"gems","kind":"scene","parent":"cornell","asset":"optics/gem-spectrum","x":10,"y":0,"z":0}
+{"id":"gallery","kind":"scene","asset":"showcase/basic"}
+{"id":"studio","kind":"scene","parent":"gallery","asset":"showcase/lighting","x":-25,"y":0,"z":0}
+{"id":"optics","kind":"scene","asset":"showcase/teapot"}

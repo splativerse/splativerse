@@ -1,0 +1,8 @@
+{"id":"star","seed":190,"mass":"1 sun","candidates":0}
+{"id":"home","kind":"planet","parent":"star","radius":1,"mass":1,"orbit":1,"candidates":0}
+{"id":"satellite","kind":"moon","parent":"home","mass":0.012,"radius":0.27,"orbit":"384400 km"}
+{"id":"gallery","kind":"scene","parent":"satellite","asset":"showcase/basic","latitude":15,"longitude":-30,"height":100}
+{"id":"studio","kind":"scene","parent":"gallery","asset":"showcase/lighting","x":-25,"y":0,"z":0}
+{"id":"optics","kind":"scene","parent":"home","asset":"showcase/teapot","latitude":-10,"longitude":15,"height":10}
+{"id":"cornell","kind":"scene","parent":"star","asset":"showcase/cornell","x":0,"y":0,"z":150000000000}
+{"id":"gems","kind":"scene","parent":"cornell","asset":"optics/gem-spectrum","x":10,"y":0,"z":0}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="516" viewBox="0 0 960 516">
+<title>Browse the placement tree independently of the observer</title>
+<style>
+text {font-family: DejaVu Sans, sans-serif; font-size: 17px; fill: #e5eff7}
+.head {font-size: 22px; font-weight: bold}
+.label {font-size: 14px; fill: #9eb6cf; letter-spacing: 1.3px}
+.small {font-size: 15px; fill: #bbd0e4}
+.a {fill: #70ead5}
+.b {fill: #ffc87c}
+</style>
+<rect width="960" height="516" rx="14" fill="#101c2c"/>
+<defs>
+  <pattern id="icing" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+    <path d="M0 0 V7" stroke="#ff94ba" stroke-width="4"/>
+  </pattern>
+  <g id="torus" fill="none" stroke="#70ead5" stroke-width="1.1">
+    <path fill="#133c4a" fill-rule="evenodd" d="M-75 0 a75 40 0 1 0 150 0 a75 40 0 1 0 -150 0 M-34 -5 a34 11 0 1 0 68 0 a34 11 0 1 0 -68 0"/>
+    <ellipse cy="-6" rx="68" ry="33"/>
+    <ellipse cy="-10" rx="54" ry="25"/>
+    <ellipse cy="-9" rx="40" ry="17"/>
+    <path id="mesh" d="M0 -16 V-40 M0 6 V40 M14 -15 Q19 -32 26 -37 M25 -12 Q39 -29 49 -30 M32 -8 Q60 -19 65 -20 M34 -5 Q67 -6 75 0 M32 -1 Q68 4 70 14 M25 2 Q52 13 53 28 M14 5 Q28 18 28 37"/>
+    <use href="#mesh" transform="scale(-1 1)"/>
+  </g>
+</defs>
+<text x="28" y="39" class="head">System navigator</text>
+<text x="932" y="38" class="label" text-anchor="end">PERIODIC REALITY   /   T³</text>
+<path d="M28 58 H932 M480 178 V398 M28 408 H932" stroke="#354b63"/>
+<g transform="translate(378 115) rotate(-8)"><use href="#torus"/></g>
+<g transform="translate(582 115) rotate(-8)">
+  <use href="#torus"/>
+  <path fill="url(#icing)" fill-rule="evenodd" d="M-74 -1 C-74 -53 74 -53 74 -1 Q66 17 54 16 Q45 16 43 25 Q34 33 21 27 Q13 24 9 31 Q3 38 -8 30 Q-14 25 -22 27 Q-38 34 -43 22 Q-46 17 -56 17 Q-70 18 -74 -1 M-34 -5 a34 11 0 1 0 68 0 a34 11 0 1 0 -68 0"/>
+</g>
+<text x="38" y="108" class="label">REALITY ROOT</text>
+<text x="38" y="134">Grid wraps on X, Y and Z</text>
+<text x="701" y="108" class="label">OPTIONAL HATCH</text>
+<text x="701" y="134">Universe frosting</text>
+<path d="M378 165 V181 H55 V207 M582 165 V181 H524 V207" stroke="#53718e" fill="none"/>
+<text x="39" y="230" class="a">↑  Ascend from the observer</text>
+<text x="509" y="230" class="b">↓  Descend into another branch</text>
+<g class="small">
+<text x="60" y="268">s7  /  c42  /  g3  /  gal119</text>
+<text x="85" y="302">sys190  /  p12</text>
+<text x="110" y="336">cornell-meadow</text>
+<text x="530" y="268">s831  /  c16  /  g28  /  gal7021</text>
+<text x="555" y="302">sys983277  /  p4</text>
+<text x="580" y="336">m2</text>
+</g>
+<rect x="126" y="351" width="265" height="36" rx="8" fill="#13404a"/>
+<rect x="596" y="351" width="281" height="36" rx="8" fill="#483729"/>
+<text x="140" y="375" class="a">emerald  ·  camera here</text>
+<text x="610" y="375" class="b">crater-17  ·  selected</text>
+<rect x="28" y="422" width="904" height="38" rx="8" stroke="#8197b0" stroke-dasharray="4 5" fill="#1b2a3e"/>
+<text x="42" y="447" class="label">FROM</text>
+<text x="125" y="447" class="small">world  /  s7  /  c42  /  g3  /  gal119  /  sys190  /  p12  /  cornell-meadow  /  emerald</text>
+<text x="36" y="492" class="small">Browsing preserves the camera pose. Choose Go or Snap to visit the selection.</text>
+</svg>

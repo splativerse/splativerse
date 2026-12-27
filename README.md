@@ -41,6 +41,8 @@ Run `./play --schema` to see the vocabulary assembled for local playback. [Compa
 
 ## References
 
+- [ADR-102](docs/architecture/world/ADR-102-keep-observer-addresses-independent-of-travel.md) proposes a graph browser, universal addresses, bookmarks and startup behaviour.
+- [ADR-103](docs/architecture/world/ADR-103-use-camera-trajectories-to-schedule-rendering-and-generation.md) proposes cancellable travel and scheduling from predicted camera views.
 - [ADR-101](docs/architecture/world/ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) explains why the reality graph, spatial index and rendering hierarchy evolve independently.
 - [ADR-100](docs/architecture/world/ADR-100-anchored-entities-and-point-queries.md) specifies placements, point queries and the proposed composition contract.
 

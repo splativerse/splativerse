@@ -1,0 +1,90 @@
+---
+id: 01.003.T
+domain: world
+mode: tutorial
+related:
+  - "[[01.002.R]]"
+aliases: []
+---
+
+# Inspect a planet and its night side
+
+When the sun sets on one coast, which regions still see daylight?
+Use Navigator to find a point, then compare two views of the same
+hemisphere in Ray at different hours.
+
+Start [the integrated build](../reference/scene-nodes-and-renderer-resources.md#interface-boundaries)
+with `./splat 190`. Use the terminal or the prompt at the bottom of Navigator.
+In the Ray window the grave accent key opens the same prompt. Esc closes it.
+
+## Find a point from the map
+
+1. Open **System** and enter `at p12`. If the map is folded, click the
+   narrow strip beside the globe. The map shows both hemispheres.
+2. Open the context menu and choose **Hatch night on map**. Hover over the
+   map to see whether the star is above the local horizon. Try opposite
+   edges of the map. They meet at the same longitude.
+3. Click a point. The globe turns toward it. Enter `cat $selection.latitude`
+   to read the latitude in degrees. A negative number means south.
+4. Choose **Travel here** to place the camera, or **Orbit here** for a
+   higher view. If Ray is already on this terrain, the surface actions
+   are **Jump here** and **Fly here**.
+
+![System with the p12 globe and night hatching on the unrolled map](https://raw.githubusercontent.com/splativerse/navigator/4055b9cb578bf4eae5951fdeb8fe362e9911f61a/media/standpoint-night.png)
+
+Selecting a point keeps the observer in place. Travel moves it. Esc in
+Ray stops an active flight. With no flight in progress it frees the
+pointer. By default, hold the left mouse button over empty sky for two
+seconds to resume mouse look.
+
+## Compare two hours from one camera
+
+Enter `go p12 orbit`. Wait for Ray to show the planet. Enter the following
+commands one line at a time. They put the camera 11,200 km above 10° north,
+179.9° east, set a 20 mm lens and draw the map through that lens.
+
+```text
+ray goto 1-plates-sea0.11@10.0000000,179.9000000,11200000.00,10.00,-88.00
+ray lens 20 6 0
+ray overlay standpoint on
+```
+
+Now enter `go p12 night`. Wait for the new scene and repeat the three
+lines above. Compare the same central outline in each view.
+
+| Orbit hour | Night at the starting coast |
+| --- | --- |
+| ![A bright crescent and hatching over most of the visible hemisphere](figures/p12-orbit.png) | ![The same central region in sunlight with hatching near the right limb](figures/p12-night.png) |
+
+The starting coast determines when the night scene takes place. At that
+hour the star lights much of the far side. The map and Ray use the same
+directions from Bodies. A change of hour moves the hatching while the
+region outlines stay in place. These two snapshots have a fixed orbital
+configuration. The clock does not advance between commands.
+
+Use `ray overlay standpoint off` to compare the underlying terrain.
+The HUD outlines use a reference sphere, so mountains and coastlines can
+differ at close range. Each star contributes a hatch where it lies below
+the horizon. A second star can still illuminate that point.
+
+## Inspect a moon without leaving p12
+
+Switch to **Spatial** and enter `at p4`. Pick one of its three named
+moons and inspect the values. Ray keeps its camera over p12. To see
+the same selection in both windows, turn on **Sync selection with Ray**.
+Ray highlights the moon when it is visible in the current scene. To revisit the map, enter `at p12` and switch to **System**.
+
+## Share a view
+
+Run `whereami` for the live camera, orientation and lens. Keep the full
+report when describing a visual problem. The short address alone leaves
+out roll and field of view. A generated scene path can disappear after exit.
+
+`ray save-image p12.png` saves a [clean frame](figures/p12-clean.png).
+Its PNG metadata includes `RecordedFrame`. Compare that value with
+`lastRecordedFrame` in a camera report from the same renderer. Refinement
+can advance the count between commands. The counter tracks recorded work
+and gives no guarantee of desktop presentation.
+
+Use `quit yes` to end the session. For configuration and shortcut examples,
+see the [Navigator interaction guide](https://github.com/splativerse/navigator/blob/main/line/navigation.md#inspect-a-surface-in-both-windows).

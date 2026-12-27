@@ -6,7 +6,7 @@ This repository holds the [example worlds](worlds/showcase.jsonl), [resource cat
 
 ## Start an interactive system
 
-Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/21ea8ad/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
+Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/49b4eaf/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
 
 ```sh
 ./splat 190
@@ -15,6 +15,24 @@ Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes
 Try `at p12`, then `why water`. Use `go p12 coast` to open Ray with its planet assets installed. In a running view, `frame` requests the current image for Kitty and Navigator. Ctrl+C cancels input. Type `quit yes` to end the interactive session. Closing either window leaves the terminal usable.
 
 `--terminal` skips the initial Navigator window. `--log FILE` records events in a new file. `--session-help` lists the session options. Use `SPLATIVERSE_PARTS` for an alternate directory of sibling builds, or `--ray FILE` and `--scenes DIRECTORY` for a separate engine. The launcher requests up to 24 MiB of shader file read-ahead when supported. Disable it with `--no-prefetch`. Ray builds Vulkan pipelines when it opens the scene.
+
+### Explore scale and inspect a graph
+
+In Navigator, press **Ctrl+Shift+S** to show Powers of Ten in an existing layout. Use the wheel or arrow keys to step by a factor of ten and **0** to return to one metre. The two-metre explorer gives a human reference. The view uses system measurements where available and labels illustrative scopes. Changing scale leaves Ray's view alone.
+
+Use `graph resolve cornell` in the terminal or Navigator. To explore the atlas, start `./splat 190 --profile atlas` and enter `graph path studio`. The profile supplies a graph for asynchronous inspection alongside the generated system. Queries leave the selected body and the camera in place. The current profile, pending query and last result or error are available under `graph` in the session snapshot. System generation can still block the console.
+
+### Attach to a running session
+
+Start a service with no initial windows or terminal input. Use fresh socket paths in your private runtime directory.
+
+```sh
+./splat 190 --headless --socket "$XDG_RUNTIME_DIR/splat-control" --watch-socket "$XDG_RUNTIME_DIR/splat-watch"
+```
+
+Run `./splat attach "$XDG_RUNTIME_DIR/splat-control"` in a second terminal to open Navigator. You can close it and reconnect without losing the selection. Type `quit yes` in the attached console or send SIGTERM to the service to stop it. For an interactive terminal with the same reconnect support, replace `--headless` with `--terminal`.
+
+The command socket grants full control. Reserve it for trusted clients. The separate watch socket accepts frame requests and streams session data.
 
 ### Observe without steering
 
@@ -35,7 +53,7 @@ From another terminal in this checkout, inspect the current system, request a te
 
 The session sends a snapshot followed by changes on connection. The client computes `stats` locally by counting objects in that snapshot. `now` prints the snapshot, including property origins and units where available. `events` follows the stream. Only `frame` sends a request back. Copy the PNG before the next four captures or session exit.
 
-`at` is the selection and can differ from what Ray shows. Observers share the session's history and local paths. Keep the separate command socket for trusted controllers. See the [protocol and capture limits](https://github.com/splativerse/navigator/blob/21ea8ad/line/README.md#observe-a-session).
+`at` is the selection and can differ from what Ray shows. Observers share the session's history and local paths. Keep the separate command socket for trusted controllers. See the [protocol and capture limits](https://github.com/splativerse/navigator/blob/49b4eaf/line/README.md#observe-a-session).
 
 This session still uses the generated system model. The general graph browser, independent cameras, universal startup and continuous travel are planned. Use the separate launcher below for authored graph scenes.
 
@@ -48,7 +66,7 @@ This session still uses the generated system model. The general graph browser, i
 ./splat graph --with-ray --schema
 ```
 
-The default profile uses Latentverse alone. The planet and atlas profiles select different extensions from one Bodies build. The last command asks Ray for its supported forms without opening a window. See the [profile reference](docs/reference/scene-nodes-and-renderer-resources.md#graph-profiles) for custom selections. These queries run independently of a live system. Use `splat observe` to inspect that session.
+The default profile uses Latentverse alone. The planet and atlas profiles select different extensions from one Bodies build. The last command asks Ray for its supported forms without opening a window. See the [profile reference](docs/reference/scene-nodes-and-renderer-resources.md#graph-profiles) for custom selections. These one-shot queries also work outside a live system. Run `python3 tests/session.py` after building the sibling projects to compare both paths without a display.
 
 ## Play a local scene
 

@@ -58,3 +58,9 @@ with tempfile.TemporaryDirectory() as temp:
     events = run("190", "--terminal", "--json", "--profile", "atlas", text="graph path studio\n")
     changes = [e["to"] for e in map(json.loads, events.splitlines()) if e.get("changed") == "graph"]
     assert changes[-1]["result"] == expected and changes[-1]["profile"] == "atlas"
+
+    for args in [("browse", "spiral"), ("near", "any", "-1:0", "0", "0")]:
+        expected = json.loads(run("graph", "--profile", "atlas", "--" + args[0], *args[1:]))
+        events = run("190", "--terminal", "--json", "--profile", "atlas", text="graph " + " ".join(args) + "\n")
+        changes = [e["to"] for e in map(json.loads, events.splitlines()) if e.get("changed") == "graph"]
+        assert changes[-1]["result"] == expected

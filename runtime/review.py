@@ -50,7 +50,7 @@ def review(args):
                 f'{camera["body"]} {camera["latitudeDeg"]:.5f},{camera["longitudeDeg"]:.5f} '
                 f'{camera["heightM"]:.2f} m')
             print(f'{pose["timeMs"]/1000:8.3f}s  {pose["step"]}  '
-                  f'candidate={pose["spot"] or "none"}  observer={view}')
+                  f'host={pose.get("host", "?")}  candidate={pose["spot"] or "none"}  observer={view}')
         else:
             location = pose.get("address") or pose["position"]
             active = pose.get("spectralMapping")

@@ -9,7 +9,7 @@ WIDTH, HEIGHT, FPS = 1440, 960, 10
 
 
 @contextmanager
-def desktop(command):
+def desktop(command, reports):
     from Xlib import X, display
     # The child receives a private cookie and the virtual display number.
     # Never fall back to the operator's display for synthetic input.
@@ -18,7 +18,8 @@ def desktop(command):
         env.pop(key, None)
     launch = ['xvfb-run', '-a', '-s', f'-screen 0 {WIDTH}x{HEIGHT}x24 -nolisten tcp',
               'sh', '-ec', 'printf "%s\\n%s\\n" "$DISPLAY" "$XAUTHORITY"; exec cat']
-    with sp.Popen(launch, env=env, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as keeper:
+    with (reports.open('xb') as output, reports.open('rb') as events,
+          sp.Popen(launch, env=env, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as keeper):
         name, cookie = keeper.stdout.readline().strip(), keeper.stdout.readline().strip()
         if not name.startswith(":") or not cookie:
             raise OSError("Cannot open the private X display")
@@ -32,7 +33,7 @@ def desktop(command):
             else:
                 os.environ["XAUTHORITY"] = old
         env.update(DISPLAY=name, XAUTHORITY=cookie)
-        proc = sp.Popen(command, env=env)
+        proc = sp.Popen(command, env=env, stdout=output)
         try:
             root = server.screen().root
             deadline = time.monotonic() + 12
@@ -42,7 +43,7 @@ def desktop(command):
                         window.configure(x=0, y=0, width=WIDTH, height=HEIGHT)
                         window.set_input_focus(X.RevertToParent, X.CurrentTime)
                         server.sync()
-                        yield Desktop(server)
+                        yield Desktop(server, events)
                         return
                 time.sleep(.1)
             raise TimeoutError("Navigator did not appear")
@@ -58,10 +59,39 @@ def desktop(command):
 
 
 class Desktop:
-    def __init__(self, server):
+    def __init__(self, server, events):
         self.server = server
         self.root = server.screen().root
         self.pointer = None
+        self.events = events
+        self.signs = {}
+        self.ways = {}
+
+    def refresh(self):
+        # Geometry reports are hints for aiming real clicks. The session
+        # independently reports their effects.
+        while True:
+            offset = self.events.tell()
+            row = self.events.readline()
+            if not row.endswith(b'\n'):
+                self.events.seek(offset)
+                return
+            event = json.loads(row)
+            if 'orbits' in event:
+                self.signs = {p['target']: p for p in event.get('posts', [])
+                              if p.get('target') and p['seen'] > .2 and not event.get('moving')}
+            if 'card' in event:
+                self.ways = {w['way']: w for w in event['ways']}
+
+    def aim(self, name):
+        self.refresh()
+        item = self.signs.get(name) or self.ways.get(name)
+        if not item or not item.get('screen'):
+            raise ValueError(f"No visible target for {name}. See panes.jsonl")
+        x, y = map(round, item['screen'])
+        if not (0 <= x < WIDTH and 0 <= y < HEIGHT):
+            raise ValueError(f"{name} is outside the virtual display")
+        return x, y
 
     def click(self, x, y):
         from Xlib import X
@@ -71,6 +101,11 @@ class Desktop:
         xtest.fake_input(self.server, X.ButtonPress, 1)
         xtest.fake_input(self.server, X.ButtonRelease, 1)
         self.server.sync()
+
+    def double_click(self, x, y):
+        self.click(x, y)
+        time.sleep(.06)
+        self.click(x, y)
 
     def key(self, name):
         from Xlib import X, XK

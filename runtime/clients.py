@@ -10,10 +10,11 @@ import sys
 def attach(parts, args):
     parser = argparse.ArgumentParser(prog="splat attach", description="Open Navigator on a running session.")
     parser.add_argument("socket", help="trusted command endpoint supplied to --socket")
+    parser.add_argument("--tell", action="store_true", help="report pane geometry and actions as JSON lines")
     options = parser.parse_args(args)
     navigator = parts / "navigator"
     window = navigator / "build/bin/ray_navigator"
-    os.execv(window, [window, "--socket", options.socket, "--draw", navigator / "figure/navigator.py",
+    os.execv(window, [window, *(["--tell"] if options.tell else []), "--socket", options.socket, "--draw", navigator / "figure/navigator.py",
                       "--regions", parts / "bodies/build/bin/regions"])
 
 

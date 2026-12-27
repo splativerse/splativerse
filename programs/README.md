@@ -53,6 +53,13 @@ From a Linux shell with a Vulkan display available for Ray, run
 ./splat review output/first-visit/viewpoint-*.mp4 --seconds 30 --sheet output/first-visit/ray.png
 ```
 
+For a second route, run `./splat journey signposts`. This opens Spatial,
+goes up to the star, selects the s16-1 arrow, double-clicks to open that
+peer and goes Back. Check the host in the Navigator log. During the
+visit the observer remains live with `outsideScope` set. Ray's address
+must stay fixed throughout its recording. The selected sign and the live
+observer link must return with the original system.
+
 Choose a new directory per run or omit `--output` for a timestamped one.
 The route uses the built siblings, system 190, FFmpeg with libx264,
 Xvfb, xvfb-run, xauth, Python Xlib and Pillow. It starts its own session
@@ -61,8 +68,8 @@ receives synthetic mouse and keyboard events, on a fresh 1440 × 960
 virtual X display. The test cannot be aimed at a running user session.
 Navigator uses CPU encoding at 10 fps. Ray chooses its usual encoder.
 
-The launcher sets up p12 in orbit through the command interface. From
-there the test clicks an actual map point, presses Esc, picks another
+Both routes set up p12 in orbit through the command interface. From
+there the Standpoint test clicks an actual map point, presses Esc, picks another
 point and clicks **Jump here**. It reads the candidate coordinates from
 the session and checks the arrival against them. The read-only watch
 socket never sends input. A changed layout can cause a missed click.
@@ -71,6 +78,7 @@ Keep the failed recording and inspect the UI before updating the fixture.
 | File | What to check |
 | --- | --- |
 | `navigator.mp4` and `navigator.jsonl` | Actual Navigator pixels, including cards and popups. An added orange ring marks the last click. Rows give the step, expectation, departure, selected spot, observer and loading state. |
+| `panes.jsonl` | Navigator's `--tell` reports. The driver uses the painted positions of the arrow and Jump here action to aim actual clicks. The toolbar and test sites still use fixed coordinates. |
 | `checks.jsonl` | Input, expectation, before and after states, final Navigator frame number, playback time and any failed check. |
 | `viewpoint-*.mp4` and matching JSONL | Ray's own output and camera samples. The first and last samples independently check departure and arrival. |
 | `session.log` | Session commands, acknowledgements, selected encoder and errors. |
@@ -82,10 +90,10 @@ is elapsed capture time. Neither establishes compositor presentation.
 A gap in the pose stream is reported as pending. A nonzero exit leaves
 the evidence collected so far. See [the illustrated loop](../docs/reference/integration-roadmap.md#observe-orient-decide-act).
 
-This first route is an application test in [runtime](../runtime/journey.py).
+These routes are application tests in [runtime](../runtime/journey.py).
 Keep desktop input outside the in-session command language. A trusted
 command file can still automate the underlying operations without a UI.
-Spatial navigation, Ray input, terminal interaction, restart and the
+Ray input, terminal interaction, restart and the
 interstellar journey need their own coverage.
 
 ## Compare camera and spectral settings

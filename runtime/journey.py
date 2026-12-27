@@ -17,6 +17,11 @@ APP = Path(__file__).resolve().parents[1] / "splat"
 FIELDS = ("at", "selection", "spot", "shown", "running", "loading", "observer")
 
 
+def location(pose):
+    # Browsing can move the live camera outside the inspected system.
+    return {k: v for k, v in pose.items() if k != "outsideScope"}
+
+
 class Watch:
     """Only read the observation socket. Input goes to the UI or session stdin."""
     def __init__(self, link):
@@ -40,9 +45,12 @@ class Watch:
                 event = json.loads(row)
                 if "now" in event:
                     self.state = {k: event["now"][k] for k in FIELDS}
+                    self.state["host"] = event["now"]["neighborhood"].get("current", "home")
                 key = event.get("changed")
+                if key == "neighborhood":
+                    self.state["host"] = event["to"].get("current", "home")
                 if key in FIELDS:
-                    if key == "observer" and self.state.get(key) != event["to"]:
+                    if key == "observer" and location(self.state[key]) != location(event["to"]):
                         self.pose_changes += 1
                     self.state[key] = event["to"]
                     if key == "loading" and event["to"].get("done") == "shows":
@@ -82,7 +90,7 @@ def session(folder, tmp):
                     if time.monotonic() > deadline:
                         raise TimeoutError(f"No settled orbital view. See session.log. {state}")
                     time.sleep(.1)
-                with desktop([APP, 'attach', control]) as ui:
+                with desktop([APP, 'attach', control, '--tell'], folder / 'panes.jsonl') as ui:
                     send('ray record viewpoint')
                     try:
                         yield ui, feed
@@ -114,16 +122,16 @@ def arrived(pose, point):
             and pose.get('heightM', math.inf) < 100_000)
 
 
-def standpoint(ui, feed, frame, checks):
+def exercise(route, ui, feed, frame, checks):
     initial = feed.read()['observer']
     revision = feed.pose_changes
     if not initial or initial.get('heightM', 0) < 4_000_000:
         raise ValueError("Lost orbital camera before the first action")
 
-    def check(name, action, expectation, matches, hold=True):
+    def check(name, action, expectation, matches, commit=None):
         before = feed.read()
         start = time.monotonic()
-        if not hold and (before["spot"] != chosen["spot"] or before["selection"] != "p12"
+        if commit and (before["spot"] != commit or before["selection"] != "p12"
                          or feed.pose_changes != revision):
             raise ValueError("The observer or selected destination changed before Jump here")
         if action:
@@ -131,10 +139,11 @@ def standpoint(ui, feed, frame, checks):
         problem = None
         stable = None
         while True:
+            ui.refresh()
             after = feed.read()
             row = frame(after, name, expectation, initial)
             now = time.monotonic()
-            if hold and (feed.pose_changes != revision or after['loading'] or after['shown'] != "p12"):
+            if not commit and (feed.pose_changes != revision or after['loading'] or not after['running']):
                 problem = 'Browsing moved or lost the observer'
                 break
             if matches(after):
@@ -144,7 +153,7 @@ def standpoint(ui, feed, frame, checks):
                     break
             else:
                 stable = None
-            if now - start > (6 if hold else 45):
+            if now - start > (45 if commit else 6):
                 problem = "Expected state did not settle"
                 break
         result = dict(step=name, input=action, expected=expectation, before=before, after=after,
@@ -157,6 +166,18 @@ def standpoint(ui, feed, frame, checks):
         return after
 
     check("Observe p12", None, "Orbit with no selection", lambda s: s['at'] == 'p12' and not s['spot'])
+    if route == "signposts":
+        check("Spatial", ("click", 100, 16), "Keep the current body", lambda s: s['at'] == 'p12')
+        check("Up", ("click", 178, 52), "Open the star", lambda s: s['at'] == 'star' and "s16-1" in ui.signs)
+        check("Inspect sign", ("click", *ui.aim("s16-1")), "Stay in the original system",
+              lambda s: (s['host'] == "home" and s['shown'] == "p12"
+                         and ui.signs.get("s16-1", {}).get("selected")))
+        check("Open peer", ("double_click", *ui.aim("s16-1")), "Browse s16-1 and hold the original orbit",
+              lambda s: s['host'] == "s16-1" and s['observer'].get('outsideScope') and not s['shown'])
+        check("Back", ("click", 40, 54), "Restore the departure system and observer link",
+              lambda s: (s['host'] == "home" and s['at'] == "star" and s['shown'] == "p12"
+                         and s['observer'] == initial and ui.signs.get("s16-1", {}).get("selected")))
+        return None
     first = check("Inspect a point", ("click", 585, 310), "Pick a point and hold orbit",
                   lambda s: s['selection'] == 'p12' and s['spot'])
     check("Dismiss the card", ("key", "Escape"), "Clear the candidate and hold orbit",
@@ -164,9 +185,9 @@ def standpoint(ui, feed, frame, checks):
     chosen = check("Choose another point", ("click", 665, 320), "Change the candidate and hold orbit",
                    lambda s: s['selection'] == 'p12' and s['spot'] and s['spot'] != first['spot'])
     point = target(chosen['spot'])
-    check("Jump here", ("click", 192, 700), f"Reach p12 at {chosen['spot']} near the surface",
+    check("Jump here", ("click", *ui.aim("Jump here")), f"Reach p12 at {chosen['spot']} near the surface",
           lambda s: (not s['loading'] and s['observer'].get('body') == 'p12'
-                     and arrived(s['observer'], point)), hold=False)
+                     and arrived(s['observer'], point)), commit=chosen["spot"])
     return point
 
 
@@ -179,6 +200,13 @@ def verify_viewpoint(folder, point):
         last = first
         for line in stream:
             last = json.loads(line)
+            if point is None and last['address'] != first['address']:
+                raise ValueError("Peer browsing changed Ray's address")
+    if point is None:
+        if first.get("heightM", 0) < 4_000_000 or last["timeMs"] < 4000:
+            raise ValueError("Ray's recording did not cover the orbital visit")
+        print(f"Ray held {first['address']} throughout the recording")
+        return
     if (first.get('heightM', 0) < 4_000_000 or last.get("navigation") != "walk"
             or not last.get("scene", "").endswith("/p12.scene") or not arrived(last, point)):
         raise ValueError("Ray's own camera log does not confirm the journey")
@@ -187,7 +215,7 @@ def verify_viewpoint(folder, point):
 
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
-    parser.add_argument('route', choices=['standpoint'])
+    parser.add_argument('route', choices=['standpoint', 'signposts'])
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
     for command in ("xvfb-run", "xauth", "ffmpeg"):
@@ -199,10 +227,10 @@ def journey(args):
     except ImportError:
         parser.error("install Python Xlib and Pillow to run this journey")
     root = Path(os.environ.get('SPLATIVERSE_OUTPUT', APP.parent / 'output'))
-    folder = (opt.output or root / time.strftime('standpoint-%Y%m%d-%H%M%S')).resolve()
+    folder = (opt.output or root / time.strftime(opt.route + '-%Y%m%d-%H%M%S')).resolve()
     folder.mkdir(mode=0o700, parents=True)
     print(f"Journey evidence in {folder}", flush=True)
     with tempfile.TemporaryDirectory() as tmp, session(folder, tmp) as (ui, feed):
         with recording(ui, folder) as frame, (folder / 'checks.jsonl').open('x') as checks:
-            point = standpoint(ui, feed, frame, checks)
+            point = exercise(opt.route, ui, feed, frame, checks)
     verify_viewpoint(folder, point)

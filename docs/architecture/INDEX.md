@@ -19,3 +19,4 @@ _Contracts shared by graph modules, the application and the renderer_
 | ADR | Title | Status |
 |-----|-------|--------|
 | [ADR-100](./world/ADR-100-anchored-entities-and-point-queries.md) | Anchored entities and point queries | proposed |
+| [ADR-101](./world/ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) | Keep the reality graph independent of spatial indexing and rendering | proposed |

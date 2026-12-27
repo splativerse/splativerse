@@ -43,7 +43,7 @@ kinds:
 # `core` placeholder with the project's own list. `process` and `adr` apply
 # to every project that keeps these records.
 capabilities:
-  entities: Locate and sample graph entities across frames
+  entities: Compose, locate and sample graph entities independently of rendering
   process: Conventions, documentation and the development process that belong to no product capability
   adr: Decision records, their contract and the adr tool
 
@@ -82,15 +82,9 @@ legacy:
 # Options: cat {file}, glow {file}, bat {file}
 viewer: cat {file}
 
-# `adr cite` checks each ADR-N citation in the code: that it resolves to a
-# record in force, and where it sits. A comment cites in a `References:`
-# block at its end, a Markdown page under a `References` heading, and each
-# entry says what the record decides there. A string or code in a program
-# source ships with the built program and cites nothing.
-# cite:
-#   placement: warn   # error, warn (the default) or off; `adr cite --since
-#                     # <ref>` holds lines changed since <ref> to it as errors
-#   shipped:          # paths whose text ships whole, such as help pages or
-#     - docs/help     # prompts the program loads (a glob, or a directory)
-#   exclude:          # paths not checked at all
-#     - tests/fixtures
+# The vendored tools cite decisions from their upstream project.
+cite:
+  exclude:
+    - docs/scripts/adr
+    - docs/scripts/doc
+    - docs/scripts/doclint.py

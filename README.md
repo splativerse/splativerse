@@ -1,63 +1,48 @@
 # Splativerse
 
-A universe that grows from one graph, drawn at its real size: from a leaf to a planet as a whole and on to the stars, without a cut in between. The hope behind it is to give a little of the overview effect, what people feel who see the Earth from orbit.
+Splativerse aims to let you travel from a leaf to a whole planet and on to the stars at their real relative scales. The smallest world you can open today is a camera, a sphere and a light.
 
-This is the application entry point. It holds [worlds](worlds/showcase.jsonl), a [resource catalog](resources/README.md) and the contracts between the parts. The parts currently build from separate checkouts. A recursive clone of this repository alone does not install them.
-
-The [scene and resource reference](docs/reference/scene-nodes-and-renderer-resources.md) describes the first prototype for attaching an authored scene or a generator to a body or another scene. The [proposed contract](docs/architecture/world/ADR-100-anchored-entities-and-point-queries.md) covers frame ownership, point sampling and standalone Ray compatibility.
-
-## The shape of a world
-
-A reality is one graph instance. The implicit root frame is called `world`. With no domain modules the graph can resolve a local scene. Ray supplies its rendering and simulation vocabulary. A camera, a sphere and a light make a complete example.
-
-A seed and a set of stated facts give modules a starting point. A module offers candidates where they can belong and explains which ones exist. A young star might support a disk and forming planets. A rare engineered habitat might have its own eligibility rule. These are examples of the contract. Neither example is a population model in the current application.
-
-Each instance has a frame. A scene can sit on a moon or ride inside another scene. At a point in that frame, modules can supply facts needed by other modules. A plant might ask how much light and liquid water reach it without knowing the shape of its world.
-
-Navigator lets people ask, travel and inspect. Ray traces and simulates what the application supplies. Its existing landscape code still needs to move behind this boundary.
+This repository holds the [example worlds](worlds/showcase.jsonl), [resource catalog](resources/README.md), launcher and shared architecture. The prototype uses separate sibling checkouts. Follow the [build and checkout instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) first.
 
 ## Play a local scene
 
-With the [prototype checkouts](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) built beside this repository, try the authored nodes in the example world.
+From this checkout, try the following with Latentverse, Navigator and Ray available. Bodies is optional.
 
 ```sh
+./play minimal --inspect
 ./play minimal
-./play --schema
-./play gallery
-./play studio
-./play optics
 ./play cornell
 ./play gems
 ```
 
-Use `./play gallery --inspect` to see which resource it selects. These views retain the scene's own camera and lights. They do not show the parent terrain.
+Inspection shows the placement path and selected resource. Playback uses the scene's own camera and lighting. You can also open `gallery`, `studio` and `optics`. A nested scene currently opens on its own, without its surroundings.
 
-## The parts and their intended boundaries
+## How a world fits together
 
-| Part | What it is | Knows nothing of |
-|---|---|---|
-| [ray](https://github.com/splativerse/ray) | The engine, Ray's Bouncy Castle (RBC): shapes, light, splats, streaming, physics | planets, plants, seeds |
-| [latentverse](https://github.com/splativerse/latentverse) | The graph. It builds entries out of entries by rules, brings data from any source into one form, and gives the same answer wherever and in whatever order you look | what a star is |
-| [navigator](https://github.com/splativerse/navigator) | The application: figures, a command line and windows, for the graph, the engine and every plugin | how a ray is traced |
-| [bodies](https://github.com/splativerse/bodies) | Optional modules for spatial relationships, time, stars, planets and debris | life |
-| [life](https://github.com/splativerse/life) | Plugin: what grows where, beginning with today's trees and grass. The name is not settled | the renderer |
-| [structures](https://github.com/splativerse/structures) | Plugin: what life builds | the renderer |
-| [events](https://github.com/splativerse/events) | Plugin: what happens, and when | the renderer |
+A reality is one graph instance. Its implicit `world` frame can hold a scene directly. Modules can add a galaxy, a planetary system or a vehicle carrying the same scene. Placement answers where the scene is. Other relationships can describe what an object orbits or what supports it.
 
-A repository can supply several modules. Each module declares the kinds, relationships, properties and engine capabilities it requires. An unavailable requirement prevents that module from registering. Independent modules still work. A module can supply facts without having any geometry.
+| Component | Responsibility |
+| --- | --- |
+| [Latentverse](https://github.com/splativerse/latentverse) | Resolve identities and relationships, evaluate properties and explain their origin. Export the registered vocabulary. |
+| [Bodies](https://github.com/splativerse/bodies) | Supply optional modules for astronomical entities, space and time. The physical system generator is one particular configuration. |
+| [Navigator](https://github.com/splativerse/navigator) | Select a world and viewpoint, inspect the graph, check the resource catalog and convey Ray's capabilities to the graph. |
+| [Ray](https://github.com/splativerse/ray) | Render and simulate local scenes. Ray owns geometry, light transport, dynamics and the meaning of its scene language. It can play scenes independently. |
 
-## Planned checkout layout
+A repository can supply several modules. Each declares the kinds, relationships, properties or engine forms it requires. A missing requirement blocks that extension. Independent modules remain usable. Potential providers include [life](https://github.com/splativerse/life), [structures](https://github.com/splativerse/structures) and [events](https://github.com/splativerse/events).
 
-The following checkout layout is planned once the parts are pinned as submodules.
+Run `./play --schema` to see the vocabulary assembled for local playback. [Compare the three exports](docs/reference/scene-nodes-and-renderer-resources.md#compare-the-schemas) to see what the engine and the optional atlas each add. The executable declarations are the source of truth.
 
-```sh
-git clone --recursive https://github.com/splativerse/splativerse
-```
+## What to build next
 
-- **Work happens inside a part.** Each submodule is a repository like any other, with its own branches, pull requests and tests. Several people or agents take a worktree each of the part that they change.
-- **This repository says what fits together.** A commit here names one version of every part. A set is tried as a branch here, and it reaches `main` when it builds and passes its tests as a whole.
-- **No worktrees of this repository itself.** Git's support for a repository with submodules in several worktrees is incomplete. To try two sets at once, clone twice.
-- **Every part also builds and passes its tests alone.** If it needs another one for that, the line between them is in the wrong place.
+1. **Compose two local scenes.** Place a second instance of one asset beside the first. Define how their cameras and lights combine. Compare local hits, reflections and frame cost against standalone Ray.
+2. **Select nearby instances.** Build a spatial index that can be discarded and rebuilt. Move the observer across a cell boundary and verify the same IDs and local offsets. Keep graph queries outside the ray tracing loop.
+3. **Connect surface providers.** Ray still has built-in landscape logic. Move domain facts behind providers and adapters. Check that a surface query and a rendered scene agree at the same place and time.
+4. **Travel between bodies.** Switch from distant light to local geometry without moving the object or changing its illumination. Verify that teleporting and returning at a fixed simulation time preserves the world.
+
+## References
+
+- [ADR-101](docs/architecture/world/ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) explains why the reality graph, spatial index and rendering hierarchy evolve independently.
+- [ADR-100](docs/architecture/world/ADR-100-anchored-entities-and-point-queries.md) specifies placements, point queries and the proposed composition contract.
 
 ## License
 

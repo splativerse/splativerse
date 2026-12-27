@@ -2,107 +2,53 @@
 contract: adr/v1
 kind: spec
 capability: entities
+decided_by:
+  - ADR-101
 status: proposed
 deciders: [splativerse]
 date: 2026-12-26
-related: []
+related: [ADR-101]
 ---
 
 # ADR-100: Anchored entities and point queries
 
 ## Purpose
 
-An object should keep its identity and local dimensions when its parent moves, when the camera changes frames, or when the renderer replaces detail with a distant approximation.
-An authored scene, a generated settlement and a vehicle can all occupy a place.
-A program must be able to ask what is there without opening a window.
-Ray must still load an ordinary scene on a machine with no graph or planetary data.
+Specify how a caller locates an instance and asks for a property there. The [architecture decision](ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) assigns responsibility for identity, spatial selection and rendering. The [scene reference](../../reference/scene-nodes-and-renderer-resources.md) describes the working subset. The remaining rules below are requirements for integration.
 
-This proposal is reversible while the examples are the only consumers.
-Persisting addresses across releases will require a version and migration policy.
-The [reference](../../reference/scene-nodes-and-renderer-resources.md) separates the working subset from the proposed extensions.
+## Create and place an instance
 
-## Reality and identity
+1. Scope a durable address to a reality, generation revision and instance ID. Report an unavailable revision separately from an absent entity. Multiple instances may name the same asset. A persistent format will need a migration policy before release.
+2. Register the kind, legal parents and property rules. An authored instance supplies its ID. A generator supplies a bounded candidate count, stable ID prefix and eligibility rule. Evaluate necessary conditions before drawing from the seed. Key each draw to the candidate and property. Distinguish missing input from ineligibility.
+3. Let compatible candidates coexist, such as dust and forming planets. Express competition as a shared constraint with a stable tie breaker. Registration order must never choose the winner. A kept world retains its population.
+4. Name one parent and a transform in its frame. Supply complete Cartesian coordinates in metres or, where supported, north and east degrees and metres above a named reference surface. The frame provider defines conversion and defaults. Reject mixed or incomplete coordinates.
+5. Evaluate the placement chain at one simulation instant. Transform through the nearest common ancestor in double precision. Subtract nearby positions before converting to floats for Ray. Moving the parent preserves a child's local dimensions.
 
-A reality is one graph instance. Its implicit origin frame `world` is sufficient for a local scene. The host chooses a vocabulary for each graph. A repository can publish several independent modules. Each registers only its own contributions and declares what it needs. The graph schema exports the currently registered vocabulary. An export with no domain modules must let the application play an authored scene with a camera, geometry and a light.
+A surface provider could use distance along and across a rotating strip and height above it. Liquid, air and plant providers can use its local conditions if their requirements are met. Keep surface normal, effective gravity and light direction distinct. This example requires no spherical host or habitat generator.
 
-The parent edges form a rooted tree of placements. The whole graph can also carry typed references. A planet can have a system as parent and orbit a barycenter. A ring fragment can belong to a ring and orbit a planet. Groups and clusters can be omitted. A spatial search index can subdivide space independently of these relationships. Refilling a cache or changing a level of detail must preserve identity. Bind durable addresses to a generator revision and a reality, and distinguish an unavailable revision from an absent entity.
+## Query a property
 
-## Ownership and registration
+| Input or result | Contract |
+| --- | --- |
+| Target and property | Name an instance and a registered property. The target can differ from the frame containing the point. |
+| Point and time | Supply a frame, three local coordinates in metres and seconds from the provider's declared epoch. Convert epochs explicitly when combining providers. |
+| Footprint | Zero radius asks for a point. A provider accepting an area defines the statistic, weighting and actual support. Report unsupported footprints. |
+| Result | Return a value in the declared unit or a reason it is unavailable. Preserve provenance for the underlying facts. |
 
-| Owner | Registers or supplies | Must preserve |
-| --- | --- | --- |
-| Latentverse | Entry types, allowed parent relationships, property rules and point queries | Stable identity, deterministic evaluation, provenance and explicit missing values |
-| An optional domain module | Its kinds, legal parents, units, local frames, time evolution and property providers | Other modules' facts, the meaning of existing seeds and the caller's units |
-| A rendering adapter | A resource ID or generated result, its representation and required capabilities | Local dimensions, material and lighting intent, and a reason when it cannot draw |
-| Navigator | World selection, clock, camera, trusted resource roots and engine negotiation | User choices and the last usable view when a request fails |
-| Ray | Supported rendering and simulation forms, local geometry, dynamics, acceleration structures, light transport and display | Independent scene playback and the ability to trace nearby geometry at local precision |
+A provider can ask another provider at the same point. Memoize results within the request. A shared cache must also distinguish reality and provider revisions, target, property, frame, coordinates, time and footprint. Refresh bounded regional data when its inputs change.
 
-Register the engine capabilities required by adapters before installing those adapters. Keep graph evaluation usable without a renderer. The current host registers Ray on its behalf using the forms it advertises. The engine still owns the meaning of each form.
-A kind declares its stable name, allowed parents and properties.
-One parent owns the placement of an instance.
-Other relationships, such as the liquid supporting a boat or a lamp illuminating a building, are references and must never silently reparent either instance.
-Reject ambiguous registrations, cycles and invalid coordinate sets.
-Removing an optional provider leaves independent facts and assets usable.
-Report a missing dependency to consumers that actually require it.
+For example, buoyancy can use surface heights and velocities sampled at several points on a hull. A reflection can use mean slope and covariance over a pixel's footprint. Both consumers must agree on the liquid, frame and time. A slope distribution alone cannot determine hull motion.
 
-## How a module offers an entity
+## Optional space and history
 
-1. Register the kind, allowed parents, candidate count, stable ID prefix, eligibility rule, properties and any rendering adapter. Authored instances may instead be named explicitly.
-2. When asked for the children of a parent, evaluate inexpensive necessary conditions first. Draw only the uncertain part, keyed to the candidate and property. Supply a reason for an absent candidate. Missing input is distinct from physical impossibility.
-3. Share causes through named graph properties. A young system may have several simultaneous candidates such as a dust cloud and forming planets. Competing candidates need an explicit shared constraint and stable tie breaking. Registration order must never pick the winner.
-4. Expose local properties independently of drawing. A material or atmosphere provider can serve any compatible surface. A renderer may ask for a cheap representation first. A kept system retains its population across changes to generation rules.
+The Bodies atlas separates periodic addresses from formation history. Either extension can be omitted. Its example space repeats every 2^90 metres on each axis. Normalize addresses before assigning spatial keys. A seam crossing preserves the entity ID, orientation, local offsets and time. Use the nearest periodic image for local displacement. A light path can cross a seam several times and needs a separate history.
 
-A thin ringworld around a red dwarf illustrates the intended division of work.
-A hypothetical habitat module would decide eligibility and occurrence, then define a rotating frame, a finite width and coordinates along, across and inward from the strip.
-Centering would be an explicit model assumption.
-The module would supply the local surface, motion and illumination constraints. Material, atmosphere, liquid and life providers could reuse those conditions.
-A surface normal, effective gravity and the direction toward a light are separate quantities. None implies a spherical host.
-A habitable zone alone cannot establish that plants or liquid water exist.
-No ringworld generator, frequency or stability model is part of this prototype.
+Moving or teleporting the observer leaves simulation time unchanged. The atlas history example uses billions of years from a chosen origin and subtracts a supplied lookback interval to obtain emission time. Record the start and duration of formation separately from the end of an object’s lifetime. Preserve unknown dates. A distant observer may see an earlier phase of an object that has since disappeared.
 
-## Locations, time and scale
+The atlas implements address arithmetic and coarse age queries. Deriving light travel times and generating clusters, filaments and voids remain future work. A future population model must agree across seams and return visits. Hardware budgets can change representation detail while preserving addresses, event times and the combined light of unresolved sources.
 
-- A durable identity is scoped to a world revision and an entry ID. Two instances can share one asset.
-- Each placement names its parent and gives a transform in that parent's frame. Geographic positions use north and east degrees and metres above a specified reference surface. Cartesian positions use metres in the named frame. A provider owns conversion between its frames.
-- Use one simulation time in seconds from the world's epoch. Evaluate every link at that instant. Compare frames through their nearest common ancestor in double precision. Subtract nearby coordinates before converting a render packet to floats.
-- A query names a target, a property, a frame, a point, a time and a footprint. Zero radius requests a point. An area result must define its statistic, weighting and actual support. A point sample cannot silently stand in for an average.
-- A result carries a value and unit or a reason it is unavailable. A provider may ask another provider at the same point. Keep those results local to that request. Longer lived caches must distinguish world and provider revisions, target, frame, position, time and support.
-- Schedule regional work outside the per-ray path. Prepare bounded local data and update it when its causes change. Avoid walking the graph per pixel or expanding an entire system to inspect a nearby object.
+## Compose a local view
 
-A buoyancy provider might sample surface height and velocity at several positions on a hull.
-Reflections might need the mean slope and covariance over the projected area of a pixel on the same surface.
-Both must agree on the liquid, frame and clock. The covariance alone cannot determine the motion of the hull.
+An adapter declares its required engine forms and produces a representation for the requested scale. The host resolves trusted assets and executables. For joint rendering, supply local bounds, a transform, a validity interval and a rule for switching detail. Explicitly decide how to handle standalone cameras, infinite floors, skies and simulation settings. Distinguish unavailable representations from empty regions.
 
-## Observer travel and time
-
-Navigator owns observer motion. Neither a flight nor a teleport advances the simulation clock. A moving observer can sample a different emission time from the same entity at the same observation time. Formation has a start and can span billions of years. An object may have ended before a local visit even though a distant observer can see its past. Preserve unknown dates. An observed colour or unresolved point of light alone cannot determine the source's physical identity.
-
-The optional space module uses a flat three-torus. Each axis repeats after 2^90 metres. Crossing a seam preserves orientation, local offsets and time. Normalize before assigning spatial keys. The wrapped image of a galaxy must retain its ID. Use the nearest periodic image for local displacements. A light path requires its own travel history and may cross a seam more than once.
-
-The proposed large-scale generator would sample a periodic density field for clusters, walls, filaments and voids. Coarse and detailed views must agree across seams and on return visits. Hardware budgets can change the detail used to estimate incoming light. They must preserve addresses, event times and the total contribution from unresolved populations. The atlas currently provides address arithmetic and a supplied lookback interval. It does not generate those fields or calculate cosmological light paths.
-
-## Rendering boundary
-
-A module may provide an authored resource, a deterministic generator, or a physical property with no picture.
-An adapter resolves a renderable into engine forms such as analytic primitives, tessellated patches, triangle meshes, splats, materials and lights.
-It declares the forms it requires.
-The graph may name a resource. Only the host chooses files, executables and trusted modules.
-
-For composition, an adapter will also need local bounds, a transform, a validity interval, a requested scale and a rule for selecting a distant representation.
-A camera, infinite floor, global sky or simulation settings authored for standalone playback require an explicit policy before composition.
-An approaching moon must keep its apparent position, angular size, sun direction and identity as its representation changes.
-A caller must be able to distinguish an unavailable representation from an empty region.
-
-## Compatibility checks
-
-1. Run the local scene graph without domain modules, then register Ray and confirm that engine forms add no astronomical kinds. Ask for a child in its parent's frame and in a sibling's frame. Change the time. Local offsets stay fixed while a distant body moves.
-2. Load the original scene in Ray alone. Resolve the same resource by graph ID and compare the local view, including reflected and refracted geometry.
-3. Remove a provider, change the footprint or request an unsupported form. Inspect the reason and confirm independent queries still work.
-4. Before enabling composition, compare local hit precision, memory and frame time against the same standalone scene. Include a scene without any planet and a view at the transition between body representations.
-
-## Alternatives and costs
-
-Embedding planetary logic in the ray tracer would force geometry-only clients to understand a world model.
-Flattening scenes into system coordinates would couple small objects to orbital coordinate precision.
-Putting every mesh vertex or wave sample in the graph would make camera movement a graph update.
-Keeping instances, samples and local render data separate costs a translation step and requires explicit versioning across repositories.
+Check a child's position in its parent's frame and in a sibling's frame as time changes. Remove a provider or request an unsupported footprint and check both the reason and an independent query. For a composed scene compare reflections, refraction, local hits, memory and frame time with standalone playback. During approach to a moon, preserve its identity, apparent position, angular size and direction of illumination across detail changes.

@@ -116,11 +116,36 @@ Keep observation separate from control. An invited controller uses the shared co
 
 Ray retains its direct controls and standalone operation. A local camera change must supersede stale guidance. Treat the actual displayed pose as authoritative for handoff. Browsing an unrelated object must never steer the camera. Navigator keeps the star system diagrams, registry, tables and reports.
 
-Share a small vocabulary of paths, markers, labels and control hints. Ray projects a selected path or marker into its live view. Use compact edge readouts and leave the centre clear. Use familiar Common User Access menu behaviour and keyboard shortcuts for discovery. Repurpose the menus and workspace around exploring, framing a target, capturing a view and finding controls. The original editor layout, menu contents and workflows can all change. Composite a compact menu over the view without resizing it. Prefer a translucent backing with opaque text and focus highlights. Allow a solid backing for contrast. A single hide action clears the menu, guidance and control help while leaving controls active. Keep overlay drawing separate from scene lighting and distinguish a clean scene capture from a view with overlays.
+Use familiar Common User Access menu behaviour and keyboard shortcuts for discovery. Repurpose the menus around exploring, framing a target, capturing a view and finding controls. The original editor layout, menu contents and workflows can all change.
 
-The sketch shows the same proposed approach with guidance visible and hidden.
+Four presets provide starting points for the same independent layers. The sketch holds the scene and camera fixed.
 
-![A translucent View menu, moon marker, stop hint and compact speed and distance readout disappear together, revealing the identical scene.](figures/ADR-102-portal.svg)
+![None leaves a clear scene. Minimal adds a selected moon tag, readout and control hint. Full shows a translucent menu. Maximum shows a solid menu, orbit path, places and compass.](figures/ADR-102-portal.svg)
+
+| Preset | Initial layers |
+| --- | --- |
+| None | Unobstructed scene with direct controls still active. |
+| Minimal | Compact status, a tag on the clicked object and a contextual control hint strip. |
+| Full | Minimal plus the menu bar across the top. |
+| Maximum | Full plus projected orbit paths, points of interest and an orientation guide. |
+
+Allow any combination, such as a compass and orbit paths without a menu or labels. Hide all temporarily and restore the exact previous mix. Keep solid or translucent menu backgrounds a separate preference with opaque text and focus highlights. Draw over the scene without resizing the viewport. Keep overlays out of lighting and distinguish a clean scene capture from one that includes the UI.
+
+Keep the implementation small. Each layer consumes available data independently and emits a bounded set of paths, markers, labels or hints. Cull and thin crowded labels while retaining the selection. The session owns preferences. Ray projects these shapes using the live camera. Navigator can use the same data for diagrams. Neither renderer needs to reproduce provider formulas or enumerate every kind of world.
+
+### Ask the active frame for orientation
+
+A frame provider may supply named directions and their validity at the observer's position and time. These examples are suggested labels. Exact conventions belong to the provider.
+
+| Frame | Useful orientation cues |
+| --- | --- |
+| Local scene or Cornell box | Local X, Y, Z axes. |
+| Body surface | North, east and their opposites where defined, plus the local surface normal. |
+| Star system | Direction to the selected star or barycenter and a declared reference plane with its normal. |
+| Galaxy | Coreward and outward, spinward and opposite, plus a disk normal when meaningful. |
+| Periodic space | Positive and negative X, Y, Z in the reality frame. Show a bearing to a selected destination using periodic displacement. No privileged centre or edge. |
+
+Fall back to labelled frame axes when a direction is undefined, for example at a pole or in a galaxy without a coherent disk. Switching the guide must never rotate the camera or change a saved address.
 
 ### Start and resume with the same resolver
 

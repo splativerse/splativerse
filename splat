@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """Explore a system, inspect a graph or play a catalog scene."""
 import argparse
-from collections import Counter
-import json
 import os
 from pathlib import Path
-import socket
 import sys
 
 
@@ -29,48 +26,14 @@ def prefetch(folder):
             continue
 
 
-def observe(args):
-    parser = argparse.ArgumentParser(prog="splat observe", description="Inspect a local session without changing its selection.")
-    parser.add_argument("socket", help="path supplied to --watch-socket")
-    parser.add_argument("action", choices=["now", "events", "frame", "stats"], nargs="?", default="stats")
-    options = parser.parse_args(args)
-    with socket.socket(socket.AF_UNIX) as link:
-        link.settimeout(15)
-        link.connect(options.socket)
-        with link.makefile("rb") as stream:
-            first = stream.readline()
-            if not first:
-                sys.exit("No session snapshot.")
-            now = json.loads(first)["now"]
-            if options.action == "stats":
-                print(json.dumps({"scope": "loaded system", "source": now["seed"], "at": now["at"],
-                                  "running": now["running"], "shown": now["shown"],
-                                  "counts": Counter(row["kind"] for row in now["bodies"])}))
-            elif options.action == "now":
-                print(json.dumps(now))
-            elif options.action == "events":
-                link.settimeout(None)
-                sys.stdout.buffer.write(first)
-                sys.stdout.buffer.flush()
-                for row in stream:
-                    sys.stdout.buffer.write(row)
-                    sys.stdout.buffer.flush()
-            else:
-                link.sendall(b"frame\n")
-                for row in stream:
-                    event = json.loads(row)
-                    if "frameError" in event:
-                        sys.exit(event["frameError"])
-                    if "frame" in event:
-                        print(event["frame"])
-                        return
-                sys.exit("Session ended before capture.")
-
-
 def main():
     if sys.argv[1:2] == ["observe"]:
+        from runtime.clients import observe
         return observe(sys.argv[2:])
     parts = Path(os.environ.get("SPLATIVERSE_PARTS", Path(__file__).resolve().parents[1])).resolve()
+    if sys.argv[1:2] == ["attach"]:
+        from runtime.clients import attach
+        return attach(parts, sys.argv[2:])
     if sys.argv[1:2] == ["graph"]:
         from runtime.profiles import query
         sys.exit(query(parts, sys.argv[2:]))
@@ -85,8 +48,11 @@ def main():
                                      usage="splat [190|278|1797|kinds|sun|SEED|FILE] [options]",
                                      epilog="Use splat graph --help for headless queries or splat play --help for catalog scenes. "
                                            "Other options pass through to ray_line. Use --session-help to list them. "
-                                            "Start with --watch-socket FILE for splat observe FILE [stats|now|events|frame].")
-    parser.add_argument("--terminal", action="store_true", help="start without a Navigator window")
+                                            "Start with --socket FILE for splat attach FILE and --watch-socket PATH for splat observe PATH.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--headless", action="store_true", help="serve clients without terminal input or startup windows, requires --socket FILE")
+    parser.add_argument("--profile", default="local", help="graph profile for session queries (default local)")
+    mode.add_argument("--terminal", action="store_true", help="start without a Navigator window")
     parser.add_argument("--no-prefetch", action="store_true", help="skip shader file read-ahead")
     parser.add_argument("--session-help", action="store_true", help="show the session options")
     parser.add_argument("--ray", type=Path, default=os.environ.get("RAY", parts / "ray/build/ray"))
@@ -110,7 +76,10 @@ def main():
                "--regions", programs / "regions", "--neighborhood", programs / "neighborhood"]
     if system in initial:
         command.extend(["--shown", initial[system]])
-    if not options.terminal:
+    command.extend(["--graph-host", Path(__file__).resolve(), "--profile", options.profile])
+    if options.headless:
+        command.append("--headless")
+    elif not options.terminal:
         command.append("--navigator")
     if (programs / "plate").is_file():
         command.extend(["--plate", programs / "plate"])

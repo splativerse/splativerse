@@ -56,6 +56,8 @@ The following describes a proposed interface. The [working examples](../../refer
 
 Navigator shows a small part of the graph at a time. Read the selected node, its ancestors, a bounded page of children, named places and typed links from the registered providers. Use labels, bounds and simple diagrams. Expand on demand and abandon obsolete requests on a change of selection. Browsing must work with Ray closed and must never require generating the destination's full scene.
 
+Navigator also exposes the registry for inspection. Ask Latentverse which modules supply a kind, relationship, value or generator and let those providers evaluate it. Show the inputs, units, revision, time and provenance where available. For a statistic name the population and distinguish an exact count, a sample and an estimate. A count of ten planets among sixteen loaded objects says nothing about how many planets exist in the surrounding galaxy. Keep unknown or unevaluated values distinct from zero. A deterministic generator can still require sampling to estimate a population.
+
 The sketch shows one reality root in two styles. The explorer can climb from a room to that root and descend into another supercluster while the camera stays by the emerald.
 
 ![Two branches under the same gridded torus, shown plain and with optional hatching. The camera and From breadcrumb remain at the emerald while crater-17 is selected.](figures/ADR-102-navigator.svg)
@@ -85,6 +87,8 @@ The CLI, completion and graphical browser share a resolver. Resolve each token i
 
 The paths are illustrative. Tab after `go p12 ` can list applicable children, places and views. A grouping with no bounds or camera can still be browsed. Offer a visit only when the destination can resolve a pose.
 
+Later, render the same destination as a clickable label in Navigator or an OSC 8 hyperlink in a supporting terminal. Selecting the link should inspect the destination. Keep a readable plain-text address for copying. Never treat link text as an executable command.
+
 ### Keep a pose meaningful when its surroundings move
 
 An address specifies **reality and revision**, **frame**, **position** and **orientation**. The frame identifies a stable instance and coordinate convention. A surface might use north and east degrees and metres above a reference sphere. A cabin can use local metres. Preserve roll as well as heading and pitch, or use a unit quaternion in the named frame. A target point is shorthand when the frame supplies an unambiguous up direction.
@@ -101,6 +105,22 @@ Keep the invoking terminal attached to the foreground session. A command typed i
 Print ordinary answers on standard output and diagnostics on standard error. Offer an explicit structured event log independent of terminal verbosity. Keep the prompt editable during background work. Slow generation, graphics startup and logging must eventually run outside the input loop. Some provider calls in the prototype still wait synchronously.
 
 Build on Navigator's existing `ray_line` process. It holds a generated system today. Generalize its graph access behind the same session boundary so launchers and windows never need their own copies of the world model. Ray can be queried for capabilities before opening a render window. Keep its rendering process available across visits and let a subsequent visit reopen it after it closes.
+
+### Let people and agents observe independently
+
+A passenger can subscribe to a snapshot and changes, inspect a local copy of the data and ask for an image of the running renderer. A slow or disconnected reader must never hold up the operator. Bound outstanding captures and drop lagging subscriptions. Require a new snapshot on reconnect. Requesting a frame must leave camera, selection and pending input alone.
+
+Keep observation separate from control. An invited controller uses the shared command path with visible attribution. An independent explorer needs its own selection and observer in the same reality. The first prototype supports local observation and a separate trusted control socket. Separate cameras, delegated permissions and frame identifiers tying each image to its pose and clock remain future work.
+
+### Keep Ray's view unobstructed
+
+Ray retains its direct controls and standalone operation. A local camera change must supersede stale guidance. Treat the actual displayed pose as authoritative for handoff. Browsing an unrelated object must never steer the camera. Navigator keeps the star system diagrams, registry, tables and reports.
+
+Share a small vocabulary of paths, markers, labels and control hints. Ray projects a selected path or marker into its live view. Use compact edge readouts and leave the centre clear. Use familiar Common User Access menu behaviour and keyboard shortcuts for discovery. Repurpose the menus and workspace around exploring, framing a target, capturing a view and finding controls. The original editor layout, menu contents and workflows can all change. Composite a compact menu over the view without resizing it. Prefer a translucent backing with opaque text and focus highlights. Allow a solid backing for contrast. A single hide action clears the menu, guidance and control help while leaving controls active. Keep overlay drawing separate from scene lighting and distinguish a clean scene capture from a view with overlays.
+
+The sketch shows the same proposed approach with guidance visible and hidden.
+
+![A translucent View menu, moon marker, stop hint and compact speed and distance readout disappear together, revealing the identical scene.](figures/ADR-102-portal.svg)
 
 ### Start and resume with the same resolver
 
@@ -152,3 +172,8 @@ Save the last successfully presented pose and clock atomically on normal exit. D
 ## Alternatives considered
 
 A single spatial triple loses the intent to ride with a moving object. A hierarchy alone cannot express a stop in empty space. Saving the last camera into the shared world would change the opening for every other explorer. Keeping the pose, browse selection and transition separate costs more state but lets each change independently.
+
+## References
+
+- [Ray's workspace menus](https://github.com/splativerse/ray/blob/61138cc/src/apps/ray/workspace.cpp#L193-L273) illustrate the interaction style. The original menu contents are replaceable.
+- JcDent, [Tiny Combat Arena preview in 7 screenshots](https://www.barreldrill.com/tiny-combat-arena-preview-in-7-screenshots/), 2022. The exterior views illustrate compact status text near the edge and small markers near the subject.

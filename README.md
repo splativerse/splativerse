@@ -18,9 +18,13 @@ Try `at p12`, then `why water`. Use `go p12 coast` to open Ray with its planet a
 
 ### Explore scale and inspect a graph
 
-In Navigator, press **Ctrl+Shift+S** to show Powers of Ten in an existing layout. Use the wheel or arrow keys to step by a factor of ten and **0** to return to one metre. The two-metre explorer gives a human reference. The view uses system measurements where available and labels illustrative scopes. Changing scale leaves Ray's view alone.
+System, Spatial and Light share the session. Use the strip in System or Spatial to move between objects and powers of ten. Click a number to compare lengths. In Reality, drag to trace a closing path through periodic space. In Spatial, drag to turn the model or Shift-drag to trace. The preview seed changes the illustration only.
 
-Use `graph resolve cornell` in the terminal or Navigator. To explore the atlas, start `./splat 190 --profile atlas` and enter `graph path studio`. The profile supplies a graph for asynchronous inspection alongside the generated system. Queries leave the selected body and the camera in place. The current profile, pending query and last result or error are available under `graph` in the session snapshot. System generation can still block the console.
+Run `./splat 190 --profile atlas`. Click **Atlas** at the left of the strip to find the nearest placed frame at the example origin. Or enter `graph browse spiral` for a barred spiral with two arms, a core and a star cluster. In System, click to highlight, then double-click to open. In Spatial, turn the grid and wheel up over a marker to enter that frame. The parent inset shows the focus among its peers. The rail remembers the branch when you go up. Backspace goes to the parent. Esc or **Local** returns to the generated system.
+
+Use `at p12` to see a planet in the generated system. Click a point on the globe or its map to inspect the location, or right-click for actions. **Travel here** and **Orbit here** send the coordinates through `go` on bodies with supported ground. The rendered landscape can differ from the diagram.
+
+Use `graph resolve cornell` in the default profile or `graph path studio` in the atlas. The profile supplies a graph for asynchronous inspection alongside the generated system. Queries leave the selected body and the camera in place. The current profile, pending query and last result or error are available under `graph` in the session snapshot. System generation can still block the console.
 
 ### Attach to a running session
 
@@ -63,10 +67,14 @@ This session still uses the generated system model. The general graph browser, i
 ./splat graph --resolve cornell
 ./splat graph --profile planet --schema
 ./splat graph --profile atlas --path studio
+./splat graph --profile atlas --browse spiral
+./splat graph --profile atlas --near galaxy 0 0 0
 ./splat graph --with-ray --schema
 ```
 
-The default profile uses Latentverse alone. The planet and atlas profiles select different extensions from one Bodies build. The last command asks Ray for its supported forms without opening a window. See the [profile reference](docs/reference/scene-nodes-and-renderer-resources.md#graph-profiles) for custom selections. These one-shot queries also work outside a live system. Run `python3 tests/session.py` after building the sibling projects to compare both paths without a display.
+The default profile uses Latentverse alone. The planet and atlas profiles select different extensions from one Bodies build. The example positions and classifications come from Bodies. The atlas scans its small named world, measures distance to each placed frame and returns at most 128 children and 128 siblings. Unplaced entries can still be opened by name. Use `graph near any 0 0 0` to start a fresh path or replace `any` with a kind and supply three `CELL:METRES` axes. The example origin is independent of the live camera.
+
+The last command asks Ray for its supported forms without opening a window. See the [profile reference](docs/reference/scene-nodes-and-renderer-resources.md#graph-profiles) for custom selections. These one-shot queries also work outside a live system. Run `python3 tests/session.py` after building the sibling projects to compare both paths without a display.
 
 ## Play a local scene
 

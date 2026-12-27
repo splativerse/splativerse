@@ -38,6 +38,14 @@ class Profiles(unittest.TestCase):
         path = graph('--profile', 'atlas', '--path', 'studio')
         self.assertEqual([node['id'] for node in path][-4:], ['home', 'satellite', 'gallery', 'studio'])
 
+    def test_reference(self):
+        atlas = ('--profile', 'atlas')
+        result = graph(*atlas, '--browse', 'spiral')
+        self.assertEqual(result['focus']['morphology'], 'barred spiral')
+        self.assertEqual(result['path'], graph(*atlas, '--path', 'spiral'))
+        self.assertEqual(graph(*atlas, '--near', 'any', '-1:0', '-1', '0')['focus']['id'], 'arc')
+        self.assertIn('atlas provider', graph('--browse', 'world', reject=True))
+
     def test_custom_selection(self):
         with tempfile.TemporaryDirectory() as d:
             profile = Path(d) / 'stars.json'

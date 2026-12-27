@@ -49,10 +49,25 @@ def query(parts, argv):
     action.add_argument('--path', metavar='ID', help='show placement and typed references')
     action.add_argument('--resolve', metavar='ID', help='resolve an authored scene or generator')
     action.add_argument('--inspect', metavar='ID.PROPERTY', help='explain a property')
+    action.add_argument('--browse', metavar='ID', help='show the atlas frame and its children and siblings')
+    action.add_argument('--near', nargs=4, metavar=('KIND', 'X', 'Y', 'Z'), help='find the nearest placed atlas frame')
+    # Older argparse versions treat a negative CELL:METRES as a switch.
+    # Prefix negative axis tokens only while parsing this fixed-arity option.
+    argv = list(argv)
+    if '--near' in argv:
+        start = argv.index('--near') + 2
+        for i in range(start, min(start + 3, len(argv))):
+            if argv[i].startswith('-') and argv[i][1:2].isdigit():
+                argv[i] = ' ' + argv[i]
     args = parser.parse_args(argv)
+    if args.near:
+        args.near = [value.strip() for value in args.near]
     if args.schema and args.world:
         parser.error('--schema reads registrations only, omit --world')
     command = selection(args.profile, parts)
+    browsing = args.browse is not None or args.near is not None
+    if browsing and (command[0].name != 'atlas' or args.with_ray):
+        parser.error('browse and near require an atlas provider without --with-ray')
     if args.with_ray:
         ray = os.environ.get('RAY', parts / 'ray/build/ray')
         forms = subprocess.run([ray, '--forms'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True)
@@ -64,6 +79,9 @@ def query(parts, argv):
     world = args.world or (parts / 'bodies/atlas/example.jsonl' if args.profile == 'atlas'
                            else APP / 'worlds/showcase.jsonl')
     with world.open('rb') as source:
+        if browsing:
+            options = ['--browse', args.browse] if args.near is None else ['--near', *args.near]
+            return subprocess.call([*command, *options], stdin=source)
         for key in ('path', 'resolve', 'inspect'):
             value = getattr(args, key)
             if value is not None:

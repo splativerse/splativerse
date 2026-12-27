@@ -1,0 +1,24 @@
+# System 190. A flight from an orbital map toward the surface.
+mode async
+go p12 night
+wait ready
+ray goto 1-plates-sea0.11@10.0000000,179.9000000,11200000.00,10.00,-88.00
+ray lens 20 6 0
+ray hud minimal
+ray overlay navigation on
+defer ray overlay navigation off
+ray overlay standpoint on
+defer ray overlay standpoint off
+wait 1s
+ray record explorer
+defer ray record stop
+wait 2s
+ray fly-to 1-plates-sea0.11@10.0000000,179.9000000,32000.00,10.00,-32.00
+wait idle
+whereami
+ray overlay standpoint off
+wait 2s
+ray hud off
+wait 1s
+ray hud minimal
+wait 1s

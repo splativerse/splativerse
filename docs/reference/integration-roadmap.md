@@ -130,6 +130,15 @@ also check that removing air preserves the source and terrain.
 
 ## Acceptance journey
 
+**Runnable today.** The [explorer program](../../programs/README.md)
+exercises the mapped orbital view, a local eased descent, a clean HUD
+comparison, camera logging and automatic exit. Run
+`./splat 190 --terminal --run explorer --exit-after`. The program uses the
+same commands available in the session. It covers one part of the longer
+journey below.
+
+**Full journey target**
+
 Resume inside the meadow's Cornell box. Walk out and ascend to orbit. Browse another system in Navigator while Ray retains the departure view. Start an eased journey, cancel in empty space, save and restart. Resume from that position and land on a distant moon. Run a surface diagnostic, inspect the report and retrieve the same view from a separate observer. Hide all UI and verify that direct flight and session persistence still work.
 
 ## References

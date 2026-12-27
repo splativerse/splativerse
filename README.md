@@ -4,6 +4,13 @@ Splativerse aims to let you travel from a leaf to a whole planet and on to the s
 
 This repository holds the [example worlds](worlds/showcase.jsonl), [resource catalog](resources/README.md), launcher and shared architecture. The prototype uses separate sibling checkouts. Follow the [build and checkout instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) first.
 
+## Record a flight
+
+Run `./splat 190 --terminal --run explorer --exit-after` to record an
+orbital descent and camera samples in `output/`. Or enter `run explorer`
+in system 190 to stay interactive. See [command files, recording and
+review](programs/README.md) for waits, cleanup and selecting video segments.
+
 ## Start an interactive system
 
 Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/49b4eaf/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.

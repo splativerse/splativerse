@@ -29,7 +29,7 @@ status: proposed
 date: 2026-12-26
 deciders:
   - Aaron Bockelie
-related: [ADR-100, ADR-101, ADR-103]
+related: [ADR-100, ADR-101, ADR-103, ADR-104]
 ---
 
 # ADR-102: Keep observer addresses independent of travel
@@ -112,40 +112,7 @@ A passenger can subscribe to a snapshot and changes, inspect a local copy of the
 
 Keep observation separate from control. An invited controller uses the shared command path with visible attribution. An independent explorer needs its own selection and observer in the same reality. The first prototype supports local observation and a separate trusted control socket. Separate cameras, delegated permissions and frame identifiers tying each image to its pose and clock remain future work.
 
-### Keep Ray's view unobstructed
-
-Ray retains its direct controls and standalone operation. A local camera change must supersede stale guidance. Treat the actual displayed pose as authoritative for handoff. Browsing an unrelated object must never steer the camera. Navigator keeps the star system diagrams, registry, tables and reports.
-
-Use familiar Common User Access menu behaviour and keyboard shortcuts for discovery. Repurpose the menus around exploring, framing a target, capturing a view and finding controls. The original editor layout, menu contents and workflows can all change.
-
-Four presets provide starting points for the same independent layers. The sketch holds the scene and camera fixed.
-
-![None leaves a clear scene. Minimal adds a selected moon tag, readout and control hint. Full shows a translucent menu. Maximum shows a solid menu, orbit path, places and compass.](figures/ADR-102-portal.svg)
-
-| Preset | Initial layers |
-| --- | --- |
-| None | Unobstructed scene with direct controls still active. |
-| Minimal | Compact status, a tag on the clicked object and a contextual control hint strip. |
-| Full | Minimal plus the menu bar across the top. |
-| Maximum | Full plus projected orbit paths, points of interest and an orientation guide. |
-
-Allow any combination, such as a compass and orbit paths without a menu or labels. Hide all temporarily and restore the exact previous mix. Keep solid or translucent menu backgrounds a separate preference with opaque text and focus highlights. Draw over the scene without resizing the viewport. Keep overlays out of lighting and distinguish a clean scene capture from one that includes the UI.
-
-Keep the implementation small. Each layer consumes available data independently and emits a bounded set of paths, markers, labels or hints. Cull and thin crowded labels while retaining the selection. The session owns preferences. Ray projects these shapes using the live camera. Navigator can use the same data for diagrams. Neither renderer needs to reproduce provider formulas or enumerate every kind of world.
-
-### Ask the active frame for orientation
-
-A frame provider may supply named directions and their validity at the observer's position and time. These examples are suggested labels. Exact conventions belong to the provider.
-
-| Frame | Useful orientation cues |
-| --- | --- |
-| Local scene or Cornell box | Local X, Y, Z axes. |
-| Body surface | North, east and their opposites where defined, plus the local surface normal. |
-| Star system | Direction to the selected star or barycenter and a declared reference plane with its normal. |
-| Galaxy | Coreward and outward, spinward and opposite, plus a disk normal when meaningful. |
-| Periodic space | Positive and negative X, Y, Z in the reality frame. Show a bearing to a selected destination using periodic displacement. No privileged centre or edge. |
-
-Fall back to labelled frame axes when a direction is undefined, for example at a pole or in a galaxy without a coherent disk. Switching the guide must never rotate the camera or change a saved address.
+The [replaceable UI module](ADR-104-make-the-user-interface-a-replaceable-module.md) presents this state in windows, terminal output or optional overlays. Switching interfaces preserves the observer and world.
 
 ### Start and resume with the same resolver
 
@@ -197,8 +164,3 @@ Save the last successfully presented pose and clock atomically on normal exit. D
 ## Alternatives considered
 
 A single spatial triple loses the intent to ride with a moving object. A hierarchy alone cannot express a stop in empty space. Saving the last camera into the shared world would change the opening for every other explorer. Keeping the pose, browse selection and transition separate costs more state but lets each change independently.
-
-## References
-
-- [Ray's workspace menus](https://github.com/splativerse/ray/blob/61138cc/src/apps/ray/workspace.cpp#L193-L273) illustrate the interaction style. The original menu contents are replaceable.
-- JcDent, [Tiny Combat Arena preview in 7 screenshots](https://www.barreldrill.com/tiny-combat-arena-preview-in-7-screenshots/), 2022. The exterior views illustrate compact status text near the edge and small markers near the subject.

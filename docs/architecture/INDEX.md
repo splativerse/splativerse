@@ -22,3 +22,4 @@ _Contracts shared by graph modules, the application and the renderer_
 | [ADR-101](./world/ADR-101-keep-the-reality-graph-independent-of-spatial-indexing-and-rendering.md) | Keep the reality graph independent of spatial indexing and rendering | proposed |
 | [ADR-102](./world/ADR-102-keep-observer-addresses-independent-of-travel.md) | Keep observer addresses independent of travel | proposed |
 | [ADR-103](./world/ADR-103-use-camera-trajectories-to-schedule-rendering-and-generation.md) | Use camera trajectories to schedule rendering and generation | proposed |
+| [ADR-104](./world/ADR-104-make-the-user-interface-a-replaceable-module.md) | Make the user interface a replaceable module | proposed |

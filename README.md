@@ -14,6 +14,8 @@ Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes
 
 Try `at p12`, then `why water`. Use `go p12 coast` to open Ray with its planet assets installed. In a running view, `frame` requests the current image for Kitty and Navigator. Ctrl+C cancels input. Type `quit yes` to end the interactive session. Closing either window leaves the terminal usable.
 
+[Inspect a planet and its night side](docs/tutorials/inspect-a-planet.md) walks through a map pick, travel and two lighting snapshots from the same camera. Use `whereami` to report a view without copying anything to the clipboard.
+
 `--terminal` skips the initial Navigator window. `--log FILE` records events in a new file. `--session-help` lists the session options. Use `SPLATIVERSE_PARTS` for an alternate directory of sibling builds, or `--ray FILE` and `--scenes DIRECTORY` for a separate engine. The launcher requests up to 24 MiB of shader file read-ahead when supported. Disable it with `--no-prefetch`. Ray builds Vulkan pipelines when it opens the scene.
 
 ### Explore scale and inspect a graph

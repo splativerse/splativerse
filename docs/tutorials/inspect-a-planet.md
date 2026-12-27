@@ -67,11 +67,30 @@ The HUD outlines use a reference sphere, so mountains and coastlines can
 differ at close range. Each star contributes a hatch where it lies below
 the horizon. A second star can still illuminate that point.
 
+## Follow the observer
+
+Right-click in Navigator and enable **Follow Ray**. In Ray, move the
+camera or try this second position on p12.
+
+```text
+ray goto 1-plates-sea0.11@-38.0000000,70.0000000,704500.00,96.00,-30.00
+```
+
+![Observer arrows at 38 degrees south and 70 degrees east on the globe and unrolled map](figures/p12-follow.png)
+
+The arrow marks the position below the camera and its heading. The
+readout shows 704.5 km above the reference sphere. Drag the globe to
+look across either pole. Turn off **Follow Ray** to browse independently.
+
+With the HUD visible, press Esc in Ray and right-click to show or hide
+Standpoint, copy a camera report or return to mouse look. Right-click a
+pickable object for its available actions.
+
 ## Inspect a moon without leaving p12
 
 Switch to **Spatial** and enter `at p4`. Pick one of its three named
 moons and inspect the values. Ray keeps its camera over p12. To see
-the same selection in both windows, turn on **Sync selection with Ray**.
+the same selection in both windows, turn on **Sync selection both ways**.
 Ray highlights the moon when it is visible in the current scene. To revisit the map, enter `at p12` and switch to **System**.
 
 ## Share a view

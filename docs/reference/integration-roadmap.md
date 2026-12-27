@@ -60,6 +60,74 @@ Check a standalone optical scene, the kept system 190, its coast and a live obse
 
 Composition and clients can proceed independently once the session and address contracts are stable. Check local ray tracing throughout. A change in visible detail must preserve the entity, illumination and simulation time.
 
+## Separating the light source from the receiving body
+
+An observer can move between systems. At a location and time the graph
+must be able to answer three independent questions. What emits light?
+What lies along the ray? What is the surface made of? A classification
+such as "ice world" can help a visitor find candidates. It cannot answer
+any of those questions on its own.
+
+```mermaid
+flowchart LR
+    C[Catalogue and seed] --> G[Resolved graph at time t]
+    P[Registered physical models] --> G
+    G --> S[Light sources in local frame]
+    G --> M[Medium and surface]
+    S --> A[Scene adapter]
+    M --> A
+    A --> R[Ray]
+    G --> D[Standpoint regions]
+    D --> N[Navigator map and palette]
+    S --> N
+    N --> H[Indexed colors, outlines and light directions]
+    H --> R
+    R -->|Live pose and picks| V[Session]
+    V -->|Follow enabled| N
+```
+
+| Boundary | What crosses it | What remains local |
+| --- | --- | --- |
+| Neighborhood → system | Stable host recipe and the original catalogue frame | The provider estimates stellar properties. The session keeps the original frame for a return trip. |
+| Geology → graph | Heat budget, ice thickness and a qualified melt result | The [ice model](https://github.com/splativerse/bodies/blob/main/system/geology.md) can decline a case. A possible buried ocean never implies a visible sea. |
+| Graph → scene adapter | Source directions, apparent radii, incident light, local material and medium | The adapter maps supported quantities to Ray and reports approximations. A missing property and an explicit vacuum have different meanings. |
+| Map → HUD | Region indices, palette, paths and directions in one geographic frame | Navigator assigns colors. Ray projects them over the reference sphere. A region tint never changes the surface material or a clean capture. |
+| Ray → session | Live pose for the active scene, plus independent picks | Following can move a marker without issuing travel commands. The connection works with the command palette closed. |
+
+### Compare one ridge under six skies
+
+![Three pairs of Ray views of the same desert ridge under cool, solar-temperature and hot stars, with air on the left and vacuum on the right](figures/stellar-light.jpg)
+
+Read across to remove scattering. The distant ridges remain lit in vacuum
+while the bright horizon disappears. Read down to change the emitter.
+The first column shows the current generic atmosphere. The second shows
+how the light reaching the rock changes even with a black sky.
+
+These are controlled Ray renders. Start with the resolved `desert` in
+`bodies/system/kinds.jsonl`. Hold its incident bolometric flux, source
+radius, orbit, surface camera and terrain fixed. Override the resolved
+temperature with 3,900, 5,772 or 9,000 K and air retention with
+`can stay` or `lost` before passing it to `looks`. This isolates the
+rendering inputs. A freshly generated system would change several
+quantities together. The [scene tests](https://github.com/splativerse/bodies/blob/main/looks/test.cpp)
+also check that removing air preserves the source and terrain.
+
+### Next cases
+
+1. Vary molecular scattering, absorption, pressure and suspended particles
+   separately at fixed light and viewing angle. Include a dust-free control.
+   [NASA's account of Martian sunsets](https://science.nasa.gov/solar-system/planets/mars/what-does-a-sunrise-sunset-look-like-on-mars/)
+   describes how fine dust affects the color near the Sun. Gas identity
+   alone cannot specify a sunset color.
+2. Supply two stars at distinct angles and temperatures. Compare each
+   source alone and together at the same clock time. Check daylight masks,
+   incident flux and the shadows of the same ridge. The map and HUD
+   accept several light directions today. Procedural host generation and
+   the terrain adapter still use one primary sun.
+3. Request an unsupported medium or source count and verify that the
+   adapter identifies the fallback. Preserve a vacuum scene and a local
+   geometry scene as controls without any dependency on planetary physics.
+
 ## Acceptance journey
 
 Resume inside the meadow's Cornell box. Walk out and ascend to orbit. Browse another system in Navigator while Ray retains the departure view. Start an eased journey, cancel in empty space, save and restart. Resume from that position and land on a distant moon. Run a surface diagnostic, inspect the report and retrieve the same view from a separate observer. Hide all UI and verify that direct flight and session persistence still work.

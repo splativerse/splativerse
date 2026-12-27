@@ -38,7 +38,7 @@ Group related implementations under a repository's `modules/<name>/` where usefu
 - **Meadow.** Add a surface and local environmental properties. A vegetation module can ask for light, temperature, water and gravity at the placement. An authored building can share that frame without depending on plant generation.
 - **Settlement.** Add a generator requiring a suitable site and a builder population. Withhold the population provider and check that the generator reports the missing input while an authored building remains inspectable. A vegetation provider alone supplies no evidence of builders.
 
-These examples illustrate selection. The [Bodies atlas](https://github.com/splativerse/bodies/blob/1e9d12c/atlas/main.cpp) already selects several modules from one binary. [Latentverse](https://github.com/splativerse/latentverse/blob/8d90657/graph.cpp) checks extension requirements before publishing a contribution. A shared profile loader across the application is still planned.
+These examples illustrate selection. The [Bodies atlas](https://github.com/splativerse/bodies/blob/1e9d12c/atlas/main.cpp) already selects several modules from one binary. [Latentverse](https://github.com/splativerse/latentverse/blob/8d90657/graph.cpp) checks extension requirements before publishing a contribution. The first [graph profiles](scene-nodes-and-renderer-resources.md#graph-profiles) select extensions for headless queries. Applying the same selection to a running interactive session remains planned.
 
 ## A. Converge on main
 

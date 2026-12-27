@@ -1,0 +1,7 @@
+{
+  "graph": "bodies.atlas",
+  "modules": [
+    "bodies.space", "bodies.galaxies", "bodies.systems", "bodies.stars",
+    "bodies.planets", "bodies.debris", "bodies.history"
+  ]
+}

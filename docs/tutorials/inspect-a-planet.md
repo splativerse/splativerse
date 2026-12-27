@@ -32,10 +32,10 @@ In the Ray window the grave accent key opens the same prompt. Esc closes it.
 
 ![System with the p12 globe and night hatching on the unrolled map](https://raw.githubusercontent.com/splativerse/navigator/4055b9cb578bf4eae5951fdeb8fe362e9911f61a/media/standpoint-night.png)
 
-Selecting a point keeps the observer in place. Travel moves it. You can
-also inspect a moon without moving by turning on **Sync selection with Ray**
-and picking it in Spatial. Esc in Ray frees the pointer after any active
-flight has stopped. Hold on empty sky for two seconds to resume mouse look.
+Selecting a point keeps the observer in place. Travel moves it. Esc in
+Ray stops an active flight. With no flight in progress it frees the
+pointer. By default, hold the left mouse button over empty sky for two
+seconds to resume mouse look.
 
 ## Compare two hours from one camera
 
@@ -66,6 +66,13 @@ Use `ray overlay standpoint off` to compare the underlying terrain.
 The HUD outlines use a reference sphere, so mountains and coastlines can
 differ at close range. Each star contributes a hatch where it lies below
 the horizon. A second star can still illuminate that point.
+
+## Inspect a moon without leaving p12
+
+Switch to **Spatial** and enter `at p4`. Pick one of its three named
+moons and inspect the values. Ray keeps its camera over p12. To see
+the same selection in both windows, turn on **Sync selection with Ray**.
+Ray highlights the moon when it is visible in the current scene. To revisit the map, enter `at p12` and switch to **System**.
 
 ## Share a view
 

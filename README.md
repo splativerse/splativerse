@@ -8,17 +8,21 @@ The [scene and resource reference](docs/reference/scene-nodes-and-renderer-resou
 
 ## The shape of a world
 
+A reality is one graph instance. The implicit root frame is called `world`. With no domain modules the graph can resolve a local scene. Ray supplies its rendering and simulation vocabulary. A camera, a sphere and a light make a complete example.
+
 A seed and a set of stated facts give modules a starting point. A module offers candidates where they can belong and explains which ones exist. A young star might support a disk and forming planets. A rare engineered habitat might have its own eligibility rule. These are examples of the contract. Neither example is a population model in the current application.
 
 Each instance has a frame. A scene can sit on a moon or ride inside another scene. At a point in that frame, modules can supply facts needed by other modules. A plant might ask how much light and liquid water reach it without knowing the shape of its world.
 
-Navigator lets people ask, travel and inspect. Ray traces what the application supplies. Its existing landscape code still needs to move behind this boundary.
+Navigator lets people ask, travel and inspect. Ray traces and simulates what the application supplies. Its existing landscape code still needs to move behind this boundary.
 
 ## Play a local scene
 
 With the [prototype checkouts](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) built beside this repository, try the authored nodes in the example world.
 
 ```sh
+./play minimal
+./play --schema
 ./play gallery
 ./play studio
 ./play optics
@@ -35,14 +39,12 @@ Use `./play gallery --inspect` to see which resource it selects. These views ret
 | [ray](https://github.com/splativerse/ray) | The engine, Ray's Bouncy Castle (RBC): shapes, light, splats, streaming, physics | planets, plants, seeds |
 | [latentverse](https://github.com/splativerse/latentverse) | The graph. It builds entries out of entries by rules, brings data from any source into one form, and gives the same answer wherever and in whatever order you look | what a star is |
 | [navigator](https://github.com/splativerse/navigator) | The application: figures, a command line and windows, for the graph, the engine and every plugin | how a ray is traced |
-| [bodies](https://github.com/splativerse/bodies) | Plugin: stars, planets, moons, from dust to galaxies | life |
+| [bodies](https://github.com/splativerse/bodies) | Optional modules for spatial relationships, time, stars, planets and debris | life |
 | [life](https://github.com/splativerse/life) | Plugin: what grows where, beginning with today's trees and grass. The name is not settled | the renderer |
 | [structures](https://github.com/splativerse/structures) | Plugin: what life builds | the renderer |
 | [events](https://github.com/splativerse/events) | Plugin: what happens, and when | the renderer |
 
-A plugin has two contracts. With latentverse it shares facts: it reads the graph and adds to it under its own name, and it changes nothing that another has said. With ray it answers one question in the engine's own words: what stands in this box at this size, and what stands in for it from afar? Take a plugin out, and everything else is as before.
-
-A first version of a plugin may look like programmer's art. What counts is that it reacts to its causes.
+A repository can supply several modules. Each module declares the kinds, relationships, properties and engine capabilities it requires. An unavailable requirement prevents that module from registering. Independent modules still work. A module can supply facts without having any geometry.
 
 ## Planned checkout layout
 

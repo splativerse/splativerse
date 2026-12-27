@@ -10,71 +10,59 @@ aliases: []
 # Scene nodes and renderer resources
 
 
-The first implementation is an opt-in prototype across five repositories.
-It evaluates a scene's location and opens its **local view**.
-Rendering multiple nearby scenes together, changing which body owns the camera and running procedural generators remain future work.
+The default graph resolves an authored scene in a local frame. The host registers the selected Ray build's rendering and simulation forms. Bodies is optional. The prototype opens each scene with its own camera and lighting. Joint composition, procedural asset generation and continuous travel between frames are future work.
 
 ## Scene entry
 
-A world is JSON Lines. Append named instances to the input of the Bodies `sample` program.
-The ordinary `system` command does not accept scene entries.
+A world is JSON Lines. These two entries have everything the graph needs to locate a box and a second scene ten metres away.
 
 ```json
-{"id":"gallery","kind":"scene","parent":"satellite","asset":"showcase/basic","latitude":15,"longitude":-30,"height":100}
-{"id":"studio","kind":"scene","parent":"gallery","asset":"showcase/lighting","x":-25,"y":0,"z":0}
+{"id":"cornell","kind":"scene","asset":"showcase/cornell"}
+{"id":"gems","kind":"scene","parent":"cornell","asset":"optics/gem-spectrum","x":10,"y":0,"z":0}
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Unique instance in this world. Keep it stable when changing the asset. |
-| `kind` | `scene` in the extended module |
-| `parent` | Frame of a star, planet, moon or scene. The root star is the default. |
-| `asset` or `generator` | Exactly one ID. Asset IDs select entries from the trusted application catalog. Generator IDs are descriptive only. |
-| `latitude`, `longitude`, `height` | All three on a planet or moon. Degrees north in [−90, 90], degrees east in [−180, 180], metres above the reference sphere. The scene axes are east, up and south. |
-| `x`, `y`, `z` | All three in parent metres, inheriting the parent axes. Mutually exclusive with geographic coordinates. |
-
-The local origin of the gallery is 100 metres above the reference sphere of the moon named `satellite`.
-The studio is 25 metres west of that origin.
-Height does not account for terrain, tides or swell.
+| `id` | Unique instance ID that survives a change of resource |
+| `kind` | `scene` |
+| `parent` | Defaults to the implicit `world` frame in the local graph. A scene can parent another scene. |
+| `asset` or `generator` | Exactly one logical ID. Only trusted catalog assets are playable. |
+| `x`, `y`, `z` | Parent metres. Supply all three or omit all three for the local origin. |
+| `latitude`, `longitude`, `height` | Only the Bodies sampler supports these. It requires either a full Cartesian triple or a geographic triple on a planet or moon. Use degrees north, degrees east and metres above its reference sphere. |
 
 ## Interface boundaries
 
-| Part | Prototype interface | Limit |
-| --- | --- | --- |
-| Latentverse | `Module::attach`, `Providers::add`, `Sample::get` | C++ registration at startup. Use `Module::offer` for generated candidates. |
-| Bodies | `sample FRAME X Y Z SECONDS RADIUS TARGET...` on JSON Lines | Body and scene offsets, distance, height and individual gravity in the caller's frame. Point queries only. |
-| Splativerse | [world](../../worlds/showcase.jsonl), [catalog](../../resources/catalog.json) | Trusted local files under the application resource root |
-| Ray | `ray --forms`, `ray --scene FILE` | Trusted local scenes retain their own camera, ground and lighting. |
-| Navigator | `python3 line/play.py NODE [--inspect]` on JSON Lines | Separate command, independent of the interactive prompt and Ray's own `./play`. |
+Use sibling checkouts named `splativerse`, `latentverse`, `navigator` and `ray`. The prototype uses `docs/point-properties` in the application and `feat/point-properties` in Latentverse and Navigator. Ray works from `main`. Use a C++17 compiler, CMake, Python 3 and a built Ray. Only interactive playback and screenshots require graphics. Run these commands in the parent directory.
 
-Use sibling checkouts named `splativerse`, `latentverse`, `bodies`, `navigator` and `ray`.
-The prototype uses `docs/point-properties` in the application repository and `feat/point-properties` in Latentverse, Bodies and Navigator.
-Ray works from `main`. The sampler requires Qt 6 Core, a C++ compiler and CMake. Playback also needs Python 3, a built Ray and a Vulkan display.
-Run the following in the parent directory.
+```sh
+cmake -S latentverse -B latentverse/build
+cmake --build latentverse/build --target scene
+latentverse/build/scene --schema
+./splativerse/play --schema | python3 latentverse/schema.py > scene-schema.html
+./splativerse/play minimal
+./splativerse/play gems --inspect
+```
+
+The first export shows the plain graph. The second adds engine capabilities. Navigator obtains them from `ray --forms` and passes them to the graph. The graph returns the source, placement path and capabilities. Navigator checks the [catalog](../../resources/catalog.json), then passes the trusted file to Ray. Only some forms advertise individual fields. Ray remains responsible for parsing and simulating its scene language.
+
+The [default world](../../worlds/showcase.jsonl) also offers `cornell`, `gallery`, `studio` and `optics`. Use `--ray FILE`, `--graph FILE` or `--world FILE` to change the engine, resolver or input. Set `SPLATIVERSE_PARTS` to locate component checkouts elsewhere. Ray's own `./play` still works without the graph.
+
+## Optional domains
+
+Use the matching `feat/point-properties` checkout of Bodies. Its `atlas` command adds named frames and typed references without loading the physical generator. Its `sample` command extends the existing star system and needs Qt 6 Core. The original `system` command retains its star root and saved worlds.
 
 ```sh
 cmake -S bodies -B bodies/build
-cmake --build bodies/build --target sample
-bodies/build/bin/sample gallery 0 0 0 0 0 studio satellite home < splativerse/worlds/showcase.jsonl
-./splativerse/play gallery --inspect
-```
-
-The studio offset is approximately `[-25, 0, 0]` metres. The height relative to `satellite` is 100 metres.
-Omit `--inspect` to open the authored scene. Playback has no parent terrain. Use `studio` for spotlights or `optics` for the glass teapots.
-Set `SPLATIVERSE_PARTS` to the directory containing the component checkouts if they live elsewhere. Pass `--ray FILE` or `--sample FILE` to select alternate builds.
-Ray's original `./play showcase/basic` remains usable from its own checkout without a graph.
-
-## Inspect the graph
-
-```sh
-bodies/build/bin/sample --schema > scene-schema.json
+cmake --build bodies/build --target atlas
+bodies/build/bin/atlas --with planets --schema
+bodies/build/bin/atlas --path studio < bodies/atlas/example.jsonl
+./splativerse/play studio --graph bodies/build/bin/atlas --world bodies/atlas/example.jsonl --inspect
+cmake --build bodies/build --target sample system
+bodies/build/bin/sample gallery 0 0 0 0 0 studio satellite home < splativerse/worlds/anchored.jsonl
 bodies/build/bin/system - --inspect p4.m1.gravity < bodies/system/kept-190.jsonl
 ```
 
-The first export lists registered kinds, possible parent relationships, rules, units, conversions, extension prerequisites and point providers.
-The second shows the inputs actually read for this moon. A missing declaration prevents a dependent extension from registering. A present property can still have no value for a particular instance.
-A scene entry holds an asset ID and a relationship to its parent. The geometry inside the asset remains in Ray's scene language.
-For example, the Cornell box is placed in the star's frame with no planet as parent. The gem scene is placed ten metres away in the box's frame. Each opens independently.
+The atlas example contains a binary system with a shared barycenter. The [sampler example](../../worlds/anchored.jsonl) places a gallery 100 metres above a moon's reference sphere. Its studio is 25 metres west in the local frame. No terrain height correction is applied. These examples share assets and use different placement rules.
 
 ## Directory responsibilities
 

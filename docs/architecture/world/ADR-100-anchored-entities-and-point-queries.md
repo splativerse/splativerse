@@ -21,17 +21,23 @@ This proposal is reversible while the examples are the only consumers.
 Persisting addresses across releases will require a version and migration policy.
 The [reference](../../reference/scene-nodes-and-renderer-resources.md) separates the working subset from the proposed extensions.
 
+## Reality and identity
+
+A reality is one graph instance. Its implicit origin frame `world` is sufficient for a local scene. The host chooses a vocabulary for each graph. A repository can publish several independent modules. Each registers only its own contributions and declares what it needs. The graph schema exports the currently registered vocabulary. An export with no domain modules must let the application play an authored scene with a camera, geometry and a light.
+
+The parent edges form a rooted tree of placements. The whole graph can also carry typed references. A planet can have a system as parent and orbit a barycenter. A ring fragment can belong to a ring and orbit a planet. Groups and clusters can be omitted. A spatial search index can subdivide space independently of these relationships. Refilling a cache or changing a level of detail must preserve identity. Bind durable addresses to a generator revision and a reality, and distinguish an unavailable revision from an absent entity.
+
 ## Ownership and registration
 
 | Owner | Registers or supplies | Must preserve |
 | --- | --- | --- |
 | Latentverse | Entry types, allowed parent relationships, property rules and point queries | Stable identity, deterministic evaluation, provenance and explicit missing values |
-| A module such as Bodies | Its kinds, legal parents, units, local frames, time evolution and property providers | Other modules' facts, the meaning of existing seeds and the caller's units |
+| An optional domain module | Its kinds, legal parents, units, local frames, time evolution and property providers | Other modules' facts, the meaning of existing seeds and the caller's units |
 | A rendering adapter | A resource ID or generated result, its representation and required capabilities | Local dimensions, material and lighting intent, and a reason when it cannot draw |
 | Navigator | World selection, clock, camera, trusted resource roots and engine negotiation | User choices and the last usable view when a request fails |
-| Ray | Supported forms, local geometry, acceleration structures, light transport and display | Independent scene playback and the ability to trace nearby geometry at local precision |
+| Ray | Supported rendering and simulation forms, local geometry, dynamics, acceleration structures, light transport and display | Independent scene playback and the ability to trace nearby geometry at local precision |
 
-Compose the module before constructing a graph.
+Register the engine capabilities required by adapters before installing those adapters. Keep graph evaluation usable without a renderer. The current host registers Ray on its behalf using the forms it advertises. The engine still owns the meaning of each form.
 A kind declares its stable name, allowed parents and properties.
 One parent owns the placement of an instance.
 Other relationships, such as the liquid supporting a boat or a lamp illuminating a building, are references and must never silently reparent either instance.
@@ -67,6 +73,14 @@ A buoyancy provider might sample surface height and velocity at several position
 Reflections might need the mean slope and covariance over the projected area of a pixel on the same surface.
 Both must agree on the liquid, frame and clock. The covariance alone cannot determine the motion of the hull.
 
+## Observer travel and time
+
+Navigator owns observer motion. Neither a flight nor a teleport advances the simulation clock. A moving observer can sample a different emission time from the same entity at the same observation time. Formation has a start and can span billions of years. An object may have ended before a local visit even though a distant observer can see its past. Preserve unknown dates. An observed colour or unresolved point of light alone cannot determine the source's physical identity.
+
+The optional space module uses a flat three-torus. Each axis repeats after 2^90 metres. Crossing a seam preserves orientation, local offsets and time. Normalize before assigning spatial keys. The wrapped image of a galaxy must retain its ID. Use the nearest periodic image for local displacements. A light path requires its own travel history and may cross a seam more than once.
+
+The proposed large-scale generator would sample a periodic density field for clusters, walls, filaments and voids. Coarse and detailed views must agree across seams and on return visits. Hardware budgets can change the detail used to estimate incoming light. They must preserve addresses, event times and the total contribution from unresolved populations. The atlas currently provides address arithmetic and a supplied lookback interval. It does not generate those fields or calculate cosmological light paths.
+
 ## Rendering boundary
 
 A module may provide an authored resource, a deterministic generator, or a physical property with no picture.
@@ -81,7 +95,7 @@ A caller must be able to distinguish an unavailable representation from an empty
 
 ## Compatibility checks
 
-1. Ask for a child in its parent's frame and in a sibling's frame. Change the time. Local offsets stay fixed while a distant body moves.
+1. Run the local scene graph without domain modules, then register Ray and confirm that engine forms add no astronomical kinds. Ask for a child in its parent's frame and in a sibling's frame. Change the time. Local offsets stay fixed while a distant body moves.
 2. Load the original scene in Ray alone. Resolve the same resource by graph ID and compare the local view, including reflected and refracted geometry.
 3. Remove a provider, change the footprint or request an unsupported form. Inspect the reason and confirm independent queries still work.
 4. Before enabling composition, compare local hit precision, memory and frame time against the same standalone scene. Include a scene without any planet and a view at the transition between body representations.

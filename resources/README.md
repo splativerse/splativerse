@@ -4,11 +4,12 @@
 The application selects this directory. An instance can request only an ID in the catalog.
 An ID stays the same when a file moves. Different instances can refer to the same asset.
 
-The five example scenes and their local includes come from [Ray at 46f71555](https://github.com/splativerse/ray/tree/46f71555/scenes), under the accompanying [license](LICENSE).
+Five of the example scenes and their local includes come from [Ray at 46f71555](https://github.com/splativerse/ray/tree/46f71555/scenes), under the accompanying [license](LICENSE).
 They form an independent set of application examples. The original Ray scenes remain available as standalone renderer tests.
 The Utah teapot uses Martin Newell's 1975 patch data.
 Keep authored assets and includes here. Generated caches and user output belong outside this tree.
 
+- `showcase/minimal` is native to this application. It uses a camera, one sphere and one point light.
 - `showcase/cornell` exercises an emissive room and mirror spheres.
 - `optics/gem-spectrum` exercises faceted gems and dispersion.
 - `showcase/basic` exercises analytic shapes, a patch mesh and reflections.

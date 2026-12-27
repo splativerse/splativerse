@@ -1,6 +1,10 @@
 {
   "format": "ray.scene/1",
   "assets": {
+    "showcase/minimal": {
+      "file": "showcase/minimal.scene",
+      "forms": ["camera", "light", "material", "shape", "sun", "physics", "background"]
+    },
     "showcase/cornell": {
       "file": "showcase/cornell.scene",
       "forms": ["choice", "include", "physics", "render", "var", "shape", "sun", "material"]

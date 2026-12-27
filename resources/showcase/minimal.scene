@@ -1,0 +1,8 @@
+; One local camera, one warm point light and a blue sphere.
+(physics off)
+(camera (at 0 0 5) (target 0 0 0))
+(background 0.025 0.04 0.065)
+(sun (intensity 0) (ambient 0.08))
+(light (at -2.5 3 3) (color 1 0.9 0.76) (intensity 45))
+(material blue (type diffuse) (rgb 0.12 0.50 0.85))
+(shape (sphere (at 0 0 0) (r 1)) blue)

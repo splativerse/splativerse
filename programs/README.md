@@ -131,6 +131,33 @@ is a comparison for local wind fetch. This estimate assumes open liquid
 water and Earth gravity. It excludes lakes, ice and swell propagating
 from remote storms. See [Ray's map notes](https://github.com/splativerse/ray/blob/main/tools/README.md#shoreline-map).
 
+## Filter session logs
+
+Try this at any session prompt or put it in a command file. Start logging
+before launching Ray to include startup messages.
+
+```text
+log level warn
+log file startup debug shaders
+go p12 orbit
+wait ready
+log
+log file off
+```
+
+Warnings and higher appear in all connected consoles. Shader diagnostics at
+debug and higher append to `$SPLATIVERSE_OUTPUT/logs/startup.log` even when
+the console stays quiet. The launcher defaults to the application output
+directory. Reopening the same name keeps previous runs. To close the file
+on cancellation as well, put `defer log file off` immediately after opening
+it in a command file. This setting belongs to the whole session.
+
+Use `log level debug` and `log console on graph` to watch graph queries.
+Use `log console on` for all sources or `log off` to stop both outputs.
+See [live diagnostics](https://github.com/splativerse/navigator/blob/main/line/README.md#live-diagnostics)
+for the source list and levels. Camera timelines and the raw session event
+log remain independent of these filters.
+
 ## Writing a program
 
 A file named `NAME.splat` contains ordinary session commands, one per

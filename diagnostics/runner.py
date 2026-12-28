@@ -33,7 +33,8 @@ def execute(payload):
             or sum(len(v.encode()) for v in args) > 4096 or not isinstance(session, dict)):
         raise ValueError("Invalid diagnostic arguments or session.")
 
-    ray = Path(os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"])
+    renderer = os.environ.get("SPLATIVERSE_DIAGNOSTIC_RAY")
+    ray = Path(renderer) if renderer else None
     root = Path(os.environ["SPLATIVERSE_OUTPUT"]).resolve() / "reports"
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     if root.is_symlink():

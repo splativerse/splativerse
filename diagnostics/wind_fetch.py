@@ -126,8 +126,10 @@ def _sample(sampler, inputs, speed, deadline):
     return data, grid
 
 
-def run(args: list[str], session: dict, output: Path, ray: Path) -> dict:
+def run(args: list[str], session: dict, output: Path, ray: Path | None) -> dict:
     inputs = _inputs(args, session)
+    if ray is None:
+        raise ValueError("Select a Ray installation with the wind_fetch sampler.")
     build = ray.resolve().parent
     sampler = build / "wind_fetch"
     template = build.parent / "tools/liquid/fetch.html.in"

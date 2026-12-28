@@ -1067,7 +1067,8 @@ These study inputs leave the live wind unchanged.
 ### How to register another diagnostic
 
 Add a trusted adapter and a fixed entry in [the application registry](../diagnostics/runner.py).
-Implement `run(args, session, output, ray)`. Validate inputs before any
+Implement `run(args, session, output, ray)`. The Ray path may be `None`.
+Only tools that need a renderer resource should require it. Validate inputs before any
 expensive work. Use fixed executables and argument lists. Keep child
 processes in the worker's process group. Return a short `summary` and
 a `details` object containing measurements and limitations. Write files

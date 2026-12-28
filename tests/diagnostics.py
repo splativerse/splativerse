@@ -43,6 +43,7 @@ class Registry(unittest.TestCase):
         self.assertFalse((self.root/"reports").exists())
 
     def test_recorded_site(self):
+        del self.env["SPLATIVERSE_DIAGNOSTIC_RAY"]
         request = dict(name="site-report", args=[], session={})
         self.assertIn("Inspect a location", self.invoke(request)["error"])
         site = dict(system="42", body="<script>demo</script>", frame=dict(latitude=0, longitude=0),

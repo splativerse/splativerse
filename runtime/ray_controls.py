@@ -8,7 +8,7 @@ import select
 import time
 
 from .program_capture import child, recording_display
-from .virtual_ui import Input, desktop, private_display, recording
+from .virtual_ui import Input, desktop, private_display, recording, viewer_windows
 
 
 @contextmanager
@@ -191,8 +191,7 @@ def drive(server, send, wait, checks, attach, folder):
     from Xlib.ext import xtest
 
     ui = Input(server)
-    window, = [w for w in ui.root.query_tree().children if w.get_attributes().map_state == X.IsViewable
-               and (w.get_wm_name() or '').startswith('Ray')]
+    window, = [w for name, w in viewer_windows(server) if name == 'Ray']
     window.configure(x=0, y=0)
     geometry = window.get_geometry()
     x, y = geometry.width // 2, geometry.height // 2

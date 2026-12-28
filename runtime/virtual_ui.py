@@ -8,6 +8,25 @@ import time
 WIDTH, HEIGHT, FPS = 1440, 960, 10
 
 
+def viewer_windows(server):
+    """Use top-level windows on the private Xwayland server only."""
+    from Xlib import X, error
+    for window in server.screen().root.query_tree().children:
+        try:
+            if window.get_attributes().map_state != X.IsViewable:
+                continue
+            # A Unicode FPS placeholder can leave Xlib's legacy WM_NAME
+            # empty. The Qt application class stays stable across frames.
+            title = window.get_wm_name() or ''
+            classes = {c.lower() for c in window.get_wm_class() or ()}
+            if title == 'Navigator' or 'ray_navigator' in classes:
+                yield 'Navigator', window
+            elif title.startswith('Ray') or 'ray' in classes:
+                yield 'Ray', window
+        except error.BadWindow:
+            continue
+
+
 def private_display(name, cookie):
     """Authenticate explicitly. Never send input via the default display."""
     from Xlib import display

@@ -9,7 +9,7 @@ import time
 
 from .program_capture import recording_display
 from .ray_controls import terminal
-from .virtual_ui import Input, private_display
+from .virtual_ui import Input, private_display, viewer_windows
 
 
 def delayed_generator(app, tmp, delay):
@@ -26,23 +26,6 @@ def delayed_generator(app, tmp, delay):
         f'exec {shlex.quote(str(generator))} "$@"\n')
     wrapper.chmod(0o700)
     return wrapper
-
-
-def windows(server):
-    """Use top-level windows on the private Xwayland server only."""
-    from Xlib import X, error
-    for window in server.screen().root.query_tree().children:
-        try:
-            if window.get_attributes().map_state != X.IsViewable:
-                continue
-            title = window.get_wm_name() or ''
-            classes = {c.lower() for c in window.get_wm_class() or ()}
-            if title == 'Navigator' or 'ray_navigator' in classes:
-                yield 'Navigator', window
-            elif title.startswith('Ray') or 'ray' in classes:
-                yield 'Ray', window
-        except error.BadWindow:
-            continue
 
 
 def screen(server):
@@ -112,7 +95,7 @@ def startup(app, folder, tmp, delay, cold):
                             send('help')
                             mark('Ask terminal for help', delaySeconds=delay or 0, cold=cold)
                         if 'Ray mapped' not in seen or 'Navigator mapped' not in seen:
-                            for name, window in windows(server):
+                            for name, window in viewer_windows(server):
                                 mapped[name] = window
                                 if name + ' mapped' not in seen:
                                     mark(name + ' mapped', duringDelay=pending())

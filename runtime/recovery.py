@@ -7,15 +7,13 @@ import time
 
 from .exploration import Trip, same_view
 from .program_capture import recording_display
-from .virtual_ui import private_display
+from .virtual_ui import private_display, viewer_windows
 
 
 def steer(server):
     from Xlib import X, XK
     from Xlib.ext import xtest
-    window, = [w for w in server.screen().root.query_tree().children
-               if w.get_attributes().map_state == X.IsViewable
-               and (w.get_wm_name() or '').startswith('Ray')]
+    window, = [w for name, w in viewer_windows(server) if name == 'Ray']
     window.set_input_focus(X.RevertToParent, X.CurrentTime)
     keys = [server.keysym_to_keycode(XK.string_to_keysym(key)) for key in ('w', 'q')]
     try:

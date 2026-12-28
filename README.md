@@ -56,6 +56,13 @@ Try `at p12`, then `why water`. Use `go p12 coast` to move Ray to the coast. In 
 
 `--terminal` skips the initial Navigator window. `--log FILE` records events in a new file. `--session-help` lists the session options. Use `SPLATIVERSE_PARTS` for an alternate directory of sibling builds, or `--ray FILE` and `--scenes DIRECTORY` for a separate engine. The launcher requests up to 24 MiB of shader file read-ahead when supported. Disable it with `--no-prefetch`. Ray builds Vulkan pipelines when it opens the scene.
 
+To explore a generated binary, run `./splat 406 --with companions`.
+Select `s1` in System or Spatial and open Light to examine its spectrum.
+Use `clock set 7500` and `site p1.m1 5 12` to inspect irradiance from each
+source at the selected point. The generator chooses which systems receive
+a companion. Reuse the same `--with` options to resume a saved observer
+or crossing. The ordinary seed and graph profile remain independently usable.
+
 ### Explore scale and inspect a graph
 
 System, Spatial and Light share the session. Use the strip in System or Spatial to move between objects and powers of ten. Click a number to compare lengths. In Reality, drag to trace a closing path through periodic space. In Spatial, drag to turn the model or Shift-drag to trace. The preview seed changes the illustration only.

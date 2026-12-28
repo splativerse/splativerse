@@ -58,6 +58,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--headless", action="store_true", help="serve clients without terminal input or startup windows, requires --socket FILE")
     parser.add_argument("--profile", default="local", help="graph profile for session queries (default local)")
+    parser.add_argument("--with", dest="parts", action="append", default=[], metavar="PART",
+                        help="enable an optional system generator part for the session (repeatable)")
     mode.add_argument("--terminal", action="store_true", help="start without a Navigator window")
     mode.add_argument("--browse", action="store_true", help="open Navigator without starting an orbit in Ray")
     saved = parser.add_mutually_exclusive_group()
@@ -110,6 +112,8 @@ def main():
     if system in initial:
         command.extend(["--shown", initial[system]])
     command.extend(["--graph-host", Path(__file__).resolve(), "--profile", options.profile])
+    for part in options.parts:
+        command.append("--with=" + part)
     if options.no_session:
         command.append("--no-session")
     elif options.fresh:

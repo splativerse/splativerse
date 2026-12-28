@@ -42,6 +42,7 @@ td:first-child,td:nth-child(2){white-space:nowrap}summary{cursor:pointer}details
             table('Recorded sample', ['Property', 'Value'], [
                 ('Reality', sample.get('reality')), ('Revision', sample.get('revision')),
                 ('Host', site.get('host')), ('Frame', sample.get('frame')),
+                ('Geographic anchor', site.get('anchorStatus', 'unconfirmed')),
                 ('Filter width (m)', sample.get('resolutionM'))])]
     evidence = sample.get('shoreline')
     region = site.get('mapCell')

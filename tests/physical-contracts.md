@@ -18,6 +18,11 @@ offset, distance and irradiance in the CLI and exported JSON, then checks
 the HTML fluxes and provenance. It runs once without a renderer or scenes
 and once with a CPU stand-in that advertises scene capabilities.
 
+A cache fixture replays a real sample with the terrain probe absent.
+Repeated visits to the same coordinates succeed. A different selection
+under the same frame ID, catalogue revision and clock is rejected. The
+saved report must still identify the last confirmed location.
+
 Next, a direct Bodies sample at system 190, p12, 0° N, 0° E and 43 s
 provides a baseline for `./splat` and `tool site-report`. The replacement
 survey is a fixed fixture for a 100 m footprint and 2 m filter.

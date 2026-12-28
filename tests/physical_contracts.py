@@ -133,6 +133,43 @@ def observe(root, env, mode):
     return sites
 
 
+def anchor_identity(root, env):
+    # Replay a real answer from a second process. The frame ID, body, epoch,
+    # local displacement and catalogue revision are identical at both sites.
+    replay = root / 'cached sample'
+    replay.write_text("""#!/usr/bin/env python3
+from pathlib import Path
+import subprocess, sys
+root = Path(__file__).parent
+cache = root / 'observation.json'
+schema = sys.argv[1:] == ['--schema']
+if not schema and cache.exists():
+    sys.stdin.buffer.read()
+    data = cache.read_bytes()
+else:
+    data = subprocess.check_output([root / 'bodies/build/bin/sample', *sys.argv[1:]])
+    if not schema:
+        cache.write_bytes(data)
+sys.stdout.buffer.write(data)
+""")
+    replay.chmod(0o700)
+    same = 'site p12 27.697865396337683 +180\n'
+    result = subprocess.run([APP / 'splat', '190', '--terminal', '--json', '--no-session',
+                             '--sampler', replay, '--socket', root / 'replay.socket'], env=env, cwd=root,
+                            input='clock set 43\n' + same * 2 + 'site p12 0 0\ntool site-report\n',
+                            text=True, capture_output=True, timeout=15)
+    events = list(map(json.loads, result.stdout.splitlines()))
+    assert result.returncode == 1 and any('geographic anchor' in e.get('refused', '') for e in events), result
+    details = [e.get('entry', {}).get('details', {}) for e in events]
+    first, hit = [d['site'] for d in details if 'site' in d]
+    report, = [d for d in details if 'data' in d]
+    assert first == hit == json.loads(Path(report['data']).read_text())
+    assert hit['anchorStatus'] == 'confirmed' and 'shoreline' not in hit['sample']
+    assert hit['sample']['anchor'] == dict(latitudeDeg=27.697865396337683, longitudeDeg=180, heightM=0)
+    assert '<td>Geographic anchor</td><td>confirmed</td>' in Path(report['reports'][0]).read_text()
+    print('Passed a same-site cache hit and rejected cross-site replay without a terrain probe')
+
+
 def illumination(root, env):
     # Compare against independently requested stellar targets. The sampling
     # site is on the reference sphere, not at the body's centre.
@@ -196,6 +233,7 @@ def acceptance(root):
 
     install(root, 'navigator/build/bin/ray_line')
     illumination(root, env)
+    anchor_identity(root, env)
     probe = root / 'test survey'
     probe.write_text(PROBE)
     probe.chmod(0o700)

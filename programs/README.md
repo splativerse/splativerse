@@ -1042,6 +1042,13 @@ query leaves the previous observation intact. The heading identifies
 the sampled site and time. Inspect again for a fresh observation.
 This report works with Ray closed.
 
+A catalogue revision can cover many sites. Check `site.anchorStatus` to
+see whether the sampler confirmed the selected latitude, longitude and
+height in `sample.anchor`. This works for points and footprints even
+when no terrain probe is installed. A mismatch rejects the observation.
+An older sampler may omit the anchor. The command reply and HTML report
+flag those readings as unconfirmed.
+
 For a point inspection, a compatible sampler supplies `site.sources`
 independently of the renderer and its scene files. Try
 `./splat 406 --with companions --terminal`, then `clock set 43`,

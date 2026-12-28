@@ -65,6 +65,7 @@ class Registry(unittest.TestCase):
         self.assertIn("[0, false, null]", html)
         self.assertIn("&lt;source&gt;", html)
         self.assertIn("<td>0</td><td>W/m2</td>", html)
+        self.assertIn("<td>Geographic anchor</td><td>unconfirmed</td>", html)
         self.assertIn("test illumination", html)
         self.assertIn("unresolved source", html)
         self.assertIn("frozen sea", html)

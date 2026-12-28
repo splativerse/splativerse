@@ -48,13 +48,40 @@ flowchart TD
     Instances --> Adapter[Scene adapter and proxy selection]
     Adapter --> Asset[Bounded placement file]
     Asset --> Terrain[Ray water and clearing checks]
-    Terrain --> View[Mesh or splat and local tracing]
-    Terrain --> Receipt[Accepted and submitted counts]
+    Terrain --> Budget[Stable subset per occupied tile]
+    Budget --> View[Mesh or splat and local tracing]
+    Terrain --> Receipt[Support rejections]
+    Budget --> Count[Capacity omissions and accepted count]
+    View --> Active[Submitted mesh and sketch counts]
 ```
 
 Latentverse provides the sample identity, dependencies and validity. Bodies supplies the terrain projection, climate and example soil assumptions. The optional Life providers own the plant pool, local suitability, transport and mechanical checks, and placement candidates. Navigator requests observations. The application selects the profile and runs the journey. Ray receives only ordinary scene resources and optical or geometric inputs.
 
 The adapter can thin a proxy set against mesh width and available slots. It preserves the physical estimate and reports limits. Keep generated or authored positions independent of a renderer's tile ordering. A sterile site is a valid empty community. An underwater centre has no terrestrial column. Without a terrain probe, local cover is unavailable. Unsupported scene features must be reported.
+
+### Tile capacity
+
+The adapter can send a denser candidate population when Ray advertises
+`scatter-sample` as well as `scatter-v1`. It explicitly requests the
+`sample` policy for small meshes. Old readers receive the smaller file.
+Strict files and oversized tree groups keep their load errors.
+
+Ray evaluates support first. When a tile is full it ranks the remaining
+small meshes by a stable function of instance ID. Neither JSON order
+nor the camera changes the subset. Moving a clearing can admit different
+roots from the same candidates. The population provider never needs the
+renderer’s tile coordinates. For the initial 176 m coastal patch, read
+the counts in this order.
+
+1. `supplied` counts all roots in the resource.
+2. `supplied - accepted - capacityDropped` counts unsupported roots.
+3. `capacityDropped` counts supported roots that did not fit.
+4. `submitted` describes current render work. It can change with the camera.
+
+The [coast comparison](../../../programs/README.md#compare-three-coasts-without-a-display)
+uses the same terrain and an independent survey of each proposed root.
+Expect wet roots to explain support rejection on a plain plate with no
+additional water or clearing. An authored clearing needs its own evidence.
 
 ## Consequences
 

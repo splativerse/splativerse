@@ -73,7 +73,8 @@ class Trip:
 
     def ready(self):
         def showing(event):
-            if event.get('from') == 'ray' and event.get('said', '').startswith('Ray has ended with code '):
+            if event.get('from') == 'ray' and event.get('said', '').startswith(
+                    ('Ray has ended with code ', 'Ray could not start:')):
                 raise ValueError(event['said'])
             return event.get('changed') == 'loading' and event['to'].get('done') == 'shows'
 

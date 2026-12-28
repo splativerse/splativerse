@@ -1,9 +1,32 @@
 """Match frames from a Ray or Navigator recording with camera or session samples."""
 import argparse
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
 import subprocess
+import sys
+
+
+def check_timeline(stream, count, fps):
+    """Check constant-rate movie slots independently of render cadence."""
+    if count <= 0 or fps <= 0:
+        raise ValueError("empty video or invalid frame rate")
+    seen = repeats = 0
+    previous = None
+    for line in stream:
+        pose = json.loads(line)
+        if pose["frameNumber"] != seen or not math.isclose(
+                pose["timeMs"], seen * 1000 / fps, abs_tol=1, rel_tol=0):
+            raise ValueError(f"misaligned sample at movie frame {seen}")
+        if pose.get("interface") != "Navigator":
+            source = (pose.get("sceneSerial"), pose["lastRecordedFrame"])
+            repeats += source == previous
+            previous = source
+        seen += 1
+    if seen != count:
+        raise ValueError(f"{count} video frames and {seen} samples")
+    return repeats
 
 
 def review(args):
@@ -14,6 +37,7 @@ def review(args):
     parser.add_argument("--frames", type=int, default=6, choices=range(1, 13), metavar="1..12")
     parser.add_argument("--sheet", type=Path, help="write a new PNG contact sheet")
     parser.add_argument("--json", action="store_true", help="emit the full camera samples")
+    parser.add_argument("--verify", action="store_true", help="check the entire recording against its log with ffprobe")
     opt = parser.parse_args(args)
     if not (0 <= opt.at and opt.seconds > 0 and math.isfinite(opt.at + opt.seconds)):
         parser.error("choose a nonnegative start and a positive duration")
@@ -24,6 +48,15 @@ def review(args):
 
     log = opt.movie.with_suffix(".jsonl")
     try:
+        if opt.verify:
+            video, = json.loads(subprocess.check_output([
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=nb_frames,avg_frame_rate", "-of", "json", opt.movie
+            ]))["streams"]
+            count = int(video["nb_frames"])
+            with log.open() as stream:
+                repeats = check_timeline(stream, count, Fraction(video["avg_frame_rate"]))
+            print(f"{count} frames matched. {repeats} repeated Ray frame IDs.", file=sys.stderr)
         # Keep the requested chunk independent of the length of the recording.
         rows = []
         with log.open() as stream:
@@ -34,7 +67,7 @@ def review(args):
                     break
                 if seconds >= opt.at:
                     rows.append(pose)
-    except (OSError, ValueError, TypeError, KeyError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, ZeroDivisionError, subprocess.CalledProcessError) as exc:
         parser.error(f"Cannot read {log} ({exc})")
     if not rows:
         parser.error("no frames in the requested time range")

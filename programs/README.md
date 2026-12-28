@@ -895,9 +895,11 @@ The journey checks the actual contact and vegetation at each stop.
    and a coarser map. Follow the rotating surface, follow the centre
    without its spin and hold in the system frame. Reverse each step.
 5. Switch back to the terrain orbit, fly down, quit and reopen. Compare
-   the landed and restored camera, contact and placement identifier. The
-   first live pose must match within a centimetre. Ground refinement
-   may settle a walker vertically by less than five centimetres.
+   the landed and restored camera, contact and placement identifier. Check
+   the saved camera, anchor, reality, revision and clock exactly. At
+   the first live sample and both rendered samples the horizontal error
+   must stay below one centimetre. Walking physics can settle the observer
+   vertically by less than five centimetres before the first report.
 
 `display.mp4` spans the session changes. Each Ray recording has its own
 camera log. `checks.jsonl` contains elapsed time and the observations
@@ -920,7 +922,7 @@ For a private display and an isolated observer, run these individually.
 
 ```sh
 ./splat journey coast
-./splat journey regions
+./splat journey regions --walk-regions --landing 39.26012 -71.0053
 ./splat journey regions --seed 5158
 ./splat journey coast-cycle
 ```
@@ -932,31 +934,60 @@ the supplied seed. It never changes what the generator produces.
 Use `./splat journey regions --landing LAT LON` to add a landing at
 any supplied latitude and longitude in degrees before the return.
 A landing can be over water, where zero accepted roots is expected.
+Add `--walk-regions` to continue on foot until three different resolved
+regions appear, with a 90 second limit. The route uses ordinary movement
+and sidesteps obstructions. The later flight and return are independent
+of this check.
 
 Use `whereami` or `survey` to read `terrain.surfaceStream` in the
 event log. `home` identifies the face and cell within the current
 host. The nearest accepted entity in this region carries a provider
 revision, ID, optional parent, turn and measurements. The nominal
-coordinates are local to that chart. Keep the system and host together
-with the ID. Near a boundary an entity in the next region may be closer.
+coordinates are local to that chart. Use `ray hud maximum` while walking to match the final eleven
+characters to the survey. The region return enables that view briefly.
+Read the HUD in `display.mp4`. The clean camera capture excludes it.
+Keep the system and host together with the ID. Near a boundary an entity in the next region may be closer.
 
 | Observation | What to check |
 | --- | --- |
 | `digest`, `firstId`, `nearest` | Compare at the same host, epoch and location after returning and restarting. |
 | `generated`, `released`, `resident`, `pending` | Counts for the resolved page cache. A different `generation` at the same home proves regeneration. |
 | `renderGeneration`, `renderRetired` | Independent renderer leaf identity and cumulative retirement count. |
-| `accepted`, `supplied`, `limited` | Supported records, provider records and shape scale limits in the current page. |
+| `accepted`, `supplied`, `omitted`, `limited` | Supported records, delivered records, omissions at the delivery cap and records with scale limits in this page. |
 | `failures`, `error` | Failed requests and the latest explanation. A missing page is different from zero accepted roots. |
 
 The display video spans application restarts. The inland and return
 movies each have a camera log. Inspect them for changes at region
 boundaries and for delayed refinement after landing. Compare the last
 survey before quitting with the restored observer in `checks.jsonl`.
+The contact comparison repeats the original seven-decimal geographic
+query. Walking physics can move the observer a few millimetres, enough
+to change that query's final digit.
+
+To match the camera footage to renderer measurements from the same
+process, use the camera sidecar and the session's frame log. For example,
+from the application checkout, run the following after a recorded walk.
+
+```sh
+python3 -m runtime.region_metrics output/walk/orbit.log output/walk/inland-*.jsonl
+```
+
+`samples` counts distinct captured surface frames. `paired` counts the
+subset with both renderer interval and GPU measurements. The join uses
+scene serial and frame number, including delayed GPU timings. Never mix
+a restarted process with the original log, since serials can repeat.
+The tool reports p50, p95 and maximum for timings, small-mesh and splat
+counts, cache residency and outstanding work. `homes` lists consecutive
+resolved region addresses. Use `RAY_LOG_FRAMES=1` on journeys that
+do not already request frame logging.
 
 `coast-cycle` runs through sunset, turns towards sunrise during the
 paused night, resumes, reverses across dawn and replays the confirmed
 epoch. The route then restores the original clock and observer.
-Review the night sky separately from the daylight exposure.
+Review the night sky separately from the daylight exposure. The
+`night-sky.png` check looks up at +16 stops while paused and restores
+the previous view. Use `SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-cycle`
+to compare intermediate lighting samples with default playback.
 
 ### Watch the same coast through sunset
 

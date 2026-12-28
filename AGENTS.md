@@ -10,8 +10,11 @@ One repository can supply multiple independently selected modules.
   journey-only generation path or a fixed demonstration region. Verify
   provider and renderer eviction independently before claiming regeneration.
 - Use `./splat journey regions` and `--seed 5158` to compare two generated
-  coasts. Confirm the same accepted ID, measurements and digest after
-  independent page release, renderer retirement and restart. Inspect the
+  coasts. Use `--walk-regions` for two crossings on foot. Confirm the
+  same accepted ID, measurements and digest after independent page
+  release, renderer retirement and restart.
+  Use `python3 -m runtime.region_metrics` to match camera logs from one
+  process to its frame timings. See `tests/region_metrics.py`. Inspect the
   film and `python3 -m runtime.coast_compare --journey PATH`. Use
   `coast-cycle` for night and clock reversal and `fragments` for rock
   and frozen controls. Never supply special placement flags.
@@ -28,7 +31,7 @@ One repository can supply multiple independently selected modules.
   guide. Inspect the first and refined frames alongside the camera and
   contact samples. A valid pose can precede resident ground tiles.
 - For coastal placement use `./splat journey coast`. Inspect the turn,
-  walk and stop alongside the patch receipt and restored observer. Keep
+  walk and stop alongside the region receipt and restored observer. Keep
   synthetic input confined to the journey's private display.
   Use `python3 -m runtime.coast_compare` to compare the two established
   sites and sterile control. For the combined check run

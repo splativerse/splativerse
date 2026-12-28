@@ -58,7 +58,7 @@ flowchart TD
     Census --> Shapes[Shared geometry per lineage and variant]
     Shapes --> Adapter[Scene adapter and proxy selection]
     Census --> Adapter
-    Adapter --> Asset[Bounded placement file]
+    Adapter --> Asset[Bounded placement page]
     Asset --> Terrain[Ray water and clearing checks]
     Terrain --> Budget[Stable subset per occupied tile]
     Budget --> View[Mesh or splat and local tracing]
@@ -88,35 +88,30 @@ The renderer receives no lineage rules. The same separation can apply to
 mineral fragments under their own provider. Individual sand grains below
 resolution can contribute to a material field without an ID per grain.
 
-Ray retains the bounded scene placement list. Its forest scheduler can
-release near mesh slots, coarser Gaussian pages and cached tiles. Returning
-rebuilds the view from the list. Reloading the scene regenerates the list.
-A traversal across multiple generated patch boundaries still needs
-provider-side paging. The current 176 m survey does not exercise it.
+A self-contained authored scene can retain its entire placement list.
+A generated world supplies pages on demand. Provider page release and
+renderer eviction are independent. Either layer can still have the
+answer when the other needs to resolve it again.
 
 ### Tile capacity
 
-The adapter can send a denser candidate population when Ray advertises
-`scatter-sample` as well as `scatter-v1`. It explicitly requests the
-`sample` policy for small meshes. Old readers receive the smaller file.
-Strict files and oversized tree groups keep their load errors.
+For a streamed page, resolve the full local material grid before
+limiting delivery. Budget up to 32,768 placements per reply, with
+priority for primary roots and stable ID ranking within each group.
+Keep the same subset across request order and travel direction. Verify
+the declared shape dimensions against the provider at worker startup.
+Reject a palette mismatch before attempting contact.
 
-Ray evaluates support first. When a tile is full it ranks the remaining
-small meshes by a stable function of instance ID. Neither JSON order
-nor the camera changes the subset. Moving a clearing can admit different
-roots from the same candidates. The population provider never needs the
-renderer’s tile coordinates. For the initial 176 m coastal patch, read
-the counts in this order.
+1. `omitted` counts candidates excluded by the delivery limit.
+2. `supplied` counts delivered placements in this page.
+3. `accepted` counts placements surviving receiving terrain checks.
+4. `limited` counts scale constraints applied in the adapter.
+5. Submitted geometry can change with projected size and the view.
 
-1. `supplied` counts all roots in the resource.
-2. `supplied - accepted - capacityDropped` counts unsupported roots.
-3. `capacityDropped` counts supported roots that did not fit.
-4. `submitted` describes current render work. It can change with the camera.
-
-The [coast comparison](../../../programs/README.md#compare-three-coasts-without-a-display)
-uses the same terrain and an independent survey of each proposed root.
-Expect wet roots to explain support rejection on a plain plate with no
-additional water or clearing. An authored clearing needs its own evidence.
+Older fixed files can still use the `sample` policy and report
+`capacityDropped` after support tests. Record which protocol produced
+a measurement. The [coast comparison](../../../programs/README.md#compare-three-coasts-without-a-display)
+pairs headless site estimates with the live observer's survey.
 
 ### Resolve the substrate before drawing plants
 
@@ -142,12 +137,12 @@ the same material on an empty surface.
    Changing mesh budgets, lookup order or projected size must preserve
    the material bytes. Light and shadows can respond to displayed geometry.
 
-The first projection uses 353 × 353 nodes in one fixed 176 m survey.
+The original 176 m survey used 353 × 353 nodes. The live adapter sends
+an 8 × 8 material grid per owned region.
 The two channels are fine soil and organic mat. The sampled growth is
 an estimate before Ray checks individual contacts. A local clearing or
 wet exclusion can hide geometry without editing this immutable deposit.
-Broader use requires stable coordinates and shared boundaries across
-streamed surveys. The occurrence rules and the opening remain unchanged.
+The occurrence rules and the opening remain unchanged.
 
 ### Secondary growth
 
@@ -162,7 +157,7 @@ dispersal rule.
 Life stems ──→ primary roots ──────────────────┐
      └──────→ shorter shoots with parent ID ──┤
                                              ↓
-Bodies adapter → one placement file → Ray support tests
+Bodies adapter → one placement page → Ray support tests
                                       ├─ primary budget
                                       └─ secondary budget
                                              ↓
@@ -256,6 +251,22 @@ entity instances. The host changes with the scene and old requests are
 cancelled before teardown. Visible small-instance slots prefer the
 observer's own tile. Recently visited stands can use grouped pages when
 their individual meshes leave the active set.
+
+### Late arrivals and scene changes
+
+An empty answer and an unresolved request have different meanings.
+The walker can use provisional terrain during generation. When a
+placement page arrives, refresh incomplete contact pieces and render
+leaves without issuing provider calls from physics. Keep completed
+meshes intact when only their inspection records have been released.
+An interrupted worker gets one transport retry. A missing home page
+can trigger one further asynchronous request per uninterrupted miss.
+
+Navigator indexes 64 recent recipes by content digest. Up to 256
+large assets can supply hard links for later recipes in the same
+private session. The directories remain valid until exit because a
+renderer can still be using an older recipe. In particular, disk usage
+can grow with distinct clock pauses and different hosts.
 
 ## Consequences
 

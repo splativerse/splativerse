@@ -59,7 +59,9 @@ def regions(trip, env, report, *, landing=None):
         if arrival['navigation']=='flight':
             trip.send('ray fly')
         trip.settle()
+        trip.send('ray hud maximum')
         final = inspect('arrival')
+    trip.send('ray hud minimal')
     returned = final['terrain']['surfaceStream']
     trip.check('Return to identical generated placements',
                all(initial[k]==returned[k] for k in ('home','digest','firstId','accepted','nearest')),

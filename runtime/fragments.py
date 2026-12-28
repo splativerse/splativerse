@@ -27,6 +27,7 @@ def visit(trip, seed, name, site, support):
     report = settled_surface(trip, report)
     pose, terrain = report['camera'], report['terrain']
     rocks = terrain.get('surfaceStream', {})
+    fragment = rocks.get('nearest', {}).get('properties', {})
     layer = terrain.get('scatter', {})
     trip.capture(support)
     trip.check(f'Walk on {support} with grounded blocks and chips',
@@ -36,8 +37,8 @@ def visit(trip, seed, name, site, support):
                and layer.get('id') and 'biosphere' not in report['properties']
                and terrain['frozenSea'] == (support == 'frozen-sea')
                and rocks.get('support') == support and rocks.get('digest') and rocks['firstId']
-               and rocks.get('nearest',{}).get('properties',{}).get('material') == (
-                   'ice' if support == 'frozen-sea' else 'mineral')
+               and fragment.get('phase') == 'solid'
+               and fragment.get('material') == ('water' if support == 'frozen-sea' else 'mineral')
                and not rocks['failures'] and rocks['renderResident']
                and 0 < rocks['secondaryAccepted'] < rocks['accepted'] <= rocks['supplied'] <= 64 * 24
                and layer['small'] > 0 and layer['submitted'] >= layer['small'],

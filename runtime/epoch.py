@@ -57,6 +57,37 @@ def snapshot(trip, tools, data, label, seconds):
     return frame
 
 
+def preview(trip, initial, quarter):
+    """Only publish motion after a matching completed frame, then resolve the paused scene."""
+    trip.send(f'ray overlay standpoint on\nclock speed {quarter / 4:.6f}\nclock play')
+    samples = []
+    for _ in range(6):
+        motion = trip.wait(lambda e: e.get('changed') == 'motion' and 'applied' in e['to'])['to']
+        view = motion['applied']
+        light, = motion['illumination']['p12']
+        stamp = motion['clock']
+        if not (stamp['scope'] == view['epochScope'] == 'primary-light-preview'
+                and not stamp['paused'] and view['sceneEpochSeconds'] == initial['epochSeconds']
+                and stamp['seconds'] == light['epochSeconds'] == view['epochSeconds']
+                and view['sceneSerial'] == initial['sceneSerial'] and view['scene'] == initial['scene']
+                and same_view(initial, view)
+                and math.dist(light['toward'], view['terrain']['primaryTowardWorld']) < 1e-5):
+            raise ValueError(f'Unmatched preview frame at {stamp}')
+        samples.append(view)
+    trip.send('clock pause')
+    trip.ready()
+    frame = rendered(trip)
+    trip.capture('resolved')
+    trip.check('Advance the primary light on one renderer and resolve a full scene on pause',
+               all(b['epochSeconds'] > a['epochSeconds'] for a, b in zip(samples, samples[1:]))
+               and math.dist(samples[-1]['terrain']['primaryTowardWorld'],
+                             samples[0]['terrain']['primaryTowardWorld']) > .1
+               and frame['epochSeconds'] >= samples[-1]['epochSeconds']
+               and 'epochScope' not in frame and frame['sceneSerial'] != initial['sceneSerial']
+               and same_view(initial, frame), samples=samples, resolved=frame)
+    trip.send('clock speed 1')
+
+
 def epoch(app, folder, tmp):
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
     tools = parts / 'bodies/build/bin'
@@ -96,6 +127,7 @@ def epoch(app, folder, tmp):
             trip.wait(lambda e: e.get('changed') == 'checkpoint' and e['to']['status'] == 'restored', 240)
             restored = snapshot(trip, tools, data, 'restored', later)
             trip.check('Restore the confirmed frame in a new process', same_view(restored, saved['camera']))
+            preview(trip, restored, later)
             trip.send('clock reset')
             trip.ready()
             legacy = rendered(trip)

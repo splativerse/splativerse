@@ -90,9 +90,23 @@ flowchart LR
 
 The local collision solver samples the bed independently of the liquid
 surface. An ice sheet provides support. Open liquid displaces a submerged
-hull, including when it touches the bed. The first implementation uses a
-mean surface and a local tangent plane. Animated wave normals affect light
-only. Registered observations can later supply a moving boundary.
+hull, including when it touches the bed. A resolved sea packet feeds
+both reflection and buoyancy. A point survey uses its unfiltered modes.
+For each hull the solver filters those modes with a Gaussian footprint,
+then evaluates the local tangent plane. The last submitted packet can
+lag the display by one frame. Missing modes and lakes use mean level.
+The approximation excludes current, fluid velocity and wakes.
+
+```mermaid
+flowchart LR
+    Input[Liquid and wind observation] --> Waves[Local sea packet at time t]
+    Waves --> Pixel[Pixel-filtered reflection]
+    Waves --> Point[Height and slope at a point]
+    Waves --> Hull[Hull-filtered tangent plane]
+    Hull --> Force[Displaced volume and buoyancy]
+    Point --> Report[Survey]
+    Force --> Report
+```
 
 The gas provider converts composition and pressure to vertical optical
 depths. The renderer integrates those coefficients along each light path.

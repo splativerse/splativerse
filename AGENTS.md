@@ -41,6 +41,8 @@ One repository can supply multiple independently selected modules.
   the session clock. Preserve the distinction between an unknown coast in
   the provider and approximate rendered geography. Test explicit calm,
   missing material data and frozen water in `python3 tests/wind_fetch.py`.
+- Treat primary-light playback as a preview. Pair each motion sample
+  with its applied frame and require full resolution on pause.
 - For epoch changes use `./splat journey epoch`. Compare graph offsets
   with the actual primary direction, verify restart, and keep explicit
   zero distinct from authored light and local animation time. For a crossing,

@@ -311,6 +311,16 @@ def immersion(trip, name, frame, speed):
     floating_hull(trip, held, windy=True)
 
 
+def sphere_immersion(ball):
+    """Volume of the spherical cap below the measured water plane, as a fraction."""
+    plane = ball['waves']
+    r = (3 * ball['volumeM3'] / (4 * math.pi)) ** (1 / 3)
+    delta = [c - w for c, w in zip(plane['hullCenterWorld'], plane['atWorld'], strict=True)]
+    height = r - sum(d * n for d, n in zip(delta, plane['normalWorld'], strict=True))
+    h = min(2 * r, max(0., height))
+    return math.pi * h * h * (r - h / 3) / ball['volumeM3']
+
+
 def floating_hull(trip, water, *, windy):
     """Read the actual hull plane independently of the point under the camera."""
     trip.send('ray drop ball')
@@ -333,13 +343,20 @@ def floating_hull(trip, water, *, windy):
                 break
     trip.capture('floating' + suffix)
     label = 'windy epoch' if windy else 'calm sea'
-    trip.check(f'Compare displaced mass with the floating collision hull in the {label}',
-               bool(timeline) and ball['kind'] == 'ball' and ball['submergedFraction'] is not None
-               and (ball['rests'] or ball['ageSeconds'] > 12)
-               and 0 < ball['submergedFraction'] < 1 and terrain['center']['depthM'] > 1
-               and abs(ball['submergedFraction'] - ball['massKg'] /
-                       (ball['volumeM3'] * terrain['densityKgM3'])) < .035,
-               timeline=timeline, survey=report)
+    # The drop has forward velocity. Even a held wave packet presents a moving
+    # hull with different slopes. Mass balance is a still-water equilibrium test.
+    errors = [abs(sphere_immersion(b) - b['submergedFraction']) for b in timeline
+              if b.get('submergedFraction') is not None and b['waves'].get('status') == 'available']
+    trip.check(f'Compare displaced volume with the measured spherical cap in the {label}',
+               bool(errors) and len(errors) == len(timeline) and max(errors) < .001
+               and ball['kind'] == 'ball' and (ball['rests'] or ball['ageSeconds'] > 12)
+               and any(0 < b['submergedFraction'] < 1 for b in timeline)
+               and terrain['center']['depthM'] > 1,
+               timeline=timeline, survey=report, fractionErrors=errors)
+    if not windy:
+        trip.check('Balance calm-water displacement against hull mass',
+                   abs(ball['submergedFraction'] - ball['massKg'] /
+                       (ball['volumeM3'] * terrain['densityKgM3'])) < .035, ball=ball)
     plane = ball.get('waves', {})
     trip.check(f'Identify the immersion plane in the {label}',
                plane.get('status') == 'available' and plane['method'] == 'resolved-sea-modes/1'

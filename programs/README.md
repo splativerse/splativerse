@@ -69,6 +69,10 @@ For a failure compare `checks.jsonl` to `events.jsonl`, `session.log` and
 `display.log`. Set `RAY_LOG_DEVICE=1` and `RAY_LOG_SHADERS=1` when recording
 [scene changes](#record-scene-changes) to identify device and cache
 reuse. Compare with `RAY_RETAIN_DEVICE=0` under matched cache conditions.
+Set `RAY_LOG_SHADER_TIMING=1` to distinguish queueing, driver compilation
+and first scene submission. For a plain terrain comparison run once more
+with `RAY_TERRAIN_PIPELINES=0` using an equally cold cache. Placed geometry
+can select a different shader path. Measure the meadow separately.
 
 ## Record a flight
 
@@ -517,10 +521,40 @@ million. The session samples up to four times a second. Use a smaller
 rate when a fast orbit appears to jump.
 
 Enter `clock pause` to commit the current instant before travelling,
-changing systems or opening Ray. Playback currently works while
-browsing with Ray closed. The paused time can be used for an orbit
-view, survey or point inspection. Playback and the rate do not restart
-on the next launch.
+changing systems or opening Ray. Playback and the rate last for the
+current session.
+
+## Preview a moving sun
+
+Start `./splat 190 --browse`. Use a single light and a ground frame.
+
+```text
+clock set 0
+go p12 orbit
+wait ready
+clock speed 3600
+clock play
+```
+
+Watch the terminator move. One second advances one simulated hour at
+this speed. A busy session can skip intermediate instants. Use `clock`
+to read the latest confirmed instant. The body frame and camera stay
+in place. Ray updates the primary light and any anchored sea phases.
+Distant objects, thermal inputs and other scene data remain at their
+original instant during the preview.
+
+Enter `clock pause` and wait for the scene to finish loading before you
+measure the environment, travel or quit. The session rebuilds the full
+scene at the last confirmed instant and transfers your camera. Closing
+the session during preview keeps the previous checkpoint. If a sample
+fails, run `clock pause` to return to the last confirmed instant.
+
+`./splat journey epoch` records a restart and six completed preview
+frames. Watch the Standpoint night hatching in `display.mp4` and
+compare the `motion` events in `restart.jsonl` with
+`resolved.png`. Each event pairs the provider's `previewSun` with
+Ray's applied values. The renderer serial stays fixed during playback
+and changes when the full scene loads.
 
 ## Compare a paused epoch
 
@@ -761,10 +795,19 @@ preview uses 0.015 per axis. Neither setting is a local measurement.
 The final step checks the sampled depth before flying to the probe.
 It requires more than one metre of water. If the coast is too shallow,
 choose another seed pair. Inspect `immersion.png`, `floating.png` and the
-last timeline in `checks.jsonl`. A floating hull should displace its mass
-in liquid. The survey lists mass, collision volume and the fraction below
-mean sea level. Bottom contact can support part of the load in shallows.
-Wind changes the visible waves. Their motion does not yet drive the hull.
+windy capture `floating-epoch.png`. Both timelines in `checks.jsonl`
+record mass, volume and submerged fraction. The ball travels forward
+after release. At each step the test calculates the spherical cap below
+the applied plane using `hullCenterWorld`, `atWorld` and `normalWorld`.
+In calm water the settled ball should displace its mass in liquid.
+Bottom contact can support part of the load in shallows.
+
+Each hull samples the last sea packet. The solver filters short waves
+by hull size before tilting and moving its local water plane.
+`terrain.dynamics.bodies[].waves` reports the applied plane and
+`sigmaM` when resolved. Lakes and unavailable packets use mean level.
+A paused wave can support a stationary tilted hull. The model assumes
+still-water drag and omits currents, wakes and orbital fluid velocity.
 
 To try this in system 23, open `go p4 coast` and wait for the scene.
 Use the chart centre and offsets recorded by the study for this coast.
@@ -820,7 +863,7 @@ with zero height and slopes. Frozen water reports `frozen` without
 inventing values. `heightM` is displacement from mean sea level and
 `slopeEast` and `slopeNorth` are dimensionless. Save `clock`, `seconds`
 and the camera address with the result. The sample excludes unresolved
-roughness and pixel filtering. Floating objects use mean sea level.
+roughness and pixel filtering. Floating objects sample a second, hull-sized filter.
 
 When Ray’s CPU probe is installed beside the selected engine, `site`
 can also measure the corresponding built-in terrain at a 2 m filter

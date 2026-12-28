@@ -74,6 +74,18 @@ def debris(app, folder, tmp, seeds):
                        and sum(m['weight'] for m in initial['members']) == initial['population']
                        and primary['diameterM'] == body['largest']['value'],
                        first=primary, population=initial['population'], opticalDepth=initial['opticalDepth'])
+            trip.send(f'at {name}\nclock speed 3600\nclock play')
+            before, after = [trip.wait(lambda e: e.get('changed') == 'motion')['to'] for _ in range(2)]
+            trip.send('clock pause')
+            paused = trip.wait(lambda e: e.get('changed') == 'session'
+                               and e['to'].get('clock', {}).get('paused'))['to']['clock']
+            trip.check('Advance the orbital sample before opening Ray',
+                       before['clock']['seconds'] < after['clock']['seconds'] <= paused['seconds']
+                       and all(packet['debris'][name]['seconds'] == packet['clock']['seconds']
+                               for packet in (before, after))
+                       and before['debris'][name]['members'][0]['positionM']
+                           != after['debris'][name]['members'][0]['positionM'],
+                       before=before['clock'], after=after['clock'], paused=paused)
             trip.send(f'clock set 0\nat {name}\ngo {name} orbit')
             visit(trip, initial, 'initial')
             trip.send(f'clock set {seconds}')

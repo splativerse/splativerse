@@ -54,9 +54,29 @@ flowchart TD
 4. Publish the requested clock while a replacement loads. Withhold a stale pose and refuse a mismatched survey. An interrupted update must preserve the last confirmed checkpoint. Version 1 observer records store local track time. Version 2 adds the explicit epoch separately from the camera's track time.
 5. A crossing holds its simulation instant until arrival or departure from the crossing. An observer can inspect a different system without transferring ownership of the live camera to the selection.
 
+### Playback and committed observations
+
+```mermaid
+flowchart LR
+    Rate[Rate and monotonic time] --> Request[Requested instant]
+    Request --> Worker[One provider request in flight]
+    Worker --> Check{Complete matching sample?}
+    Check -->|Yes| Publish[Commit epoch and motion together]
+    Check -->|No| Hold[Keep the last complete sample]
+    Publish --> Diagram[Spatial and Standpoint]
+    Publish --> Pause[Pause before travel or rendering]
+```
+
+During browsing, the session clock publishes only completed observations.
+The provider resolves the requested instant at most four times a second
+and skips missed ticks. Body positions, illumination and the sampled
+debris belong to one update. A deferred reply cannot rewind the clock.
+A provider failure pauses at the last valid observation. A late client
+can attach to that snapshot.
+
 ## Consequences
 
-An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. The first implementation covers paused steps. Continuous evolution would require bounded validity intervals and a policy for replacing local scene data during motion. Cloud drift, animated assets and dynamical history require separate treatment.
+An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. Playback runs with Ray closed. Extending it to live rendering requires a matching completed frame before committing an update or replacing the saved camera. Cloud drift, animated assets and dynamical history require separate treatment.
 
 ## Alternatives considered
 

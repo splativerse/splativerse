@@ -501,6 +501,27 @@ available. Older clips can lack these fields. The camera controls still
 need a shared capability description for autofocus, depth of field,
 sensitivity, projection, FOV, exposure, HDR, tone mapping and saved profiles.
 
+## Watch orbital motion in Spatial
+
+Launch `./splat 3 --browse`, select Spatial and try the following.
+
+```text
+at b2
+clock speed 100000
+clock play
+```
+
+Use `clock` to read the last completed observation. The rate is
+simulation seconds per real second, greater than zero and at most one
+million. The session samples up to four times a second. Use a smaller
+rate when a fast orbit appears to jump.
+
+Enter `clock pause` to commit the current instant before travelling,
+changing systems or opening Ray. Playback currently works while
+browsing with Ray closed. The paused time can be used for an orbit
+view, survey or point inspection. Playback and the rate do not restart
+on the next launch.
+
 ## Compare a paused epoch
 
 Run `./splat journey epoch` to record an orbit in system 190. The journey

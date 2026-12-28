@@ -10,6 +10,7 @@ image. A person and an agent can collect the same evidence.
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
+| [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
@@ -559,6 +560,41 @@ These are three samples of an ideal blackbody spectrum. The current model
 assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
+
+## Compare two stars
+
+Run `./splat journey binary`. The journey searches systems 406 and 16
+with the companion provider enabled. Use `--seeds` to search another
+set of 2–12 generated systems. It needs mapped airless ground and an
+observer position where the companion shines beyond the primary's
+terminator.
+
+Compare `primary.png` and `both.png`. The control asks the same Ray
+build to render the same view with the supplemental directional form
+withheld from the adapter. It retains the terrain probe. Compare the
+two scene files to see exactly which input changed. The journey checks
+physical flux, direction, the applied display colour and strength,
+shadow mode and the change in brightness within the disc.
+
+For a manual inspection launch `./splat 406 --with companions`.
+
+```text
+set exposure fixed 6
+clock set 0
+site p1.m1 -0.6753568 110.0095554
+go p1.m1 -0.6753568 110.0095554 orbit
+wait ready
+survey
+```
+
+The camera in the recording then looks straight down from an altitude
+of 2.3 body radii. The site reports physical irradiance before attenuation.
+Scene intensities preserve relative visible strength at a display gain
+chosen by the adapter. The second light contributes direct illumination
+and local hard shadows. Climate and ground heating still use the primary
+alone. The [companion model](https://github.com/splativerse/bodies/blob/main/system/README.md)
+uses a wide circular orbit. Omitting `--with companions` retains the
+original system and its separate observer saves.
 
 ## Measure atmospheric transmission
 

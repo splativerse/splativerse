@@ -235,10 +235,21 @@ def verify_viewpoint(folder, point):
     print(f"Ray confirmed landing at {last['address']}")
 
 
+# This table is the allowlist for diagnostic routes that search systems.
+# Resolve lazily so other routes work without the optional image libraries.
+SEARCH_ROUTES = {
+    'atmosphere': ('atmosphere', [16, 5]),
+    'binary': ('binary', [406, 16]),
+    'discovery': ('discover', [847291, 685713]),
+    'shoreline': ('shoreline', [10, 707]),
+    'thermal': ('thermal', [109, 23]),
+}
+
+
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=['atmosphere', 'epoch', 'thermal', 'shoreline', 'reference', 'standpoint', 'signposts', 'contexts', 'controls', 'discovery', 'expedition', 'exploration', 'recovery', 'startup', 'prompt'])
+    source.add_argument('route', nargs='?', choices=[*SEARCH_ROUTES, 'epoch', 'reference', 'standpoint', 'signposts', 'contexts', 'controls', 'expedition', 'exploration', 'recovery', 'startup', 'prompt'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
@@ -247,7 +258,7 @@ def journey(args):
     parser.add_argument('--epoch', type=float, metavar='SECONDS',
                         help='Hold expedition at a physical epoch across both restarts')
     parser.add_argument('--seeds', nargs='+', type=int, metavar='SEED',
-                        help='Search 2 to 12 generated seeds in the atmosphere, discovery, thermal or shoreline journey')
+                        help='Search 2 to 12 systems. Available for ' + ', '.join(SEARCH_ROUTES))
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
     if opt.epoch is not None and (opt.route != 'expedition' or not abs(opt.epoch) <= 1e12):
@@ -256,8 +267,8 @@ def journey(args):
                                  or opt.seed in (190, 278, 1797)):
         parser.error("--seed requires expedition and a generated positive seed below 2^53")
     if opt.seeds is not None:
-        if opt.route not in ('atmosphere', 'discovery', 'thermal', 'shoreline'):
-            parser.error("--seeds requires atmosphere, discovery, thermal or shoreline")
+        if opt.route not in SEARCH_ROUTES:
+            parser.error("--seeds requires one of " + ", ".join(SEARCH_ROUTES))
         if (not 2 <= len(set(opt.seeds)) == len(opt.seeds) <= 12 or
                 any(s <= 0 or s >= 2**53 or s in (190, 278, 1797) for s in opt.seeds)):
             parser.error("Choose 2 to 12 distinct positive seeds below 2^53, excluding the saved systems 190, 278 and 1797")
@@ -265,7 +276,7 @@ def journey(args):
         parser.error("--generation-delay requires startup")
     if opt.cold and not opt.program and opt.route != 'startup':
         parser.error("--cold requires --program or startup")
-    private = opt.program or opt.route in ("atmosphere", "epoch", "thermal", "shoreline", "reference", "controls", "discovery", "expedition", "exploration", "recovery", "startup")
+    private = opt.program or opt.route in (*SEARCH_ROUTES, "epoch", "reference", "controls", "expedition", "exploration", "recovery", "startup")
     tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
     if opt.route in ("controls", "expedition", "exploration"):
         tools += ("xvfb-run",)
@@ -287,22 +298,16 @@ def journey(args):
         parser.error("install Python Xlib and Pillow to run this journey")
     folder.mkdir(mode=0o700, parents=True)
     print(f"Journey evidence in {folder}", flush=True)
-    if opt.route == "atmosphere":
-        from .atmosphere import atmosphere
+    if opt.route in SEARCH_ROUTES:
+        from importlib import import_module
+        function, seeds = SEARCH_ROUTES[opt.route]
+        run = getattr(import_module('.' + opt.route, __package__), function)
         with tempfile.TemporaryDirectory() as tmp:
-            return atmosphere(APP, folder, tmp, opt.seeds or [16, 5])
+            return run(APP, folder, tmp, opt.seeds or seeds)
     if opt.route == "epoch":
         from .epoch import epoch
         with tempfile.TemporaryDirectory() as tmp:
             return epoch(APP, folder, tmp)
-    if opt.route == "thermal":
-        from .thermal import thermal
-        with tempfile.TemporaryDirectory() as tmp:
-            return thermal(APP, folder, tmp, opt.seeds or [109, 23])
-    if opt.route == "shoreline":
-        from .shoreline import shoreline
-        with tempfile.TemporaryDirectory() as tmp:
-            return shoreline(APP, folder, tmp, opt.seeds or [10, 707])
     if opt.route == "reference":
         from .reference_views import reference_views
         with tempfile.TemporaryDirectory() as tmp:
@@ -315,10 +320,6 @@ def journey(args):
         from .expedition import expedition
         with tempfile.TemporaryDirectory() as tmp:
             return expedition(APP, folder, tmp, opt.seed or 2612097, opt.epoch)
-    if opt.route == "discovery":
-        from .discovery import discover
-        with tempfile.TemporaryDirectory() as tmp:
-            return discover(APP, folder, tmp, opt.seeds or [847291, 685713])
     if opt.route == "recovery":
         from .recovery import recovery
         with tempfile.TemporaryDirectory() as tmp:

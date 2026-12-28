@@ -977,6 +977,14 @@ query leaves the previous observation intact. The heading identifies
 the sampled site and time. Inspect again for a fresh observation.
 This report works with Ray closed.
 
+For a point inspection, a compatible sampler supplies `site.sources`
+independently of the renderer and its scene files. Try
+`./splat 406 --with companions --terminal`, then `clock set 43`,
+`site p1.m1 0 105` and `tool site-report`. The report lists both stars,
+their offsets in the local frame and irradiance in W/m² on a plane facing
+each source before shading and atmospheric losses. A single star has one
+row. Footprint requests omit point irradiance.
+
 Read `sample.shoreline.points` for the centre and four compass points.
 The field `ray.terrain.wet-share` gives the fraction of these five
 points covered by the sea. Total wet area remains unknown. A point

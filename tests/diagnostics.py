@@ -50,6 +50,9 @@ class Registry(unittest.TestCase):
                     mapCell=dict(status="available", layer="climate", color="#baddeb", letters="sea",
                                  words="frozen sea", column=360, row=180, width=720, height=360,
                                  provenance="Standpoint", validity="Only the centre"),
+                    sources=[dict(id="<source>", flux=dict(status="available", value=0, unit="W/m2",
+                                  provider="test-flux", method="test illumination")),
+                             dict(id="secondary", flux=dict(status="unknown", value=None, none="unresolved source"))],
                     sample=dict(seconds=-1, radius=0, targets=[dict(id="target",
                         example=dict(status="available", value=[0, False, None]))]))
         request["session"] = {"site": site, "clock": {"seconds": 65000}}
@@ -60,6 +63,10 @@ class Registry(unittest.TestCase):
         self.assertEqual(json.loads(Path(details["data"]).read_text()), site)
         html = Path(details["reports"][0]).read_text()
         self.assertIn("[0, false, null]", html)
+        self.assertIn("&lt;source&gt;", html)
+        self.assertIn("<td>0</td><td>W/m2</td>", html)
+        self.assertIn("test illumination", html)
+        self.assertIn("unresolved source", html)
         self.assertIn("frozen sea", html)
         self.assertIn("background:#baddeb", html)
         self.assertIn("Only the centre", html)

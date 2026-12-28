@@ -108,6 +108,7 @@ def observe(root, env, mode):
         page = Path(report['reports'][0]).read_text()
         assert ('Projected terrain' in page) == ('shoreline' in site['sample'])
     point, area = [s['sample'] for s in sites]
+    assert [s['id'] for s in sites[0]['sources']] == ['star'] and 'sources' not in sites[1]
     for report in (point, area):
         assert report['frame'] == 'site.point' and report['parent'] == 'p12'
         assert report['seconds'] == 43 and report['metres'] == [0, 0, 0]
@@ -132,6 +133,49 @@ def observe(root, env, mode):
     return sites
 
 
+def illumination(root, env):
+    # Compare against independently requested stellar targets. The sampling
+    # site is on the reference sphere, not at the body's centre.
+    tools = root / 'bodies/build/bin'
+    system = invoke(env, tools / 'system', '406', '--with', 'companions', '--with', 'climate', '--with', 'places')
+    anchor = dict(id='site.point', kind='scene', asset='survey/reference',
+                  parent='p1.m1', latitude=0, longitude=105, height=0)
+    direct = json.loads(invoke(env, tools / 'sample', 'site.point', '0', '0', '0', '43', '0', 'star', 's1',
+                               text=system + '\n' + json.dumps(anchor) + '\n'))
+    assert 'sources' not in direct
+    renderer = root / 'form-provider'
+    renderer.write_text("""#!/usr/bin/env python3
+import sys
+if sys.argv[1:] != ["--forms"]:
+    sys.exit(1)
+print("planet ground bare ice air")
+print("sun toward")
+print("distant light focus track")
+print("far-lights")
+print("epoch")
+""")
+    renderer.chmod(0o700)
+    rendered = dict(env, RAY=str(renderer), SCENES=str(PARTS / 'bodies/looks/scenes'))
+    for mode, session in [('missing', env), ('preview', rendered)]:
+        output = invoke(session, APP / 'splat', '406', '--with', 'companions', '--terminal', '--json',
+                        '--no-session', '--socket', root / f'{mode}.socket',
+                        text='clock set 43\nsite p1.m1 0 105\ntool site-report\n')
+        entries = [json.loads(line).get('entry', {}).get('details', {}) for line in output.splitlines()]
+        site, = [item['site'] for item in entries if 'site' in item]
+        report, = [item for item in entries if 'data' in item]
+        assert json.loads(Path(report['data']).read_text()) == site
+        html = Path(report['reports'][0]).read_text()
+        assert site['sample']['seconds'] == direct['seconds']
+        for row, expected in zip(site['sources'], direct['targets'], strict=True):
+            assert row['id'] == expected['id'] and f"<caption>{row['id']}</caption>" in html
+            for key in ('bodies.offset', 'bodies.distance', 'bodies.irradiance'):
+                assert row[key] == expected[key] and row[key]['status'] == 'available'
+            flux = row['bodies.irradiance']
+            assert flux['unit'] == 'W/m2' and flux['method'] in html and flux['uncertainty'] is None
+            assert format(flux['value'], '.9g') in html
+    print('Passed binary point illumination without a renderer or scenes and with a preview provider')
+
+
 def acceptance(root):
     env = {k: v for k, v in os.environ.items() if not k.startswith('SPLATIVERSE_')}
     env.update(SPLATIVERSE_PARTS=str(root), SPLATIVERSE_SETTINGS=str(root / 'settings'),
@@ -151,7 +195,7 @@ def acceptance(root):
     print('Passed direct graph sampling without Navigator or Ray')
 
     install(root, 'navigator/build/bin/ray_line')
-    env['SCENES'] = str(PARTS / 'bodies/looks/scenes')
+    illumination(root, env)
     probe = root / 'test survey'
     probe.write_text(PROBE)
     probe.chmod(0o700)

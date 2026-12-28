@@ -12,6 +12,12 @@ the same scene on a planet requires a provider for planets. Finding
 the nearest planet also requires the spatial module. The rejected
 query leaves ordinary scene resolution available.
 
+The binary control compares system 406, p1.m1, 0° N, 105° E at 43 s
+with explicit graph queries for both stars. The test checks each source's
+offset, distance and irradiance in the CLI and exported JSON, then checks
+the HTML fluxes and provenance. It runs once without a renderer or scenes
+and once with a CPU stand-in that advertises scene capabilities.
+
 Next, a direct Bodies sample at system 190, p12, 0° N, 0° E and 43 s
 provides a baseline for `./splat` and `tool site-report`. The replacement
 survey is a fixed fixture for a 100 m footprint and 2 m filter.

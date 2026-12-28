@@ -66,7 +66,16 @@ td:first-child,td:nth-child(2){white-space:nowrap}summary{cursor:pointer}details
                             p.get('groundM'), p.get('depthM'), p.get('seaCovered')) for p in points]))
         if len(points) > 1:
             html.append('<p>The wet share counts sampled points. Total flooded area is unknown.</p>')
-    for target in sample['targets']:
+    lights = site.get('sources', [])
+    if not isinstance(lights, list):
+        raise ValueError('Invalid illumination sources.')
+    if lights:
+        html.append('<h2>Incident light at the selected point</h2>'
+                    '<p>Irradiance assumes a surface facing each source, before shading or absorption. '
+                    'Offsets use local east, up and south axes.</p>')
+    for index, target in enumerate(lights + sample['targets']):
+        if lights and index == len(lights):
+            html.append('<h2>Selected body</h2>')
         if not isinstance(target, dict):
             raise ValueError('Invalid observation target.')
         rows, sources = [], []

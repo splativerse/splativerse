@@ -53,7 +53,8 @@ One repository can supply multiple independently selected modules.
   Keep standalone queries and the replacement survey independent of Ray.
 - Run `./splat journey attachment` for reference frame changes. Check
   the light on each moving frame and compare attached and detached poses
-  at the same epoch. Check the save after pausing and restarting.
+  at the same epoch. Watch the recording through the pause for a lens
+  or exposure jump. Check the save after restarting.
 - For epoch changes use `./splat journey epoch`. Compare graph offsets
   with the actual primary direction, verify restart, and keep explicit
   zero distinct from authored light and local animation time. For a crossing,

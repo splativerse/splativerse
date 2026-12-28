@@ -830,8 +830,14 @@ Pause before detaching. Detach before clock reset. An incompatible
 transform or an unconfirmed frame cannot replace the saved attachment.
 
 `./splat journey attachment` discovers a rotating focus and records both
-processes at fixed exposure. Compare `following.png` with `paused.png`
-to inspect the light across the reload. Compare `paused.png` and `restored.png`, then compare
+processes with adaptive eye exposure at zero stops. Compare `following.png`
+with `paused.png` for brightness continuity. Watch `display.mp4` across
+the pause as well. A temporary change of lens can escape the still images.
+Use `RAY_LOG_DEVICE=1` to see a successful gain transfer in `bind.jsonl`
+when the same device, focus, illumination and camera qualify. Restart
+opens a new device and adapts again.
+
+Compare `paused.png` and `restored.png`, then compare
 `attached.png` and `world.png` at the same epoch. The checks include
 body-relative offsets in metres, view directions, lens and projection.
 

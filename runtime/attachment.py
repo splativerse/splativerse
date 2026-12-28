@@ -46,7 +46,7 @@ def read_frame(trip, ref, label, camera=None):
                and math.dist(sphere['axis'], ref['axis']) < 1e-6
                and abs(math.remainder(sphere['turnDeg'] - ref['turnDeg'], 360)) < 1e-4
                and math.isclose(scene['metresPerUnit'], ref['metresPerUnit'], rel_tol=1e-7)
-               and camera['exposureMode'] == 'fixed' and camera['exposureStops'] == 0
+               and camera['exposureMode'] == 'eye' and camera['exposureStops'] == 0
                and abs(camera['focalLengthMm'] - 24) < .001 and camera['focusDistance'] == 25,
                camera=camera, reference=ref)
     trip.capture(label)
@@ -99,7 +99,7 @@ def follow(trip, parts, folder, seed, ref, camera, quarter):
                 and view['distant'].get('focusSubmitted')
                 and sphere['center'] == basis['center'] == ref['center']
                 and lit_as_offered(sphere, basis)
-                and view['exposureMode'] == 'fixed' and view['exposureStops'] == 0
+                and view['exposureMode'] == 'eye' and view['exposureStops'] == 0
                 and math.dist(sphere['axis'], basis['axis']) < 1e-6
                 and abs(math.remainder(sphere['turnDeg'] - basis['turnDeg'], 360)) < 1e-4
                 and abs(view['focalLengthMm'] - 24) < .001 and view['focusDistance'] == 25
@@ -152,7 +152,7 @@ def attachment(app, folder, tmp, seeds):
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'bind', '--browse', gui=True, seed=seed):
             trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
-            trip.send(f'set exposure fixed 0\nclock set 0\nat {name}\ngo {name} orbit')
+            trip.send(f'set exposure eye 0\nclock set 0\nat {name}\ngo {name} orbit')
             trip.ready()
             trip.send('ray lens 24 25 0')
             first = read_frame(trip, start, 'initial')

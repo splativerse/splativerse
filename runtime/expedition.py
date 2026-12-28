@@ -135,6 +135,15 @@ def expedition(app, folder, tmp, seed, epoch=None):
                            and trip.stopped['clockSeconds'] == epoch, crossing=trip.stopped)
         with trip.session(env, log, 'inbound', '--resume', seed=seed, gui=True):
             report = trip.arrive(held, host, moon['id'])
+            datum = report['terrain']['referenceRadiusM']
+            radial = moon.get('radius', {})
+            if report['terrain'].get('radiusExplicit') or trip.moon_orbit['terrain'].get('radiusExplicit'):
+                trip.check('Use the generated moon radius in orbit and on foot',
+                           radial.get('unit') == 'earth' and abs(radial['value'] * 6371000 - datum) <= .5
+                           and all(p['terrain']['referenceRadiusM'] == datum
+                                   and abs(math.hypot(*p['position']) - p['heightM'] - datum) < .01
+                                   for p in (trip.moon_orbit, report['camera'])),
+                           radius=radial, datumM=datum)
             trip.check('Verify the surveyed moon against the preflight graph',
                        report['properties']['gravity'] == moon['gravity']
                        and math.isclose(report['terrain']['gravityMps2'], moon['gravity']['value'], rel_tol=1e-5),
@@ -158,7 +167,7 @@ def expedition(app, folder, tmp, seed, epoch=None):
                    and same_view(saved['camera'], report['camera']), anchor=saved['anchor'])
         with trip.session(env, log, 'landed', seed=seed, gui=True):
             restored = trip.wait(restore_event, 240)['to']
-            time.sleep(1)
+            trip.settle()
             pose = rendered(trip)
             if epoch is not None:
                 trip.check('Keep the crossing epoch through landing, survey and reopening',

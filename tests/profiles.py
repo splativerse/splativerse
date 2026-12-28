@@ -9,8 +9,10 @@ import unittest
 app = Path(__file__).resolve().parents[1]
 
 
-def graph(*args, reject=False):
+def graph(*args, reject=False, parts=None):
     env = dict(os.environ, RAY='/missing-ray', DISPLAY='', WAYLAND_DISPLAY='')
+    if parts is not None:
+        env['SPLATIVERSE_PARTS'] = str(parts)
     p = subprocess.run([app / 'splat', 'graph', *args], text=True, capture_output=True,
                        stdin=subprocess.DEVNULL, timeout=10, env=env)
     if reject:
@@ -23,6 +25,18 @@ def graph(*args, reject=False):
 
 
 class Profiles(unittest.TestCase):
+    def test_scene_without_bodies_navigator_or_ray(self):
+        checkout = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent))
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            scene = root / 'latentverse/build/scene'
+            scene.parent.mkdir(parents=True)
+            scene.symlink_to((checkout / 'latentverse/build/scene').resolve(strict=True))
+            cornell = graph('--resolve', 'cornell', parts=root)
+            self.assertEqual(cornell['source']['value'], 'showcase/cornell')
+            self.assertIn('missing-ray', graph('--with-ray', '--schema', parts=root, reject=True))
+            self.assertIn('bodies', graph('--profile', 'planet', '--schema', parts=root, reject=True))
+
     def test_local(self):
         self.assertEqual(graph('--schema')['kinds'], ['frame', 'scene'])
         self.assertEqual(graph('--resolve', 'cornell')['source']['value'], 'showcase/cornell')

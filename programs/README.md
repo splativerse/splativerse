@@ -258,17 +258,21 @@ worlds. Identify a visit by its reality and body, then compare the site.
 On eligible dry surfaces the driver compares the Standpoint revision
 with `survey.terrain.heightMap.id`. Four independent `regions --terrain-at`
 queries reconstruct the bilinear sample at the camera. Compare that
-elevation in metres before applying `renderScale` or local detail. Ray
-still uses an Earth-sized sphere. Wet worlds keep substitute terrain.
+elevation in metres before applying `renderScale` or local detail.
+For bare, airless height maps with radii between 100 and 20,000 km,
+the adapter can request the physical radius rounded to metres.
+Check `terrain.radiusExplicit` and `terrain.referenceRadiusM` in Ray.
+Other terrain, including wet worlds, still uses an Earth-sized sphere.
 The save acknowledgement must match the original camera. When a walking
 observer regains ground contact, the check allows up to 3 cm of vertical
 settling, recorded as `settlingM`. Lateral drift keeps its 1 cm limit.
 
 The adapter reports substitute terrain and Earth-like scattering where
 applicable. Matching pressure in the report verifies data delivery.
-The current sky can scale Earth-like scattering by a pressure and gravity
-estimate. It caps the air column at Earth density and does not model
-the reported gas mixture. When cloud coverage is unknown, a renderer
+The [clear gas check](#measure-atmospheric-transmission) measures a
+composition-dependent response. The older sky approximation scales
+Earth-like scattering using pressure and gravity, caps the air column at
+Earth density and ignores the mixture. When cloud coverage is unknown, a renderer
 supporting zero cover can omit clouds and report the missing estimate.
 
 ## Find a moon and fly there
@@ -536,6 +540,15 @@ other generated seeds with `--seeds` to change the search. The recording
 holds exposure at −1 stop. Compare `emission.png` and `reflected.png`.
 The second view sets the same ground to 0 K as a diagnostic control.
 The terrain, light direction and observer should stay fixed.
+
+The journey checks the camera distance against the provider radius and
+altitude. It also measures the upper limb directly in `emission.png`.
+Across 21 central columns, it finds the transition from dark sky to lit
+ground. The camera lens and orientation turn those pixels into angles
+from the centre of the body. Compare their median with
+`asin(radius / cameraDistance)` in `checks.jsonl`. This check needs
+an illuminated edge in frame. It allows three pixels for terrain relief
+and sampling at the boundary.
 
 The provider reports uniform heat and absorbed stellar power at normal
 incidence in W/m². Ray weights the stellar term by the local radial

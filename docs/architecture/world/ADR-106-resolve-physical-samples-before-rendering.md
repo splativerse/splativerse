@@ -63,7 +63,7 @@ flowchart LR
 
 The same engine can simulate numeric liquids on different geometries. A local Cornell scene can omit celestial providers. Graph queries can run without Ray. Terminal clients can run without the Navigator window. Each independent data path needs a small substitution test and an integrated comparison.
 
-The [shoreline journey](../../programs/README.md#compare-sea-phase-and-wave-response) is the first example. A full ice cover uses a continuous surface. The seabed depth is synthetic. A partial sea exposes approximate rendered terrain. Wind studies use that geography, so they cannot establish the real phase at the graph query point. Unknown local coverage remains an honest result.
+The [shoreline journey](../../../programs/README.md#compare-sea-phase-and-wave-response) is the first example. A full ice cover uses a continuous surface. The seabed depth is synthetic. A partial sea exposes approximate rendered terrain. Wind studies use that geography, so they cannot establish the real phase at the graph query point. Unknown local coverage remains an honest result.
 
 ### Local state and its scope
 
@@ -98,8 +98,36 @@ The gas provider converts composition and pressure to vertical optical
 depths. The renderer integrates those coefficients along each light path.
 The adapter records its zero-absorption assumption when no absorption
 measurement exists. The graph keeps that quantity unknown. The
-[transmission journey](../../programs/README.md#measure-atmospheric-transmission)
+[transmission journey](../../../programs/README.md#measure-atmospheric-transmission)
 checks a separate integral and a controlled image difference.
+
+### Geometry and restoring an observer
+
+```mermaid
+flowchart LR
+    R[Resolved radius] --> A{Adapter and renderer support this geometry?}
+    A -->|yes| M[Physical radius rounded to metres]
+    A -->|no| F[Reported reference sphere]
+    M --> S[Surface identity]
+    F --> S
+    S --> V[Camera and neighboring frames]
+    S --> G[Terrain and local collision]
+    V --> P[Saved observer]
+    G --> P
+    P --> C{Same surface identity and applied radius?}
+    C -->|yes| T[Restore local pose]
+    C -->|no| D[Decline stale coordinates]
+```
+
+An explicit radius changes the terrain address. A surface query has a
+separate footprint radius. Neither identifies the particular reality or
+epoch. The observer needs all three. A camera at a given height above a
+small moon sees a smaller disc than the same camera above a larger body.
+When both endpoint sightlines hit the body, Ray interpolates the camera's
+offset from nadir relative to that changing disc. The
+[orbital check](../../../programs/README.md#check-ground-emission) measures
+the illuminated limb from pixels independently of the renderer’s reported
+radius.
 
 ## References
 

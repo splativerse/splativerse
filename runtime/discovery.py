@@ -223,7 +223,7 @@ def discover(app, folder, tmp, seeds):
             with trip.session(env, log, f'return-{seed}', gui=True, seed=seed):
                 bodies = trip.wait(lambda e: e.get('changed') == 'bodies', 45)['to']
                 restored = trip.wait(restore_event, 240)['to']
-                time.sleep(1)  # Record the refining terrain after the first restored frame.
+                trip.settle()
                 sample = rendered(trip)
                 trip.check(f'Regenerate {seed} and restore its own observer',
                            bodies == catalogs[seed][0] and restored['camera'] == record['camera']

@@ -105,6 +105,22 @@ class Trip:
                 return pose
         raise TimeoutError('No completed flight')
 
+    def settle(self):
+        """Changing to walk starts gravity. On a small moon contact can take seconds."""
+        previous = self.camera()
+        stable = 0
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            time.sleep(.4)
+            current = self.camera()
+            stopped = (current['navigation'] == 'walk' and same_view(current, previous)
+                       and math.dist(current['position'], previous['position']) < .001)
+            stable = stable + 1 if stopped else 0
+            if stable >= 2:
+                return
+            previous = current
+        raise TimeoutError('The walker did not settle after landing. Inspect the moon recording.')
+
     def browse(self, orbit):
         with desktop([self.app, 'attach', self.control, '--tell'], self.folder / 'panes.jsonl') as ui, \
                 recording(ui, self.folder) as frame:
@@ -214,6 +230,7 @@ class Trip:
         self.ready()
         with self.film('moon'):
             orbit = self.camera()
+            self.moon_orbit = orbit
             self.check('Acquire the moon', orbit['heightM'] > 4e6, camera=orbit)
             world = orbit['address'].split('@')[0]
             lat, lon = 22, -132
@@ -226,7 +243,7 @@ class Trip:
             land = self.fly(f'ray fly-to {world}@{lat:.7f},{lon:.7f},0,100,-10 surface')
             if land['navigation'] == 'flight':
                 self.send('ray fly')
-                time.sleep(1.5)
+            self.settle()
             self.send('survey')
             data = self.wait(lambda e: 'survey' in e)['survey']
             self.radius = data['terrain']['referenceRadiusM']

@@ -6,6 +6,7 @@ import time
 
 from .discovery import provider
 from .exploration import Trip
+from .limb import measure_limb
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -44,6 +45,22 @@ def thermal(app, folder, tmp, seeds):
             trip.send(f'go {name} orbit')
             frame, survey = capture(trip, 'emission')
             terrain = survey['terrain']
+            radius = body['radius']
+            if radius.get('unit') != 'earth':
+                raise ValueError('Expected body dimensions in Earth radii.')
+            metres = math.floor(radius['value'] * 6371000 + .5)
+            distance = math.hypot(*frame['position'])
+            trip.check('Match the graph radius to the rendered orbit and the survey datum',
+                       radius == survey['properties']['radius']
+                       and terrain['referenceRadiusM'] == frame['terrain'].get('referenceRadiusM') == metres
+                       and abs(distance - frame['heightM'] - metres) < .01,
+                       radius=radius, survey=survey, camera=frame)
+            limb = measure_limb(frame, folder / 'emission.png')
+            predicted = math.degrees(math.asin(metres / distance))
+            trip.check('Measure the illuminated limb against the predicted angular radius',
+                       abs(limb['observedDeg'] - predicted) < 3 * limb['pixelDeg']
+                       and limb['medianDeviationDeg'] < 2 * limb['pixelDeg'],
+                       predictedDeg=predicted, measured=limb)
             fields = ('thermal-model', 'thermal-base', 'thermal-solar', 'thermal-peak', 'thermal-spectrum')
             applied = terrain.get('thermal', {})
             trip.check(f'{seed}/{name} · Compare provider flux and the three emitted bands with Ray',

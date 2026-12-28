@@ -1,9 +1,12 @@
 """Discover a neighboring system through graph queries and visit one of its moons."""
+import json
 import math
 import time
 
+from .discovery import restore_event, restored_view
 from .exploration import Trip, same_view
 from .program_capture import recording_display
+from .recovery import rendered
 from .virtual_ui import desktop, recording, WIDTH, HEIGHT
 
 
@@ -119,12 +122,27 @@ def expedition(app, folder, tmp, seed):
                 trip.home_orbit = trip.camera()
                 host, moon = inspect(trip, trip.home_orbit, belts, moons)
             held = trip.cross(host)
-        with trip.session(env, log, 'inbound', '--resume', seed=seed):
+        with trip.session(env, log, 'inbound', '--resume', seed=seed, gui=True):
             report = trip.arrive(held, host, moon['id'])
             trip.check('Verify the surveyed moon against the preflight graph',
                        report['properties']['gravity'] == moon['gravity']
                        and math.isclose(report['terrain']['gravityMps2'], moon['gravity']['value'], rel_tol=1e-5),
                        gravity=moon['gravity'], applied=report['terrain']['gravityMps2'])
         trip.verify(held, 'orbit')
+        # Restart from the departure seed. A completed crossing cannot
+        # supply this pose, and a local body ID alone is ambiguous.
+        saved = json.loads(trip.crossing.with_name('session.json').read_text())
+        trip.check('Save the landing under the original home seed',
+                   saved['anchor']['host'] == host and saved['anchor']['body'] == moon['id']
+                   and same_view(saved['camera'], report['camera']), anchor=saved['anchor'])
+        with trip.session(env, log, 'landed', seed=seed, gui=True):
+            restored = trip.wait(restore_event, 240)['to']
+            time.sleep(1)
+            pose = rendered(trip)
+            trip.check('Reopen the surveyed moon after normal exit',
+                       restored['camera'] == saved['camera']
+                       and all(restored[k] == saved[k] for k in ('anchor', 'reality', 'revision'))
+                       and pose['navigation'] == 'walk' and restored_view(saved['camera'], pose)
+                       and trip.capture('reopened') > 8, camera=pose, host=host, body=moon['id'])
         if recorder.poll() is not None:
             raise OSError('Display recording stopped early')

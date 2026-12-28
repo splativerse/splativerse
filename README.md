@@ -11,6 +11,17 @@ to build the five siblings and try the trip by hand. On Linux,
 `./splat journey exploration` records the walk, Navigator visit, interrupted
 crossing, restart, moon landing and field report on private displays.
 
+## Explore an unfamiliar system
+
+Try `./splat 2612097`. Select a planet with an orbit under **Travel in Ray**
+to establish a starting view. Use **Explore → Find nearby** to inspect
+neighbors. Ray stays in orbit until you choose to travel.
+
+Follow [the flight guide](programs/README.md#find-a-moon-and-fly-there)
+to stop between stars, restart and land on a moon. For a recorded run
+use `./splat journey expedition`. The [discovery comparison](programs/README.md#compare-generated-systems)
+checks that switching seeds keeps each saved observer separate.
+
 ## Record a flight
 
 Run `./splat 190 --terminal --run explorer --exit-after` to record an

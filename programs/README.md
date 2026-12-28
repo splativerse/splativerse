@@ -270,6 +270,10 @@ supporting zero cover can omit clouds and report the missing estimate.
 ## Find a moon and fly there
 
 To plan a flight yourself, open a generated system with `./splat 2612097`.
+On a first visit Navigator opens alone. Select a home planet that offers
+**Travel in Ray → Orbit** and open that orbit. Wait for Ray to show the
+planet. Keep the home catalogue unedited for the crossing.
+
 Use **Explore → Find nearby** in Navigator to choose a distance, host
 budget and filters. Open a result to inspect the host. For numeric conditions
 use the console.
@@ -285,6 +289,25 @@ in Navigator. Look for a host common to both lists. Select a result to
 inspect it. Use Back to retrace your investigation. Ray stays where you
 left it. Use `find near more` to continue the last query or Ctrl+C to
 cancel. See [search coverage and limits](https://github.com/splativerse/navigator/blob/main/line/neighborhood-search.md).
+
+1. Inspect a neighbor in Spatial. Choose **Fly to** in the navigation
+   strip to commit to that system. A flight uses a separate scaled
+   Cartesian scene. The strip keeps the route's host visible if you
+   browse elsewhere.
+2. Choose **Stop flight to** or press Esc in Ray. Wait for confirmation
+   of the held position, then exit with `quit yes`. Moving freely after
+   stopping does not replace that confirmed position.
+3. Relaunch the **home** seed and profile, e.g. `./splat 2612097 --resume`.
+   After the view returns, choose **Continue to**. Arrival leaves the
+   observer at the destination marker.
+4. If you browsed elsewhere, return to the arrival host using its
+   signpost or `near HOST`. Select a moon offering **Travel in Ray**.
+   Choose its orbit, then open its System map. Choose a point and use
+   **Jump here** or **Travel here** if offered. Run `survey` after landing.
+5. Exit normally. Launch the original home seed and profile again,
+   this time without `--resume`, to restore the landed view. A completed
+   crossing stays on disk and cannot be resumed. For another crossing,
+   use `near home`, then open a home orbit in Ray.
 
 To record the full exercise on private displays, use a new output directory.
 
@@ -305,9 +328,12 @@ same settings. After continuing the crossing it opens the moon, descends
 to 22° N, 132° W and compares gravity in the survey with the original
 graph and the value applied by Ray. The landing site is a test coordinate.
 Inspect the generator and scene notes in the session logs for substitutes.
+The driver exits normally and launches the home seed a third time. It
+checks the saved host, body, revision and walking pose against a rendered
+frame on the moon. Compare `landing.png` and `reopened.png`.
 
 Compare `navigator.mp4` with the orbit movie to see the investigation.
-`display.mp4` spans both processes. `checks.jsonl` records the chosen
+`display.mp4` spans the three launches. `checks.jsonl` records the chosen
 host, belt, moon, saved camera and survey. Each Ray movie has a companion
 camera log. The default seed is 2612097. The saved controls 190, 278 and
 1797 belong to separate checks.

@@ -97,6 +97,43 @@ Press Esc to close the inspector. Ray keeps its camera over p12. To see
 the same selection in both windows, turn on **Sync selection both ways**.
 Ray highlights the moon when it is visible in the current scene. To revisit the map, enter `at p12` and switch to **System**.
 
+## Compare two planets while holding orbit
+
+Start in system 190, looking at p12 in System with Ray in p12 orbit. Use
+the map to choose a possible destination. Keep the other window visible.
+
+| Action in Navigator | What should happen |
+| --- | --- |
+| Click a point on p12’s flat map | A crosshair and card identify one candidate. Ray stays in orbit. |
+| Choose **Spatial view** on that card | Frame p12. The scale and breadcrumb still identify p12. |
+| Choose **Up** | Show the containing system in Spatial. |
+| Click p4 once | The card offers p4 actions. The enclosing system stays open. |
+| Choose **System view** on p4 | Read p4’s diagram. Ray still sees p12. |
+| Choose **Up**, then **Back** | Up shows the parent. Back returns to the p4 diagram you just left. |
+| Click **Ray at p12** in the breadcrumb | Return Navigator to p12. Ray holds its position and direction. |
+| Click **Back** again | Recover p4’s diagram. |
+
+![The p4 diagram with Ray at p12 in its breadcrumb, followed by p12 after clicking the link](figures/locate-ray.png)
+
+**Ray at p12** appears in a different local diagram or Spatial view when
+the session can identify p12 in the system you are browsing. In a
+different star system, use **Back** to retrace your visit. The same short
+name could refer to a different planet there.
+
+The terminal follows the same session. Use `whereami` to check the camera
+and `cat $selection` to inspect a candidate. A selection can change or
+clear as you browse. Only an explicit travel action should move Ray on
+this route. To visit p4 afterwards, choose **Travel in Ray → Orbit**.
+
+### Verify the steps
+
+Run `./splat journey contexts` on a Linux machine with the
+[recording tools](../../programs/README.md#drive-and-record-navigator).
+Review the last four steps in `checks.jsonl`, then compare the two movies.
+The test checks the selected body and focus separately, watches for
+camera changes between clicks and compares Ray's recorded addresses.
+A successful run keeps the original p12 camera through the final Back.
+
 ## Share a view
 
 Run `whereami` for the live camera, orientation and lens. Keep the full

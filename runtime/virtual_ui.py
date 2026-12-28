@@ -65,6 +65,9 @@ class Desktop:
         self.pointer = None
         self.events = events
         self.signs = {}
+        self.spatial = {}
+        self.locate = {}
+        self.pane = self.diagram = self.focus = ""
         self.ways = {}
 
     def refresh(self):
@@ -77,7 +80,17 @@ class Desktop:
                 self.events.seek(offset)
                 return
             event = json.loads(row)
+            if 'locate' in event:
+                self.locate = event
+            if 'active' in event:
+                self.pane = event['active']
+            if 'shows' in event:
+                self.diagram = event['shows']
             if 'orbits' in event:
+                self.focus = event.get('stands', '')
+                self.spatial = {p.get('body') or p.get('word'): p
+                                for p in event.get('places', [])
+                                if not event.get('moving') and (p.get('word') or p.get('body'))}
                 self.signs = {p['target']: p for p in event.get('posts', [])
                               if p.get('target') and p['seen'] > .2 and not event.get('moving')}
             if 'card' in event:
@@ -85,7 +98,10 @@ class Desktop:
 
     def aim(self, name):
         self.refresh()
-        item = self.signs.get(name) or self.ways.get(name)
+        item = (self.signs.get(name) or self.spatial.get(name)
+                if self.pane == 'Orbits' else self.ways.get(name))
+        if name == 'Ray at ' + self.locate.get('locate', ''):
+            item = self.locate
         if not item or not item.get('screen'):
             raise ValueError(f"No visible target for {name}. See panes.jsonl")
         x, y = map(round, item['screen'])

@@ -166,6 +166,28 @@ def exercise(route, ui, feed, frame, checks):
         return after
 
     check("Observe p12", None, "Orbit with no selection", lambda s: s['at'] == 'p12' and not s['spot'])
+    if route == "contexts":
+        # Compare two planets while holding orbit. The observer invariant
+        # in check() applies to every step, including Up and Back.
+        check("Choose a point", ("click", 585, 310), "Select a site on p12",
+              lambda s: s["selection"] == "p12" and s["spot"] and "Spatial view" in ui.ways)
+        check("Spatial view", ("click", *ui.aim("Spatial view")), "Frame p12 in Spatial",
+              lambda s: ui.pane == "Orbits" and s["at"] == ui.focus == "p12")
+        check("Up to system", ("click", 178, 52), "Expose p4 in the containing system",
+              lambda s: s["at"] == ui.focus == "star" and "p4" in ui.spatial)
+        check("Select p4", ("click", *ui.aim("p4")), "Keep the system open and offer p4 actions",
+              lambda s: s["at"] == "star" and s["selection"] == "p4" and "System view" in ui.spatial)
+        check("System view", ("click", *ui.aim("System view")), "Show the diagram of p4",
+              lambda s: ui.pane == "Figure" and s["at"] == ui.diagram == "p4")
+        check("Up from p4", ("click", 178, 52), "Show the parent diagram",
+              lambda s: s["at"] == ui.diagram == "star")
+        check("Back to p4", ("click", 40, 52), "Return to p4 with Ray still at p12",
+              lambda s: s["at"] == ui.diagram == "p4" and s["shown"] == "p12")
+        check("Locate Ray", ("click", *ui.aim("Ray at p12")), "Return Navigator to the observer's body",
+              lambda s: s["at"] == ui.diagram == s["shown"] == "p12")
+        check("Recover p4", ("click", 40, 52), "Restore the diagram left by Locate Ray",
+              lambda s: s["at"] == ui.diagram == "p4" and s["shown"] == "p12")
+        return None
     if route == "signposts":
         check("Spatial", ("click", 100, 16), "Keep the current body", lambda s: s['at'] == 'p12')
         check("Up", ("click", 178, 52), "Open the star", lambda s: s['at'] == 'star' and "s16-1" in ui.signs)
@@ -201,7 +223,7 @@ def verify_viewpoint(folder, point):
         for line in stream:
             last = json.loads(line)
             if point is None and last['address'] != first['address']:
-                raise ValueError("Peer browsing changed Ray's address")
+                raise ValueError("Browsing changed Ray's address")
     if point is None:
         if first.get("heightM", 0) < 4_000_000 or last["timeMs"] < 4000:
             raise ValueError("Ray's recording did not cover the orbital visit")
@@ -215,19 +237,31 @@ def verify_viewpoint(folder, point):
 
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
-    parser.add_argument('route', choices=['standpoint', 'signposts'])
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts'])
+    source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
+    parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program')
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
-    for command in ("xvfb-run", "xauth", "ffmpeg"):
+    if opt.cold and not opt.program:
+        parser.error("--cold requires --program")
+    tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if opt.program else ("xvfb-run",)
+    for command in (*tools, "xauth", "ffmpeg"):
         if not shutil.which(command):
             parser.error(f"install {command} to run this journey")
+    root = Path(os.environ.get('SPLATIVERSE_OUTPUT', APP.parent / 'output'))
+    folder = (opt.output or root / time.strftime((opt.route or 'program') + '-%Y%m%d-%H%M%S')).resolve()
+    if opt.program:
+        from .program_capture import capture
+        folder.mkdir(mode=0o700, parents=True)
+        print(f"Journey evidence in {folder}", flush=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            return capture(APP, folder, tmp, opt.program, opt.cold)
     try:
         import Xlib.ext.xtest
         import PIL.Image
     except ImportError:
         parser.error("install Python Xlib and Pillow to run this journey")
-    root = Path(os.environ.get('SPLATIVERSE_OUTPUT', APP.parent / 'output'))
-    folder = (opt.output or root / time.strftime(opt.route + '-%Y%m%d-%H%M%S')).resolve()
     folder.mkdir(mode=0o700, parents=True)
     print(f"Journey evidence in {folder}", flush=True)
     with tempfile.TemporaryDirectory() as tmp, session(folder, tmp) as (ui, feed):

@@ -8,6 +8,7 @@ image. A person and an agent can collect the same evidence.
 | --- | --- | --- |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
 | [Measure one shoreline](#measure-one-shoreline) | Ray’s standalone wind-fetch tool | Available |
+| [Record scene changes](#record-scene-changes) | `./splat journey --program switches --cold` | Linux with virtual KWin and Xwayland |
 | [Record a flight](#record-a-flight) | `./splat 190 --terminal --run explorer --exit-after` | Available |
 | [Sequence commands](#writing-a-program) | `run NAME` in a session, with directives in `NAME.splat` | Available |
 | [Investigate a moving defect](#investigate-a-moving-defect) | `ray record` in the session and `./splat review` from the shell | Available |
@@ -53,7 +54,13 @@ From a Linux shell with a Vulkan display available for Ray, run
 ./splat review output/first-visit/viewpoint-*.mp4 --seconds 30 --sheet output/first-visit/ray.png
 ```
 
-For a second route, run `./splat journey signposts`. This opens Spatial,
+To compare a system with one of its members, run `./splat journey contexts`.
+The [manual steps](../docs/tutorials/inspect-a-planet.md#compare-two-planets-while-holding-orbit)
+and the replay both leave Ray watching p12. They cover a point on p12,
+Spatial, its parent system, p4’s diagram, Up, Back and the Ray location
+link. The orange click ring belongs to the test recorder.
+
+For a cross-system route, run `./splat journey signposts`. This opens Spatial,
 goes up to the star, selects the s16-1 arrow, double-clicks to open that
 peer and goes Back. Check the host in the Navigator log. During the
 visit the observer remains live with `outsideScope` set. Ray's address
@@ -95,6 +102,44 @@ Keep desktop input outside the in-session command language. A trusted
 command file can still automate the underlying operations without a UI.
 Ray input, terminal interaction, restart and the
 interstellar journey need their own coverage.
+
+## Record scene changes
+
+Start a fresh process when measuring a change to Ray. On Linux, install
+`kwin_wayland`, `dbus-run-session`, `Xwayland`, `xauth` and FFmpeg with
+x11grab and libx264. Use a new output directory per run.
+
+```sh
+./splat journey --program switches --cold --output output/first-switch
+./splat review output/first-switch/p4-first-*.mp4 --frames 3
+```
+
+`--program NAME` runs any installed command file in system 190 with
+temporary settings and automatic session exit. The virtual compositor
+and X server are private to the run. No input goes to your desktop.
+`--cold` points the generic, Mesa and NVIDIA caches at new directories
+under the output folder. Drivers can also keep state elsewhere. No
+existing cache is deleted. Omit it to use the normal cache directories.
+
+[The switches program](switches.splat) visits p8, p4, p8 and p4 in orbit.
+It records two seconds after each arrival with the navigation HUD. A
+standalone `./splat 190 --terminal --run switches --exit-after` on a live
+display makes these same clips without the extra display recording.
+
+| Evidence | What it measures |
+| --- | --- |
+| `display.mp4` | The entire virtual X display at six frames per second, including loading and window replacement. Play this directly. |
+| `session.log` | Seconds from launching the session until the recorder received each line. Subtract the time of `> go` from the next matching `Ray shows`. |
+| `events.jsonl` | Session events, including loading state and observer samples. |
+| `logs/switches.log` | Shader messages requested by this program. Cache detail depends on the Ray build. |
+| `p8-first-*.mp4`, `p4-return-*.mp4` and companions | The rendered frames and camera samples at each destination. Review each with `splat review`. |
+| `display.log` | Compositor, capture and process errors. Check this and `session.log` if the command exits early. |
+
+The display recorder starts before the session clock. Use the visual
+transition and body identity to align recordings. A session acknowledgement
+can precede presentation. The last clip can stop before the display recording
+ends. Compare the first launch, the first different planet and both revisits
+separately. Keep the same system, scale factor and driver when comparing builds.
 
 ## Compare camera and spectral settings
 

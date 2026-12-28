@@ -172,6 +172,78 @@ low altitude and checks Ray's walking mode. It cannot prove which
 camera frame the compositor presented. Keep presentation evidence and
 persistent resume as separate work.
 
+## What changes when I navigate?
+
+One question drives the [recorded comparison](../tutorials/inspect-a-planet.md#compare-two-planets-while-holding-orbit).
+Can I study another world, find the observer again and recover my investigation?
+Treat these as separate pieces of state.
+
+```mermaid
+flowchart LR
+  Click[Select p4] --> Pick[Candidate in session]
+  Pick -->|System view| Browse[Navigator focus p4]
+  Browse -->|Ray at p12| Home[Navigator focus p12]
+  Home -->|Back| Browse
+  Pose[Ray observer over p12] -->|shown body| Home
+  Pick -->|Explicit travel| Move[Change observer]
+  Terminal[Terminal] -->|Inspect or act| Session[Same session]
+  Session --> Pick
+```
+
+| Question | Owner | How to check |
+| --- | --- | --- |
+| Which system gives p4 its meaning? | Session and graph | Read the breadcrumb. A short name in a different system needs a fresh resolution. |
+| What am I studying? | Navigator | A single click selects. Entering a scope changes the diagram. Up follows the parent. Back retraces visits. |
+| Which point could I travel to? | Selection | Compare the crosshair with the card coordinates. A new pick replaces the candidate. |
+| Where is the observer? | Ray | Read the HUD or `whereami`. **Ray at p12** uses the live session’s shown body to locate it in a different local diagram. |
+| What changes the observer? | Explicit travel or direct Ray input | Compare the camera log before and after a command. The terminal and both palettes are clients of the same session. |
+
+### Gaps to test next
+
+Design references suggest questions to test. Keep each check independent of
+the other applications' shortcuts and layouts.
+
+- **Can I change my aim while keeping a reference frame?** OpenSpace stores
+  [an anchor, reference frame and optional aim](https://github.com/OpenSpace/OpenSpace/blob/30d87e49f3c5efdf12a60c8d6ee92468d2f0bc3e/src/navigation/navigationstate.cpp#L46-L86).
+  Its [orbital navigator](https://github.com/OpenSpace/OpenSpace/blob/30d87e49f3c5efdf12a60c8d6ee92468d2f0bc3e/src/navigation/orbitalnavigator/orbitalnavigator.cpp#L1310-L1364)
+  handles retargeting separately. Try selecting a moon in Navigator while
+  orbiting the parent in Ray. With selection sync off, verify that a right
+  drag still orbits the last target picked in Ray. Independently aiming the
+  camera at a second moving body remains future work.
+- **Can I tell whether I am looking, following or travelling?** SpaceEngine's
+  [controls FAQ](https://spaceengine.org/manual/faq/) and
+  [scenario commands](https://spaceengine.org/manual/making-addons/scenario-scripts/)
+  distinguish selection, centering and travel. [Gaia Sky](https://gaia.ari.uni-heidelberg.de/gaiasky/docs/3.7.0/Camera-modes.html)
+  distinguishes focus and free movement from tracking. Verify that cancelling
+  a flight leaves a usable location and that freeing the pointer leaves the
+  orbit target intact. Follow Ray in Navigator describes which display updates.
+  It does not attach Ray’s camera to a moving frame.
+- **Does the same ridge survive the trip from orbit?** SpaceEngine's
+  [early terrain experiment](https://spaceengine.org/news/blog100531/)
+  derived geometry and lighting normals from an elevation field.
+  Bruneton’s [planet terrain work](https://evasion.inrialpes.fr/~Eric.Bruneton/)
+  describes generating local detail under regional constraints.
+  In Splativerse, query one seeded region at two footprints, then compare
+  the same crater rim on the map, distant globe and local terrain. Bodies
+  should own the field. Ray should sample it at the visible footprint.
+  Today the p8 portrait and distant globe share relief. Local ground
+  still uses substitute terrain.
+- **How much of the world must exist before the observer arrives?** The
+  [Hello Games world generation talk](https://www.gdcvault.com/play/1024265/Continuous-World-Generation-in-Noby)
+  follows terrain generation through meshing, texturing and population.
+  For our p4 orbit, request the distant surface and lighting first. Measure
+  which terrain meshes, vegetation and collision resources are prepared
+  before the first visible frame. Delay local work only when the graph
+  can still answer height and landing queries without those resources.
+- **What remains visible while a finer region loads?** OpenSpace's
+  [tile provider](https://github.com/OpenSpace/OpenSpace/blob/30d87e49f3c5efdf12a60c8d6ee92468d2f0bc3e/modules/globebrowsing/src/tileprovider/tileprovider.cpp#L142-L210)
+  can search ancestors for available data. Its [globe renderer](https://github.com/OpenSpace/OpenSpace/blob/30d87e49f3c5efdf12a60c8d6ee92468d2f0bc3e/modules/globebrowsing/src/renderableglobe.cpp#L1479-L1509)
+  considers repeated unavailable tiles when adapting detail during recorded
+  playback. Test holding a coarser sample of the same region until its
+  replacement is ready. Require the same identity, surface revision and
+  coordinates. During a scene change, record the whole display so the
+  loading interval cannot disappear between two successful frame captures.
+
 ## Acceptance journey
 
 **Runnable today.** The [explorer program](../../programs/README.md)

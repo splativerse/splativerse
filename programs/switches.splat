@@ -1,0 +1,44 @@
+# System 190. Start from a fresh session with --exit-after.
+mode async
+log file switches debug shaders
+defer log file off
+
+go p8 orbit
+wait ready
+ray hud minimal
+ray overlay navigation on
+ray record p8-first
+wait 1s
+whereami
+wait 1s
+ray record stop
+
+go p4 orbit
+wait ready
+ray hud minimal
+ray overlay navigation on
+ray record p4-first
+wait 1s
+whereami
+wait 1s
+ray record stop
+
+go p8 orbit
+wait ready
+ray hud minimal
+ray overlay navigation on
+ray record p8-return
+wait 1s
+whereami
+wait 1s
+ray record stop
+
+go p4 orbit
+wait ready
+ray hud minimal
+ray overlay navigation on
+ray record p4-return
+wait 1s
+whereami
+wait 1s
+ray record stop

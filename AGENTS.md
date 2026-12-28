@@ -22,6 +22,12 @@ One repository can supply multiple independently selected modules.
 - Run ./splat journey standpoint for a recorded Navigator visit. Read checks.jsonl,
   then compare the two movies and their separate timelines. Keep test input
   on the virtual display. Never inject it into a user desktop.
+- Use `./splat journey contexts` to check the manual p12 to p4 browsing
+  steps in docs/tutorials/inspect-a-planet.md. Keep the written expected
+  result and the independent camera check in sync.
+- For scene changes use `./splat journey --program switches --cold` on a
+  Linux host with KWin and Xwayland. Compare the continuous display movie,
+  timed session log and Ray clips. Preserve the operator's caches.
 - Keep generated outputs outside version control. For architecture changes,
   update the relevant decision or reference, include a diagram where it
   clarifies ownership, and run scripts/doc lint from docs/.

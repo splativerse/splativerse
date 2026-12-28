@@ -765,14 +765,22 @@ preserved. Lighting can change. Quit normally and reopen `./splat 334`.
 Return to `clock set 0` to recover the opening pose. Then try
 `clock frame world` and advance by the same interval to see the difference.
 
-Following requires a paused physical epoch and a resolved, rigid focus
+To follow rotation between those steps, set `clock speed 20000` and
+enter `clock play` while still attached. The session requests up to four
+snapshots per second. Compare the camera and sphere in `motion` events.
+The observer moves with the sphere. Its local light updates with its
+orientation. Neighbouring bodies stay at the loaded scene epoch. Enter `clock pause` to update the whole scene
+and save the new viewpoint on normal exit.
+
+Attaching requires a paused physical epoch and a resolved, rigid focus
 with the same size and scale across the step. A surface camera already
 uses its own body coordinates. Changing bodies detaches the camera.
-Detach explicitly before playback or clock reset. An incompatible
+Pause before detaching. Detach before clock reset. An incompatible
 transform or an unconfirmed frame cannot replace the saved attachment.
 
 `./splat journey attachment` discovers a rotating focus and records both
-processes. Compare `attached.png` and `restored.png`, then compare
+processes at fixed exposure. Compare `following.png` with `paused.png`
+to inspect the light across the reload. Compare `paused.png` and `restored.png`, then compare
 `attached.png` and `world.png` at the same epoch. The checks include
 body-relative offsets in metres, view directions, lens and projection.
 

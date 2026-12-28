@@ -62,7 +62,10 @@ flowchart LR
     Request --> Worker[One provider request in flight]
     Worker --> Check{Complete matching sample?}
     Check -->|Browsing| Publish[Commit epoch and motion together]
-    Check -->|Preview| Light[Adapter supplies one or two directional lights]
+    Check -->|Ground| Light[Adapter supplies one or two directional lights]
+    Check -->|Attached| Focus[Adapter supplies focus frame]
+    Focus --> Rotate[Rotate sphere and observer with the resolved light]
+    Rotate --> Frame
     Light --> Frame[Ray completes the matching frame]
     Frame -->|Serial, epoch and inputs match| Publish
     Frame -->|Stale or failed| Hold
@@ -81,7 +84,7 @@ can attach to that snapshot.
 
 ### Following a rotating focus
 
-The observer can opt into a rigid attachment between paused instants.
+The observer can opt into a rigid attachment for a step or live preview.
 The adapter supplies the centre, scale and three basis vectors in the
 coordinates used for the rendered sphere. The session checks the sphere
 identity, axis, turn, radius, units and epoch against a completed camera
@@ -103,7 +106,18 @@ For centre `c` and orthonormal basis `R` with local axes as columns,
 the observer offset is `transpose(R) * (eye - c)`. At the next epoch,
 apply the new basis and add the new centre. Rotate the forward and up
 vectors without translation. The lens and target distance stay fixed.
-The first implementation requires an unchanged scale and radius. It
+During playback, the quick frame must agree with the loaded frame
+before the first tick. Each preview changes one sphere and its attached
+camera at a fixed centre, scale and radius. The globe framing can change
+the coordinate axes used for illumination. Apply the sphere’s local light
+in that same update to preserve its lit face. Other objects and lights
+remain at the scene epoch. Keep the last acknowledged pose paired with
+its frame. An unacknowledged update may already be on screen. On pause
+the session resolves the entire scene and transfers the confirmed pose
+from its own basis, so a dropped reply cannot advance the saved position
+or apply the same rotation twice.
+
+The full transition requires an unchanged scale and radius. It
 records the attachment identity and transform with the saved pose,
 then checks the regenerated frame and the newly opened renderer on
 restart. A prior profile without an attachment retains world behaviour.

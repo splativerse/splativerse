@@ -238,7 +238,7 @@ def verify_viewpoint(folder, point):
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts', 'controls', 'discovery', 'expedition', 'exploration', 'recovery', 'startup', 'prompt'])
+    source.add_argument('route', nargs='?', choices=['reference', 'standpoint', 'signposts', 'contexts', 'controls', 'discovery', 'expedition', 'exploration', 'recovery', 'startup', 'prompt'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
@@ -261,7 +261,7 @@ def journey(args):
         parser.error("--generation-delay requires startup")
     if opt.cold and not opt.program and opt.route != 'startup':
         parser.error("--cold requires --program or startup")
-    private = opt.program or opt.route in ("controls", "discovery", "expedition", "exploration", "recovery", "startup")
+    private = opt.program or opt.route in ("reference", "controls", "discovery", "expedition", "exploration", "recovery", "startup")
     tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
     if opt.route in ("controls", "expedition", "exploration"):
         tools += ("xvfb-run",)
@@ -283,6 +283,10 @@ def journey(args):
         parser.error("install Python Xlib and Pillow to run this journey")
     folder.mkdir(mode=0o700, parents=True)
     print(f"Journey evidence in {folder}", flush=True)
+    if opt.route == "reference":
+        from .reference_views import reference_views
+        with tempfile.TemporaryDirectory() as tmp:
+            return reference_views(APP, folder, tmp)
     if opt.route == "prompt":
         from .navigator_prompt import prompt
         with tempfile.TemporaryDirectory() as tmp:

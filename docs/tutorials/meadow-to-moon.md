@@ -102,8 +102,10 @@ Enter `survey` and open the HTML path it prints. The report measures
 the centre and four points 100 metres away. Relief is the difference
 between the highest and lowest of those five samples. Compare camera
 clearance with eye height. The moon's graph properties describe the
-generated body. This landing uses Ray's substitute rocky terrain on an
-Earth-sized sphere. Measurements describe that rendered surface.
+generated body. Read the terrain
+source in the report. Mapped dry terrain uses provider relief scaled to
+Ray’s reference sphere, plus local detail. Other terrain can use a
+substitute. Measurements describe the rendered surface.
 
 ## What changes at the handoffs
 
@@ -115,9 +117,11 @@ distant directions and up to 96 enlarged nearby discs with parallax.
 The journey ends at 98.8% of the catalogue separation. The simulation
 clock is fixed at zero. Travel time controls the camera only.
 
-The checkpoint is for an interrupted passage from an unedited home system.
-It remains available after arrival until another stop replaces it. Ordinary
-exit elsewhere does not save a new location. Choose the original catalogue
-and provider revision to reopen an incompatible old save. Arbitrary frame
-transfers, periodic seam crossings and general last-view recovery remain
-open in [the work tree](https://github.com/splativerse/splativerse/issues/10).
+Interrupted travel uses a separate checkpoint for each home system and
+graph profile. Confirmed arrival marks that crossing complete. The old
+stop remains available for inspection. To continue from a normal exit
+elsewhere, use the [ordinary observer checkpoint](../../programs/README.md#check-observer-recovery).
+It saves a completed view when the session can reconstruct the scene.
+Keep the original catalogue and provider revision for old saves.
+Moving anchors, periodic seam crossings and edited systems remain open
+in [the work tree](https://github.com/splativerse/splativerse/issues/10).

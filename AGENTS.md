@@ -30,6 +30,9 @@ One repository can supply multiple independently selected modules.
   Review Navigator and Ray recordings together. Choose hosts by properties,
   keep preview samples separate from graph entities and check camera stability
   before committing travel.
+- For a release check, run ./splat journey reference. Inspect both mirror
+  spheres and compare GPU timings at the same size before reviewing the
+  saved-system views. Use the generated journeys alongside these controls.
 - For generated system changes, run `python3 tests/discovery.py` and
   `./splat journey discovery`. Try a fresh contrast with `--seeds A B`.
   Keep missing pressure distinct from zero. Compare body IDs within

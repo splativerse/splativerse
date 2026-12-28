@@ -14,6 +14,7 @@ image. A person and an agent can collect the same evidence.
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
 | [Check the Navigator prompt](#check-the-navigator-prompt) | `./splat journey prompt` | Linux with Xvfb |
 | [Pick and orbit in Ray](#pick-and-orbit-in-ray) | `./splat journey controls` | Linux with virtual KWin and Xwayland |
+| [Check reference views](#check-reference-views) | `./splat journey reference` | Linux with virtual KWin and Xwayland |
 | [Measure one shoreline](#measure-one-shoreline) | Ray’s standalone wind-fetch tool | Available |
 | [Record scene changes](#record-scene-changes) | `./splat journey --program switches --cold` | Linux with virtual KWin and Xwayland |
 | [Record a flight](#record-a-flight) | `./splat 190 --terminal --run explorer --exit-after` | Available |
@@ -189,6 +190,28 @@ Compare `navigator.mp4` with `checks.jsonl` and `events.jsonl`. The recorder
 checks the question through the read-only socket immediately before and
 after Ctrl+C. Reviewing those frames helps distinguish a keyboard action
 from a layout save that accidentally interrupts a question.
+
+## Check reference views
+
+Run `./splat journey reference` from the application checkout with the
+same Linux dependencies as the [crossing](#record-a-crossing). Use this
+together with `discovery` and `expedition` to compare a change across
+known views and unfamiliar systems.
+
+The first window runs Ray directly on the standalone Cornell scene.
+Inspect `cornell.png` for the red wall, the reflected green wall, the
+two different mirror finishes and the small light reflections.
+`checks.jsonl` records the image size and median and p95 GPU time
+over the last 60 positive samples in `cornell.log`. Compare identical
+devices, pixel dimensions and settings. These are GPU work times.
+For compositor intervals, see [Wayland feedback](https://github.com/splativerse/ray/blob/main/docs/presentation.md).
+
+The remaining windows use the normal launcher and fresh settings to
+open p12 in saved system 190 and p4 in both 278 and 1797. The checks
+require a completed orbital frame at 5,000 km, visible content and the
+expected scene. System 190 also visits the coast. Review `display.mp4`,
+the PNGs, the scene recipes and the rendered camera samples. These
+known controls supplement the property-selected destinations below.
 
 ## Compare generated systems
 

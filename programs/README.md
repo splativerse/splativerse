@@ -8,6 +8,7 @@ image. A person and an agent can collect the same evidence.
 | --- | --- | --- |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
+| [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
 | [Record a crossing](#record-a-crossing) | `./splat journey exploration` | Linux with both private display backends |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
 | [Check the Navigator prompt](#check-the-navigator-prompt) | `./splat journey prompt` | Linux with Xvfb |
@@ -187,6 +188,48 @@ Compare `navigator.mp4` with `checks.jsonl` and `events.jsonl`. The recorder
 checks the question through the read-only socket immediately before and
 after Ctrl+C. Reviewing those frames helps distinguish a keyboard action
 from a layout save that accidentally interrupts a question.
+
+## Compare generated systems
+
+Run a recorded visit to two generated systems, then reopen both under
+the same private settings profile.
+
+```sh
+./splat journey discovery
+./splat journey discovery --seeds 2612097 8271532
+```
+
+The default pair is 847291 and 685713. Supply 2 to 12 distinct positive
+seeds below 2⁵³ to search a different set. The launcher reserves 190,
+278 and 1797 for saved systems. The search reads the system generator
+and the surface views offered to the installed Ray. It looks for two
+bodies with the same local name, one with a frozen or lost atmosphere
+and an explanation for missing pressure, the other with positive
+pressure in bar. Missing pressure alone cannot establish a vacuum.
+Both bodies must offer a surface. An unmatched set leaves the provider
+files for inspection and ends without launching a renderer.
+
+On each visit, compare the system in Navigator with the generated rows,
+open the chosen surface in Ray and run `survey`. The journey checks
+the graph properties in the report and camera clearance. Two rendered
+samples bracket the survey at a paused clock. The Bodies `sample` tool
+evaluates gravity at the same latitude, longitude and time on the
+provider's reference sphere. Compare its downward acceleration with
+Ray's configured surface gravity. This point query has a zero radius.
+The terrain survey spans 100 m and uses Ray's own reference radius. It checks that leaving one system preserves the other save.
+Each restart must regenerate the same graph and recover the matching
+reality, scene revision, anchor and rendered view.
+
+Review `display.mp4` beside `checks.jsonl`. Each seed has a provider
+snapshot, offered views, a copy of the scene text and before/after
+framebuffer images. The scene text records the recipe and can reference
+temporary assets. The visit and return logs contain session events.
+The HTML reports in `reports/` separate five local height samples from
+body-wide properties. A shared terrain address can occur on different
+worlds. Identify a visit by its reality and body, then compare the site.
+The adapter reports substitute terrain and Earth-like scattering where
+applicable. Matching pressure in the report verifies data delivery.
+The current sky does not simulate the reported gas mixture or pressure.
 
 ## Record a crossing
 

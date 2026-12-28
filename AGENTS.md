@@ -23,6 +23,11 @@ One repository can supply multiple independently selected modules.
   `./splat journey recovery`. Compare the saved sample with Ray after
   restart. Keep failed loads from replacing the save. For interactive
   input use `./splat journey prompt` with the private terminal and display.
+- For generated system changes, run `python3 tests/discovery.py` and
+  `./splat journey discovery`. Try a fresh contrast with `--seeds A B`.
+  Keep missing pressure distinct from zero. Compare body IDs within
+  the saved reality and verify scene revisions across temporary roots.
+  See the programming guide for evidence and limits of substitute terrain.
 - For motion, use ./splat 190 --terminal --run explorer --exit-after on a
   visible display. Review a short interval of the MP4 with ./splat review
   and the matching JSONL. Compare source time, pose, lens and active mapping.

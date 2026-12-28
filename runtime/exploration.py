@@ -25,12 +25,12 @@ class Trip:
         print(f'{elapsed:6.2f}s  {step}', flush=True)
 
     @contextmanager
-    def session(self, env, log, leg, *args, gui=False):
+    def session(self, env, log, leg, *args, gui=False, seed='190'):
         events = self.folder / (leg + '.jsonl')
         self.control = self.tmp + '/control-' + leg
         self.watch = self.tmp + '/watch-' + leg
         windows = [] if gui else ['--terminal']
-        cmd = [self.app, '190', *windows, '--log', events, '--socket', self.control,
+        cmd = [self.app, str(seed), *windows, '--log', events, '--socket', self.control,
                '--watch-socket', self.watch, *args]
         with (self.folder / (leg + '.log')).open('x') as stdout, child(
                 cmd, log, env, stdin=sp.PIPE, stdout=stdout) as self.proc:

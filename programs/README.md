@@ -905,6 +905,13 @@ The journey checks the actual contact and vegetation at each stop.
 camera log. `checks.jsonl` contains elapsed time and the observations
 used for each check. The speed of travel and clock speed are independent.
 
+To check the patch against an independent terrain probe, replace
+`PATH` with the journey directory and run
+`python3 -m runtime.coast_compare --journey PATH > coast.json`.
+The `journey` result compares every survey with the proposed roots,
+including the one after restart. Check the separation in metres and
+whether wet roots plus capacity omissions explain the missing plants.
+
 ## Walk inland on a generated coast
 
 Build Life into Bodies as described above. Use a matching Ray build with
@@ -1001,16 +1008,21 @@ Run `./splat journey fragments`. This visit uses the preserved 190/p5
 dry map and generated 10/p13 frozen ocean. It works with a Bodies build
 configured with `-DLIFE=`. The private sessions set
 `SPLATIVERSE_FRAGMENT_SITE` once per site, land there and pitch down,
-drop a lamp, turn back to the same blocks, then rise 800 m.
+drop a lamp, turn back to the same blocks, inspect the ground through
+a 180 mm lens and then rise 800 m.
 
-Compare the two light and ascent movies with `checks.jsonl`. The
+Compare the light, grains and ascent movies with `checks.jsonl`. The
 `terrain.fragments` receipt separates supplied, accepted and submitted
 counts. At 800 m the blocks should still cast shadows and the smaller
 chips should be counted as `subpixel`. Check that `unavailable` stays
 zero. Ray retains local terrain support while a projected group needs
 it. The `proxy` slot is currently zero. The lamp and walker collide
 with the supporting terrain. Fragments are visual and ray-traced.
-Fine grains remain in the substrate estimate. The frozen control uses
+With `fragment-fines`, inspect `terrain.fragments.fines` for the mean
+area share across the patch. Compare the illustrative grain diameter
+(1.5 mm) to `nominalFootprintM`, the width of a pixel looking straight
+down at level ground. This is a filtered material layer. No individual
+grain enters the collision or ray tree. The frozen control uses
 the body's physical survey radius and a substitute Earth-size display
 sphere. Neither visit needs a vegetation provider.
 
@@ -1636,6 +1648,22 @@ The camera report describes capture and cannot certify desktop presentation.
 A still can show the dark edge of a shadow. A short clip can show
 whether the edge follows the camera, stays on the surface or catches up
 after the camera stops. Preserve the motion that distinguishes those cases.
+
+For a constant-rate Ray or Navigator movie, add `--verify` to check the
+whole log even when reviewing only a few seconds. This reads the declared
+video count and average rate with ffprobe. It checks each zero-based movie
+frame and timestamp against the corresponding row within one millisecond.
+For example, from the recorded journey directory use the following command
+with the launcher on PATH.
+
+```sh
+splat review departure-*.mp4 --at 3 --seconds 3 --frames 3 --verify
+```
+
+Repeated Ray source frame IDs can occur when the encoder reuses an image.
+They are reported separately from missing log rows. The summary goes to
+standard error so `--json` remains machine-readable. A matching timeline
+does not establish that a physical display presented every frame.
 
 1. **Start from a known view.** Record the system or authored scene,
    body, place, time or lighting preset, lens and relevant build revisions.

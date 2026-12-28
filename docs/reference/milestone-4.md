@@ -32,7 +32,7 @@ Discover a generated coast through a bounded search, inspect a mixed community i
 
 ## 2 · Objects on surfaces
 
-[Run the recorded coastal walk](../../programs/README.md#walk-inland-on-a-generated-coast). The [placement contract](../architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) separates patch membership from mesh choice, terrain contact and what Ray submitted. This first patch covers 176 m. [Mineral and frozen controls](../../programs/README.md#compare-mineral-ground-and-frozen-water) exercise a separate provider with Life absent. The forest beyond the patch, filtered fines and far aggregation remain open.
+[Run the recorded coastal walk](../../programs/README.md#walk-inland-on-a-generated-coast). The [placement contract](../architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) separates patch membership from mesh choice, terrain contact and what Ray submitted. This first patch covers 176 m. [Mineral and frozen controls](../../programs/README.md#compare-mineral-ground-and-frozen-water) exercise a separate provider with Life absent, including filtered fines at walking height. The forest beyond the patch and distant aggregation remain open.
 
 **Question** · Does the same patch make sense from orbit, at eye level and under a dropped light?
 

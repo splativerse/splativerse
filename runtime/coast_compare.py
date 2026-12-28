@@ -155,8 +155,38 @@ def compare(tools, scenes, forms, env, seed, body, centre, occupancy):
                 transect=[dict(eastM=m, **s) for m, s in zip(OFFSETS, sites)], **matched)
 
 
+def compare_journey(folder, worlds):
+    """Check the independent terrain probe against a completed walk and restart."""
+    with (folder/'checks.jsonl').open() as stream:
+        checks = list(map(json.loads, stream))
+    require(checks and all(c['passed'] for c in checks), 'The journey contains failed or missing checks')
+    visits = [c['survey'] for c in checks if 'survey' in c]
+    checkpoint = next((i for i, c in enumerate(checks) if 'checkpoint' in c), None)
+    require(checkpoint is not None and any('survey' in c for c in checks[:checkpoint])
+            and any('survey' in c for c in checks[checkpoint+1:]),
+            'Expected surveys before and after restart')
+    match = next((w for w in worlds if str(w['seed']) == visits[0]['system']
+                  and w['body'] == visits[0]['body']), None)
+    require(match and match['proxy'], 'Journey did not visit a surveyed inhabited world')
+    proposed = match['proxy']['receipt']
+    wet = sum(match['proxy']['wetRootsByModel'].values())
+    initial = visits[0]['terrain']['scatter']
+    for visit in visits:
+        patch = visit['terrain']['scatter']
+        require((visit['system'], visit['body']) == (str(match['seed']), match['body'])
+                and patch['id'] == proposed['id'] and patch['supplied'] == proposed['supplied']
+                and patch['accepted'] == initial['accepted']
+                and patch['accepted'] + wet + patch['capacityDropped'] == patch['supplied'],
+                'Journey placement, wet exclusions or tile capacity differ from the surveyed patch')
+    return dict(surveys=len(visits), id=initial['id'], accepted=initial['accepted'],
+                wetRoots=wet, capacityDropped=initial['capacityDropped'],
+                separationM=math.dist(visits[0]['camera']['position'], visits[-1]['camera']['position']))
+
+
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--journey', type=Path, help='compare against a completed coast-orbit directory')
+    opts = parser.parse_args()
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', Path(__file__).resolve().parents[2]))
     tools = parts/'bodies/build/bin'
     ray = Path(os.environ.get('RAY', parts/'ray/build/ray')).resolve()
@@ -167,10 +197,11 @@ def main():
     worlds = [compare(tools, scenes, forms, env, *control) for control in CONTROLS]
     pools = [w['proxy']['receipt']['pool'] for w in worlds if w['proxy']]
     require(len(set(pools)) == 2, 'The established controls share a lineage pool')
-    print(json.dumps(dict(worlds=worlds, seconds=0, coverOrder=['ground', 'canopy'],
+    evidence = dict(journey=compare_journey(opts.journey, worlds)) if opts.journey else {}
+    print(json.dumps(dict(**evidence, worlds=worlds, seconds=0, coverOrder=['ground', 'canopy'],
                           wetShare='Fraction wet among five probes. Area fraction unknown.',
                           proxyScope='Proposed roots across the patch. Wet centres use the survey filter. '
-                                     'Actual Ray acceptance and geometry are unmeasured.'), indent=2))
+                                     'Only journey observations include Ray acceptance.'), indent=2))
 
 
 if __name__ == '__main__':

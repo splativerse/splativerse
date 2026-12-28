@@ -1,4 +1,5 @@
 """Visit a dry height map and a frozen water surface with the Life profile absent."""
+import math
 import time
 
 from .exploration import Trip, standing
@@ -62,9 +63,31 @@ def visit(trip, seed, name, site, support):
     trip.check('Keep the fragment resource through a turn and a local light',
                after['terrain']['fragments']['id'] == rocks['id']
                and abs(after['headingDeg']-pose['headingDeg']) < .1, camera=after)
-    # Record where fine tiles give way to the underlying terrain. The
-    # supplied patch survives, although its geometry can leave the view.
     trip.send('ray drop nothing')
+    # Compare the grain diameter with the nominal footprint at nadir.
+    # The receipt describes a filtered layer, not individual colliders.
+    with trip.film(support + '-grains'):
+        trip.send(f'ray goto {datum}@{site},0,85.36,-89 surface')
+        trip.settle()
+        trip.send('ray lens 180 2 0')
+        time.sleep(.5)
+        trip.send('survey')
+        close = trip.wait(lambda e: 'survey' in e, 60)['survey']
+        zoom = close['camera']
+        trip.capture(support + '-grains')
+        fines = rocks.get('fines', {})
+        footprint = (2 * close['terrain']['walkSupport']['clearanceM']
+                     * math.tan(math.radians(zoom['verticalFovDeg']) / 2) / zoom['pixels'][1])
+        trip.check('Inspect grain cover on the original patch at 180 mm',
+                   standing(close) and abs(zoom['focalLengthMm']-180) < .01 and abs(zoom['pitchDeg']+89) < .1
+                   and zoom['terrain']['fragments']['id'] == rocks['id']
+                   and zoom['terrain']['fragments'].get('fines') == fines and bool(fines)
+                   and abs(fines['latitudeDeg']-lat) < 1e-6 and abs(fines['longitudeDeg']-lon) < 1e-6
+                   and 0 < fines['share'] <= 1 and 0 < footprint < fines['diameterM'] < fines['widthM'],
+                   camera=zoom, nominalFootprintM=footprint)
+        trip.send(f"ray lens {pose['focalLengthMm']:.6f} {pose['focusDistance']} {pose['aperture']}")
+
+    # The patch survives ascent even when its geometry leaves the view.
     high = pose['heightM'] + 800
     with trip.film(support + '-ascent'):
         trip.fly(f'ray fly-to {datum}@{site},{high:.4f},85.36,-89')
@@ -73,6 +96,7 @@ def visit(trip, seed, name, site, support):
     detail = raised['terrain']['fragments']
     trip.check('Keep visible blocks as smaller chips fall below a pixel',
                detail['id'] == rocks['id'] and detail['accepted'] == rocks['accepted']
+               and detail['fines'] == fines and abs(raised['focalLengthMm']-pose['focalLengthMm']) < .01
                and detail['unavailable'] == 0 and detail['subpixel'] > 0
                and detail['resolved'] == detail['submitted'] > 0
                and detail['resolved'] + detail['proxy'] + detail['subpixel'] == detail['accepted']

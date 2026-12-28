@@ -33,7 +33,9 @@ One repository can supply multiple independently selected modules.
   Use `./splat journey flight-input` for focus rotation during key input
   and braking. Keep the live clock independent of operator input.
 - For mineral and ice controls use `./splat journey fragments`. Verify
-  the no-Life build, lamp observations and detail during ascent. Preserve
+  the no-Life build, lamp observations, grain footprint at 180 mm and
+  detail during ascent. Use `./splat review MOVIE --verify` on Ray or
+  Navigator clips with a matching sidecar. Preserve
   the distinction between the physical and displayed frozen radii.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.

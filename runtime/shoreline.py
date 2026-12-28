@@ -6,8 +6,9 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .control import control_launcher
 from .discovery import provider
-from .exploration import Trip
+from .exploration import Trip, same_view
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -32,7 +33,43 @@ def choose(catalogs):
     return found
 
 
-def visit(trip, regions, seed, body, place):
+def matte_control(trip, renderer, env, log, seed, body, place):
+    """Repeat the selected view with only the solid-interface capability withheld."""
+    forms = (trip.folder / 'forms.txt').read_text()
+    control = control_launcher(trip.tmp, renderer, forms, 'planet', 'solid-facets')
+    with trip.session(env, log, 'matte', '--no-session', '--browse', '--ray', control, gui=True, seed=seed):
+        trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
+        name = body['id']
+        trip.send(f'set exposure fixed 2\nat {name}\ngo {name} {place}')
+        trip.ready()
+        time.sleep(1)
+        camera = rendered(trip)
+        trip.capture('matte')
+        return camera
+
+
+def ice_comparison(trip, control, camera, terrain, facts, point):
+    from PIL import Image, ImageChops, ImageStat
+
+    facets = terrain['solidFacets']
+    pairs = {'refractiveIndex': 'sea-index', 'rmsSlope': 'sea-rms-slope'}
+    trip.check('Apply solid optics without enabling liquid dynamics',
+               same_view(control, camera) and control['exposureMode'] == camera['exposureMode']
+               and control['exposureStops'] == camera['exposureStops']
+               and 'solidFacets' not in control['terrain'] and facets == camera['terrain']['solidFacets']
+               and 'seaWind' not in camera['terrain']
+               and all(math.isclose(facets[key], facts[k]['value'], rel_tol=1e-5)
+                       and point['bodies.' + k]['value'] == facts[k]['value'] for key, k in pairs.items()),
+               control=control, applied=facets)
+    with Image.open(trip.folder / 'matte.png') as matte, Image.open(trip.folder / 'solid.png') as solid:
+        w, h = solid.size
+        area = (w//4, 2*h//3, 3*w//4, 9*h//10)
+        change = ImageChops.difference(matte.crop(area).convert('L'), solid.crop(area).convert('L'))
+        trip.check('Measure the reflected light in the frozen foreground',
+                   change.getextrema()[1] > 0, peak=change.getextrema()[1], mean=ImageStat.Stat(change).mean[0])
+
+
+def visit(trip, regions, seed, body, place, control=None):
     name = body['id']
     phase = body['sea-phase']['value']
     frozen = phase == 'solid'
@@ -41,6 +78,8 @@ def visit(trip, regions, seed, body, place):
     (trip.folder / f'{phase}-map.json').write_text(json.dumps(chart))
     facts = chart['standpoint']['facts']
     keys = ('sea', 'sea-phase', 'sea-density', 'sea-index', 'sea-tension', 'gravity')
+    if frozen:
+        keys += ('sea-rms-slope',)
     trip.check(f'{seed}/{name} · Standpoint describes the same sea',
                all(facts[k] == body[k] for k in keys) and
                (not frozen or (not chart['coasts']['fine'] and len(chart['classes']) == 1
@@ -56,6 +95,8 @@ def visit(trip, regions, seed, body, place):
     trip.check('Match Navigator selection options to the provider',
                seen['seed'] == str(seed) and body in seen['bodies'] and place in seen['worlds'][name]
                and ('coast' in seen['worlds'][name]) != frozen, places=seen['worlds'][name])
+    if frozen:
+        trip.send('set exposure fixed 2')
     trip.send(f'at {name}')
     trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == name)
     time.sleep(1)
@@ -94,6 +135,7 @@ def visit(trip, regions, seed, body, place):
                     if frozen else coverage.get('value') is None and 'shoreline' in coverage.get('none', ''))
                and rendered(trip)['address'] == camera['address'], site=site)
     if frozen:
+        ice_comparison(trip, control, camera, terrain, facts, point)
         trip.send('tool wind-fetch 9 65')
         try:
             trip.wait(lambda e: e.get('entry', {}).get('done') and
@@ -237,6 +279,10 @@ def shoreline(app, folder, tmp, seeds):
     with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
         trip = Trip(app, folder, tmp, checks)
         for label, (seed, body, place) in cases.items():
+            control = None
+            if label == 'ice':
+                renderer = Path(os.environ.get('RAY', parts / 'ray/build/ray')).resolve()
+                control = matte_control(trip, renderer, env, log, seed, body, place)
             with trip.session(env, log, label, '--no-session', '--browse', gui=True, seed=seed,
                               expected_refusal='rendered sea is frozen' if label == 'ice' else None):
-                visit(trip, parts / 'bodies/build/bin/regions', seed, body, place)
+                visit(trip, parts / 'bodies/build/bin/regions', seed, body, place, control)

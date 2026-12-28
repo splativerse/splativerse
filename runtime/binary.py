@@ -7,6 +7,7 @@ import subprocess as sp
 from tempfile import TemporaryDirectory
 import time
 
+from .control import control_launcher
 from .exploration import Trip, same_view
 from .program_capture import recording_display
 from .recovery import rendered
@@ -76,24 +77,6 @@ def discover(tools, scenes, forms, folder, seeds):
         (folder / 'center.json').write_text(json.dumps(center, indent=2))
         return seed, name, site, catalog, expected, center
     raise ValueError('No mapped airless binary with a lit night side. Check --seeds and directional support.')
-
-
-def control_launcher(directory, ray, forms):
-    """Hide a single advertised form. Use the real engine for every other invocation."""
-    stripped = ''.join(s for s in forms.splitlines(keepends=True) if s.split()[:1] != ['directional'])
-    if stripped == forms:
-        raise ValueError('Ray does not advertise directional light.')
-    path = Path(directory) / 'primary-only'
-    # The launcher locates the optional terrain probe beside Ray. Preserve
-    # that provider too, so the control changes only the lighting contract.
-    probe = ray.with_name('wind_fetch')
-    if probe.is_file() and os.access(probe, os.X_OK):
-        path.with_name(probe.name).symlink_to(probe)
-    path.write_text('#!/usr/bin/env python3\nimport os, sys\n'
-                    f'if sys.argv[1:] == ["--forms"]:\n    sys.stdout.write({stripped!r})\n    sys.exit()\n'
-                    f'ray = {str(ray)!r}\nos.execv(ray, [ray, *sys.argv[1:]])\n')
-    path.chmod(0o700)
-    return path
 
 
 def capture(trip, env, log, label, ray, seed, name, site, expected):
@@ -191,7 +174,7 @@ def binary(app, folder, tmp, seeds):
     with (recording_display(folder, tmp) as (env, log, recorder), TemporaryDirectory() as private,
           (folder / 'checks.jsonl').open('x') as checks):
         trip = Trip(app, folder, tmp, checks)
-        mask = control_launcher(private, ray, forms)
+        mask = control_launcher(private, ray, forms, 'directional')
         control = capture(trip, env, log, 'primary', mask, seed, name, site, expected)
         both = capture(trip, env, log, 'both', ray, seed, name, site, expected)
         compare_lights(trip, catalog, expected, center, both, control)

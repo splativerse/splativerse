@@ -71,7 +71,12 @@ class Trip:
         raise TimeoutError(f'Missing event. See {self.events.name}')
 
     def ready(self):
-        self.wait(lambda e: e.get('changed') == 'loading' and e['to'].get('done') == 'shows', 300)
+        def showing(event):
+            if event.get('from') == 'ray' and event.get('said', '').startswith('Ray has ended with code '):
+                raise ValueError(event['said'])
+            return event.get('changed') == 'loading' and event['to'].get('done') == 'shows'
+
+        self.wait(showing, 300)
         self.send('ray hud minimal\nray overlay navigation on')
 
     def camera(self):

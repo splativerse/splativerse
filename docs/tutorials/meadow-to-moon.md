@@ -41,7 +41,7 @@ for repo in latentverse bodies navigator
 do
     cmake --build "$repo/build" --parallel 8
 done
-cmake --build ray/build --target ray planet_models --parallel 8
+cmake --build ray/build --target ray planet_models wind_fetch --parallel 8
 unset SPLATIVERSE_PARTS SPLATIVERSE_RESOURCES SPLATIVERSE_PLATES RAY SCENES
 cd splativerse
 ./splat journey exploration

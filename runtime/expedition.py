@@ -84,7 +84,9 @@ def inspect(trip, orbit, belts, moons):
         model, seen = bodies[belt], ui.belts[belt]
         trip.check('Compare the belt population and extent with the diagram',
                    model['kind'] == 'belt' and seen['population'] == model['bodies']
-                   and 0 < seen['dots'] <= seen['samples'] and not offered.get(belt)
+                   and 0 < seen['dots'] <= seen['samples'] <= 256
+                   and 'orbit' in offered.get(belt, []) and 'surface' not in offered[belt]
+                   and seen['firstMember']['id'] and seen['opticalDepth'] > 0
                    and all(model[k]['unit'] == 'km' and math.isclose(model[k]['value'], seen[k + 'Km'])
                            for k in ('inner', 'outer')), host=host, model=model, diagram=seen)
         ui.double_click(*ui.aim('home'))

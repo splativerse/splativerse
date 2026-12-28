@@ -151,6 +151,34 @@ offset from nadir relative to that changing disc. The
 the illuminated limb from pixels independently of the renderer’s reported
 radius.
 
+### Resolving a distribution and a picture
+
+```mermaid
+flowchart LR
+    Rows[Resolved catalogue and epoch] --> Sample[Bounded orbital sample]
+    Sample --> Spatial[Spatial diagram]
+    Sample --> Transform[Subtract focus position and scale]
+    Transform --> Spheres[Distant spheres]
+    Rows --> Plate[Reference layer and map]
+    Plate --> Spheres
+    Spheres --> Frame[Applied frame]
+    Frame --> Check[Compare pose, size and image]
+    Plate --> Check
+    Sample --> Check
+```
+
+A population and its visible representatives have different meanings.
+Each member has a stable identifier within the distribution. Its weight
+belongs in the population estimate. Its actual diameter and relative
+position belong in the local scene. Hold the origin on the same member
+when the clock advances. The canonical groundless camera uses fixed axes
+so a hidden terrain seed cannot redirect the sightline.
+
+For a mapped envelope, compare the decoded image and applied sphere
+with the provider at each epoch. A changing orientation can reuse the
+same image. The available observations determine whether a surface
+view exists. Rendering a sphere alone conveys no claim about ground.
+
 ## References
 
 - [Body provider rules](https://github.com/splativerse/bodies/tree/main/system#sea-material)

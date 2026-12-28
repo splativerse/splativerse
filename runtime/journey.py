@@ -240,6 +240,7 @@ def verify_viewpoint(folder, point):
 SEARCH_ROUTES = {
     'atmosphere': ('atmosphere', [16, 5]),
     'binary': ('binary', [406, 16]),
+    'debris': ('debris', [3, 7]),
     'discovery': ('discover', [847291, 685713]),
     'envelope': ('envelope', [334, 406]),
     'shoreline': ('shoreline', [10, 707]),

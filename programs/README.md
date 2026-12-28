@@ -10,6 +10,7 @@ image. A person and an agent can collect the same evidence.
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
+| [Inspect a debris belt](#inspect-a-debris-belt) | `./splat journey debris` | Linux with virtual KWin and Xwayland |
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
 | [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
@@ -333,7 +334,8 @@ as `clock set`. Omit it for authored lighting.
 The driver opens a home planet with surface and orbit views. It picks
 the nearest common host with a visible signpost, opens the belt, checks
 its population and radii, then follows the return sign and reopens the
-host. Only the belt has a graph identity. Its dots sample a distribution.
+host. The belt is a catalogue entity. Sampled members have stable IDs
+within the belt and retain their ranks as time advances.
 A seed without a home planet or a suitable visible match on the first
 page stops with an explanation. Try another generated seed in that case.
 
@@ -562,6 +564,37 @@ assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
 
+## Inspect a debris belt
+
+Start `./splat 3`. Switch to Spatial and inspect the belt before
+asking Ray to visit its largest member.
+
+```text
+clock set 0
+at b2
+go b2 orbit
+wait ready
+whereami
+clock set 12000000
+wait ready
+whereami
+```
+
+Each dot in Spatial represents a weighted sample. Selecting one
+identifies its belt. Ray places up to 16 spheres near the focused
+member's local origin, preserving the physical separation and
+individual diameters. Most of them will be too small to resolve.
+The focus is a sphere with an estimated reflectance. No landing
+action is offered. The reported optical depth is the mean normal
+geometric cross section per unit annulus area for objects at least
+one kilometre across. It omits finer debris and dust.
+
+`./splat journey debris` searches systems 3 and 7, compares Navigator’s
+sample with the provider and checks the local positions and diameters
+against Ray's loaded spheres. It advances by one eighth of the first
+member's orbital period and repeats the comparison. A renderer without
+a canonical frame can still supply the diagram through the provider.
+
 ## Inspect a gas envelope
 
 Run `./splat journey envelope` to search systems 334 and 406 for a
@@ -688,6 +721,14 @@ study compares a wind of 9 m/s with calm air at the same water point.
 The journey then applies each observation and compares the rendered
 spectrum with the report. Inspect `wind-9.png` and `wind-0.png` alongside
 the movie to distinguish the first coarse terrain from the settled view.
+
+Compare `matte.png` with `solid.png`. The first run withholds the
+solid reflection capability from the adapter. The second applies the
+refractive index and the assumed isotropic slope at identical camera
+settings. The full ice cover remains stationary. No wave spectrum or
+buoyancy is attached. To try rougher ice in system 10, enter
+`state p13.sea-rms-slope 0.06` before `go p13 surface`. The reference
+preview uses 0.015 per axis. Neither setting is a local measurement.
 
 The final step checks the sampled depth before flying to the probe.
 It requires more than one metre of water. If the coast is too shallow,

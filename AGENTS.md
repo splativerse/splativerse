@@ -46,6 +46,10 @@ One repository can supply multiple independently selected modules.
 - For clear gas changes run `./splat journey atmosphere`. Hold the camera
   fixed and compare the independent column integral with direct transmission
   and the saved pixels. Keep missing absorption distinct from stated zero.
+- For distant maps run `./splat journey envelope` and compare the loaded
+  digest, radius and pose with the compiled record. For orbital populations
+  use `./splat journey debris`. Keep the representative's weight out of
+  the sphere radius. Check an engine without the optional forms too.
 - For two lights run `./splat journey binary`. Keep the graph, epoch,
   camera, terrain probe and exposure identical across the pair. Check
   the scene difference and the captured night side. Treat shadow mode

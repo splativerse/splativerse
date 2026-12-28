@@ -871,6 +871,32 @@ Even a centimetre of rounding can change a cover fraction. Compare
 check counts proposed roots and samples their support. Only the
 renderer reports actual acceptance and visible geometry.
 
+### Compare grass between clumps
+
+With the optional Life profile, current Ray resources and an available
+display, run these from the application checkout. Use separate output
+directories so the same coastal view can be compared directly.
+
+```sh
+SPLATIVERSE_UNDERGROWTH=0 ./splat journey coast-grass --output /tmp/coast-tufts
+./splat journey coast-grass --output /tmp/coast-spread
+python3 -m runtime.coast_compare --journey /tmp/coast-spread
+```
+
+`blades` records the close lens, walk, reversal and lamp. Compare
+`ground.png`, `detail.png` and `inland.png` side by side. The original
+tufts should stay in place. Shorter, more widely spaced blades should
+appear around them with some exposed ground. `grass-height` climbs to
+1,250 m and returns. Check the camera sidecars and the patch ID in
+`checks.jsonl` through restart. Frame timings are in `orbit.jsonl`.
+
+This layer is active on the surveyed coastal patch when Ray advertises
+`scatter-layered` and provides the matching meshes. Other scenes keep
+their existing vegetation. `terrain.scatter.secondaryAccepted` counts
+groups of blades across the patch, including offscreen groups. At coarse
+levels the groups contribute filtered splats. Beyond the last stand
+level the ground palette remains procedural.
+
 ## Walk, rewind, fly and return
 
 Use the [Linux sibling build](../docs/tutorials/meadow-to-moon.md#build-the-siblings).

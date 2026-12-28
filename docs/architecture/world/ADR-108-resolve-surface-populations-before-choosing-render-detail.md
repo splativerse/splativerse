@@ -83,6 +83,33 @@ uses the same terrain and an independent survey of each proposed root.
 Expect wet roots to explain support rejection on a plain plate with no
 additional water or clearing. An authored clearing needs its own evidence.
 
+### Secondary growth
+
+Life takes all the selected stems in one local frame and resolves one
+generation of shorter shoots across cell edges. Each parent provides a
+stable identity, local lineage fraction and viable stage height. Bodies
+maps each shoot back to the surface, inherits the parent's color variant
+and emits a separately grounded instance. Ray never needs the lineage or
+dispersal rule.
+
+```text
+Life stems ──→ primary roots ──────────────────┐
+     └──────→ shorter shoots with parent ID ──┤
+                                             ↓
+Bodies adapter → one placement file → Ray support tests
+                                      ├─ primary budget
+                                      └─ secondary budget
+                                             ↓
+                             local meshes → filtered splats
+```
+
+The `layered` policy requires `scatter-layered` and the extended mesh
+palette. Independent ID rankings keep the original roots stable when
+additional detail is enabled. A shoot can survive even if its parent's
+mesh is culled. Each root must pass the receiving ground's support checks.
+This is a local distribution model. It does not update site cover or
+simulate reproduction over time.
+
 ## Consequences
 
 The initial coast uses a static plate projection, an 11 by 11 grid of 16 m squares and one validated batch of five-point surveys. Climate support remains much coarser than local placement. The screen uses explicit illustrative loads. The current tree and grass assets approximate growth forms. The same file supplies near meshes and intermediate sketches. Distant aggregation, overlap across cell boundaries, exact blade coverage and open-ended streaming remain unresolved.

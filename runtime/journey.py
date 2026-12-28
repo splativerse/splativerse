@@ -255,6 +255,7 @@ SEARCH_ROUTES = {
 HOME_ROUTES = {
     'home': None,
     'coast': ('coast_walk', 'walk'),
+    'coast-grass': ('coast_grass', 'grass'),
     'coast-clock': ('coast_clock', 'clock'),
     'coast-input': ('coast_input', 'input_replay'),
     'coast-orbit': ('coast_orbit', 'excursion'),
@@ -354,7 +355,7 @@ def journey(args):
             module, function = spec
             activity = getattr(import_module('.' + module, __package__), function)
         with tempfile.TemporaryDirectory() as tmp:
-            return home(APP, folder, tmp, activity, log_frames=opt.route == "coast-input")
+            return home(APP, folder, tmp, activity, log_frames=opt.route in ("coast-input", "coast-grass"))
     if opt.route == "startup":
         from .startup import startup
         with tempfile.TemporaryDirectory() as tmp:

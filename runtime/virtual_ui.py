@@ -8,9 +8,25 @@ import time
 WIDTH, HEIGHT, FPS = 1440, 960, 10
 
 
+def private_display(name, cookie):
+    """Authenticate explicitly. Never send input via the default display."""
+    from Xlib import display
+    if not name.startswith(":") or not cookie:
+        raise OSError("Cannot open the private X display")
+    old = os.environ.get("XAUTHORITY")
+    os.environ["XAUTHORITY"] = cookie
+    try:
+        return display.Display(name)
+    finally:
+        if old is None:
+            os.environ.pop("XAUTHORITY", None)
+        else:
+            os.environ["XAUTHORITY"] = old
+
+
 @contextmanager
 def desktop(command, reports):
-    from Xlib import X, display
+    from Xlib import X
     # The child receives a private cookie and the virtual display number.
     # Never fall back to the operator's display for synthetic input.
     env = dict(os.environ, QT_QPA_PLATFORM="xcb", QT_SCALE_FACTOR="1", QT_FONT_DPI="96")
@@ -21,17 +37,7 @@ def desktop(command, reports):
     with (reports.open('xb') as output, reports.open('rb') as events,
           sp.Popen(launch, env=env, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as keeper):
         name, cookie = keeper.stdout.readline().strip(), keeper.stdout.readline().strip()
-        if not name.startswith(":") or not cookie:
-            raise OSError("Cannot open the private X display")
-        old = os.environ.get("XAUTHORITY")
-        os.environ["XAUTHORITY"] = cookie
-        try:
-            server = display.Display(name)
-        finally:
-            if old is None:
-                os.environ.pop("XAUTHORITY", None)
-            else:
-                os.environ["XAUTHORITY"] = old
+        server = private_display(name, cookie)
         env.update(DISPLAY=name, XAUTHORITY=cookie)
         proc = sp.Popen(command, env=env, stdout=output)
         try:
@@ -58,56 +64,11 @@ def desktop(command, reports):
                     proc.wait()
 
 
-class Desktop:
-    def __init__(self, server, events):
+class Input:
+    def __init__(self, server):
         self.server = server
         self.root = server.screen().root
         self.pointer = None
-        self.events = events
-        self.signs = {}
-        self.spatial = {}
-        self.locate = {}
-        self.pane = self.diagram = self.focus = ""
-        self.ways = {}
-
-    def refresh(self):
-        # Geometry reports are hints for aiming real clicks. The session
-        # independently reports their effects.
-        while True:
-            offset = self.events.tell()
-            row = self.events.readline()
-            if not row.endswith(b'\n'):
-                self.events.seek(offset)
-                return
-            event = json.loads(row)
-            if 'locate' in event:
-                self.locate = event
-            if 'active' in event:
-                self.pane = event['active']
-            if 'shows' in event:
-                self.diagram = event['shows']
-            if 'orbits' in event:
-                self.focus = event.get('stands', '')
-                self.spatial = {p.get('body') or p.get('word'): p
-                                for p in event.get('places', [])
-                                if not event.get('moving') and (p.get('word') or p.get('body'))}
-                self.signs = {p['target']: p for p in event.get('posts', [])
-                              if p.get('target') and p['seen'] > .2 and not event.get('moving')}
-            if 'card' in event:
-                self.ways = {w['way']: w for w in event['ways']}
-
-    def aim(self, name):
-        self.refresh()
-        item = (self.signs.get(name) or self.spatial.get(name)
-                if self.pane == 'Orbits' else self.ways.get(name))
-        if name == 'Ray at ' + self.locate.get('locate', ''):
-            item = self.locate
-        if not item or not item.get('screen'):
-            raise ValueError(f"No visible target for {name}. See panes.jsonl")
-        x, y = map(round, item['screen'])
-        if not (0 <= x < WIDTH and 0 <= y < HEIGHT):
-            raise ValueError(f"{name} is outside the virtual display")
-        return x, y
 
     def click(self, x, y):
         from Xlib import X
@@ -132,6 +93,59 @@ class Desktop:
         xtest.fake_input(self.server, X.KeyPress, code)
         xtest.fake_input(self.server, X.KeyRelease, code)
         self.server.sync()
+
+
+class Desktop(Input):
+    def __init__(self, server, events):
+        super().__init__(server)
+        self.events = events
+        self.signs = {}
+        self.spatial = {}
+        self.locate = {}
+        self.pane = self.diagram = self.focus = ""
+        self.held = ""
+        self.ways = {}
+
+    def refresh(self):
+        # Geometry reports are hints for aiming real clicks. The session
+        # independently reports their effects.
+        while True:
+            offset = self.events.tell()
+            row = self.events.readline()
+            if not row.endswith(b'\n'):
+                self.events.seek(offset)
+                return
+            event = json.loads(row)
+            if 'locate' in event:
+                self.locate = event
+            if 'active' in event:
+                self.pane = event['active']
+            if 'shows' in event:
+                self.diagram = event['shows']
+            if 'orbits' in event:
+                if 'held' in event:
+                    self.held = event['held']
+                self.focus = event.get('stands', '')
+                self.spatial = {p.get('body') or p.get('word'): p
+                                for p in event.get('places', [])
+                                if not event.get('moving') and (p.get('word') or p.get('body'))}
+                self.signs = {p['target']: p for p in event.get('posts', [])
+                              if p.get('target') and p['seen'] > .2 and not event.get('moving')}
+            if 'card' in event:
+                self.ways = {w['way']: w for w in event['ways']}
+
+    def aim(self, name):
+        self.refresh()
+        item = (self.signs.get(name) or self.spatial.get(name)
+                if self.pane == 'Orbits' else self.ways.get(name))
+        if name == 'Ray at ' + self.locate.get('locate', ''):
+            item = self.locate
+        if not item or not item.get('screen'):
+            raise ValueError(f"No visible target for {name}. See panes.jsonl")
+        x, y = map(round, item['screen'])
+        if not (0 <= x < WIDTH and 0 <= y < HEIGHT):
+            raise ValueError(f"{name} is outside the virtual display")
+        return x, y
 
     def pixels(self):
         from Xlib import X

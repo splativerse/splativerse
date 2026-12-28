@@ -28,6 +28,9 @@ One repository can supply multiple independently selected modules.
 - For scene changes use `./splat journey --program switches --cold` on a
   Linux host with KWin and Xwayland. Compare the continuous display movie,
   timed session log and Ray clips. Preserve the operator's caches.
+- Use `./splat journey controls` for the interactive terminal, Ray
+  pointer and palette, and independent picks in Navigator. Compare
+  checks.jsonl with the display, Navigator and Ray recordings.
 - Keep generated outputs outside version control. For architecture changes,
   update the relevant decision or reference, include a diagram where it
   clarifies ownership, and run scripts/doc lint from docs/.

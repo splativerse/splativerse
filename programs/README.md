@@ -7,6 +7,7 @@ image. A person and an agent can collect the same evidence.
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
+| [Pick and orbit in Ray](#pick-and-orbit-in-ray) | `./splat journey controls` | Linux with virtual KWin and Xwayland |
 | [Measure one shoreline](#measure-one-shoreline) | Ray’s standalone wind-fetch tool | Available |
 | [Record scene changes](#record-scene-changes) | `./splat journey --program switches --cold` | Linux with virtual KWin and Xwayland |
 | [Record a flight](#record-a-flight) | `./splat 190 --terminal --run explorer --exit-after` | Available |
@@ -100,8 +101,52 @@ the evidence collected so far. See [the illustrated loop](../docs/reference/inte
 These routes are application tests in [runtime](../runtime/journey.py).
 Keep desktop input outside the in-session command language. A trusted
 command file can still automate the underlying operations without a UI.
-Ray input, terminal interaction, restart and the
-interstellar journey need their own coverage.
+The controls route below also tests terminal editing. Restart and
+interstellar travel still need coverage.
+
+## Pick and orbit in Ray
+
+To try this by hand, run `./splat 190`, enter `go p8 globe` and wait for
+the planet to appear. Press Esc in Ray to free the pointer. Click p8,
+then click empty sky. The pointer should disappear. Hold the right
+button and drag. The planet should stay centered as you move around it.
+Press Esc to free the pointer again. Compare `whereami` before and after
+the drag. The eye position and direction should change together.
+
+To record the same actions, install Python Xlib, Pillow, xvfb-run and the
+[private display tools](#record-scene-changes). Use a new output directory.
+
+```sh
+./splat journey controls --output output/pick-orbit
+./splat review output/pick-orbit/controls-*.mp4 --seconds 5 --frames 5
+```
+
+The route starts with a free pointer in temporary settings. It runs
+an interactive pseudoterminal and directs mouse and keyboard events to
+two private displays. Check the first selection in
+`events.jsonl` for p8, Ray as the origin and sync off. Compare the first five
+`whereami` reports in `checks.jsonl` with the camera samples alongside
+`controls-*.mp4`. The test checks aim and distance to `bodyCenter` in
+scene units throughout the recording. The height in the address uses
+a different reference point and can change during this orbit.
+
+Then try the two checks that depend on a shared session.
+
+1. In Spatial, select p4 while Ray holds p8. Pick p8 in Ray again.
+   With both Follow and Sync off, Navigator keeps p4. The last pick
+   determines `$selection`. Run `set sync on` to bring both highlights
+   to p8 without moving the camera. Compare Navigator's `held` in
+   `panes.jsonl` with Ray's `picked` in the camera report. The short
+   `navigator.mp4` begins at this part of the check.
+2. Open Ray's command panel. Enter `state` in the terminal. Start an
+   answer in Ray and press Ctrl+C without selecting text. The question
+   ends with no change. Enter `where` in the terminal and recall it
+   with Up in Ray. Down returns to a draft. Try Tab after `qui`.
+   Both clients give a reminder for `quit`. Only `quit yes` ends this run.
+
+Use `display.mp4` to see Ray's startup, pointer and command panel.
+Each recording starts on its own clock. On failure, inspect `session.log`
+and `display.log` alongside any partial recordings.
 
 ## Record scene changes
 

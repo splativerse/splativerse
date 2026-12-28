@@ -198,6 +198,32 @@ flowchart LR
 | Where is the observer? | Ray | Read the HUD or `whereami`. **Ray at p12** uses the live session’s shown body to locate it in a different local diagram. |
 | What changes the observer? | Explicit travel or direct Ray input | Compare the camera log before and after a command. The terminal and both palettes are clients of the same session. |
 
+### What does a pick change?
+
+Try the [controls journey](../../programs/README.md#pick-and-orbit-in-ray).
+The session keeps the last command target. Each window can retain its
+own highlight. This lets someone inspect p4 in Spatial while circling p8
+in Ray. A camera report names the reference body and any local pick
+separately. This example starts with Follow and Sync off.
+
+| Action | Navigator highlight | Ray highlight | `$selection` |
+| --- | --- | --- | --- |
+| Pick p8 in Ray and orbit it | None | p8 | p8 |
+| Pick p4 in Spatial | p4 | p8 | p4 |
+| Pick p8 again in Ray | p4 | p8 | p8 |
+| Enable Sync | p8 | p8 | p8 |
+
+The last three actions leave the camera in place. The check reads
+`held` from Spatial and `picked` from Ray, then checks the session event
+and orbital address. Follow can also bring picks from Ray into Navigator.
+
+The command panel is a separate window. The display recorder sees it
+while the Ray movie continues to record the scene. Here the terminal
+starts a question and Ray cancels it. The operator then recalls a
+terminal command in Ray and tests the quit reminder.
+
+![Ray command panel after cancellation and after recalling where](figures/controls-panel.png)
+
 ### Gaps to test next
 
 Design references suggest questions to test. Keep each check independent of

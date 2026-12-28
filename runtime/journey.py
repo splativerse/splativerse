@@ -238,14 +238,17 @@ def verify_viewpoint(folder, point):
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts'])
+    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts', 'controls'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program')
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
     if opt.cold and not opt.program:
         parser.error("--cold requires --program")
-    tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if opt.program else ("xvfb-run",)
+    private = opt.program or opt.route == "controls"
+    tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
+    if opt.route == "controls":
+        tools += ("xvfb-run",)
     for command in (*tools, "xauth", "ffmpeg"):
         if not shutil.which(command):
             parser.error(f"install {command} to run this journey")
@@ -264,6 +267,10 @@ def journey(args):
         parser.error("install Python Xlib and Pillow to run this journey")
     folder.mkdir(mode=0o700, parents=True)
     print(f"Journey evidence in {folder}", flush=True)
+    if opt.route == "controls":
+        from .ray_controls import controls
+        with tempfile.TemporaryDirectory() as tmp:
+            return controls(APP, folder, tmp)
     with tempfile.TemporaryDirectory() as tmp, session(folder, tmp) as (ui, feed):
         with recording(ui, folder) as frame, (folder / 'checks.jsonl').open('x') as checks:
             point = exercise(opt.route, ui, feed, frame, checks)

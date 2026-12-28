@@ -70,23 +70,26 @@ def display(tmp, log):
             yield env
 
 
-def capture(app, folder, tmp, program, cold):
+@contextmanager
+def recording_display(folder, tmp, cold=False, pointer=False):
     # Raise through the context managers on external termination as on Ctrl+C.
     def interrupted(signum, frame):
         raise SystemExit(128 + signum)
 
     previous = signal.signal(signal.SIGTERM, interrupted)
     try:
-        _record(app, folder, tmp, program, cold)
+        with _record(folder, tmp, cold, pointer) as run:
+            yield run
     finally:
         signal.signal(signal.SIGTERM, previous)
 
 
-def _record(app, folder, tmp, program, cold):
+@contextmanager
+def _record(folder, tmp, cold, pointer):
     with (folder / 'display.log').open('x') as log, display(tmp, log) as env:
         movie = folder / 'display.mp4'
         record = ['ffmpeg', '-nostdin', '-n', '-v', 'error', '-f', 'x11grab',
-                  '-draw_mouse', '0', '-framerate', '6', '-video_size', '1300x900',
+                  '-draw_mouse', str(int(pointer)), '-framerate', '6', '-video_size', '1300x900',
                   '-i', env['DISPLAY'], '-c:v', 'libx264', '-threads', '2',
                   '-preset', 'veryfast', '-pix_fmt', 'yuv420p', str(movie)]
         env.update(SPLATIVERSE_OUTPUT=str(folder), SPLATIVERSE_SETTINGS=tmp)
@@ -101,19 +104,24 @@ def _record(app, folder, tmp, program, cold):
                 if recorder.poll() is not None or time.monotonic() > deadline:
                     raise OSError('Display recording did not start. See display.log')
                 time.sleep(.1)
-            command = [app, '190', '--terminal', '--run', program, '--exit-after',
-                       '--log', folder / 'events.jsonl']
-            start = time.monotonic()
-            with (folder / 'session.log').open('x') as output, child(
-                    command, log, env, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as session:
-                for line in session.stdout:
-                    elapsed = time.monotonic() - start
-                    print(f'{elapsed:9.3f} {line}', end='', file=output, flush=True)
-                    if line.startswith(('> go ', 'Ray shows ', 'Saved ')):
-                        print(f'{elapsed:9.3f} {line.strip()}', flush=True)
-                    if recorder.poll() is not None:
-                        raise OSError('Display recording stopped early. See display.log')
-                if session.wait():
-                    raise OSError('Program failed. See session.log and display.log')
+            yield env, log, recorder
         if recorder.returncode not in (0, 255) or movie.stat().st_size < 256:
             raise OSError('Cannot finalize display.mp4. See display.log')
+
+
+def capture(app, folder, tmp, program, cold):
+    with recording_display(folder, tmp, cold) as (env, log, recorder):
+        command = [app, '190', '--terminal', '--run', program, '--exit-after',
+                   '--log', folder / 'events.jsonl']
+        start = time.monotonic()
+        with (folder / 'session.log').open('x') as output, child(
+                command, log, env, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as session:
+            for line in session.stdout:
+                elapsed = time.monotonic() - start
+                print(f'{elapsed:9.3f} {line}', end='', file=output, flush=True)
+                if line.startswith(('> go ', 'Ray shows ', 'Saved ')):
+                    print(f'{elapsed:9.3f} {line.strip()}', flush=True)
+                if recorder.poll() is not None:
+                    raise OSError('Display recording stopped early. See display.log')
+            if session.wait():
+                raise OSError('Program failed. See session.log and display.log')

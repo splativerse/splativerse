@@ -16,7 +16,9 @@ aliases: []
 
 # Integration roadmap
 
-[Active fourth milestone · Honest procedural generation, objects on surfaces and motion](milestone-4.md)
+[Fifth milestone · Continuous worlds](milestone-5.md)
+
+[Fourth milestone · Honest procedural generation, objects on surfaces and motion](milestone-4.md)
 
 
 The [first recorded route](../tutorials/meadow-to-moon.md) connects a room on one world, a stop in empty space and a moon in another system. The stages below include longer-term goals beyond this route. See the [working scene interface](scene-nodes-and-renderer-resources.md) for commands available in the prototype.

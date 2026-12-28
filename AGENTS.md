@@ -5,7 +5,11 @@ Start with [the roadmap](docs/reference/integration-roadmap.md) and the
 the launcher, module selection, trusted resources and application programs.
 One repository can supply multiple independently selected modules.
 
-- For changes to planted coasts, compare `./splat journey coast-grass`
+- Follow [Milestone 5](docs/reference/milestone-5.md) for new surface
+  work. Use the ordinary launcher at arbitrary locations. Never add a
+  journey-only generation path or a fixed demonstration region. Verify
+  provider and renderer eviction independently before claiming regeneration.
+- For the historical bounded coast baseline, compare `./splat journey coast-grass`
   with `SPLATIVERSE_UNDERGROWTH=0` at the same site. Check the walking
   frames, lamp, low sun, coarse tiles, restart and primary counts.
   Use `SPLATIVERSE_UNDERGROWTH=open` for the sparse control. Compare

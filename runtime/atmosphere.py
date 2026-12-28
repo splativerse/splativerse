@@ -69,6 +69,11 @@ def slant_column(radius, top, height, start, cosine):
 def capture(trip, name, label, absorption):
     trip.ready()
     time.sleep(2)
+    if label == 'column':
+        # Let the walker land first. Keep gravity and contact correction
+        # from changing the measured viewpoint as each scene reloads.
+        trip.send('ray walk off')
+        time.sleep(.5)
     frame = rendered(trip)
     trip.capture(label)
     trip.send('survey')
@@ -151,9 +156,12 @@ def atmosphere(app, folder, tmp, seeds):
                        altered['pressure'] == thin['pressure'] and dark['scatter'] == clear['scatter']
                        and dark['primaryTransmission'][0] < clear['primaryTransmission'][0]
                        and math.dist(dark['primaryTransmission'][1:], clear['primaryTransmission'][1:]) < 1e-5)
+            offsets = [math.dist(start['position'], f['position']) for f in (half, red)]
+            angles = [math.dist(start['terrain']['primaryTowardWorld'], f['terrain']['primaryTowardWorld'])
+                      for f in (half, red)]
             trip.check('Hold the observer, lens and light direction through both edits',
-                       all(same_view(start, f) and f['terrain']['primaryTowardWorld'] == start['terrain']['primaryTowardWorld']
-                           for f in (half, red)))
+                       all(f['navigation'] == 'camera' and same_view(start, f) for f in (start, half, red))
+                       and max(angles) < 1e-7, displacementM=offsets, primaryDirectionError=angles)
 
             def sky(label):
                 with Image.open(folder / (label + '.png')) as image:

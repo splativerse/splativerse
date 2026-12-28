@@ -119,7 +119,9 @@ def visit(trip, regions, seed, body, place, control=None):
                and all(math.isclose(terrain[key], facts[prop]['value'], rel_tol=1e-5)
                        and terrain[key] == applied[key] for key, prop in pairs.items())
                and (not frozen or (terrain['fullSea'] and terrain['seaFraction'] == 1
-                                   and report['reliefM'] == 0)), survey=report, rendered=camera)
+                                   and report['reliefM'] == 0
+                                   and terrain['center']['waves']['status'] == 'frozen'
+                                   and 'heightM' not in terrain['center']['waves'])), survey=report, rendered=camera)
     command = f"site {name} {camera['latitudeDeg']:.7f} {camera['longitudeDeg']:.7f}"
     trip.send(command)
     site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
@@ -240,10 +242,10 @@ def apply_wind(trip, name, study):
                    and all(math.isclose(sea[k], target[k], rel_tol=1e-5) and report['terrain'][k] == sea[k]
                            for k in study['waveColumns']), survey=report, rendered=frame, expected=target)
 
-    immersion(trip, name, frame)
+    immersion(trip, name, frame, study['results'][0]['speedMps'])
 
 
-def immersion(trip, name, frame):
+def immersion(trip, name, frame, speed):
     """Measure a dropped ball on the same water body without guessing its density."""
     anchor = frame['terrain']['seaWind']
     lat, lon = anchor['anchorLatitudeDeg'], anchor['anchorLongitudeDeg']
@@ -280,6 +282,30 @@ def immersion(trip, name, frame):
                and abs(ball['submergedFraction'] - ball['massKg'] /
                        (ball['volumeM3'] * terrain['densityKgM3'])) < .035,
                timeline=timeline, survey=report)
+    calm = terrain['center']['waves']
+    values = ('heightM', 'slopeEast', 'slopeNorth')
+    trip.check('Resolve zero wave height and slope in calm water',
+               calm['status'] == 'available' and calm['clock'] == 'track'
+               and calm['seconds'] == report['clock']['seconds']
+               and all(calm[k] == 0 for k in values), waves=calm)
+    for command, clock in [(f'state {name}.wind-speed {speed}', 'track'), ('clock set -12.5', 'epoch')]:
+        trip.send(command)
+        trip.ready()
+        time.sleep(1.5)
+        trip.send('survey')
+        report = trip.wait(lambda e: 'survey' in e)['survey']
+        sea = report['terrain']
+        waves = sea['center']['waves']
+        trip.capture('wave-' + clock)
+        trip.check(f'Measure the submitted waves at the same water point on the {clock} clock',
+                   report['body'] == name and sea['seaWind']['speedMps'] == speed
+                   and abs(report['camera']['latitudeDeg'] - lat) < 1e-6
+                   and abs(report['camera']['longitudeDeg'] - lon) < 1e-6
+                   and waves['status'] == 'available' and waves['count'] > 0
+                   and waves['clock'] == clock and waves['seconds'] == report['clock']['seconds']
+                   and (clock != 'epoch' or waves['seconds'] == -12.5)
+                   and all(math.isfinite(waves[k]) for k in values)
+                   and math.hypot(waves['slopeEast'], waves['slopeNorth']) > 0, survey=report)
 
 
 def shoreline(app, folder, tmp, seeds):

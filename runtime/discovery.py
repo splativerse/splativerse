@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
-from .exploration import Trip, same_view
+from .exploration import Trip, same_view, standing
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -177,7 +177,7 @@ def inspect(trip, seed, name, catalog, sampler):
     trip.check(f'Confirm Ray rendered the surveyed site in {seed}',
                sample['sample'] == 'rendered' and sample['scene'] == camera['scene']
                and same_view(sample, camera) and camera['navigation'] == 'walk'
-               and 1 < report['clearanceM'] < 3, camera=sample)
+               and standing(report), camera=sample)
     return sample
 
 

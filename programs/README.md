@@ -801,6 +801,20 @@ known liquid phase while its exact shoreline is unknown. The probe
 in a wind report uses Ray's approximate coast. These three observations
 are useful together because each records its scope.
 
+On a walk, inspect `survey.terrain.walkSupport` to see what holds the
+observer up. A grounded walker on `mesh` or `object` has physical contact.
+`safety` identifies the temporary fallback plane. Use this object's
+`clearanceM` for eye height. The outer `survey.clearanceM` measures
+the filtered ground or static water and can differ on steep terrain.
+
+Over a sea, read `survey.terrain.center.waves` for the last submitted
+wave sample. Check `status` first. Calm water can report `available`
+with zero height and slopes. Frozen water reports `frozen` without
+inventing values. `heightM` is displacement from mean sea level and
+`slopeEast` and `slopeNorth` are dimensionless. Save `clock`, `seconds`
+and the camera address with the result. The sample excludes unresolved
+roughness and pixel filtering. Floating objects use mean sea level.
+
 When Ray’s CPU probe is installed beside the selected engine, `site`
 can also measure the corresponding built-in terrain at a 2 m filter
 without opening a Ray window. The result under `sample.shoreline`

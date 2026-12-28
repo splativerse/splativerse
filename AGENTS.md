@@ -15,6 +15,9 @@ One repository can supply multiple independently selected modules.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.
+- Test landings against grounded collision support. Keep filtered survey
+  height separate. Compare wave samples at the same point and clock,
+  and distinguish a calm measurement from a missing or frozen surface.
 - Keep the programming guide current with changes to scripts, tools,
   camera controls and report formats. Document both manual and programmed
   use, errors and output paths. Distinguish proposals from working commands.

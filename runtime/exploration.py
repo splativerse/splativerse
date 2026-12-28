@@ -256,7 +256,7 @@ class Trip:
             self.check('Land and measure the surroundings', data['host'] == host
                        and data['body'] == moon and at['navigation'] == 'walk'
                        and abs(at['latitudeDeg'] - lat) < .001 and abs(at['longitudeDeg'] - lon) < .001
-                       and 1 < data['clearanceM'] < 3 and data['terrain']['radiusM'] == 100
+                       and standing(data) and data['terrain']['radiusM'] == 100
                        and Path(data['report']).is_file(), survey=data)
             self.check('Capture the landing as a passenger', self.capture('landing') > 8
                        and same_view(at, self.camera()), frame='landing.png')
@@ -290,6 +290,13 @@ class Trip:
                            for leg in (before, after))
                    and (origin != 'meadow' or home[0]['navigation'] == 'walk')
                    and moon[-1]['navigation'] == 'walk')
+
+
+def standing(report):
+    """Measure the collision surface under the walker, independently of the map filter."""
+    contact = report['terrain'].get('walkSupport', {})
+    return (contact.get('grounded') is True and contact.get('source') in ('mesh', 'object')
+            and 1 < contact.get('clearanceM', 0) < 3)
 
 
 def same_view(a, b):

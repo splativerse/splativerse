@@ -1,0 +1,133 @@
+"""Compare body-scale phase with applied terrain and a local wave experiment."""
+import json
+import math
+import os
+from pathlib import Path
+import subprocess as sp
+import time
+
+from .discovery import provider
+from .exploration import Trip
+from .program_capture import recording_display
+from .recovery import rendered
+
+
+def choose(catalogs):
+    """Require a fully frozen ocean and a coast with a resolved material."""
+    found = {}
+    for seed, (rows, offers) in catalogs.items():
+        for row in rows:
+            if row.get('ground', {}).get('value') != 'yes':
+                continue
+            names = offers.get(row['id'], {}).get('places', [])
+            phase = row.get('sea-phase', {}).get('value')
+            share = row.get('sea', {}).get('value')
+            if phase == 'solid' and share == 1 and 'surface' in names and 'coast' not in names:
+                found.setdefault('ice', (seed, row, 'surface'))
+            if phase == 'liquid' and isinstance(share, (int, float)) and 0 < share < 1 and 'coast' in names:
+                if all(row.get(key, {}).get('value') for key in ('sea-density', 'sea-index', 'sea-tension')):
+                    found.setdefault('liquid', (seed, row, 'coast'))
+    if not all(k in found for k in ('ice', 'liquid')):
+        raise ValueError('Need a complete frozen sea and a liquid coast. Check the recorded offers or change --seeds.')
+    return found
+
+
+def visit(trip, regions, seed, body, place):
+    name = body['id']
+    phase = body['sea-phase']['value']
+    frozen = phase == 'solid'
+    system = (trip.folder / f'{seed}-system.jsonl').read_bytes()
+    chart = json.loads(sp.check_output([regions, name], input=system, timeout=30))
+    (trip.folder / f'{phase}-map.json').write_text(json.dumps(chart))
+    facts = chart['standpoint']['facts']
+    keys = ('sea', 'sea-phase', 'sea-density', 'sea-index', 'sea-tension', 'gravity')
+    trip.check(f'{seed}/{name} · Standpoint describes the same sea',
+               all(facts[k] == body[k] for k in keys) and
+               (not frozen or (not chart['coasts']['fine'] and len(chart['classes']) == 1
+                               and chart['classes'][0].get('phase') == 'solid')), facts=facts)
+    seen = {}
+
+    def snapshot(event):
+        if event.get('changed') in ('seed', 'bodies', 'worlds'):
+            seen[event['changed']] = event['to']
+        return event.get('changed') == 'startup' and event['to'] == {}
+
+    trip.wait(snapshot, 45)
+    trip.check('Match Navigator selection options to the provider',
+               seen['seed'] == str(seed) and body in seen['bodies'] and place in seen['worlds'][name]
+               and ('coast' in seen['worlds'][name]) != frozen, places=seen['worlds'][name])
+    trip.send(f'at {name}')
+    trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == name)
+    time.sleep(1)
+    trip.send(f'go {name} {place}')
+    trip.ready()
+    time.sleep(1)
+    camera = rendered(trip)
+    trip.capture(phase)
+    trip.send('survey')
+    report = trip.wait(lambda e: 'survey' in e)['survey']
+    terrain = report['terrain']
+    applied = camera['terrain']
+    pairs = {'gravityMps2': 'gravity'}
+    if not frozen:
+        pairs.update(densityKgM3='sea-density', tensionNPerM='sea-tension', refractiveIndex='sea-index')
+    trip.check('Compare provider values, survey and rendered frame',
+               report['body'] == name and report['camera']['address'] == camera['address']
+               and all(report['properties'][k] == facts[k] for k in keys)
+               and terrain['frozenSea'] == applied['frozenSea'] == frozen
+               and all(math.isclose(terrain[key], facts[prop]['value'], rel_tol=1e-5)
+                       and terrain[key] == applied[key] for key, prop in pairs.items())
+               and (not frozen or (terrain['fullSea'] and terrain['seaFraction'] == 1
+                                   and report['reliefM'] == 0)), survey=report, rendered=camera)
+    command = f"site {name} {camera['latitudeDeg']:.7f} {camera['longitudeDeg']:.7f}"
+    trip.send(command)
+    site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
+    point, = site['sample']['targets']
+    coverage = point['bodies.sea-covered']
+    trip.check('Inspect the same coordinates without steering Ray',
+               site['body'] == report['body'] and site['system'] == report['system']
+               and site['host'] == report['hostId'] and site['clock'] == report['clock']
+               and abs(site['frame']['latitude'] - camera['latitudeDeg']) < 1e-6
+               and abs(site['frame']['longitude'] - camera['longitudeDeg']) < 1e-6
+               and site['sample']['seconds'] == report['clock']['seconds']
+               and (coverage.get('value') == 1 and point['bodies.sea-phase']['value'] == 'solid'
+                    if frozen else coverage.get('value') is None and 'shoreline' in coverage.get('none', ''))
+               and rendered(trip)['address'] == camera['address'], site=site)
+    if frozen:
+        trip.send('tool wind-fetch 9 65')
+        try:
+            trip.wait(lambda e: e.get('entry', {}).get('done') and
+                      e['entry'].get('command') == 'tool wind-fetch 9 65')
+        except ValueError as reason:
+            if 'rendered sea is frozen' not in str(reason):
+                raise
+            trip.check('Decline the open-water calculation on ice', True, refusal=str(reason))
+            return
+        raise ValueError('Expected a frozen sea refusal')
+    command = 'tool wind-fetch 9 65 0'
+    trip.send(command)
+    event = trip.wait(lambda e: e.get('entry', {}).get('command') == command
+                      and e['entry'].get('done'), 55)
+    details = event['entry']['details']
+    windy, calm = details['results']
+    probe = windy['probe']
+    trip.check('Compare wind and calm at the same sampled water point',
+               details['inputs']['body'] == name and details['inputs']['address'] == camera['address']
+               and details['inputs']['host'] == site['host'] and details['inputs']['clock'] == site['clock']
+               and all(math.isclose(v, applied[key], rel_tol=1e-6) for key, v in windy['model'].items())
+               and windy['model'] == calm['model']
+               and all(probe[k] == calm['probe'][k] for k in ('eastM', 'northM', 'fetchM'))
+               and probe['heightRmsM'] > 0 == calm['probe']['heightRmsM']
+               and all(Path(path).is_file() for path in details['reports']),
+               windy=probe, calm=calm['probe'], inputs=details['inputs'], file=details['data'])
+
+
+def shoreline(app, folder, tmp, seeds):
+    parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
+    cases = choose(provider(parts, folder, seeds))
+    with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
+        trip = Trip(app, folder, tmp, checks)
+        for label, (seed, body, place) in cases.items():
+            with trip.session(env, log, label, '--no-session', '--browse', gui=True, seed=seed,
+                              expected_refusal='rendered sea is frozen' if label == 'ice' else None):
+                visit(trip, parts / 'bodies/build/bin/regions', seed, body, place)

@@ -30,6 +30,11 @@ One repository can supply multiple independently selected modules.
   Review Navigator and Ray recordings together. Choose hosts by properties,
   keep preview samples separate from graph entities and check camera stability
   before committing travel.
+- For surface changes run `./splat journey shoreline`. Compare reference
+  properties, the inspected point, the actual survey, the probe offset and
+  the session clock. Preserve the distinction between an unknown coast in
+  the provider and approximate rendered geography. Test explicit calm,
+  missing material data and frozen water in `python3 tests/wind_fetch.py`.
 - For a release check, run ./splat journey reference. Inspect both mirror
   spheres and compare GPU timings at the same size before reviewing the
   saved-system views. Use the generated journeys alongside these controls.

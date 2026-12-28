@@ -25,7 +25,7 @@ class Trip:
         print(f'{elapsed:6.2f}s  {step}', flush=True)
 
     @contextmanager
-    def session(self, env, log, leg, *args, gui=False, seed='190'):
+    def session(self, env, log, leg, *args, gui=False, seed='190', expected_refusal=None):
         events = self.folder / (leg + '.jsonl')
         self.control = self.tmp + '/control-' + leg
         self.watch = self.tmp + '/watch-' + leg
@@ -40,7 +40,14 @@ class Trip:
             with events.open('rb') as self.events:
                 yield
                 self.send('quit yes')
-                if self.proc.wait(timeout=20):
+                status = self.proc.wait(timeout=20)
+                if expected_refusal:
+                    # A piped command refusal is sticky even after a normal quit.
+                    failures = [e['refused'] for e in map(json.loads, events.read_bytes().splitlines())
+                                if e.get('refused')]
+                    if status != 1 or len(failures) != 1 or expected_refusal not in failures[0]:
+                        raise OSError(f'Unexpected refusal or exit status {status}. See {leg}.log')
+                elif status:
                     raise OSError(f'Session failed. See {leg}.log')
 
     def send(self, command):

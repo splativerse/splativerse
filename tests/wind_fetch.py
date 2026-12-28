@@ -17,13 +17,19 @@ ray = Path(os.environ.get("SPLATIVERSE_TEST_RAY", app.parents[1] / "ray/build/ra
 address = "1-plates-sea0.11@27.6936909,-86.8752053,194.65,58.95,-11.30"
 
 
+model = dict(gravityMps2=2.0, densityKgM3=600, tensionNPerM=.03)
+
+
 def session():
     return dict(system="190", host="home", body="p12", clock=dict(seconds=8.25, paused=True),
-                pose=dict(sample="live", frame="world", address=address))
+                pose=dict(sample="live", frame="world", address=address,
+                          terrain=dict(model, seaFraction=.11, frozenSea=False)))
 
 
-def sampled(speed, grid=b"\x00\x00\x01\x02"):
-    data = dict(side=2, step=32, heading=58.95, speed=speed, map=base64.b64encode(grid).decode(),
+def sampled(speed, grid=b"\x00\x00\x01\x02", toward=0, east=0, applied=model, fraction=.11):
+    probe = dict(valid=True, eastM=east, northM=0, directFetchM=32, fetchM=32, edge=True, directEdge=True,
+                 totalSlopeVariance=0, longWaveSlopeVariance=0, heightRmsM=0)
+    data = dict(seaFraction=fraction, model=applied, probe=probe, toward=toward, side=2, step=32, heading=58.95, speed=speed, map=base64.b64encode(grid).decode(),
                 waves=[[100, 0, 0, 0], [200, 0, 0, 0]])
     return subprocess.CompletedProcess([], 0, json.dumps(data).encode(), b"")
 
@@ -53,7 +59,8 @@ class WindFetch(unittest.TestCase):
             state["clock"]["seconds"] = 19
             state["pose"]["address"] = "other"
             state["body"] = "p5"
-            return sampled(float(command[2]))
+            self.assertEqual(command[3:], ["2.0", "600", "0.03", "359"])
+            return sampled(float(command[2]), toward=359)
 
         run.side_effect = simulate
         result = wind_fetch.run(["0", "359", "60"], state, self.out, self.ray)
@@ -83,11 +90,24 @@ class WindFetch(unittest.TestCase):
         run.assert_not_called()
 
     @patch.object(subprocess, "run")
+    def test_unsupported_seas(self, run):
+        for change in (dict(frozenSea=True), dict(frozenSea=None), dict(seaFraction=0), dict(seaFraction=True),
+                       dict(densityKgM3=None), dict(gravityMps2=0), dict(tensionNPerM=-.03)):
+            state = session()
+            state["pose"]["terrain"].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                wind_fetch.run(["4", "0"], state, self.out, self.ray)
+        run.assert_not_called()
+
+    @patch.object(subprocess, "run")
     def test_unavailable(self, run):
         for responses, message in [
             ([subprocess.TimeoutExpired([], 45)], "timed out"),
             ([subprocess.CompletedProcess([], 1, b"", b"This planet has no sea.")], "has no sea"),
             ([subprocess.CompletedProcess([], 0, b"{}", b"")], "invalid shoreline"),
+            ([sampled(4, fraction=1)], "invalid shoreline"),
+            ([sampled(4, applied=dict(model, gravityMps2=9.81))], "invalid shoreline"),
+            ([sampled(4), sampled(5, east=12)], "point changed"),
             ([sampled(4, b"land")], "No sea"),
             ([sampled(4), sampled(5, b"sea\x00")], "shoreline changed"),
         ]:
@@ -115,6 +135,9 @@ class WindFetch(unittest.TestCase):
         for path, row in zip(details["reports"], details["results"], strict=True):
             sample, _ = json.JSONDecoder().raw_decode(Path(path).read_text().split("const data = ", 1)[1])
             self.assertEqual(sample["toward"], 65)
+            self.assertEqual(sample["probe"], row["probe"])
+            self.assertEqual(row["model"]["gravityMps2"], 2)
+            self.assertTrue(row["probe"]["valid"])
             self.assertEqual(sample["waves"], row["waves"])
 
 

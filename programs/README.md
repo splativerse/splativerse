@@ -8,6 +8,7 @@ image. A person and an agent can collect the same evidence.
 | --- | --- | --- |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
+| [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
 | [Find a moon and fly there](#find-a-moon-and-fly-there) | `./splat journey expedition` | Linux with both private display backends |
 | [Record a crossing](#record-a-crossing) | `./splat journey exploration` | Linux with both private display backends |
@@ -483,6 +484,48 @@ available. Older clips can lack these fields. The camera controls still
 need a shared capability description for autofocus, depth of field,
 sensitivity, projection, FOV, exposure, HDR, tone mapping and saved profiles.
 
+## Compare sea phase and wave response
+
+Run from the application checkout with compatible sibling builds of
+Bodies, Navigator and Ray, including Ray's `wind_fetch` target.
+
+```sh
+./splat journey shoreline
+./splat journey shoreline --seeds 16002 23
+```
+
+By default the journey searches systems 10 and 707 for a complete
+frozen ocean and a liquid coast. Supply 2–12 generated seeds to try
+other candidates. The two sites can be on different worlds in one
+system. A search with no qualifying pair stops with its provider
+records intact.
+
+Follow the route in `display.mp4`. The recorded checks compare graph
+rows, Standpoint facts, offered destinations, the rendered frame, the
+five-point survey and a point query. The camera should hold during site
+inspection. The frozen ocean should have a surface view with no coast,
+and a wave request should explain why ice rules out open water. Only
+that refusal and its expected process status are accepted. The liquid
+study compares a wind of 9 m/s with calm air at the same water point.
+
+To choose a site manually, select a point on the Standpoint projection
+or globe and choose **Inspect site**. The same query works at a prompt.
+For example, use these commands in a generated system 10 session.
+
+```text
+site p13 0 0
+go p13 surface
+wait ready
+survey
+```
+
+`site` uses the browsed host's graph, including edits. Its point is the
+radial projection at the requested angles and session time. `survey`
+joins Ray's displayed body with rendered terrain. A body can have a
+known liquid phase while its exact shoreline is unknown. The probe
+in a wind report uses Ray's approximate coast. These three observations
+are useful together because each records its scope.
+
 ## Measure one shoreline
 
 The first regional diagnostic already runs from a configured **Ray**
@@ -692,10 +735,16 @@ time, units, arguments, sampler and template hashes, terrain checksum
 and wave tables. The HTML contains the grid. Reproduce either study
 using its saved address and [the standalone tool](#measure-one-shoreline).
 
-This samples the terrain in Ray's built-in sea model. It can stand in
-for a provider's geography. Wind is a user input. The study assumes
-open water and Earth gravity, and cannot infer ice, liquid composition
-or remote swell. A zero wind input requests a flat sea.
+The registered command requires a live liquid sea. Ice, missing state,
+invalid material values and a mismatched terrain address stop the study.
+The sampler uses the gravity, density and surface tension that Ray
+applied. Each result records the initial probe's east and north offset
+from the camera, direct and weighted fetch, clipping and wave statistics.
+An edge means the distance is a lower bound. Map clicks after the initial
+probe explore the saved wave table. For standalone replay supply
+`--gravity`, `--density` and `--tension` from `inputs.model` as well as
+the address, speed and bearing. A wind of zero requests a flat sea.
+These study inputs leave the live wind unchanged.
 
 ### How to register another diagnostic
 

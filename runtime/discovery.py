@@ -19,6 +19,7 @@ def contrast(catalogs):
         for body in rows:
             name = body['id']
             if (body.get('ground', {}).get('value') != 'yes' or
+                    body.get('sea', {}).get('value') != 0 or
                     'surface' not in offers.get(name, {}).get('places', [])):
                 continue
             pressure = body.get('pressure', {})

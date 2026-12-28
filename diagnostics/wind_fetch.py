@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 import re
+import struct
 import subprocess
 import time
 
@@ -36,6 +37,23 @@ def _inputs(args, session):
     clock = session.get("clock")
     if not isinstance(clock, dict) or not _number(clock.get("seconds")) or not isinstance(clock.get("paused"), bool):
         raise ValueError("The live session clock is unavailable.")
+    applied = pose.get("terrain")
+    if not isinstance(applied, dict) or type(applied.get("frozenSea")) is not bool:
+        raise ValueError("Sea phase unavailable. Wind fetch needs a live renderer reporting the sea state.")
+    if applied["frozenSea"]:
+        raise ValueError("The rendered sea is frozen. Open-water waves do not apply.")
+    fraction = applied.get("seaFraction")
+    if not _number(fraction) or not 0 < fraction <= 1:
+        raise ValueError("Wind fetch needs a rendered sea with known coverage.")
+    # Bounds match Ray's loader. Tension is stored as a float in the engine.
+    min_tension = struct.unpack("f", struct.pack("f", 1e-4))[0]
+    model = {}
+    for key, lower, upper in (("gravityMps2", .001, 100), ("densityKgM3", 10, 30000),
+                              ("tensionNPerM", min_tension, 1)):
+        value = applied.get(key)
+        if not _number(value) or not lower <= value <= upper:
+            raise ValueError(f"Wind fetch needs a supported {key} from Ray's active sea.")
+        model[key] = value
     address = pose.get("address")
     if not isinstance(address, str) or len(address) > 256:
         raise ValueError("The live camera needs a spherical address.")
@@ -48,12 +66,15 @@ def _inputs(args, session):
     if len(parts) != 5 or not all(re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", x) for x in parts):
         raise ValueError("The live camera needs a complete spherical address.")
     return {**identity, "address": address, "clock": {"seconds": clock["seconds"], "paused": clock["paused"]},
+            "model": model, "seaFraction": fraction, "frozenSea": False,
             "arguments": list(args), "speedsMps": speeds, "towardDeg": int(args[1])}
 
 
-def _sample(sampler, address, speed, deadline):
+def _sample(sampler, inputs, speed, deadline):
+    model = inputs["model"]
+    parameters = [str(model[key]) for key in ("gravityMps2", "densityKgM3", "tensionNPerM")]
     try:
-        proc = subprocess.run([sampler, address, str(speed)], stdin=subprocess.DEVNULL, capture_output=True,
+        proc = subprocess.run([sampler, inputs["address"], str(speed), *parameters, str(inputs["towardDeg"])], stdin=subprocess.DEVNULL, capture_output=True,
                               timeout=max(0., deadline - time.monotonic()))
     except subprocess.TimeoutExpired as error:
         raise ValueError("Ray's shoreline sampler timed out.") from error
@@ -68,6 +89,24 @@ def _sample(sampler, address, speed, deadline):
                 not _number(data["speed"]) or data["speed"] != speed or
                 not isinstance(waves, list) or not 2 <= len(waves) <= 128):
             raise ValueError
+        if not _number(data["seaFraction"]) or not math.isclose(data["seaFraction"], inputs["seaFraction"], rel_tol=1e-6):
+            raise ValueError("Sea coverage differs between the sampled address and the rendered terrain.")
+        if data["toward"] != inputs["towardDeg"] or not all(
+                _number(data["model"][k]) and math.isclose(data["model"][k], v, rel_tol=1e-6)
+                for k, v in model.items()):
+            raise ValueError
+        probe = data["probe"]
+        if type(probe["valid"]) is not bool:
+            raise ValueError
+        if probe["valid"]:
+            if not all(type(probe[k]) is bool for k in ("edge", "directEdge")):
+                raise ValueError
+            for k in ("eastM", "northM"):
+                if not _number(probe[k]) or abs(probe[k]) > data["step"] * data["side"] / 2:
+                    raise ValueError
+            for k in ("directFetchM", "fetchM", "totalSlopeVariance", "longWaveSlopeVariance", "heightRmsM"):
+                if not _number(probe[k]) or probe[k] < 0:
+                    raise ValueError
         previous = 0
         for row in waves:
             if (not isinstance(row, list) or len(row) != 4 or any(not _number(n) or n < 0 for n in row)
@@ -100,26 +139,31 @@ def run(args: list[str], session: dict, output: Path, ray: Path) -> dict:
         provider = {"name": "ray.wind_fetch", "samplerSha256": hashlib.sha256(sampler.read_bytes()).hexdigest(),
                     "templateSha256": hashlib.sha256(page.encode()).hexdigest()}
         for number, speed in enumerate(inputs["speedsMps"], 1):
-            data, grid = _sample(sampler, inputs["address"], speed, deadline)
+            data, grid = _sample(sampler, inputs, speed, deadline)
             site = {"sideCells": data["side"], "stepM": data["step"], "headingDeg": data["heading"],
                     "waterCells": grid.count(0), "sha256": hashlib.sha256(grid).hexdigest()}
             if not site["waterCells"]:
                 raise ValueError("No sea in the sampled area. Move closer to the coast.")
             if shared is not None and site != shared:
                 raise ValueError("The shoreline changed between samples. Cannot compare these wind speeds.")
+            if not data["probe"]["valid"]:
+                raise ValueError("No open sea in the visible report area. Move closer to the coast.")
+            if samples and any(data["probe"][key] != samples[0]["probe"][key]
+                               for key in ("eastM", "northM", "directFetchM", "fetchM", "directEdge", "edge")):
+                raise ValueError("The selected sea point changed between wind speeds.")
             shared = site
-            data["toward"] = inputs["towardDeg"]
             samples.append(data)
             reports.append(str(output / f"wind-fetch-{number}.html"))
 
         details = {"reports": reports, "data": str(output / "wind-fetch.json"), "provider": provider,
                    "inputs": inputs, "grid": shared,
                    "waveColumns": ["fetchM", "totalSlopeVariance", "longWaveSlopeVariance", "heightRmsM"],
-                   "results": [{"speedMps": sample["speed"], "waves": sample["waves"]} for sample in samples],
-                   "notes": ["Assumes open liquid water and 9.81 m/s² gravity. The address does not identify sea ice or composition.",
+                   "results": [{"speedMps": sample["speed"], "waves": sample["waves"],
+                                "model": sample["model"], "probe": sample["probe"]} for sample in samples],
+                   "notes": ["Uses the rendered sea state and gravity. Grid locations and material values may be approximations.",
                              "Wind is supplied by the caller. The session clock records the capture epoch. The terrain study is static.",
                              "Slope variance is dimensionless. Long waves have wavelengths above 2 m.",
-                             "The interactive reports estimate upwind fetch. Grid edges give lower bounds.",
+                             "The probe records the initial sea point relative to the camera in metres east and north. Grid edges give lower bounds.",
                              "Excludes individual lakes, remote swell, tides and wave breaking. Zero wind gives a flat model sea."]}
         speeds = " and ".join(f"{value:g}" for value in inputs["speedsMps"])
         summary = f"{shared['waterCells']:,} water cells · {speeds} m/s toward {inputs['towardDeg']}°"

@@ -1,0 +1,74 @@
+---
+contract: adr/v1
+kind: decision
+verb: constrain
+capability: entities
+basis:
+  - precedent: ADR-100
+  - precedent: ADR-105
+  - operator: aaronsb
+    level: directed
+    said: avoid unnecessary special casing
+    via: Milestone 3 approval, 2026-12-28
+agent:
+  name: codex
+  model: gpt-6
+observable:
+  - 'see: A frozen sea prevents a live wind study even when its terrain address matches a liquid sea.'
+  - 'see: A changed liquid density reaches Ray through the existing material form.'
+  - 'see: A partial sea has no point coverage until a compatible shoreline provider supplies it.'
+status: accepted
+date: 2026-12-28
+deciders:
+  - Aaron Bockelie
+related: [ADR-100, ADR-101, ADR-105]
+---
+
+# ADR-106: Resolve physical samples before rendering
+
+## Summary
+
+Providers describe physical state. A registered adapter resolves the local inputs an engine can use. The engine reports what it applied. An inspector can compare all three without participating in rendering.
+
+## Context
+
+A sea fraction of one once became 95% in the renderer because its coast table required a dry starting place. A diagnostic accepted the resulting terrain address as evidence of liquid water even when the surface was ice. Each operation was locally plausible. Together they invented a shoreline and waves on a frozen world.
+
+A surface observation needs scope. The graph can estimate sea material across a body while knowing nothing about the exact position of a shore. A renderer may have its own approximate terrain. A diagnostic can ask what waves a chosen wind would produce there. These observations answer different questions.
+
+## Decision
+
+```mermaid
+flowchart LR
+    Providers[Independent providers] --> Graph[Latentverse resolution]
+    Graph --> Point[Point or footprint query]
+    Graph --> Adapter[Registered adapter]
+    Ray[Ray] -->|advertised forms| Adapter
+    Adapter -->|local scene and resources| Ray
+    Point --> Inspect[Navigator and CLI]
+    Ray -->|applied values and pose| Inspect
+    Inspect -->|explicit request| Study[Registered diagnostic]
+    Study -->|inputs, extent, result, limits| Inspect
+```
+
+1. Latentverse checks declared requirements before publishing an extension. Vocabulary for a body, a weather model or a liquid belongs in a provider. Export the assembled schema from the running configuration. Expect a required dependency to fail registration and an omitted optional module to leave unrelated work usable.
+2. A query identifies the reality and revision, host, entity, frame, coordinates, epoch and footprint. Report resolution, units, origin, uncertainty and model limits when known. Preserve omitted fields, explicit unknowns with reasons, measured zero and inapplicable values. A reference value such as density at a stated temperature must retain those conditions.
+3. An adapter checks form support and validates resolved facts, including authored overrides. Send numeric optical and mechanical properties to Ray. Hold graph traversal and sample preparation outside the frame loop. Keep old scenes runnable and describe substitutions. A supported input does not guarantee a supported combination.
+4. For comparisons, capture the applied state with its camera and terrain. Compare the same position and time or disclose their difference. A paused session epoch is distinct from a local animation clock. Use explicit site and material identity when joining records. A terrain address alone cannot establish either.
+5. Navigator can inspect another location without steering Ray. A study records the actual probe, including any offset from the camera, grid resolution, clipping and user-supplied forcing. Changing an analysis input has no effect on the observer or the underlying physical state. Applying a change takes an explicit action.
+
+## Consequences
+
+The same engine can simulate numeric liquids on different geometries. A local Cornell scene can omit celestial providers. Graph queries can run without Ray. Terminal clients can run without the Navigator window. Each independent data path needs a small substitution test and an integrated comparison.
+
+The [shoreline journey](../../programs/README.md#compare-sea-phase-and-wave-response) is the first example. A full ice cover uses a continuous surface. The seabed depth is synthetic. A partial sea exposes approximate rendered terrain. Wind studies use that geography, so they cannot establish the real phase at the graph query point. Unknown local coverage remains an honest result.
+
+## Alternatives considered
+
+Matching material names in engine shaders would require engine changes for each new liquid. Passing the entire graph into local tracing would put relationship resolution in the rendering loop. Treating a familiar-looking preview as a measurement would hide mismatched scales and invented data.
+
+## References
+
+- [Body provider rules](https://github.com/splativerse/bodies/tree/main/system#sea-material)
+- [Registered rendering adapters](https://github.com/splativerse/bodies/tree/main/modules)
+- [Physical acceptance work](https://github.com/splativerse/splativerse/issues/27)

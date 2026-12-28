@@ -24,3 +24,4 @@ _Contracts shared by graph modules, the application and the renderer_
 | [ADR-103](./world/ADR-103-use-camera-trajectories-to-schedule-rendering-and-generation.md) | Use camera trajectories to schedule rendering and generation | accepted |
 | [ADR-104](./world/ADR-104-make-the-user-interface-a-replaceable-module.md) | Make the user interface a replaceable module | accepted |
 | [ADR-105](./world/ADR-105-select-modules-independently-of-repository-boundaries.md) | Select modules independently of repository boundaries | accepted |
+| [ADR-106](./world/ADR-106-resolve-physical-samples-before-rendering.md) | Resolve physical samples before rendering | accepted |

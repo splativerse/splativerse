@@ -9,7 +9,7 @@ from runtime.expedition import candidates
 
 
 def catalog(name, air, pressure, surface=True):
-    body = dict(id=name, ground=dict(value='yes'), air=dict(value=air),
+    body = dict(id=name, ground=dict(value='yes'), sea=dict(value=0), air=dict(value=air),
                 pressure=dict(value=pressure, unit='bar'))
     if pressure is None:
         body['pressure']['none'] = 'unavailable'
@@ -40,6 +40,13 @@ class Discovery(unittest.TestCase):
                                    2: catalog('q', 'lost', None, False),
                                    3: catalog('other', 'lost', None),
                                    4: catalog('q', 'frozen', None)}), ('q', 4, 1))
+
+    def test_dry_contrast_skips_continuous_and_unknown_seas(self):
+        for coverage in (1, None):
+            wet = catalog("q", "lost", None)
+            wet[0][0]["sea"]["value"] = coverage
+            with self.assertRaisesRegex(ValueError, "No shared surface"):
+                contrast({1: wet, 2: catalog("q", "can stay", 2)})
 
     def test_missing_does_not_imply_airless(self):
         for air, value in (('unknown', None), ('can stay', 0)):

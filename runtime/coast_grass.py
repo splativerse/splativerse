@@ -11,6 +11,7 @@ from .recovery import rendered
 def grass(trip, env, report):
     pose = report['camera']
     patch = report['terrain']['scatter']
+    material = report['terrain']['surfaceMix']
     enabled = env.get('SPLATIVERSE_UNDERGROWTH') != '0'
     shoots = patch.get('secondaryAccepted', 0)
     trip.check('Check the selected undergrowth layer',
@@ -28,6 +29,7 @@ def grass(trip, env, report):
         layer = last['terrain']['scatter']
         trip.check('Inspect ' + name,
                    layer['id'] == patch['id'] and layer['accepted'] == patch['accepted']
+                   and last['terrain']['surfaceMix'] == material
                    and last['lastRecordedFrame'] > first['lastRecordedFrame']
                    and trip.capture(name) > 8, camera=last, firstFrame=first['lastRecordedFrame'])
         return last

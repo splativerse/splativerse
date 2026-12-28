@@ -13,6 +13,7 @@ agent:
 observable:
   - 'see: Moving a camera vertically or reversing a survey leaves the local lineage mixture unchanged.'
   - 'see: The same placement resource survives walking and restart.'
+  - 'see: Changing the supported mesh budget leaves the material grid byte-identical.'
   - 'see: An explicitly sterile world has zero vegetation on surveyed land. Missing evidence retains its status.'
 status: accepted
 date: 2026-12-28
@@ -44,7 +45,15 @@ flowchart TD
     Eligibility --> Mix[Local mixture]
     Water --> Mix
     Mix --> Growth[Growth trials and constraints]
-    Growth --> Instances[Stable cell placements]
+    Water --> Fines[Penetrable fine soil grid]
+    Growth --> Attempts[Tufts and shoots]
+    Fines --> Filter[Life establishment at each root]
+    Attempts --> Filter
+    Filter --> Instances[Stable cell placements]
+    Instances --> Mat[Organic mat before display limits]
+    Mat --> Material[Independent surface material grid]
+    Fines --> Material
+    Material --> GroundView[Ray surface shading]
     Instances --> Adapter[Scene adapter and proxy selection]
     Adapter --> Asset[Bounded placement file]
     Asset --> Terrain[Ray water and clearing checks]
@@ -82,6 +91,37 @@ The [coast comparison](../../../programs/README.md#compare-three-coasts-without-
 uses the same terrain and an independent survey of each proposed root.
 Expect wet roots to explain support rejection on a plain plate with no
 additional water or clearing. An authored clearing needs its own evidence.
+
+### Resolve the substrate before drawing plants
+
+In the first meadow prototype, Ray inferred bare earth from the area of
+low blades in a live canopy map. Removing a mesh to save a slot could
+change the apparent ground beneath it. A renderer must be able to draw
+the same material on an empty surface.
+
+1. Bodies resolves `bodies.soil-rooting` at the surveyed contacts. Its
+   soil module models penetrable fines on a body-fixed half-metre grid.
+   The coarse observations bound the procedural values. Missing evidence
+   fails the survey. Flooded cells have no terrestrial soil column.
+2. Life samples a candidate by its stable ID and the fine fraction at
+   that position. A shoot crossing a plot boundary uses its own sample.
+   The same soil can support multiple species. Woody growth still uses
+   the plot-scale model.
+3. The population projection estimates organic mat from the resulting
+   roots. The model considers up to six woody and 128 ground candidates
+   per 16 m plot and one generation of shoots. Mesh sizes and supported
+   scene features do not choose those candidates.
+4. The adapter can emit an independent `surface-mix` resource and a
+   separately bounded `scatter` resource. Each has its own ID.
+   Changing mesh budgets, lookup order or projected size must preserve
+   the material bytes. Light and shadows can respond to displayed geometry.
+
+The first projection uses 353 × 353 nodes in one fixed 176 m survey.
+The two channels are fine soil and organic mat. The sampled growth is
+an estimate before Ray checks individual contacts. A local clearing or
+wet exclusion can hide geometry without editing this immutable deposit.
+Broader use requires stable coordinates and shared boundaries across
+streamed surveys. The occurrence rules and the opening remain unchanged.
 
 ### Secondary growth
 

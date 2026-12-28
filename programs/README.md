@@ -891,8 +891,9 @@ python3 -m runtime.coast_compare --journey /tmp/coast-spread
   On the meadow path, look for exposed grains between groups and
   fallen blades near their roots. Use `lit.png` to check the surface
   under a lamp. Follow a mark through the walk to check that it stays
-  on the ground. The mix estimates visible cover. A bare spot alone
-  cannot tell you whether the habitat supports grass.
+  on the ground. Compare `terrain.surfaceMix.id` across all three
+  runs at this seed and time. It must match even when the numbers of
+  meshes and splats differ. Shadows can change with displayed plants.
 - `grass-light` visits an opening 18 m west of the start. Compare
   `stand.png`, `grazing.png` and `backlit.png` to see the same planting
   at the original epoch and under low sunlight. The clock is restored.
@@ -907,6 +908,14 @@ including offscreen groups. In `orbit.jsonl`, `small-meshes` and
 occlusion. The steady wind bends the dense meshes once at load. Wave
 motion continues independently. This option applies to the 176 m
 surveyed patch. The original opening keeps its vegetation.
+
+The coast comparison reads `coast.mix.json`, reconstructs each supplied
+tuft and shoot position on the survey and checks the fine soil fraction
+at that root. `proxy.minTuftFines` is the lowest fraction found.
+`primaryRejected` and `secondaryRejected` count unsuccessful attempts
+in the model. Wet exclusions and tile limits occur later. The 0.5 m
+grid models detail within a 16 m survey interval. It cannot establish
+the actual geology beneath a blade. See [ADR 108](../docs/architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md).
 
 ## Walk, rewind, fly and return
 

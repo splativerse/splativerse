@@ -4,6 +4,7 @@ Requires Bodies with Life, Ray --forms and wind_fetch. Uses SPLATIVERSE_PARTS,
 RAY, SCENES and SPLATIVERSE_TERRAIN_PROBE as for splat. No session or display.
 """
 import argparse
+import base64
 from collections import Counter
 import hashlib
 import json
@@ -79,6 +80,30 @@ def proxies(scene, site, terrain, probe):
     require(receipt['id'] == resource['id'] and receipt['supplied'] == len(items) > 0
             and len({p['id'] for p in items}) == len(items) == sum(receipt['lineages'].values()),
             'Inconsistent scatter identity or counts')
+    grid = json.loads(scene['files']['coast.mix.json'])
+    require(grid['id'] == receipt['surfaceMixId'] == scene['surfaceMix']['id']
+            and [grid['latitudeDeg'],grid['longitudeDeg']] == site['locationDeg']
+            and grid['side'] == 353 and grid['widthM'] == 176,
+            'The surface grid does not describe the sampled coast')
+    values = base64.b64decode(grid['rg8'], validate=True)
+    require(len(values) == 2*grid['side']**2, 'Incomplete material grid')
+    # Recover local coordinates from the published spherical positions.
+    # The tangent projection error over 88 m is well below one micrometre.
+    lat, lon = map(math.radians,site['locationDeg'])
+    side = grid['side']
+    def fines(item):
+        a = math.radians(item['latitudeDeg'])
+        b = math.radians(item['longitudeDeg']) - lon
+        m = 6371000 * (side-1) / grid['widthM']
+        x = (side-1)/2 + m*math.cos(a)*math.sin(b)
+        z = (side-1)/2 + m*(math.sin(a)*math.cos(lat)-math.cos(a)*math.cos(b)*math.sin(lat))
+        require(0 <= x < side-1 and 0 <= z < side-1, 'Tuft outside the material grid')
+        i,j = int(x),int(z)
+        return sum(values[2*((j+dz)*side+i+dx)]*wx*wz
+                   for dx,wx in enumerate((1-(x-i),x-i))
+                   for dz,wz in enumerate((1-(z-j),z-j)))/255
+    support = [fines(p) for p in items if p['model'] in {'grass','sward','meadow','tall-grass'}]
+    require(not support or min(support) >= .18-1e-7, 'Tuft established on excluded soil')
     wet = Counter()
     for start in range(0, len(items), 1024):
         group = items[start:start+1024]
@@ -92,7 +117,7 @@ def proxies(scene, site, terrain, probe):
             if point['seaCovered']:
                 wet[plant['model']] += 1
     local = {m['id'] for m in site['members']}
-    return dict(receipt=receipt, models=Counter(p['model'] for p in items), wetRootsByModel=wet,
+    return dict(receipt=receipt, minTuftFines=min(support,default=None), models=Counter(p['model'] for p in items), wetRootsByModel=wet,
                 centreLineagesAbsentFromPatch=sorted(local - receipt['lineages'].keys()),
                 additionalPatchLineages=sorted(receipt['lineages'].keys() - local))
 
@@ -173,6 +198,8 @@ def compare_journey(folder, worlds):
     initial = visits[0]['terrain']['scatter']
     for visit in visits:
         patch = visit['terrain']['scatter']
+        require(visit['terrain']['surfaceMix']['id'] == proposed['surfaceMixId'],
+                'The rendered ground material differs from the independent survey')
         require((visit['system'], visit['body']) == (str(match['seed']), match['body'])
                 and patch['id'] == proposed['id'] and patch['supplied'] == proposed['supplied']
                 and patch['accepted'] == initial['accepted']

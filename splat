@@ -59,6 +59,7 @@ def main():
     mode.add_argument("--headless", action="store_true", help="serve clients without terminal input or startup windows, requires --socket FILE")
     parser.add_argument("--profile", default="local", help="graph profile for session queries (default local)")
     mode.add_argument("--terminal", action="store_true", help="start without a Navigator window")
+    mode.add_argument("--browse", action="store_true", help="open Navigator without starting an orbit in Ray")
     parser.add_argument("--no-prefetch", action="store_true", help="skip shader file read-ahead")
     parser.add_argument("--session-help", action="store_true", help="show the session options")
     parser.add_argument("--ray", type=Path, default=os.environ.get("RAY", parts / "ray/build/ray"))
@@ -100,6 +101,12 @@ def main():
         command.append("--headless")
     elif not options.terminal:
         command.append("--navigator")
+        # Only the kept systems have an authored opening orbit. An explicit
+        # scene, crossing or program owns its own first view.
+        requested = {arg.partition("=")[0] for arg in extra}
+        if (system in initial and system != "kinds" and not options.browse
+                and not options.run and not requested.intersection({"--scene", "--resume", "--start-orbit"})):
+            command.append("--start-orbit")
     if (programs / "plate").is_file():
         command.extend(["--plate", programs / "plate"])
     if os.environ.get("SPLATIVERSE_PLATES"):

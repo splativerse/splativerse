@@ -15,6 +15,10 @@ One repository can supply multiple independently selected modules.
 - Check a profile change with ./splat graph --resolve cornell and
   python3 tests/profiles.py. Use python3 tests/session.py for session changes.
   See README.md for the sibling builds and environment overrides.
+- For startup, run `python3 tests/startup.py` and record
+  `./splat journey startup --generation-delay 3`. Compare prompt,
+  Navigator, camera and framebuffer timings separately. Use `--cold`
+  for an isolated empty cache. Keep the user's existing caches intact.
 - For motion, use ./splat 190 --terminal --run explorer --exit-after on a
   visible display. Review a short interval of the MP4 with ./splat review
   and the matching JSONL. Compare source time, pose, lens and active mapping.

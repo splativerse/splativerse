@@ -238,14 +238,18 @@ def verify_viewpoint(folder, point):
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts', 'controls', 'exploration'])
+    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts', 'controls', 'exploration', 'startup'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
-    parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program')
+    parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
+    parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
+                        help='Hold the first generator call for 1 to 10 seconds in the startup journey')
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
-    if opt.cold and not opt.program:
-        parser.error("--cold requires --program")
-    private = opt.program or opt.route in ("controls", "exploration")
+    if opt.generation_delay and opt.route != 'startup':
+        parser.error("--generation-delay requires startup")
+    if opt.cold and not opt.program and opt.route != 'startup':
+        parser.error("--cold requires --program or startup")
+    private = opt.program or opt.route in ("controls", "exploration", "startup")
     tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
     if opt.route in ("controls", "exploration"):
         tools += ("xvfb-run",)
@@ -267,6 +271,10 @@ def journey(args):
         parser.error("install Python Xlib and Pillow to run this journey")
     folder.mkdir(mode=0o700, parents=True)
     print(f"Journey evidence in {folder}", flush=True)
+    if opt.route == "startup":
+        from .startup import startup
+        with tempfile.TemporaryDirectory() as tmp:
+            return startup(APP, folder, tmp, opt.generation_delay, opt.cold)
     if opt.route == "exploration":
         from .exploration import exploration
         with tempfile.TemporaryDirectory() as tmp:

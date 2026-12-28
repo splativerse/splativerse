@@ -6,6 +6,7 @@ image. A person and an agent can collect the same evidence.
 
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
+| [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Record a crossing](#record-a-crossing) | `./splat journey exploration` | Linux with both private display backends |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
 | [Pick and orbit in Ray](#pick-and-orbit-in-ray) | `./splat journey controls` | Linux with virtual KWin and Xwayland |
@@ -23,6 +24,39 @@ panel share one command language. Directives such as `wait` belong in a
 file. The Python launcher already implements commands such as `review`
 outside the session. A Python file placed in this directory has no
 effect on the session's vocabulary.
+
+## Check interactive startup
+
+Start with the [interactive build](../docs/reference/scene-nodes-and-renderer-resources.md#interactive-system-build).
+Install the display and Python dependencies for the crossing below.
+Run each command with a new output directory.
+
+```sh
+./splat journey startup --output output/launch
+./splat journey startup --generation-delay 3 --output output/slow-provider
+./splat journey startup --cold --output output/new-cache
+```
+
+The recorder starts the ordinary `./splat 190` on a private display with
+a temporary settings directory and a real terminal. It times a `help`
+reply, Navigator's first visible content, the system data and Ray's
+window. It then checks the p12 acknowledgement, `whereami` and `frame`
+before quitting. Times in `checks.jsonl` start at application launch.
+The first window, an acknowledged camera and a captured image are
+separate milestones. None measures physical display latency.
+
+`--generation-delay` holds the first generator call for 1 to 10 seconds.
+The prompt must answer and Navigator must paint before release. The
+recorder also types `at p8` into Navigator while Ray loads p12 and checks
+that the two destinations stay independent. `--cold` gives Ray and the
+driver fresh cache directories inside the evidence folder and leaves
+existing caches alone. The first compilation can take over a minute.
+
+Review `display.mp4`, `navigator.png`, `desktop.png` and Ray's `frame.png`.
+For a failure compare `checks.jsonl` to `events.jsonl`, `session.log` and
+`display.log`. Set `RAY_LOG_DEVICE=1` and `RAY_LOG_SHADERS=1` when recording
+[scene changes](#record-scene-changes) to identify device and cache
+reuse. Compare with `RAY_RETAIN_DEVICE=0` under matched cache conditions.
 
 ## Record a flight
 

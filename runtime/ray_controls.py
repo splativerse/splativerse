@@ -12,14 +12,26 @@ from .virtual_ui import Input, desktop, private_display, recording
 
 
 @contextmanager
-def terminal(command, log, env, path):
+def terminal(command, log, env, path, *, answer_probe=False):
     """A pipe would bypass interactive safeguards including quit confirmation."""
     master, slave = os.openpty()
     try:
         with path.open('xb') as output:
+            pending = b''
+
             def drain():
+                nonlocal pending, answer_probe
                 while select.select([master], [], [], 0)[0]:
-                    output.write(os.read(master, 65536))
+                    data = os.read(master, 65536)
+                    output.write(data)
+                    # A PTY alone has no emulator. Answer the device query as
+                    # a text terminal so startup timing excludes probe timeout.
+                    if answer_probe:
+                        data = pending + data
+                        if b'\x1b[c' in data:
+                            os.write(master, b'\x1b[?1;2c')
+                            answer_probe = False
+                        pending = data[-2:]
                 output.flush()
 
             def send(text):

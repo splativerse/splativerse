@@ -50,13 +50,13 @@ cd splativerse
 The first run may spend minutes preparing shaders. The [programming guide](../../programs/README.md#record-a-crossing)
 describes the checks and artifacts. The compatible sibling revisions for
 this route are [Latentverse 40f1564](https://github.com/splativerse/latentverse/commit/40f1564),
-[Bodies 8c0b55e](https://github.com/splativerse/bodies/commit/8c0b55e),
-[Navigator fd26783](https://github.com/splativerse/navigator/commit/fd26783)
-and [Ray 614c3989](https://github.com/splativerse/ray/commit/614c3989).
+[Bodies e42b2cf](https://github.com/splativerse/bodies/commit/e42b2cf),
+[Navigator c18dec5](https://github.com/splativerse/navigator/commit/c18dec5)
+and [Ray 8df21076](https://github.com/splativerse/ray/commit/8df21076).
 
 ## Walk outside
 
-Launch `./splat 190`. Enter `go p12 meadow` in the terminal. Wait for
+Launch `./splat 190 --browse` to skip the default orbit. Enter `go p12 meadow` in the terminal. Wait for
 the room to appear. The box is open to the east. Hold W until the floor
 gives way to grass. The reflection should show the trees outside.
 

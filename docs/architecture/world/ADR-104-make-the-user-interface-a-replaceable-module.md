@@ -64,6 +64,15 @@ A client can use the data interface directly. A headless agent needs no widget t
 
 The [navigation contract](ADR-102-keep-observer-addresses-independent-of-travel.md) defines selection, observer state and access for passengers. The existing session is a starting point. A stable plugin ABI, dynamic library loader and in-process hot swapping are outside this decision.
 
+### Attach during startup
+
+Treat system availability, scene preparation and renderer readiness as
+separate events. A client can connect while providers are working. It can
+answer commands and display progress using the session snapshot, then
+offer inspection as data arrives. Browsing must leave an already requested
+observer destination intact. A progress animation may disappear immediately.
+See the [interactive startup sequence](../../reference/scene-nodes-and-renderer-resources.md#interactive-startup).
+
 ### Keep the default Ray view unobstructed
 
 Ray retains its direct controls and standalone operation. A local camera change must supersede stale guidance. Treat the actual displayed pose as authoritative for handoff. Browsing an unrelated object must never steer the camera. Navigator keeps the star system diagrams, registry, tables and reports.

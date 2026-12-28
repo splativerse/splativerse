@@ -83,6 +83,56 @@ cmake --build navigator/build
 
 For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. See the [crossing build](../tutorials/meadow-to-moon.md#build-the-siblings) for the current compatible set. The earlier standalone interface used [Latentverse](https://github.com/splativerse/latentverse/commit/f97be30), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
 
+## Interactive startup
+
+The launcher chooses the initial request. The session owns the work.
+Navigator can open before a body exists, as allowed by
+[ADR-104](../architecture/world/ADR-104-make-the-user-interface-a-replaceable-module.md).
+Neither the animation nor a timer decides when to advance.
+
+```mermaid
+sequenceDiagram
+    participant T as Terminal
+    participant S as Session
+    participant N as Navigator
+    participant B as Bodies
+    participant R as Ray
+    S->>N: Opening snapshot, system pending
+    S->>B: Resolve initial system on a worker
+    T->>S: help
+    S-->>T: Commands
+    B-->>S: Bodies and places
+    S-->>N: Publish system
+    opt Authored orbit
+        S->>B: Prepare opening scene on a worker
+        N->>S: Inspect another body
+        S-->>N: Change focus
+        B-->>S: Scene and resources
+        S->>R: Dispatch the original orbit through go
+        R-->>S: Acknowledge the view
+        S-->>N: Loading complete
+    end
+```
+
+Kept systems 190, 278 and 1797 supply opening orbits. Use `--browse`
+to defer the first render. A terminal-only, headless, scripted, explicit
+scene or resumed start leaves the opening decision to its caller.
+Piped terminal-only and headless clients receive a complete first system.
+
+An interactive client can see `startup.phase` progress from `system` to
+`scene`, or miss a phase entirely if it attaches later. Read the current
+snapshot before listening for changes. An empty body list is valid during
+generation. The command queue holds dependent requests until providers
+are available. Each worker hands its result back to the session thread.
+Subsequent edits and travel can still run synchronous provider work.
+
+Once dispatched, follow Ray's `loading` result separately. On a compatible
+direct switch Ray can retain the device, pipeline cache and previous
+image. A held image still belongs to the previous camera. Scene resources
+and pipeline objects rebuild, and vegetation can refine after the first
+frame. See the [recording procedure](../../programs/README.md#check-interactive-startup)
+and [Ray cache contract](https://github.com/splativerse/ray/blob/main/docs/shader-startup.md).
+
 ## Graph profiles
 
 `splat graph` starts a resolver for one query. It needs Python 3 and the selected graph executable. It runs without the terminal editor, Navigator or a display. Add `--with-ray` to register the configured engine's forms.

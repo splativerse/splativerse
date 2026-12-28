@@ -3,6 +3,7 @@ import math
 import time
 
 from .exploration import Trip, standing
+from .home import settled_surface
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -23,17 +24,23 @@ def visit(trip, seed, name, site, support):
     trip.settle()
     trip.send('survey')
     report = trip.wait(lambda e: 'survey' in e, 60)['survey']
+    report = settled_surface(trip, report)
     pose, terrain = report['camera'], report['terrain']
-    rocks = terrain.get('fragments', {})
+    rocks = terrain.get('surfaceStream', {})
+    layer = terrain.get('scatter', {})
     trip.capture(support)
     trip.check(f'Walk on {support} with grounded blocks and chips',
                report['system'] == ('kept-190.jsonl' if seed == '190' else seed) and report['body'] == name
                and abs(pose['latitudeDeg']-lat) < .00001 and abs(pose['longitudeDeg']-lon) < .00001
                and abs(pose['pitchDeg']+30.49) < .1 and standing(report)
-               and 'scatter' not in terrain and 'biosphere' not in report['properties']
+               and layer.get('id') and 'biosphere' not in report['properties']
                and terrain['frozenSea'] == (support == 'frozen-sea')
-               and rocks.get('support') == support and rocks['id']
-               and 0 < rocks['submitted'] <= rocks['accepted'] <= rocks['supplied'] <= 600,
+               and rocks.get('support') == support and rocks.get('digest') and rocks['firstId']
+               and rocks.get('nearest',{}).get('properties',{}).get('material') == (
+                   'ice' if support == 'frozen-sea' else 'mineral')
+               and not rocks['failures'] and rocks['renderResident']
+               and 0 < rocks['secondaryAccepted'] < rocks['accepted'] <= rocks['supplied'] <= 64 * 24
+               and layer['small'] > 0 and layer['submitted'] >= layer['small'],
                survey=report)
     with trip.film(support + '-light'):
         trip.send('ray drop lamp')
@@ -52,7 +59,7 @@ def visit(trip, seed, name, site, support):
         else:
             raise TimeoutError('Ray did not report a lamp on the landed surface')
         trip.check('Observe the dropped lamp on the same terrain',
-                   lit['terrain']['fragments']['id'] == rocks['id'] and len(lamps) == 1,
+                   lit['terrain']['surfaceStream']['digest'] == rocks['digest'] and len(lamps) == 1,
                    lamp=lamps[0])
         trip.capture(support + '-lit')
         trip.send('ray turn 60')
@@ -61,7 +68,7 @@ def visit(trip, seed, name, site, support):
         trip.settle()
     after = rendered(trip)
     trip.check('Keep the fragment resource through a turn and a local light',
-               after['terrain']['fragments']['id'] == rocks['id']
+               after['terrain']['surfaceStream']['digest'] == rocks['digest']
                and abs(after['headingDeg']-pose['headingDeg']) < .1, camera=after)
     trip.send('ray drop nothing')
     # Compare the grain diameter with the nominal footprint at nadir.
@@ -78,28 +85,25 @@ def visit(trip, seed, name, site, support):
         fines = rocks.get('fines', {})
         footprint = (2 * close['terrain']['walkSupport']['clearanceM']
                      * math.tan(math.radians(zoom['verticalFovDeg']) / 2) / zoom['pixels'][1])
-        trip.check('Inspect grain cover on the original patch at 180 mm',
+        trip.check('Inspect grain cover on the same region at 180 mm',
                    standing(close) and abs(zoom['focalLengthMm']-180) < .01 and abs(zoom['pitchDeg']+89) < .1
-                   and zoom['terrain']['fragments']['id'] == rocks['id']
-                   and zoom['terrain']['fragments'].get('fines') == fines and bool(fines)
-                   and abs(fines['latitudeDeg']-lat) < 1e-6 and abs(fines['longitudeDeg']-lon) < 1e-6
-                   and 0 < fines['share'] <= 1 and 0 < footprint < fines['diameterM'] < fines['widthM'],
+                   and zoom['terrain']['surfaceStream']['digest'] == rocks['digest']
+                   and zoom['terrain']['surfaceStream'].get('fines') == fines and bool(fines)
+                   and 0 < fines['share'] <= 1 and 0 < footprint < fines['diameterM'] <= .0255,
                    camera=zoom, nominalFootprintM=footprint)
         trip.send(f"ray lens {pose['focalLengthMm']:.6f} {pose['focusDistance']} {pose['aperture']}")
 
-    # The patch survives ascent even when its geometry leaves the view.
+    # Keep the resource while the renderer chooses a cheaper representation.
     high = pose['heightM'] + 800
     with trip.film(support + '-ascent'):
         trip.fly(f'ray fly-to {datum}@{site},{high:.4f},85.36,-89')
         trip.capture(support + '-above')
     raised = rendered(trip)
-    detail = raised['terrain']['fragments']
-    trip.check('Keep visible blocks as smaller chips fall below a pixel',
-               detail['id'] == rocks['id'] and detail['accepted'] == rocks['accepted']
-               and detail['fines'] == fines and abs(raised['focalLengthMm']-pose['focalLengthMm']) < .01
-               and detail['unavailable'] == 0 and detail['subpixel'] > 0
-               and detail['resolved'] == detail['submitted'] > 0
-               and detail['resolved'] + detail['proxy'] + detail['subpixel'] == detail['accepted']
+    detail = raised['terrain']['scatter']
+    trip.check('Ascend beyond individual chips without changing the surface source',
+               detail['id'] == layer['id'] and not raised['terrain']['surfaceStream']['failures']
+               and abs(raised['focalLengthMm']-pose['focalLengthMm']) < .01
+               and detail['small'] < layer['small']
                and abs(raised['heightM'] - high) < 1, camera=raised)
 
 
@@ -108,6 +112,5 @@ def fragments(app, folder, tmp):
     with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
         trip = Trip(app, folder, tmp, checks)
         for seed, name, site, support in cases:
-            env['SPLATIVERSE_FRAGMENT_SITE'] = site
             with trip.session(env, log, support, '--no-session', '--browse', gui=True, seed=seed):
                 visit(trip, seed, name, site, support)

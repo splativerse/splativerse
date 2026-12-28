@@ -120,5 +120,15 @@ provider interfaces for later work.
   Update the programming guide, decisions, contributor instructions and
   linked issues. Review a generated opening separately with the operator.
 
-The current coast recording measures a fixed survey. It cannot certify this
-milestone. Until the first gate passes, report continuous coverage as pending.
+## Integration evidence
+
+[First checkpoint](https://github.com/splativerse/splativerse/issues/43#issuecomment-8166131441)
+covers the two inhabited coasts, the three-coast headless comparison,
+rock and frozen controls and the accelerated night. On 5158/p3 the route
+crossed five observed regions including open water. It returned to the
+same 1,597 accepted placements and the same nearest tuft after 885
+page releases and 112 renderer leaf retirements. The restored position
+differed by 9.9 mm. The night route included 127 confirmed motion
+endpoints with no sign mismatches. The original exposure obscured the
+night sky. These are local integration results. Keep fresh main
+acceptance separate from the development measurements.

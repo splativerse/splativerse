@@ -4,7 +4,6 @@ Requires Bodies with Life, Ray --forms and wind_fetch. Uses SPLATIVERSE_PARTS,
 RAY, SCENES and SPLATIVERSE_TERRAIN_PROBE as for splat. No session or display.
 """
 import argparse
-import base64
 from collections import Counter
 import hashlib
 import json
@@ -64,70 +63,23 @@ def check_site(result, body, established):
                 members=members, viable=growth['value'], viableForms=Counter(s['form'] for s in shapes))
 
 
-def proxies(scene, site, terrain, probe):
-    """Measure proposed roots at the survey filter, before the renderer's contact test."""
-    file = 'coast.scatter.json'
-    receipt = scene.get('scatter')
+def proxies(scene, site):
+    """Check the normal world resource independently of renderer residency."""
+    file = 'surface.scatter.json'
+    receipt = scene.get('surfaceStream')
     if not site['pool']:
         require(not receipt and file not in scene.get('files', {}) and '(bare ' in scene['scene']
                 and '(scatter ' not in scene['scene'], 'Sterile scene enabled vegetation')
         return None
-    require(receipt and f'(scatter "{file}")' in scene['scene'], f"Missing scatter. {scene.get('said')}")
-    for key, expected in (('pool', site['pool']), ('centre', site['locationDeg']), ('cover', site['cover'])):
-        require(receipt[key] == expected, f"Scatter {key} {receipt[key]} differs from sample {expected}")
+    require(receipt and f'(scatter "{file}")' in scene['scene'], f"Missing stream. {receipt}")
     resource = json.loads(scene['files'][file])
-    items = resource['instances']
-    population = scene.get('lifePopulation')
-    if population:
-        require(population['host'] == site['body'] and population['pool'] == site['pool']
-                and population['count'] >= len(items), 'Display lost its source population')
-    require(len(resource.get('prototypes', [])) == receipt.get('prototypeCount', 0),
-            'Mesh catalogue and receipt differ')
-    require(receipt['id'] == resource['id'] and receipt['supplied'] == len(items) > 0
-            and len({p['id'] for p in items}) == len(items) == sum(receipt['lineages'].values()),
-            'Inconsistent scatter identity or counts')
-    grid = json.loads(scene['files']['coast.mix.json'])
-    require(grid['id'] == receipt['surfaceMixId'] == scene['surfaceMix']['id']
-            and [grid['latitudeDeg'],grid['longitudeDeg']] == site['locationDeg']
-            and grid['side'] == 353 and grid['widthM'] == 176,
-            'The surface grid does not describe the sampled coast')
-    values = base64.b64decode(grid['rg8'], validate=True)
-    require(len(values) == 2*grid['side']**2, 'Incomplete material grid')
-    # Recover local coordinates from the published spherical positions.
-    # The tangent projection error over 88 m is well below one micrometre.
-    lat, lon = map(math.radians,site['locationDeg'])
-    side = grid['side']
-    def fines(item):
-        a = math.radians(item['latitudeDeg'])
-        b = math.radians(item['longitudeDeg']) - lon
-        m = 6371000 * (side-1) / grid['widthM']
-        x = (side-1)/2 + m*math.cos(a)*math.sin(b)
-        z = (side-1)/2 + m*(math.sin(a)*math.cos(lat)-math.cos(a)*math.cos(b)*math.sin(lat))
-        require(0 <= x < side-1 and 0 <= z < side-1, 'Tuft outside the material grid')
-        i,j = int(x),int(z)
-        return sum(values[2*((j+dz)*side+i+dx)]*wx*wz
-                   for dx,wx in enumerate((1-(x-i),x-i))
-                   for dz,wz in enumerate((1-(z-j),z-j)))/255
-    low = {'grass', 'sward', 'meadow', 'tall-grass'}
-    low.update(p['model'] for p in resource.get('prototypes', []) if not p['trunkRadiusM'])
-    support = [fines(p) for p in items if p['model'] in low]
-    require(not support or min(support) >= .18-1e-7, 'Tuft established on excluded soil')
-    wet = Counter()
-    for start in range(0, len(items), 1024):
-        group = items[start:start+1024]
-        locations = [[p['latitudeDeg'], p['longitudeDeg']] for p in group]
-        samples = json.loads(sp.check_output([probe, '--footprints', terrain, '8', '2'],
-                                             input=json.dumps(locations).encode(), timeout=45))
-        for plant, sample, location in zip(group, samples, locations, strict=True):
-            point, = [p for p in sample['points'] if p['name'] == 'center']
-            require([point['latitudeDeg'], point['longitudeDeg']] == location and point['terrain'] == terrain,
-                    'Root survey order or terrain changed')
-            if point['seaCovered']:
-                wet[plant['model']] += 1
-    local = {m['id'] for m in site['members']}
-    return dict(receipt=receipt, minTuftFines=min(support,default=None), models=Counter(p['model'] for p in items), wetRootsByModel=wet,
-                centreLineagesAbsentFromPatch=sorted(local - receipt['lineages'].keys()),
-                additionalPatchLineages=sorted(receipt['lineages'].keys() - local))
+    world = json.loads(scene['files'][resource['stream']])
+    require(receipt['host'] == world['body'] == site['body']
+            and receipt['pool'] == world['pool'] == site['pool']
+            and receipt['id'] == resource['id'] and not resource['instances']
+            and len(resource['prototypes']) == receipt['prototypeCount'] > 0,
+            'Stream host, pool or prototype catalogue differs from the survey')
+    return dict(receipt=receipt)
 
 
 def compare(tools, scenes, forms, env, seed, body, centre, occupancy):
@@ -179,7 +131,7 @@ def compare(tools, scenes, forms, env, seed, body, centre, occupancy):
         require(start['viable'] > 1 and min(start['cover']) > 0, 'Expected mixed growth at the coast')
     scene = json.loads(sp.check_output([tools/'looks', body, '--place', 'coast', '--scenes', scenes,
                                        '--ray-forms', forms], input=catalogue, env=env, timeout=45))
-    patch = proxies(scene, start, shore['terrain'], env['SPLATIVERSE_TERRAIN_PROBE'])
+    patch = proxies(scene, start)
     return dict(seed=seed, body=body, occupancy=occupancy, revision=revision, orderIndependent=True,
                 terrain=shore['terrain'], referenceRadiusM=shore['referenceRadiusM'], centreDeg=centre,
                 physicalRadius=row['radius'], physicalSeaFraction=shore['bodySeaFraction'],
@@ -202,20 +154,22 @@ def compare_journey(folder, worlds):
                   and w['body'] == visits[0]['body']), None)
     require(match and match['proxy'], 'Journey did not visit a surveyed inhabited world')
     proposed = match['proxy']['receipt']
-    wet = sum(match['proxy']['wetRootsByModel'].values())
-    initial = visits[0]['terrain']['scatter']
+    regions = {}
     for visit in visits:
-        patch = visit['terrain']['scatter']
-        require(visit['terrain']['surfaceMix']['id'] == proposed['surfaceMixId'],
-                'The rendered ground material differs from the independent survey')
+        layer = visit['terrain']['scatter']
+        page = visit['terrain']['surfaceStream']
         require((visit['system'], visit['body']) == (str(match['seed']), match['body'])
-                and patch['id'] == proposed['id'] and patch['supplied'] == proposed['supplied']
-                and patch.get('prototypeCount', 0) == proposed.get('prototypeCount', 0)
-                and patch['accepted'] == initial['accepted']
-                and patch['accepted'] + wet + patch['capacityDropped'] == patch['supplied'],
-                'Journey placement, wet exclusions or tile capacity differ from the surveyed patch')
-    return dict(surveys=len(visits), id=initial['id'], accepted=initial['accepted'],
-                wetRoots=wet, capacityDropped=initial['capacityDropped'],
+                and page['support'] == 'rooted' and not page['failures']
+                and layer['prototypeCount'] == proposed['prototypeCount'],
+                'Different terrain or palette in the recorded visit')
+        if not page.get('digest'):
+            continue
+        key = tuple(page['home'])
+        state = tuple(page[k] for k in ('digest','firstId','accepted','supplied'))
+        require(regions.setdefault(key, state) == state, 'Region changed on revisit')
+    require(regions and visits[0]['terrain']['surfaceStream'].get('digest')
+            and visits[-1]['terrain']['surfaceStream'].get('digest'), 'Missing ground evidence')
+    return dict(surveys=len(visits), regions=len(regions), pool=proposed['pool'],
                 separationM=math.dist(visits[0]['camera']['position'], visits[-1]['camera']['position']))
 
 
@@ -227,7 +181,7 @@ def main():
     tools = parts/'bodies/build/bin'
     ray = Path(os.environ.get('RAY', parts/'ray/build/ray')).resolve()
     scenes = Path(os.environ.get('SCENES', parts/'ray/scenes'))
-    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', SPLATIVERSE_SURFACE_PATCH='1')
+    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', SPLATIVERSE_REGION_WORKER=str((tools/'looks').resolve()))
     env.setdefault('SPLATIVERSE_TERRAIN_PROBE', str(ray.with_name('wind_fetch')))
     forms = sp.check_output([ray, '--forms'], text=True, env=env, timeout=15)
     worlds = [compare(tools, scenes, forms, env, *control) for control in CONTROLS]
@@ -236,7 +190,7 @@ def main():
     evidence = dict(journey=compare_journey(opts.journey, worlds)) if opts.journey else {}
     print(json.dumps(dict(**evidence, worlds=worlds, seconds=0, coverOrder=['ground', 'canopy'],
                           wetShare='Fraction wet among five probes. Area fraction unknown.',
-                          proxyScope='Proposed roots across the patch. Wet centres use the survey filter. '
+                          proxyScope='The host supplies a stream and a prototype palette. '
                                      'Only journey observations include Ray acceptance.'), indent=2))
 
 

@@ -64,7 +64,7 @@ def walk(trip, env, report):
                    distanceM=distance, stopped=stopped, held=held)
     trip.send('survey')
     final = trip.wait(lambda e: 'survey' in e, 60)['survey']
-    trip.check('Survey the same planted patch after the walk',
+    trip.check('Survey the same world after the walk',
                standing(final) and same_view(held, final['camera'])
                and final['system'] == report['system'] and final['body'] == report['body']
                and final['terrain']['scatter']['id'] == scatter['id'] and trip.capture('inland') > 8,

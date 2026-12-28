@@ -9,16 +9,13 @@ One repository can supply multiple independently selected modules.
   work. Use the ordinary launcher at arbitrary locations. Never add a
   journey-only generation path or a fixed demonstration region. Verify
   provider and renderer eviction independently before claiming regeneration.
-- For the historical bounded coast baseline, compare `./splat journey coast-grass`
-  with `SPLATIVERSE_UNDERGROWTH=0` at the same site. Check the walking
-  frames, lamp, low sun, coarse tiles, restart and primary counts.
-  Use `SPLATIVERSE_UNDERGROWTH=open` for the sparse control. Compare
-  `fieldGaussians` at both altitudes in meadow scenes. Compare
-  `terrain.surfaceMix.id` across display budgets. Bodies checks the
-  actual material bytes even with no scatter reader. Include
-  `prototypeCount` and check a shoot and its parent across policies.
-  Compare placements separately from mesh and Gaussian residency. Verify support
-  with `python3 -m runtime.coast_compare --journey <output>`.
+- Use `./splat journey regions` and `--seed 5158` to compare two generated
+  coasts. Confirm the same accepted ID, measurements and digest after
+  independent page release, renderer retirement and restart. Inspect the
+  film and `python3 -m runtime.coast_compare --journey PATH`. Use
+  `coast-cycle` for night and clock reversal and `fragments` for rock
+  and frozen controls. Never supply special placement flags.
+
 - The session dispatcher lives in Navigator. Put reusable sequences in
   programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are
   registered in diagnostics/runner.py. Files in programs/ cannot register

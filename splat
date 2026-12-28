@@ -114,6 +114,8 @@ def main():
             source = system
     ray = options.ray.resolve()
     os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"] = str(ray)
+    # The launcher selects the provider binary. Scene files carry data only.
+    os.environ["SPLATIVERSE_REGION_WORKER"] = str((programs / "looks").resolve())
     # Independent CPU sampling is optional even when the renderer is available.
     probe = ray.with_name("wind_fetch")
     if probe.is_file() and os.access(probe, os.X_OK):

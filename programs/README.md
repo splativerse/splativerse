@@ -853,69 +853,21 @@ targets. From the application checkout run the following command.
 python3 -m runtime.coast_compare > coast.json
 ```
 
-The report samples nine locations in both orders on each coast. Each
-observation uses an eight-metre radius and a two-metre filter at time
-zero. A wet share of 0.4 means two of five probes hit water. It says
-nothing about the area covered between probes.
-
-| Control | At the centre of the patch | What to compare |
-| --- | --- | --- |
-| 17305/p2 | 16% ground, 4% canopy | First mixed water sample 40 m east |
-| 5158/p3 | 85% ground, 43% canopy | Different pool, first mixed sample 64 m east |
-| 9354/p6 | Dry land with zero cover | No pool or plant resource despite liquid water |
-
-The recipe checks the exact centre of each supplied patch. It also
-samples the rounded walking address on the first and sterile worlds.
-Even a centimetre of rounding can change a cover fraction. Compare
-`proxy.receipt` with the rendered scatter in the walk. The headless
-check counts proposed roots and samples their support. Only the
-renderer reports actual acceptance and visible geometry.
+The report compares nine sites in both directions on each coast. It
+checks mixed growth on systems 17305 and 5158, an explicitly sterile
+liquid coast on 9354, and the host, pool and model palette of the
+generated scenes. Add `--journey PATH` to read a completed `regions`
+journey. That comparison checks repeated region digests, accepted counts
+and the saved visit. A headless sample alone cannot prove visual coverage.
 
 ### Compare grass between clumps
 
-With the optional Life profile, current Ray resources and an available
-display, run these from the application checkout. Use separate output
-directories so the same coastal view can be compared directly.
-
-```sh
-SPLATIVERSE_UNDERGROWTH=0 ./splat journey coast-grass --output /tmp/coast-tufts
-SPLATIVERSE_UNDERGROWTH=open ./splat journey coast-grass --output /tmp/coast-open
-./splat journey coast-grass --output /tmp/coast-spread
-python3 -m runtime.coast_compare --journey /tmp/coast-spread
-```
-
-- `blades` records the close lens, walk, reversal and lamp. Compare
-  `ground.png`, `detail.png` and `inland.png`. The original tufts should
-  stay in place. Open growth uses sparse groups. The default can vary
-  group density and height when Ray provides `scatter-meadow`.
-  On the meadow path, look for exposed grains between groups and
-  fallen blades near their roots. Use `lit.png` to check the surface
-  under a lamp. Follow a mark through the walk to check that it stays
-  on the ground. Compare `terrain.surfaceMix.id` across all three
-  runs at this seed and time. It must match even when the numbers of
-  meshes and splats differ. Shadows can change with displayed plants.
-- `grass-light` visits an opening 18 m west of the start. Compare
-  `stand.png`, `grazing.png` and `backlit.png` to see the same planting
-  at the original epoch and under low sunlight. The clock is restored.
-- `grass-height` climbs to 1,250 m. Meadow scenes continue to 20 km
-  before returning. Compare `terrain.scatter.sketched` (source instances)
-  with `fieldGaussians` (merged pieces before view filtering). Check
-  `checks.jsonl` for the same patch ID after restart.
-
-`terrain.scatter.secondaryAccepted` counts groups across the patch,
-including offscreen groups. In `orbit.jsonl`, `small-meshes` and
-`small-splats` count small instances intersecting the frustum before
-occlusion. The steady wind bends the dense meshes once at load. Wave
-motion continues independently. This option applies to the 176 m
-surveyed patch. The original opening keeps its vegetation.
-
-The coast comparison reads `coast.mix.json`, reconstructs each supplied
-tuft and shoot position on the survey and checks the fine soil fraction
-at that root. `proxy.minTuftFines` is the lowest fraction found.
-`primaryRejected` and `secondaryRejected` count unsuccessful attempts
-in the model. Wet exclusions and tile limits occur later. The 0.5 m
-grid models detail within a 16 m survey interval. It cannot establish
-the actual geology beneath a blade. See [ADR 108](../docs/architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md).
+Run `./splat journey coast-grass`. Compare the standing view, the 75 mm
+detail, the forward and reverse walk, the lamp and the low sun. Inspect
+`terrain.surfaceStream.secondaryAccepted` for accepted secondary plants
+in the current region. The frame-wide `terrain.scatter.small` counts
+small placements submitted to Ray. Compare `sketched` and
+`fieldGaussians` during ascent. Neither number measures visible pixels.
 
 ## Walk, rewind, fly and return
 
@@ -951,59 +903,60 @@ The journey checks the actual contact and vegetation at each stop.
 camera log. `checks.jsonl` contains elapsed time and the observations
 used for each check. The speed of travel and clock speed are independent.
 
-To check the patch against an independent terrain probe, replace
-`PATH` with the journey directory and run
-`python3 -m runtime.coast_compare --journey PATH > coast.json`.
-The `journey` result compares every survey with the proposed roots,
-including the one after restart. Check the separation in metres and
-whether wet roots plus capacity omissions explain the missing plants.
+Use `python3 -m runtime.coast_compare --journey PATH` from the
+application checkout for an independent check of the returned survey.
 
 ## Walk inland on a generated coast
 
-Build Life into Bodies as described above. Use a matching Ray build with
-`wind_fetch`. Run `./splat journey coast` on Linux with the private display
-tools and Python Xlib installed. The recording starts with the same
-bounded search as `journey home`. It enables the experimental population
-patch for this run only.
+Start with a [Life-enabled build](#discover-and-pin-a-generated-coast)
+and the matching Ray and Looks. From the application checkout run
+`./splat 17305 --with biosphere --no-session`. Enter `go p2 coast` or
+choose a dry point in the Standpoint map and travel there. Walk or fly
+inland, stop and enter `survey`. The launcher supplies the same worker
+at every eligible site. The original startup and user settings remain
+available when you launch normally.
 
-The journey turns inland using mouse input, walks with held keys, checks
-that movement stops and surveys the new footprint. It restarts there.
-Look at the Ray movie and its camera log beside `display.mp4`. Compare
-`inland.png` with `return.png` and check the following fields in
-`checks.jsonl`.
+For a private display and an isolated observer, run these individually.
 
-| Observation | Interpretation |
+```sh
+./splat journey coast
+./splat journey regions
+./splat journey regions --seed 5158
+./splat journey coast-cycle
+```
+
+`coast` uses held keys and mouse movement. `regions` walks, lands at
+320 m, 1.4 km and 4.5 km west of the start, then approaches from the
+other direction and restarts. The bounded search must actually find
+the supplied seed. It never changes what the generator produces.
+Use `./splat journey regions --landing LAT LON` to add a landing at
+any supplied latitude and longitude in degrees before the return.
+A landing can be over water, where zero accepted roots is expected.
+
+Use `whereami` or `survey` to read `terrain.surfaceStream` in the
+event log. `home` identifies the face and cell within the current
+host. The nearest accepted entity in this region carries a provider
+revision, ID, optional parent, turn and measurements. The nominal
+coordinates are local to that chart. Keep the system and host together
+with the ID. Near a boundary an entity in the next region may be closer.
+
+| Observation | What to check |
 | --- | --- |
-| `life.cover` and `life.growth` on the sampled target | Seasonal community and viable shapes at that footprint |
-| `survey.terrain.scatter.id` | Identity of the placement file across visits |
-| `supplied` and `accepted` | Proposed instances and those retained after support and capacity checks |
-| `capacityDropped` when available | Eligible small meshes omitted because a tile was full. Subtract this and accepted from supplied to count support rejections. |
-| `submitted`, `trees` and `small` | Streamed placements before occlusion. A count alone cannot prove visible contact. |
+| `digest`, `firstId`, `nearest` | Compare at the same host, epoch and location after returning and restarting. |
+| `generated`, `released`, `resident`, `pending` | Counts for the resolved page cache. A different `generation` at the same home proves regeneration. |
+| `renderGeneration`, `renderRetired` | Independent renderer leaf identity and cumulative retirement count. |
+| `accepted`, `supplied`, `limited` | Supported records, provider records and shape scale limits in the current page. |
+| `failures`, `error` | Failed requests and the latest explanation. A missing page is different from zero accepted roots. |
 
-For a manual visit, run
-`SPLATIVERSE_SURFACE_PATCH=1 ./splat 17305 --with biosphere --no-session`
-and enter `go p2 coast`. Use `survey` to confirm the resource.
-In this 176 m square Life supplies the blade and seed-head geometry.
-Woody plants still use stock meshes. The patch has no stands beyond its
-boundary. Keep the ordinary opening for unrestricted flight.
+The display video spans application restarts. The inland and return
+movies each have a camera log. Inspect them for changes at region
+boundaries and for delayed refinement after landing. Compare the last
+survey before quitting with the restored observer in `checks.jsonl`.
 
-To inspect a plant, use the Bodies `looks` diagnostic with the same
-catalogue, scene folder, terrain probe and Ray capabilities. Read
-`lifePopulation.firstShootId`, repeat with `--life-entity ID` and follow
-`lifePopulation.entity.parentId` to the primary plant. The offsets are
-metres east and north of the patch centre. `lifePopulation.count` includes
-established plants before drawing limits. `terrain.scatter.prototypeCount`
-in Ray counts reusable shapes. A restart should preserve the scatter ID,
-which covers placement, geometry and material data.
-
-Run `./splat journey coast-grass` to walk the patch, add a light, watch
-the low sun, fly out and return. Compare `fieldGaussians` at 1.25 km
-and 20 km. A change of view can release a tile without deleting a plant.
-The growth screen assumes 800 kPa of available
-water potential, 5 m/s wind and 15 m/s gusts. These are design inputs.
-The gas density and gravity come from the selected world's properties.
-[See the placement decision](../docs/architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md)
-for what the test can establish.
+`coast-cycle` runs through sunset, turns towards sunrise during the
+paused night, resumes, reverses across dawn and replays the confirmed
+epoch. The route then restores the original clock and observer.
+Review the night sky separately from the daylight exposure.
 
 ### Watch the same coast through sunset
 
@@ -1065,27 +1018,21 @@ physical scanout. A missing timing measurement has no value.
 
 ### Compare mineral ground and frozen water
 
-Run `./splat journey fragments`. This visit uses the preserved 190/p5
-dry map and generated 10/p13 frozen ocean. It works with a Bodies build
-configured with `-DLIFE=`. The private sessions set
-`SPLATIVERSE_FRAGMENT_SITE` once per site, land there and pitch down,
-drop a lamp, turn back to the same blocks, inspect the ground through
-a 180 mm lens and then rise 800 m.
+Run `./splat journey fragments` to visit the preserved dry world 190/p5
+and the frozen sea 10/p13. This also works with Bodies built with
+`-DLIFE=`. Each visit lands, drops a lamp, turns back to the same
+fragments, looks down with a 180 mm lens and rises 800 m.
 
-Compare the light, grains and ascent movies with `checks.jsonl`. The
-`terrain.fragments` receipt separates supplied, accepted and submitted
-counts. At 800 m the blocks should still cast shadows and the smaller
-chips should be counted as `subpixel`. Check that `unavailable` stays
-zero. Ray retains local terrain support while a projected group needs
-it. The `proxy` slot is currently zero. The lamp and walker collide
-with the supporting terrain. Fragments are visual and ray-traced.
-With `fragment-fines`, inspect `terrain.fragments.fines` for the mean
-area share across the patch. Compare the illustrative grain diameter
-(1.5 mm) to `nominalFootprintM`, the width of a pixel looking straight
-down at level ground. This is a filtered material layer. No individual
-grain enters the collision or ray tree. The frozen control uses
-the body's physical survey radius and a substitute Earth-size display
-sphere. Neither visit needs a vegetation provider.
+Compare the light, grain and ascent movies with `checks.jsonl`.
+`terrain.surfaceStream.fines` gives the share and nominal diameter
+for the current cell. Compare the 1.5 mm grain diameter with the
+estimated pixel footprint. Grains are filtered material. Blocks and
+chips have geometry and the underlying surface supports the walker.
+The frozen ocean still uses a substitute Earth-sized display sphere.
+The separate command `./splat journey sterile` visits 9354/p6, requests the biological profile and checks
+that an explicitly sterile liquid coast has no generated vegetation.
+This last control requires the Life build. The mineral and ice sessions
+run without that profile.
 
 ### Measure emitted near infrared
 

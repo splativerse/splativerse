@@ -12,7 +12,7 @@ agent:
   model: gpt-6
 observable:
   - 'see: Moving a camera vertically or reversing a survey leaves the local lineage mixture unchanged.'
-  - 'see: The same placement resource survives walking and restart.'
+  - 'see: Revisiting an owned cell recovers the same placements after release and restart.'
   - 'see: Changing the supported mesh budget leaves the material grid byte-identical.'
   - 'see: An explicitly sterile world has zero vegetation on surveyed land. Missing evidence retains its status.'
 status: accepted
@@ -202,11 +202,75 @@ uses the same wind forcing as the waves. A time-varying wind field would
 also need consistent deformation of grouped covariance, shadow and local
 intersection data.
 
+### Continuous exploration
+
+The original 176 m coast remains a historical baseline. A generated
+scene now publishes an immutable world resource and a model palette.
+At launch the application selects the trusted provider program. The
+renderer knows only how to exchange local measurements and typed
+placements. The session never reads executable paths from a scene.
+
+```mermaid
+sequenceDiagram
+    participant A as Splat
+    participant B as Bodies and optional Life
+    participant R as Ray
+    participant N as Navigator
+    A->>B: Resolve system, body and epoch
+    B->>R: Terrain, immutable resource and models
+    loop Background tile demand
+        R->>B: Face, region, terrain measurements and footprint
+        B->>R: Owned placements, material and optional facts
+        R->>R: Check contact and select projected detail
+    end
+    N->>R: Survey the current observer
+    R->>N: Camera, support, region and accepted entity
+    N->>N: Save observation with system, body and clock
+```
+
+The reference frame divides each cube face into 65,536 regions along
+each axis. A region spans 128 nominal chart metres and contains eight
+cells per side. Chart distance varies with the surface and radius.
+The provider receives the actual directions and grade. A half-open
+interval assigns each centre to one owner. Detailed vegetation includes
+a one-cell ring of neighboring measurements. Neighbors crossing a face
+rotate the displacement into the destination chart. A shoot belongs to
+the region of its root position and can refer to a parent in another
+region. The undefined fourth diagonal at a cube vertex has no owner.
+
+Separate the resource fingerprint from the identity of a living thing.
+The resource can change when the scene epoch, model files or catalogue
+encoding changes. Compare persistent IDs within the same reality,
+revision and host. Compare material bytes and placement records at a
+matched epoch. A contributed measurement carries its provider revision.
+A saved survey is evidence at an instant. It never takes precedence over
+the generator. Authored changes need separate durable storage.
+
+Demand is asynchronous relative to the viewer. A tile builder may wait
+for a reply. The source coalesces duplicate requests and keeps distinct
+limits of 64 detailed and 256 coarse replies. The observation includes
+`generation` for the resolved page and `renderGeneration` for the
+independent renderer leaf. Both must change on a cold return. The
+provider process retains its host catalogue without a growing history of
+entity instances. The host changes with the scene and old requests are
+cancelled before teardown. Visible small-instance slots prefer the
+observer's own tile. Recently visited stands can use grouped pages when
+their individual meshes leave the active set.
+
 ## Consequences
 
-The initial coast uses a static plate projection, an 11 by 11 grid of 16 m squares and one validated batch of five-point surveys. Climate support remains much coarser than local placement. The screen uses explicit illustrative loads. The current tree and grass assets approximate growth forms. The same file supplies near meshes and intermediate sketches. The meadow path merges placements through tile level six. Overlap across cell boundaries, exact blade coverage and open-ended streaming remain unresolved.
+Survey and drawing answer different questions. A root that survives
+contact checks can still be outside the view. The nearest reported
+entity is scoped to the current region in chart coordinates. The
+material channels describe locally filtered cover. The generator
+resolves climate at a coarser scale. A ground pixel is insufficient to
+infer a species, its presence on a neighboring cell or the number of
+individual grains.
 
-The placement file and the camera observation expose different evidence. An unchanged file digest proves which instances were supplied. Accepted counts show which passed terrain checks. Neither proves visual fidelity or visibility. Review the movie alongside the telemetry.
+A neighboring ring bounds influence and does not resolve every primary
+overlap. Unvisited distant stands still lack the full local distribution.
+The [journey guide](../../../programs/README.md#walk-inland-on-a-generated-coast)
+pairs return and restart observations with film for visual review.
 
 ## Alternatives considered
 

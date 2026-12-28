@@ -8,7 +8,7 @@ from .coast_clock import clock
 from .discovery import provider
 from .exploration import same_view, standing
 from .frame_step import step, switch, unchanged
-from .home import placement, population
+from .home import placement, population, settled_surface
 from .recovery import rendered
 
 
@@ -119,7 +119,7 @@ def excursion(trip, env, report):
         if arrival['navigation'] == 'flight':
             trip.send('ray fly')
         trip.settle()
-        result = survey(trip)
+        result = settled_surface(trip, survey(trip))
         trip.check('Land at the original shoreline and time', standing(result)
                    and result['body'] == report['body'] and result['system'] == report['system']
                    and result['clock'] == report['clock'] and placement(trip, result) == patch

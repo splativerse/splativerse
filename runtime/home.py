@@ -13,7 +13,7 @@ QUERY = ('find 20000 kind=planet class=rock ground=yes pressure>0.65 pressure<1.
          'water=liquid warmth>273 warmth<305 cloud>0.05 settled=yes biosphere=')
 
 
-def discover(trip):
+def discover(trip, selected_seed=None):
     def page(condition):
         trip.send(QUERY + condition)
         entry = trip.wait(lambda e: e.get('entry', {}).get('done') and
@@ -31,7 +31,10 @@ def discover(trip):
     trip.send('find save coasts')
     trip.wait(lambda e: e.get('said','').startswith('Saved '))
     # Choose a familiar surface gravity without relying on a particular seed or ordinal.
-    target = min(matches['results'], key=lambda r: (abs(r['values']['gravity'] - 9.81), r['seed'], r['id']))
+    candidates = [r for r in matches['results'] if selected_seed is None or int(r['seed']) == selected_seed]
+    if not candidates:
+        raise ValueError(f'System {selected_seed} has no matching coast in the completed search')
+    target = min(candidates, key=lambda r: (abs(r['values']['gravity'] - 9.81), r['seed'], r['id']))
     seed, body = str(target['seed']), target['id']
     trip.send(f'seed {seed} {body}')
     trip.wait(lambda e: e.get('changed') == 'seed' and e.get('to') == seed)
@@ -71,8 +74,30 @@ def population(trip, report, *, require_margin=False):
     return target['bodies.land-contact'], target['life.pool'], cover, growth
 
 
+def settled_surface(trip, report):
+    """Wait for the ordinary region supplied under the current observer."""
+    deadline = time.monotonic() + 30
+    while 'surfaceStream' in report['terrain']:
+        page = report['terrain']['surfaceStream']
+        if page.get('failures') or (page.get('renderResident') and page.get('digest')):
+            break
+        if time.monotonic() > deadline:
+            break
+        time.sleep(.4)
+        trip.send('survey')
+        report = trip.wait(lambda e: 'survey' in e, 60)['survey']
+    return report
+
+
 def placement(trip, report):
     scatter = report['terrain'].get('scatter', {})
+    if page := report['terrain'].get('surfaceStream'):
+        trip.check('Render the generated surface at the observer',
+                   bool(scatter.get('id')) and not page['failures'] and page.get('digest')
+                   and page.get('renderResident') and page.get('nearest', {}).get('id') and 0 < page['accepted'] <= page['supplied']
+                   and scatter['trees'] > 0 and scatter['small'] > 0,
+                   region=page, scatter=scatter)
+        return page['digest']
     trip.check('Render the supplied patch with trees and ground plants',
                bool(scatter.get('id')) and 0 < scatter['accepted'] <= scatter['supplied']
                and scatter['trees'] > 0 and scatter['small'] > 0
@@ -90,7 +115,7 @@ def settled_contact(saved, after):
     return same_view(saved, dict(after, position=[x * r / s for x in q]))
 
 
-def home(app, folder, tmp, activity=None, *, log_frames=False):
+def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=False):
     profile = folder / 'profile'
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
@@ -98,11 +123,9 @@ def home(app, folder, tmp, activity=None, *, log_frames=False):
         env.pop('QT_SCREEN_SCALE_FACTORS', None)
         if log_frames:
             env['RAY_LOG_FRAMES'] = '1'
-        if activity:
-            env['SPLATIVERSE_SURFACE_PATCH'] = '1'
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'find', '--no-session', '--browse', '--with', 'biosphere', gui=True):
-            seed, body, matches = discover(trip)
+            seed, body, matches = discover(trip, selected_seed)
         pin = (profile / 'startup.json').read_bytes()
         trip.check('Save generated orbit separately from the observer',
                    json.loads(pin)['seed'] == seed and not list(profile.glob('sessions/*/session.json')))
@@ -125,6 +148,7 @@ def home(app, folder, tmp, activity=None, *, log_frames=False):
             time.sleep(2)
             trip.send('survey')
             report = trip.wait(lambda e: 'survey' in e, 60)['survey']
+            report = settled_surface(trip, report)
             trip.check('Survey the generated coast',
                        report['system'] == seed and report['body'] == body
                        and report['properties']['biosphere']['value'] == 'established'
@@ -134,9 +158,12 @@ def home(app, folder, tmp, activity=None, *, log_frames=False):
                        and trip.capture('coast') > 8, survey=report)
             if activity:
                 population(trip, report)
-                patch = placement(trip, report)
+                placement(trip, report)
+                source = report['terrain']['scatter']['id']
                 report = activity(trip, env, report)
-                trip.check('Keep the placement resource during the visit', placement(trip, report) == patch)
+                report = settled_surface(trip, report)
+                patch = placement(trip, report)
+                trip.check('Keep the surface source through the visit', report['terrain']['scatter']['id'] == source)
             before = population(trip, report)
         checkpoint, = profile.glob('sessions/*/session.json')
         saved = json.loads(checkpoint.read_bytes())
@@ -163,12 +190,18 @@ def home(app, folder, tmp, activity=None, *, log_frames=False):
                        camera=after, early=early, settledM=after['heightM'] - saved['camera']['heightM'])
             trip.send('survey')
             again = trip.wait(lambda e: 'survey' in e, 60)['survey']
+            again = settled_surface(trip, again)
             trip.check('Restore the same ground and graph inputs',
                        standing(again) and report['properties'] == again['properties']
                        and abs(report['terrain']['walkSupport']['clearanceM'] -
                                again['terrain']['walkSupport']['clearanceM']) < .05, survey=again)
             trip.check('Keep the same contact, pool and local mixture on return', population(trip, again) == before)
             if activity:
+                if before_page := report['terrain'].get('surfaceStream'):
+                    after_page = again['terrain']['surfaceStream']
+                    trip.check('Regenerate the same region after restart',
+                               all(after_page[k] == before_page[k] for k in ('home','digest','firstId','accepted','nearest')),
+                               region=after_page)
                 trip.check('Restore the same placement resource', placement(trip, again) == patch)
             trip.send('pin clear')
             trip.wait(lambda e: e.get('changed') == 'pinnedOrbit' and not e['to'])

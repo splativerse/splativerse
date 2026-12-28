@@ -255,12 +255,14 @@ SEARCH_ROUTES = {
 HOME_ROUTES = {
     'home': None,
     'coast': ('coast_walk', 'walk'),
+    'coast-cycle': ('coast_clock', 'cycle'),
+    'regions': ('surface_regions', 'regions'),
     'coast-grass': ('coast_grass', 'grass'),
     'coast-clock': ('coast_clock', 'clock'),
     'coast-input': ('coast_input', 'input_replay'),
     'coast-orbit': ('coast_orbit', 'excursion'),
 }
-PRIVATE_ROUTES = ('flight-input', 'frame-step', 'fragments', 'recovery')
+PRIVATE_ROUTES = ('flight-input', 'frame-step', 'fragments', 'sterile', 'recovery')
 
 
 def journey(args):
@@ -271,18 +273,22 @@ def journey(args):
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
                         help='Hold the first generator call for 1 to 10 seconds in the startup journey')
-    parser.add_argument('--seed', type=int, metavar='SEED', help='Generated home system for expedition')
+    parser.add_argument('--seed', type=int, metavar='SEED', help='Generated system for expedition or a search match for home or regions')
+    parser.add_argument('--landing', type=float, nargs=2, metavar=('LAT', 'LON'),
+                        help='Visit an extra point on the regions journey before returning')
     parser.add_argument('--epoch', type=float, metavar='SECONDS',
                         help='Hold expedition at a physical epoch across both restarts')
     parser.add_argument('--seeds', nargs='+', type=int, metavar='SEED',
                         help='Search 2 to 12 systems. Available for ' + ', '.join(SEARCH_ROUTES))
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
+    if opt.landing and (opt.route != 'regions' or not -90 <= opt.landing[0] <= 90 or not -180 <= opt.landing[1] <= 180):
+        parser.error("--landing requires regions and valid latitude and longitude in degrees")
     if opt.epoch is not None and (opt.route != 'expedition' or not abs(opt.epoch) <= 1e12):
         parser.error("--epoch requires expedition and finite seconds within ±10^12")
-    if opt.seed is not None and (opt.route != 'expedition' or not 0 < opt.seed < 2**53
+    if opt.seed is not None and ((opt.route not in ('expedition', 'regions', 'home')) or not 0 < opt.seed < 2**53
                                  or opt.seed in (190, 278, 1797)):
-        parser.error("--seed requires expedition and a generated positive seed below 2^53")
+        parser.error("--seed requires expedition, regions or home and a generated positive seed below 2^53")
     if opt.seeds is not None:
         if opt.route not in SEARCH_ROUTES:
             parser.error("--seeds requires one of " + ", ".join(SEARCH_ROUTES))
@@ -354,8 +360,11 @@ def journey(args):
         if spec := HOME_ROUTES[opt.route]:
             module, function = spec
             activity = getattr(import_module('.' + module, __package__), function)
+            if opt.landing:
+                from functools import partial
+                activity = partial(activity, landing=opt.landing)
         with tempfile.TemporaryDirectory() as tmp:
-            return home(APP, folder, tmp, activity, log_frames=opt.route in ("coast-input", "coast-grass"))
+            return home(APP, folder, tmp, activity, selected_seed=opt.seed, log_frames=opt.route in ("coast-input", "coast-grass", "regions", "coast-cycle"))
     if opt.route == "startup":
         from .startup import startup
         with tempfile.TemporaryDirectory() as tmp:

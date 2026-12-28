@@ -5,18 +5,18 @@ import time
 from .coast_clock import _sunset
 from .coast_orbit import survey
 from .exploration import standing
+from .home import settled_surface
 from .recovery import rendered
 
 
 def grass(trip, env, report):
     pose = report['camera']
     patch = report['terrain']['scatter']
-    material = report['terrain']['surfaceMix']
-    enabled = env.get('SPLATIVERSE_UNDERGROWTH') != '0'
-    shoots = patch.get('secondaryAccepted', 0)
-    trip.check('Check the selected undergrowth layer',
-               (0 < shoots <= patch.get('secondarySupplied', 0) if enabled else not shoots),
-               scatter=patch)
+    home = report['terrain']['surfaceStream']
+    trip.check('Inspect secondary growth and the supporting soil',
+               0 < home['secondaryAccepted'] <= home['secondarySupplied']
+               and all(0 <= v <= 1 for v in home['surfaceMix'].values()), region=home)
+    visited = {tuple(home['home']): home['digest']}
     site = pose['address'].split('@')[0] + f"@{pose['latitudeDeg']:.7f},{pose['longitudeDeg']:.7f}"
     landing = site + ',0,280,-26 surface'
     trip.send('ray goto ' + landing)
@@ -27,10 +27,16 @@ def grass(trip, env, report):
         time.sleep(1.2)
         last = rendered(trip)
         layer = last['terrain']['scatter']
+        page = last['terrain']['surfaceStream']
+        if last['navigation'] == 'walk':
+            if not page.get('digest'):
+                last = settled_surface(trip, survey(trip))['camera']
+                page = last['terrain']['surfaceStream']
+            trip.check('Verify supported growth at ' + name,
+                       page.get('digest') and visited.setdefault(tuple(page['home']), page['digest']) == page['digest']
+                       and page.get('nearest',{}).get('id') and page['accepted'] > 0, region=page)
         trip.check('Inspect ' + name,
-                   layer['id'] == patch['id'] and layer['accepted'] == patch['accepted']
-                   and layer.get("prototypeCount", 0) == patch.get("prototypeCount", 0)
-                   and last['terrain']['surfaceMix'] == material
+                   not page['failures'] and layer['prototypeCount'] == patch['prototypeCount']
                    and last['lastRecordedFrame'] > first['lastRecordedFrame']
                    and trip.capture(name) > 8, camera=last, firstFrame=first['lastRecordedFrame'])
         return last
@@ -95,16 +101,16 @@ def grass(trip, env, report):
         if patch.get('distant'):
             trip.fly('ray fly-to ' + site + ',20000,270,-89')
             distant = view('field')['terrain']['scatter']
-            trip.check('Merge grass into distant fields',
-                       0 < distant['fieldGaussians'] < high['terrain']['scatter']['fieldGaussians']
-                       and distant['sketched'] > 0, scatter=distant)
+            trip.check('Group nearby grass and release subpixel geometry on ascent',
+                       0 < high['terrain']['scatter']['fieldGaussians'] < high['terrain']['scatter']['sketched']
+                       and distant['small'] == 0 and distant['fieldGaussians'] <= high['terrain']['scatter']['fieldGaussians'], scatter=distant)
         arrival = trip.fly('ray fly-to ' + landing)
         if arrival['navigation'] == 'flight':
             trip.send('ray fly')
         trip.settle()
         view('landed')
-    final = survey(trip)
+    final = settled_surface(trip, survey(trip))
     trip.check('Recover the same planting at walking height',
                standing(final) and final['clock'] == original and math.dist(start['position'],final['camera']['position']) < .1
-               and final['terrain']['scatter']['id'] == patch['id'], survey=final)
+               and final['terrain']['surfaceStream']['digest'] == home['digest'], survey=final)
     return final

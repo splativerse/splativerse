@@ -1,5 +1,6 @@
 """Exercise session policy without waiting for graphics or touching user settings."""
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,10 +41,11 @@ for row in sys.stdin:
 
 
 @contextmanager
-def session(*args):
-    cmd = [app, '190', '--window', '/bin/true', '--ray', root / 'viewer', '--scenes', root / 'scenes',
+def session(*args, home='190'):
+    cmd = [app, *([home] if home else []), '--window', '/bin/true', '--ray', root / 'viewer', '--scenes', root / 'scenes',
            '--settings', root / 'private', '--json', *args]
-    with sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0) as proc:
+    with sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0,
+                  env=dict(os.environ, XDG_RUNTIME_DIR=str(root))) as proc:
         data = b''
 
         def wait(key, value):
@@ -115,3 +117,26 @@ with TemporaryDirectory() as tmp:
         wait('said', 'Ray shows p12.')
     assert json.loads(checkpoint.read_bytes())['anchor']['body'] == 'p12'
     print('Scene restore, explicit launch, failed load, revision, damaged checkpoint and fresh start passed.')
+
+    # A private orbit pin chooses the generated home. Restore its own observer
+    # on both restarts, even when that observer is in a standalone scene.
+    generator = parts / 'bodies/build/bin/system'
+    pin = root / 'private/startup.json'
+    opening = dict(version=1, profile='local', seed='17305', body='p2', view='orbit', parts=[],
+                   generatorSha256=hashlib.sha256(generator.read_bytes()).hexdigest())
+    pin.write_text(json.dumps(opening))
+    with session('--scene', scene, home='17305') as wait:
+        wait('said', 'Ray shows studio.')
+    generated, = [p for p in (root / 'private').glob('sessions/*/session.json') if p != checkpoint]
+    saved = generated.read_bytes()
+    for _ in range(2):
+        with session(home=None) as wait:
+            assert wait('changed', 'checkpoint')['to']['status'] == 'restoring'
+            assert wait('changed', 'checkpoint')['to']['status'] == 'restored'
+    with session('--no-session', home=None) as wait:
+        wait('said', 'Ray shows p2.')
+    pin.unlink()
+    with session('--no-session', home=None) as wait:
+        wait('said', 'Ray shows p12.')
+    assert generated.read_bytes() == saved
+    print('Pinned observer resumed twice, --no-session opened its orbit and clearing restored the default.')

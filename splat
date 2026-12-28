@@ -67,6 +67,9 @@ def main():
     saved.add_argument("--fresh", action="store_true", help="skip restore and allow a new checkpoint on exit")
     saved.add_argument("--no-session", action="store_true", help="skip both ordinary observer restore and saving")
     parser.add_argument("--no-prefetch", action="store_true", help="skip shader file read-ahead")
+    # Existing session options also determine where and how to validate an opening.
+    parser.add_argument("--settings", help=argparse.SUPPRESS)
+    parser.add_argument("--generator", default=programs / "system", help=argparse.SUPPRESS)
     parser.add_argument("--session-help", action="store_true", help="show the session options")
     parser.add_argument("--ray", type=Path, default=os.environ.get("RAY", parts / "ray/build/ray"))
     parser.add_argument("--scenes", type=Path, default=os.environ.get("SCENES", parts / "ray/scenes"))
@@ -75,7 +78,7 @@ def main():
     parser.add_argument("--run", metavar="NAME", help="Run an installed program after startup")
     parser.add_argument("--exit-after", action="store_true", help="Close the session after the startup program finishes")
     args = sys.argv[1:]
-    system = args.pop(0) if args and not args[0].startswith("-") else "190"
+    system = args.pop(0) if args and not args[0].startswith("-") else None
     options, extra = parser.parse_known_args(args)
     if any(arg.partition("=")[0] == "--tools" for arg in extra):
         parser.error("The application supplies the diagnostic registry.")
@@ -89,12 +92,26 @@ def main():
         os.execv(line, [line, "--help"])
     systems = bodies / "system"
     initial = {"190": "p12", "278": "p4", "1797": "p4", "kinds": "lakes"}
-    if system in ("190", "1797", "278"):
-        source = systems / f"kept-{system}.jsonl"
-    elif system in ("sun", "kinds"):
-        source = systems / f"{system}.jsonl"
+    requested = {arg.partition("=")[0] for arg in extra}
+    explicit_view = requested.intersection({"--scene", "--resume", "--shown", "--start-orbit"})
+    pin = None
+    if system is None and not options.run and not explicit_view:
+        from runtime.pin import opening
+        pin = opening(options.settings, options.profile, options.parts, options.generator)
+    if pin:
+        # A generated seed such as 190 must never resolve to a kept file.
+        source, shown, options.parts = pin
+        orbit = True
     else:
-        source = system
+        system = "190" if system is None else system
+        shown = initial.get(system)
+        orbit = system in ("190", "1797", "278")
+        if orbit:
+            source = systems / f"kept-{system}.jsonl"
+        elif system in ("sun", "kinds"):
+            source = systems / f"{system}.jsonl"
+        else:
+            source = system
     ray = options.ray.resolve()
     os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"] = str(ray)
     # Independent CPU sampling is optional even when the renderer is available.
@@ -102,15 +119,17 @@ def main():
     if probe.is_file() and os.access(probe, os.X_OK):
         os.environ.setdefault("SPLATIVERSE_TERRAIN_PROBE", str(probe))
     command = [line, source, "--systems", systems, "--ray", ray, "--scenes", options.scenes.resolve(),
-               "--generator", programs / "system", "--looks", programs / "looks",
+               "--generator", options.generator, "--looks", programs / "looks",
                "--regions", programs / "regions", "--neighborhood", programs / "neighborhood"]
     command.extend(["--programs", options.programs.resolve(), "--tools", base / "diagnostics/runner.py"])
     if options.run:
         command.extend(["--run", options.run])
         if options.exit_after:
             command.append("--exit-after")
-    if system in initial:
-        command.extend(["--shown", initial[system]])
+    if options.settings is not None:
+        command.extend(["--settings", options.settings])
+    if shown and "--shown" not in requested:
+        command.extend(["--shown", shown])
     command.extend(["--graph-host", Path(__file__).resolve(), "--profile", options.profile])
     for part in options.parts:
         command.append("--with=" + part)
@@ -124,15 +143,17 @@ def main():
         command.append("--headless")
     elif not options.terminal:
         command.append("--navigator")
-        # Only the kept systems have an authored opening orbit. An explicit
-        # scene, crossing or program owns its own first view.
-        requested = {arg.partition("=")[0] for arg in extra}
+        # An explicit scene, crossing or program owns its own first view.
         if (not options.browse and not options.run
                 and not requested.intersection({"--scene", "--resume", "--start-orbit"})):
-            if system in initial and system != "kinds":
+            if orbit:
                 command.append("--start-orbit")
             elif not (options.restore or options.no_session or options.fresh):
                 command.append("--restore")
+    # An explicitly requested opening orbit wins over an ordinary checkpoint.
+    if (explicit_view and ("--start-orbit" in command or "--start-orbit" in requested)
+            and not (options.restore or options.no_session or options.fresh)):
+        command.append("--fresh")
     if (programs / "plate").is_file():
         command.extend(["--plate", programs / "plate"])
     if os.environ.get("SPLATIVERSE_PLATES"):

@@ -47,6 +47,9 @@ class Registry(unittest.TestCase):
         request = dict(name="site-report", args=[], session={})
         self.assertIn("Inspect a location", self.invoke(request)["error"])
         site = dict(system="42", body="<script>demo</script>", frame=dict(latitude=0, longitude=0),
+                    mapCell=dict(status="available", layer="climate", color="#baddeb", letters="sea",
+                                 words="frozen sea", column=360, row=180, width=720, height=360,
+                                 provenance="Standpoint", validity="Only the centre"),
                     sample=dict(seconds=-1, radius=0, targets=[dict(id="target",
                         example=dict(status="available", value=[0, False, None]))]))
         request["session"] = {"site": site, "clock": {"seconds": 65000}}
@@ -57,9 +60,17 @@ class Registry(unittest.TestCase):
         self.assertEqual(json.loads(Path(details["data"]).read_text()), site)
         html = Path(details["reports"][0]).read_text()
         self.assertIn("[0, false, null]", html)
+        self.assertIn("frozen sea", html)
+        self.assertIn("background:#baddeb", html)
+        self.assertIn("Only the centre", html)
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>", html)
         self.assertNotIn("65000", html)
+
+        site["mapCell"] = dict(status="missing", none="No <region> supplied")
+        task = subprocess.run(task.args, input=json.dumps(request), env=self.env, cwd=self.root,
+                              capture_output=True, text=True, timeout=5, check=True)
+        self.assertIn("No &lt;region&gt; supplied", Path(json.loads(task.stdout)["details"]["reports"][0]).read_text())
 
     def test_report_root(self):
         request = dict(name="wind-fetch", args=["5", "45"], session={})

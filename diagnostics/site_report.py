@@ -2,6 +2,7 @@
 from html import escape
 import json
 from pathlib import Path
+import re
 
 
 def cell(value):
@@ -43,6 +44,19 @@ td:first-child,td:nth-child(2){white-space:nowrap}summary{cursor:pointer}details
                 ('Host', site.get('host')), ('Frame', sample.get('frame')),
                 ('Filter width (m)', sample.get('resolutionM'))])]
     evidence = sample.get('shoreline')
+    region = site.get('mapCell')
+    if isinstance(region, dict):
+        if region.get('status') == 'available':
+            color = region.get('color', '')
+            html.append(table('Standpoint at the centre only',
+                              ['Layer', 'Code', 'Category', 'Column', 'Row', 'Width', 'Height', 'Dark palette'],
+                              [[region.get(key) for key in ('layer', 'letters', 'words', 'column', 'row',
+                                                           'width', 'height', 'color')]]))
+            swatch = (f'<span style="background:{color}">&nbsp;&nbsp;&nbsp;</span> '
+                      if isinstance(color, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', color) else '')
+            html.append(f'<p>{swatch}{cell(region.get("provenance"))} · {cell(region.get("validity"))}</p>')
+        else:
+            html.append(f'<p>Standpoint map unavailable · {cell(region.get("none"))}</p>')
     if isinstance(evidence, dict):
         points = evidence.get('points', [evidence])
         if not isinstance(points, list) or any(not isinstance(p, dict) for p in points):

@@ -841,7 +841,34 @@ assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
 
-### Walk inland on a generated coast
+### Compare three coasts without a display
+
+Build the optional Life profile in Bodies and the Ray and wind_fetch
+targets. From the application checkout run the following command.
+
+```sh
+python3 -m runtime.coast_compare > coast.json
+```
+
+The report samples nine locations in both orders on each coast. Each
+observation uses an eight-metre radius and a two-metre filter at time
+zero. A wet share of 0.4 means two of five probes hit water. It says
+nothing about the area covered between probes.
+
+| Control | At the centre of the patch | What to compare |
+| --- | --- | --- |
+| 17305/p2 | 16% ground, 4% canopy | First mixed water sample 40 m east |
+| 5158/p3 | 85% ground, 43% canopy | Different pool, first mixed sample 64 m east |
+| 9354/p6 | Dry land with zero cover | No pool or plant resource despite liquid water |
+
+The recipe checks the exact centre of each supplied patch. It also
+samples the rounded walking address on the first and sterile worlds.
+Even a centimetre of rounding can change a cover fraction. Compare
+`proxy.receipt` with the rendered scatter in the walk. The headless
+check counts proposed roots and samples their support. Only the
+renderer reports actual acceptance and visible geometry.
+
+## Walk inland on a generated coast
 
 Build Life into Bodies as described above. Use a matching Ray build with
 `wind_fetch`. Run `./splat journey coast` on Linux with the private display

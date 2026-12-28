@@ -503,8 +503,8 @@ validated saved profile. For a hand-authored file use the
 [mapping syntax](https://github.com/splativerse/navigator/blob/main/line/README.md#mappings).
 
 The HUD, `whereami` and recent camera logs distinguish the active
-`spectralMapping` from an optional `requestedSpectralMapping`. Ray currently
-draws `eye`. Hold pose, light, field of view, focus and exposure fixed
+`spectralMapping` from an optional `requestedSpectralMapping`. Use `spectralScope` to identify a restricted view and
+`spectralFallback` to see why a request reverted to `eye`. Hold pose, light, field of view, focus and exposure fixed
 when comparing two runs. Check `exposureMode` and `exposureStops` when
 available. Older clips can lack these fields. The camera controls still
 need a shared capability description for autofocus, depth of field,
@@ -638,7 +638,7 @@ can restore both independently. See the [clock contract](../docs/architecture/wo
 Run `./splat journey thermal` to search generated systems 109 and 23 for
 exposed ground with a predicted peak above 1,900 K. Supply two to twelve
 other generated seeds with `--seeds` to change the search. The recording
-holds exposure at −1 stop. Compare `emission.png` and `reflected.png`.
+uses −1 stop for both visible views. Compare `emission.png` and `reflected.png`.
 The second view sets the same ground to 0 K as a diagnostic control.
 The terrain, light direction and observer should stay fixed.
 
@@ -660,6 +660,34 @@ These are three samples of an ideal blackbody spectrum. The current model
 assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
+
+### Measure emitted near infrared
+
+At the hot viewpoint in system 109, try the following commands.
+
+```text
+go p4 orbit
+wait ready
+set exposure fixed -5
+set mapping near-infrared
+whereami
+survey
+```
+
+The saved range maps 700–1,000 nm onto 450–640 nm. Inverting it at the
+Light pane's RGB primaries gives about 953, 856 and 724 nm. Compare
+the survey's `emissionRadianceWm2SrNm` below the camera and the graph's
+peak temperature at normal incidence against Planck's law. In a tilted
+view, the centre of `infrared.png` sees a different point. The journey
+intersects the camera axis with the reference sphere and predicts the
+displayed pixels there using fixed exposure and gamma 2.2. Local relief
+can shift the intersection slightly. This image isolates ground emission.
+Reflected light, atmosphere, the star and distant objects are excluded.
+The Light pane previews incident starlight independently.
+
+Request `set mapping vegetation` to see how a band profile falls back.
+Use `set mapping eye` and `set exposure fixed -1` to restore the visible
+comparison. The journey verifies both changes without reloading terrain.
 
 ## Inspect a debris belt
 
@@ -897,8 +925,13 @@ For the moving slab, inspect `contactPlane` in the frame diagnostics.
 Ray clips the hull against the same filtered wave plane used for
 displacement. The correction is local to one moving hull on the open
 sea. Distant water, grazing rays and fixed scenery keep their existing
-intersection rules. The solver assumes still water for drag. The test
-excludes melting, fracture, wakes and transport by currents.
+intersection rules. A sequence of explicit epochs describes snapshots. Drag uses the
+still-water approximation for those samples. For an advancing wind or
+animation clock, Ray can resolve the normal velocity of the wave plane
+under a partially wet hull. The fluid current remains unknown in both
+cases. From the Ray checkout, run `python3 tests/sea_drag.py NEW_OUTPUT`
+to inspect the wind-clock samples and bounded impulse. These controls
+exclude melting, fracture, wakes and transport by currents.
 
 ## Compare sea phase and wave response
 

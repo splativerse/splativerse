@@ -31,6 +31,90 @@ def capture(trip, label):
     return frame, survey
 
 
+def radiance(nm, kelvin):
+    """Planck spectral radiance per nanometre in SI, independent of the shader."""
+    h, c, k = 6.62607015e-34, 299792458, 1.380649e-23
+    wavelength = nm * 1e-9
+    return (2 * h * c**2 * 1e-9 / wavelength**5 /
+            math.expm1(h * c / (wavelength * k * kelvin))) if kelvin > 0 else 0.
+
+
+def radial_incidence(position, sun):
+    return max(0, min(1, sum(a*b for a, b in zip(position, sun)) / math.hypot(*position)))
+
+
+def center_emission(view, body, bands):
+    """Intersect the camera axis with the reference sphere, ignoring local relief."""
+    origin, forward = view['position'], view['forward']
+    radius = view['terrain']['referenceRadiusM']
+    along = -sum(a*b for a, b in zip(origin, forward))
+    discriminant = along**2 - (math.hypot(*origin)**2 - radius**2)
+    if discriminant < 0 or along <= 0:
+        raise ValueError('The centre ray misses the thermal sphere.')
+    distance = along - math.sqrt(discriminant)
+    point = [a + b * distance for a, b in zip(origin, forward)]
+    incidence = radial_incidence(point, view['terrain']['thermal']['towardWorld'])
+    flux = body['thermal-base']['value'] + incidence * body['thermal-solar']['value']
+    return incidence, [radiance(nm, (flux / 5.670374419e-8)**.25) for nm in bands]
+
+
+def spectral(trip, frame, body, local):
+    from PIL import Image, ImageStat
+
+    def switch(name, active, stops):
+        trip.send(f'set exposure fixed {stops}\nset mapping {name}')
+        profile = trip.wait(lambda e: e.get('changed') == 'spectralProfile'
+                            and e['to']['name'] == name)['to']
+        deadline = time.monotonic() + 15
+        while True:
+            view = rendered(trip)
+            if (view.get('requestedSpectralMapping', view['spectralMapping']) == name
+                    and view['spectralMapping'] == active and view['exposureStops'] == stops
+                    and view['lastRecordedFrame'] > frame['lastRecordedFrame']):
+                break
+            if time.monotonic() > deadline:
+                raise ValueError(f'No completed frame for {name}. Last reply: {view}')
+            time.sleep(.1)
+        if (view['sceneSerial'] != frame['sceneSerial'] or view['exposureMode'] != 'fixed'
+                or math.dist(view['forward'], frame['forward']) > 1e-6
+                or math.dist(view['position'], frame['position']) > .01):
+            raise ValueError('The mapping changed the camera or reloaded the scene.')
+        return profile, view
+
+    profile, infrared = switch('near-infrared', 'near-infrared', -5)
+    trip.send('survey')
+    terrain = trip.wait(lambda e: 'survey' in e)['survey']['terrain']
+    trip.capture('infrared')
+    bands = [700 + 300 * (display - 450) / 190 for display in (610, 549, 465)]
+    def agrees(a, b):
+        return len(a) == len(b) == 3 and all(math.isclose(x, y, rel_tol=3e-5, abs_tol=1e-8)
+                                             for x, y in zip(a, b))
+    normal = [radiance(nm, body['thermal-peak']['value']) for nm in bands]
+    surface = [radiance(nm, local['temperatureK']) for nm in bands]
+    trip.check('Compare the saved range, applied wavelengths and local emission',
+               infrared.get('spectralScope') == 'thermal-emission-only'
+               and terrain['thermal'] == infrared['terrain']['thermal']
+               and all(agrees(row['emissionWavelengthNm'], bands)
+                       for row in (profile, infrared, terrain['thermal']))
+               and agrees(terrain['thermal']['emissionNormalRadianceWm2SrNm'], normal)
+               and agrees(terrain['center']['thermal']['emissionRadianceWm2SrNm'], surface),
+               profile=profile, rendered=infrared, center=terrain['center'], normal=normal, local=surface)
+    with Image.open(trip.folder / 'infrared.png') as image:
+        x, y = image.width // 2, image.height // 2
+        pixel = ImageStat.Stat(image.convert('RGB').crop((x-3, y-3, x+3, y+3))).median
+    incidence, beam = center_emission(infrared, body, bands)
+    expected = [round(255 * min(1, value / 10 * 2**-5)**(1/2.2)) for value in beam]
+    trip.check('Measure emission at the centre ray independently of the site below the camera',
+               max(abs(a-b) for a, b in zip(pixel, expected)) <= 4,
+               expected=expected, measured=pixel, beamIncidence=incidence, siteIncidence=local['incidence'])
+    _, fallback = switch('vegetation', 'eye', -5)
+    _, restored = switch('eye', 'eye', -1)
+    trip.check('Explain an unsupported band profile and restore visible light',
+               bool(fallback.get('spectralFallback')) and not restored.get('spectralFallback')
+               and all('emissionWavelengthNm' not in view for view in (fallback, restored)),
+               fallback=fallback, restored=restored)
+
+
 def thermal(app, folder, tmp, seeds):
     from PIL import Image, ImageStat
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
@@ -74,9 +158,11 @@ def thermal(app, folder, tmp, seeds):
                        survey=survey, rendered=frame)
             local = terrain['center']['thermal']
             trip.check('Resolve local heating from the applied direction',
-                       applied['primaryEnabled'] and 0 <= local['incidence'] <= 1
+                       applied['primaryEnabled'] and math.isclose(local['incidence'],
+                           radial_incidence(frame['position'], applied['towardWorld']), abs_tol=1e-6)
                        and math.isclose(local['fluxWm2'], body['thermal-base']['value'] +
                                         body['thermal-solar']['value'] * local['incidence'], rel_tol=1e-5), local=local)
+            spectral(trip, frame, body, local)
             trip.send(f'state {name}.surface-temperature 0 K')
             cold, control = capture(trip, 'reflected')
             off = cold['terrain']['thermal']

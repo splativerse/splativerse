@@ -159,7 +159,13 @@ class Trip:
 
     def capture(self, name):
         from PIL import Image
+        # The observation socket accepts one GPU readback per second.
+        # Pace short comparisons without delaying the first frame.
+        remaining = getattr(self, '_next_capture', 0) - time.monotonic()
+        if remaining > 0:
+            time.sleep(remaining)
         frame = sp.check_output([self.app, 'observe', self.watch, 'frame'], text=True, timeout=22).strip()
+        self._next_capture = time.monotonic() + 1
         # Watch replies name a file owned by the temporary session.
         path = self.folder / (name + '.png')
         shutil.copyfile(frame, path)

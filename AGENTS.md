@@ -71,7 +71,9 @@ One repository can supply multiple independently selected modules.
   as an input, and test an actual blocker separately in Ray.
 - For thermal changes run `./splat journey thermal`. Keep the shader
   build fixed while recording. Compare applied flux, spectral bands and
-  the two frames at the same exposure. Retain the first frames in video.
+  both visible frames at the same exposure. Compare the infrared image
+  with its own centre ray. The survey samples the site under the camera.
+  Retain the first frames in video.
 - For a release check, run ./splat journey reference. Inspect both mirror
   spheres and compare GPU timings at the same size before reviewing the
   saved-system views. Use the generated journeys alongside these controls.

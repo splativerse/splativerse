@@ -60,13 +60,21 @@ flowchart LR
     Check --> Pause[Pause, survey and save]
 ```
 
+### Input sampling and camera response
+
+- Start from [Ray’s existing pointer batching and optional easing](https://github.com/splativerse/ray/blob/081cce49/docs/scene-controls.md). Accumulate relative motion once per frame, preserve button and key transitions, and integrate held controls using real elapsed time. A paused, accelerated or reversed world clock must leave the operator in control. Provider updates must never pace camera input.
+- Replay the same timestamped mouse-look sweep, orbit drag, walk and flight at different input rates and render cadences. Include short taps, direction reversal, a sudden stop, a slow frame and a switch between attached and inertial views. Compare final heading, orbit radius, distance and stopping behavior in the chosen frame. Compare easing off and on.
+- Match input receipt, camera application, GPU completion and presentation by frame ID. Report median and p95 input age and presentation delay, missed or repeated frames and any drift after release. Separate synthetic timings from [physical display measurements](https://github.com/splativerse/splativerse/issues/22). Record missing feedback explicitly.
+
+### Frame and lighting updates
+
 - Compare attachment to a spinning surface, following a translating center without spin, and holding an inertial pose. Include a moon and a nested local frame. Preserve the observer pose through frame changes. Evaluate the full chain at one time.
 - Test bounded interpolation at render cadence between provider samples. Rotate the lookup direction into the fixed star catalog. Include translation for finite bodies. Resolve each illumination source. Enforce a validity interval and hold the last coherent state when data runs out. Discard stale updates on reversal, seek, scene change or failure.
 - Profile before selecting an update policy. Separate light uploads, map generation, acceleration structure builds, GPU execution and presentation. Refresh costly caches by measured error and budget. Verify actual geometry changes still trigger rebuilds. A stationary camera with only changing light is the first isolation case.
 - Compare paused, 60×, 600×, 3600× and reverse playback. Measure directional error against exact samples, repeated frames, shadow lag and frame-time percentiles. Report step size in pixels for the current lens. Separate preview sampling rate from simulated speed and rendered cadence. Publish the tested operating range per device. Report unavailable presentation measurements.
 - Pause at an intermediate instant and compare the full resolved state with the last displayed pose. Restart and reverse through zero. Reversing the sampled world clock need not undo interactive local physics or edits.
 
-**Exit check** · At a quarter turn, compare star separations, one identified direction, the light, moon, observer and shadows against exact samples. Include a binary and a long lens. Review video across pause, reversal and a change of attachment. Explicitly record discrepancies.
+**Exit check** · Repeat the same camera sweep with time paused, accelerated and reversed. Check for lost input, overshoot and added latency during shadow refreshes. At a quarter turn, compare star separations, one identified direction, the light, moon, observer and shadows against exact samples. Include a binary and a long lens. Review video across pause, reversal and a change of attachment. Explicitly record discrepancies.
 
 [SpaceEngine's camera bindings](https://spaceengine.org/manual/making-addons/scenario-scripts/) illustrate the difference between following translation and matching surface spin. [NAIF's frame transformations](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/pxform_c.html) provide a reference for mapping orientations at a stated time. No external simulator or ephemeris library is required.
 

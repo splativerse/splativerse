@@ -45,6 +45,8 @@ flowchart LR
     Graph --> Adapter[Registered adapter]
     Ray[Ray] -->|advertised forms| Adapter
     Adapter -->|local scene and resources| Ray
+    Point -->|optional static measurement| Probe[CPU terrain provider]
+    Probe -->|height and wetness with filter and projection| Inspect
     Point --> Inspect[Navigator and CLI]
     Ray -->|applied values and pose| Inspect
     Inspect -->|explicit request| Study[Registered diagnostic]
@@ -62,6 +64,12 @@ flowchart LR
 The same engine can simulate numeric liquids on different geometries. A local Cornell scene can omit celestial providers. Graph queries can run without Ray. Terminal clients can run without the Navigator window. Each independent data path needs a small substitution test and an integrated comparison.
 
 The [shoreline journey](../../programs/README.md#compare-sea-phase-and-wave-response) is the first example. A full ice cover uses a continuous surface. The seabed depth is synthetic. A partial sea exposes approximate rendered terrain. Wind studies use that geography, so they cannot establish the real phase at the graph query point. Unknown local coverage remains an honest result.
+
+### Local state and its scope
+
+An optional CPU terrain provider uses the same projected terrain identity as the scene adapter. The independent point result carries its own provider, revision, position, radius and spatial filter. It cannot overwrite physical coverage. A stated wind observation anchors the wave calculation in a body-fixed tangent chart. A diagnostic can evaluate the same shoreline independently. Its hypothetical wind only becomes an input when explicitly stated.
+
+A dry vacuum surface can supply two energy fluxes, uniform heating and absorbed starlight at normal incidence. The adapter supplies the fluxes separately from reflectance. Ray computes incidence locally and reports the applied flux and band radiance. The user-facing display mapping stays separate from those physical values.
 
 ## Alternatives considered
 

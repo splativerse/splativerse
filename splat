@@ -95,6 +95,10 @@ def main():
         source = system
     ray = options.ray.resolve()
     os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"] = str(ray)
+    # Independent CPU sampling is optional even when the renderer is available.
+    probe = ray.with_name("wind_fetch")
+    if probe.is_file() and os.access(probe, os.X_OK):
+        os.environ.setdefault("SPLATIVERSE_TERRAIN_PROBE", str(probe))
     command = [line, source, "--systems", systems, "--ray", ray, "--scenes", options.scenes.resolve(),
                "--generator", programs / "system", "--looks", programs / "looks",
                "--regions", programs / "regions", "--neighborhood", programs / "neighborhood"]

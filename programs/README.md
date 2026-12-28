@@ -8,6 +8,7 @@ image. A person and an agent can collect the same evidence.
 | --- | --- | --- |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
+| [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
 | [Find a moon and fly there](#find-a-moon-and-fly-there) | `./splat journey expedition` | Linux with both private display backends |
@@ -484,6 +485,25 @@ available. Older clips can lack these fields. The camera controls still
 need a shared capability description for autofocus, depth of field,
 sensitivity, projection, FOV, exposure, HDR, tone mapping and saved profiles.
 
+## Check ground emission
+
+Run `./splat journey thermal` to search generated systems 109 and 23 for
+exposed ground with a predicted peak above 1,900 K. Supply two to twelve
+other generated seeds with `--seeds` to change the search. The recording
+holds exposure at −1 stop. Compare `emission.png` and `reflected.png`.
+The second view sets the same ground to 0 K as a diagnostic control.
+The terrain, light direction and observer should stay fixed.
+
+The provider reports uniform heat and absorbed stellar power at normal
+incidence in W/m². Ray weights the stellar term by the local radial
+incidence and adds thermal emission to reflected light. The survey
+reports local temperature and flux. Compare the graph's normal-incidence
+radiance with Ray's at 640, 550 and 440 nm in `checks.jsonl`.
+These are three samples of an ideal blackbody spectrum. The current model
+assumes dry ground in vacuum, one direct light and no heat transport.
+The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
+radiance fields for comparisons.
+
 ## Compare sea phase and wave response
 
 Run from the application checkout with compatible sibling builds of
@@ -507,6 +527,33 @@ inspection. The frozen ocean should have a surface view with no coast,
 and a wave request should explain why ice rules out open water. Only
 that refusal and its expected process status are accepted. The liquid
 study compares a wind of 9 m/s with calm air at the same water point.
+The journey then applies each observation and compares the rendered
+spectrum with the report. Inspect `wind-9.png` and `wind-0.png` alongside
+the movie to distinguish the first coarse terrain from the settled view.
+
+To try this in system 23, open `go p4 coast` and wait for the scene.
+Use the chart centre and offsets recorded by the study for this coast.
+
+```text
+state p4.wind-latitude 42.054345
+state p4.wind-longitude 131.4098924
+state p4.wind-east 900
+state p4.wind-north 0
+state p4.wind-toward 65
+state p4.wind-speed 9
+wait ready
+survey
+state p4.wind-speed 0
+wait ready
+survey
+```
+
+The chart stays fixed as the camera moves. Set both offsets or omit
+both to sample the centre. The bearing points downwind. Ray checks
+the wet cell and traces five upwind bearings on a 32 m grid. The
+Gaussian-weighted distance limits the wave spectrum. A clipped distance
+is a lower bound. The survey identifies dry or invalid points and the
+open-water fallback. One spectrum currently applies across the scene.
 
 To choose a site manually, select a point on the Standpoint projection
 or globe and choose **Inspect site**. The same query works at a prompt.
@@ -525,6 +572,15 @@ joins Ray's displayed body with rendered terrain. A body can have a
 known liquid phase while its exact shoreline is unknown. The probe
 in a wind report uses Ray's approximate coast. These three observations
 are useful together because each records its scope.
+
+When Ray’s CPU probe is installed beside the selected engine, `site`
+can also measure the corresponding built-in terrain at a 2 m filter
+without opening a Ray window. The result under `sample.shoreline`
+describes the projected terrain and reference radius. A dry measurement
+there leaves the physical coverage estimate unchanged. Set
+`SPLATIVERSE_TERRAIN_PROBE` to an empty string to omit this optional
+provider. Lakes, terrain edits and external height maps are outside
+its scope.
 
 ## Measure one shoreline
 

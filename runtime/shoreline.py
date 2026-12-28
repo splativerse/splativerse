@@ -104,6 +104,16 @@ def visit(trip, regions, seed, body, place):
             trip.check('Decline the open-water calculation on ice', True, refusal=str(reason))
             return
         raise ValueError('Expected a frozen sea refusal')
+    terrain_point = site['sample'].get('shoreline', {})
+    trip.check('Compare independent point and rendered terrain at the same filter',
+               terrain_point.get('terrain') == camera['address'].split('@')[0]
+               and terrain_point['cellM'] == terrain['cellM']
+               and terrain_point['referenceRadiusM'] == terrain['referenceRadiusM']
+               and terrain_point['seconds'] == report['clock']['seconds']
+               and terrain_point['seaFraction'] == applied['seaFraction']
+               and all(abs(terrain_point[key] - terrain['center'][key]) < .02
+                       for key in ('groundM', 'depthM')),
+               projected=terrain_point, center=terrain['center'])
     command = 'tool wind-fetch 9 65 0'
     trip.send(command)
     event = trip.wait(lambda e: e.get('entry', {}).get('command') == command
@@ -120,6 +130,47 @@ def visit(trip, regions, seed, body, place):
                and probe['heightRmsM'] > 0 == calm['probe']['heightRmsM']
                and all(Path(path).is_file() for path in details['reports']),
                windy=probe, calm=calm['probe'], inputs=details['inputs'], file=details['data'])
+
+
+    apply_wind(trip, name, details)
+
+
+def apply_wind(trip, name, study):
+    """Replay a diagnostic as a stated observation, keeping its original chart."""
+    source = study['inputs']
+    lat, lon = map(float, source['address'].split('@')[1].split(',')[:2])
+    point = study['results'][0]['probe']
+    fields = {'wind-latitude': lat, 'wind-longitude': lon, 'wind-east': point['eastM'],
+              'wind-north': point['northM'], 'wind-toward': source['towardDeg']}
+    for field, value in fields.items():
+        command = f'state {name}.{field} {value}'
+        trip.send(command)
+        trip.wait(lambda e: e.get('entry', {}).get('command') == command and e['entry'].get('done'), 30)
+    for result in study['results']:
+        speed = fields['wind-speed'] = result['speedMps']
+        trip.send(f'state {name}.wind-speed {speed}')
+        trip.ready()
+        # Keep the coarse opening frames on video before comparing the settled reflections.
+        time.sleep(2)
+        frame = rendered(trip)
+        sea = frame['terrain']
+        anchor = sea.get('seaWind', {})
+        trip.send('survey')
+        report = trip.wait(lambda e: 'survey' in e)['survey']
+        trip.capture('wind-' + str(speed))
+        target = result['probe']
+        trip.check(f'Compare the applied {speed} m/s spectrum with the independent study',
+                   report['body'] == name and report['clock'] == source['clock']
+                   and frame['address'] == source['address']
+                   and all(report['windObservation'][k]['value'] == v for k, v in fields.items())
+                   and anchor.get('status') == 'applied' and anchor['speedMps'] == speed
+                   and anchor['latitudeDeg'] == lat and anchor['longitudeDeg'] == lon
+                   and anchor['towardDeg'] == source['towardDeg']
+                   and all(anchor[k] == target[k] for k in ('eastM', 'northM', 'directFetchM', 'edge', 'directEdge'))
+                   and sea['waveClock'] == 'track' and sea['waveTimeSeconds'] == source['clock']['seconds']
+                   and not sea['windDefaulted'] and math.isclose(sea['windSpeedMps'], speed, rel_tol=1e-6)
+                   and all(math.isclose(sea[k], target[k], rel_tol=1e-5) and report['terrain'][k] == sea[k]
+                           for k in study['waveColumns']), survey=report, rendered=frame, expected=target)
 
 
 def shoreline(app, folder, tmp, seeds):

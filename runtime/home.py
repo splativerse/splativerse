@@ -40,6 +40,28 @@ def discover(trip):
     return seed, body, matches
 
 
+def population(trip, report):
+    pose = report['camera']
+    trip.send(f"site {report['body']} {pose['latitudeDeg']:.7f} {pose['longitudeDeg']:.7f} within 8 filter 2")
+    site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
+    sample = site['sample']
+    target, = sample['targets']
+    cover = target['life.cover']
+    layers = ('ground', 'canopy')
+    values = cover['value']
+    trip.check('Resolve seasonal cover at the surveyed contact',
+               site['system'] == report['system'] and target['id'] == report['body']
+               and sample['radius'] == 8 and sample['resolutionM'] == 2
+               and sample['seconds'] == report['clock']['seconds']
+               and target['life.pool']['status'] == 'available'
+               and cover['status'] == 'available' and cover['patchWidthM'] == 16
+               and len(values) == 2 and len(cover['members']) > 1
+               and all(0 < total <= 1 and math.isclose(total, sum(
+                   member['fraction'] for member in cover['members'] if member['stratum'] == layer))
+                       for layer, total in zip(layers, values)), site=site)
+    return target['bodies.land-contact'], target['life.pool'], cover
+
+
 def home(app, folder, tmp):
     profile = folder / 'profile'
     with (recording_display(folder, tmp) as (env, log, recorder),
@@ -78,6 +100,7 @@ def home(app, folder, tmp):
                        and math.isclose(report['terrain']['gravityMps2'],
                                         report['properties']['gravity']['value'], rel_tol=1e-5)
                        and trip.capture('coast') > 8, survey=report)
+            before = population(trip, report)
         checkpoint, = profile.glob('sessions/*/session.json')
         saved = json.loads(checkpoint.read_bytes())
         trip.check('Save the coastal observer', saved['anchor']['body'] == body and
@@ -100,7 +123,7 @@ def home(app, folder, tmp):
                        standing(again) and report['properties'] == again['properties']
                        and abs(report['terrain']['walkSupport']['clearanceM'] -
                                again['terrain']['walkSupport']['clearanceM']) < .05, survey=again)
-            time.sleep(.5)
+            trip.check('Keep the same contact, pool and local mixture on return', population(trip, again) == before)
             trip.send('pin clear')
             trip.wait(lambda e: e.get('changed') == 'pinnedOrbit' and not e['to'])
         trip.check('Clear the pin while retaining the observer',

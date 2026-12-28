@@ -369,10 +369,12 @@ cd splativerse
 ```
 
 This journey uses private settings and display windows. It records the
-search, orbit, shoreline survey and restart. Compare `coast.png`,
+search, orbit, shoreline survey and restart. It compares the ground contact,
+species pool and seasonal mixture before and after the restart. Compare `coast.png`,
 `return-first.png` and `return.png` with `display.mp4` and `checks.jsonl`.
-The first restored frame can still be missing shoreline tiles. Compare
-the contact measurement and the refined picture before declaring a match.
+Ray uses the saved camera to request the first terrain tiles when it
+advertises launch restore. Clouds and shadows can still refine after
+arrival. Compare the early shoreline, ground contact and refined picture.
 
 To choose your own starting orbit, run `./splat 190 --terminal --with biosphere`
 and enter the following commands. Use a fresh name for each saved search.
@@ -396,6 +398,28 @@ years and a 50% occurrence fraction among eligible worlds. These are
 scenario choices. `survey` records the inputs separately from local ground
 measurements. The current rendered vegetation still uses the previous
 terrain preview, so its presence cannot verify a local population.
+
+To sample the land without moving Ray, use the same profile and try
+
+```text
+seed 17305 p2
+site p2 39.2745271 -70.9218431 within 8 filter 2
+site p2 39.2745271 -70.9213784 within 8 filter 2
+seed 5158 p3
+site p3 22.6957669 -151.4135428 within 8 filter 2
+seed 9354 p6
+site p6 39.2745271 -70.9218431 within 8 filter 2
+```
+
+At the first coast, the 8 m radius includes eight modeled lineages.
+About 40 m east the wet margin cuts into the exposed land. The next
+planet has a different pool. The sterile control gives zero cover on
+dry ground. An inundated centre is outside the land model. In the event
+log, look under `entry.details.site.sample.targets[0]` for
+`bodies.land-contact`, `bodies.soil-moisture` and `life.cover`. The local
+terrain filter cannot resolve climate below the provider's ten-degree
+latitude bands. See the [site model](https://github.com/splativerse/bodies/blob/main/sample/README.md#seasonal-communities-on-land)
+for the projection, assumptions and units.
 
 Launch `./splat` without a destination. An explicit launch takes priority.
 Otherwise the pin selects a home system and module set. A compatible

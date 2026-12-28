@@ -24,6 +24,9 @@ One repository can supply multiple independently selected modules.
   numbers. Keep the original camera and placement through pause and restart.
   Use `RAY_LOG_FRAMES=1` and `python3 -m runtime.clock_metrics PATH`
   to compare renderer timings. Keep presentation measurements separate.
+  Use `./splat journey coast-input` for mouse and key response, and
+  `./splat journey frame-step` for paused attachment changes and restart.
+  Compare the observer in the selected frame, including orientation.
 - For mineral and ice controls use `./splat journey fragments`. Verify
   the no-Life build, lamp observations and detail during ascent. Preserve
   the distinction between the physical and displayed frozen radii.

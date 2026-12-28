@@ -12,6 +12,8 @@ image. A person and an agent can collect the same evidence.
 | [Walk inland on a generated coast](#walk-inland-on-a-generated-coast) | Run `./splat journey coast` | Life, Ray scatter, Xwayland and Python Xlib |
 | [Watch a sunset and rewind](#watch-the-same-coast-through-sunset) | `./splat journey coast-clock` | Same providers as the walk with moving sky and spheres |
 | [Compare mineral ground and frozen water](#compare-mineral-ground-and-frozen-water) | `./splat journey fragments` | Ray fragment support, independent of Life |
+| [Replay camera input](#measure-input-at-different-clock-rates) | `./splat journey coast-input` | Same setup as the walk, with frame timing |
+| [Change the observer frame](#compare-frames-at-a-moon) | `./splat journey frame-step` | Generated moon and a provider with physical references |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Inspect an atlas from orbit](#inspect-an-atlas-from-orbit) | `./splat journey atlas` | Linux with both private display backends |
@@ -905,6 +907,20 @@ estimate uses the centre of the lens. It excludes camera motion, lens
 distortion off axis and compositor delay. Use `--stall-ms` and
 `--pixel-limit` to change the reporting thresholds.
 
+### Measure input at different clock rates
+
+Run `SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-input`. The
+private display receives the same mouse sweep and a short walk out and
+back at requested event rates of 40 and 240 Hz. The clock starts paused
+then runs at 60×, 600×, 3600× and −3600×. Frame logging is enabled for
+this journey. Qt may combine multiple events into one accepted batch.
+
+Compare the heading, distance, error on return and motion after release
+in `checks.jsonl`. The timing fields join accepted pointer batches and
+GPU measurements by scene serial and frame number. The delay from the
+oldest accepted event to the camera sample excludes device polling and
+physical scanout. A missing timing measurement has no value.
+
 ### Compare mineral ground and frozen water
 
 Run `./splat journey fragments`. This visit uses the preserved 190/p5
@@ -1018,6 +1034,41 @@ build/bin/system 3 | build/bin/debris-ray b2 star 0 -4e11 0 0 1 0 0
 The result distinguishes a miss from an unsupported vertical profile.
 See the [provider contract](https://github.com/splativerse/bodies/tree/main/modules/debris)
 for the frame, inclination model and omitted particles.
+
+## Compare frames at a moon
+
+Launch `./splat 334 --browse`. Enter these commands one at a time.
+Wait for the view to finish loading after each step.
+
+```text
+clock set 0
+go p1.m2 globe
+clock frame translating
+clock step +60
+clock step -60
+clock frame inertial
+clock step +20
+clock step -20
+```
+
+| Frame | What stays fixed as time steps |
+| --- | --- |
+| `world` | The original scene coordinates, which may change their relation to the system when the scene reloads |
+| `focus` | Position and aim relative to the spinning body |
+| `translating` | Offset from the moving centre and orientation in the system axes |
+| `inertial` | Position and aim in the system frame, so the body can leave the view |
+
+Changing mode at a paused epoch preserves the current view. Translation
+and inertial hold currently use paused steps on distant bodies. The
+provider must supply a physical origin and basis. A binary's translating
+primary supports translation only. Use `clock frame world` to detach.
+
+`./splat journey frame-step` checks all three attachments, reverses
+each step and reopens two saved sessions. Compare the moon's surface
+features, illumination and position against the physical vectors in
+`checks.jsonl`. Navigator's browsing selection can reopen at a different
+scope from Ray's observer. Eye adaptation can change brightness after a
+reload even when the pose and lens agree.
 
 ## Follow a rotating body
 

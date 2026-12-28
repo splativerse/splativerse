@@ -65,11 +65,15 @@ flowchart LR
 
 ### Input sampling and camera response
 
+[The live coastal replay](../../programs/README.md#measure-input-at-different-clock-rates) measures walking and looking under five clock settings. The private display gives a camera sample and GPU timings. Physical presentation still needs a separate measurement.
+
 - Start from [Ray’s existing pointer batching and optional easing](https://github.com/splativerse/ray/blob/081cce49/docs/scene-controls.md). Accumulate relative motion once per frame, preserve button and key transitions, and integrate held controls using real elapsed time. A paused, accelerated or reversed world clock must leave the operator in control. Provider updates must never pace camera input.
 - Replay the same timestamped mouse-look sweep, orbit drag, walk and flight at different input rates and render cadences. Include short taps, direction reversal, a sudden stop, a slow frame and a switch between attached and inertial views. Compare final heading, orbit radius, distance and stopping behavior in the chosen frame. Compare easing off and on.
 - Match input receipt, camera application, GPU completion and presentation by frame ID. Report median and p95 input age and presentation delay, missed or repeated frames and any drift after release. Separate synthetic timings from [physical display measurements](https://github.com/splativerse/splativerse/issues/22). Record missing feedback explicitly.
 
 ### Frame and lighting updates
+
+[The moon journey](../../programs/README.md#compare-frames-at-a-moon) checks three observer frames across signed steps and restarts. Translating follows the centre in fixed axes. Inertial holds a pose relative to a fixed system origin. Both currently require paused steps. A moving primary in a binary cannot supply that fixed origin.
 
 [Record a sunset and rewind](../../programs/README.md#watch-the-same-coast-through-sunset) to compare confirmed endpoints with short interpolated intervals. The optional interval reduces large steps. Some frames still hold their prior sky while the next sample is resolved.
 

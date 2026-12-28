@@ -76,12 +76,14 @@ def placement(trip, report):
     return scatter['id'], scatter['supplied'], scatter['accepted']
 
 
-def home(app, folder, tmp, activity=None):
+def home(app, folder, tmp, activity=None, *, log_frames=False):
     profile = folder / 'profile'
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(SPLATIVERSE_SETTINGS=str(profile), QT_SCALE_FACTOR='1')
         env.pop('QT_SCREEN_SCALE_FACTORS', None)
+        if log_frames:
+            env['RAY_LOG_FRAMES'] = '1'
         if activity:
             env['SPLATIVERSE_SURFACE_PATCH'] = '1'
         trip = Trip(app, folder, tmp, checks)

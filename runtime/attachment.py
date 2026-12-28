@@ -13,14 +13,14 @@ from .program_capture import recording_display
 from .recovery import rendered
 
 
-def reference(parts, folder, seed, name, seconds):
+def reference(parts, folder, seed, name, seconds, place=None):
     tools = parts / 'bodies/build/bin'
     maps = folder / 'maps'
     maps.mkdir(exist_ok=True)
     output = sp.check_output([
         tools / 'looks', '--scenes', os.environ.get('SCENES', parts / 'ray/scenes'),
         '--ray-forms', (folder / 'forms.txt').read_text(), '--maps', maps,
-        '--plate', tools / 'plate', '--epoch', str(seconds), name],
+        '--plate', tools / 'plate', '--epoch', str(seconds), *(['--place', place] if place else []), name],
         input=(folder / f'{seed}-system.jsonl').read_bytes(), timeout=35)
     return json.loads(output)['render'][name]['focusFrame']
 

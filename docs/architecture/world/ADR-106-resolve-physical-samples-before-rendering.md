@@ -46,6 +46,10 @@ flowchart LR
     Ray[Ray] -->|advertised forms| Adapter
     Adapter -->|local scene and resources| Ray
     Point -->|optional static measurement| Probe[CPU terrain provider]
+    Probe -->|supported protocols| Schema[Assembled provider schema]
+    Schema -->|available measurements| Inspect
+    Map[Indexed Standpoint layer] -->|centre cell| Inspect
+    Map -->|palette and indices| Ray
     Probe -->|height and wetness with filter and projection| Inspect
     Point --> Inspect[Navigator and CLI]
     Ray -->|applied values and pose| Inspect
@@ -66,6 +70,18 @@ The same engine can simulate numeric liquids on different geometries. A local Co
 The [shoreline journey](../../../programs/README.md#compare-sea-phase-and-wave-response) is the first example. A full ice cover uses a continuous surface. The seabed depth is synthetic. A partial sea exposes approximate rendered terrain. Wind studies use that geography, so they cannot establish the real phase at the graph query point. Unknown local coverage remains an honest result.
 
 ### Local state and its scope
+
+The host supplies an executable path. The optional provider negotiates
+point and footprint protocols before registration. Inspectors use the
+resulting schema to offer measurements. Each reply still needs its own
+coordinate, protocol and filter checks. An unavailable probe leaves the
+physical observation intact.
+
+A map category refers to the cell containing the selected centre at the
+map's resolution. The report records its layer, index and colour. The
+same indexed layer feeds the geographic overlay. Ray projects it with the
+active camera, while the selection remains independent of camera motion.
+An area statistic must name its sampling method separately.
 
 An optional CPU terrain provider uses the same projected terrain identity as the scene adapter. The independent point result carries its own provider, revision, position, radius and spatial filter. It cannot overwrite physical coverage. A stated wind observation anchors the wave calculation in a body-fixed tangent chart. A diagnostic can evaluate the same shoreline independently. Its hypothetical wind only becomes an input when explicitly stated.
 

@@ -36,6 +36,9 @@ One repository can supply multiple independently selected modules.
   Review Navigator and Ray recordings together. Choose hosts by properties,
   keep preview samples separate from graph entities and check camera stability
   before committing travel.
+- For region or overlay changes run `./splat journey atlas`. Check both
+  projections, the centre cell, exported report and composed HUD pixels.
+  A configured probe path alone does not establish survey capabilities.
 - For surface changes run `./splat journey shoreline`. Compare reference
   properties, the inspected point, the actual survey, the probe offset and
   the session clock. Preserve the distinction between an unknown coast in

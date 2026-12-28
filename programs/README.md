@@ -9,6 +9,7 @@ image. A person and an agent can collect the same evidence.
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
+| [Inspect an atlas from orbit](#inspect-an-atlas-from-orbit) | `./splat journey atlas` | Linux with both private display backends |
 | [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
 | [Inspect a debris belt](#inspect-a-debris-belt) | `./splat journey debris` | Linux with virtual KWin and Xwayland |
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
@@ -555,6 +556,41 @@ compare the `motion` events in `restart.jsonl` with
 `resolved.png`. Each event pairs the provider's `previewSun` with
 Ray's applied values. The renderer serial stays fixed during playback
 and changes when the full scene loads.
+
+## Inspect an atlas from orbit
+
+In System, open a body's Standpoint map, select a point and choose
+**Inspect site**. The observer stays where you left it. The report
+distinguishes a mapped region at the centre, a terrain measurement at a
+stated filter size and a whole-body estimate. A coarse cell can straddle
+a coast. Its colour alone cannot establish whether your feet would be wet.
+
+```text
+clock set 0
+set atlas-with-others open
+at p12
+go p12 orbit
+set night on
+ray overlay standpoint on
+site p12 30.6643472 N 20.9606827 E
+tool site-report
+```
+
+Run `./splat journey atlas` from a shell for the recorded version in system
+190. It toggles night hatching, clicks on the flat map and globe, and
+matches both points to the indexed palette supplied to Ray. The first
+point also goes through the installed reporting tool. The journey projects
+it through the recorded lens and checks the translucent colour in Ray's
+window. The two clicks sample different locations. Neither steers Ray.
+Review `navigator.mp4` for the clicks, `display.mp4` for the observer,
+and `orbit.png` and `overlay.png` for an uncompressed comparison.
+
+The optional terrain executable declares its measurement protocols with
+`wind_fetch --forms`. With `SPLATIVERSE_TERRAIN_PROBE` set to its absolute
+path, inspect the assembled providers with `sample --schema` in Bodies.
+Point support alone permits a centre measurement. A five-point survey
+also requires footprint support. Without a compatible probe the graph can
+still report physical properties.
 
 ## Compare a paused epoch
 

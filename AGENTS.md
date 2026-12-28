@@ -47,7 +47,7 @@ One repository can supply multiple independently selected modules.
   the session clock. Preserve the distinction between an unknown coast in
   the provider and approximate rendered geography. Test explicit calm,
   missing material data and frozen water in `python3 tests/wind_fetch.py`.
-- Treat primary-light playback as a preview. Pair each motion sample
+- Treat light playback as a preview. Check all loaded slots together. Pair each sample
   with its applied frame and require full resolution on pause.
 - Exercise optional providers with `python3 tests/physical_contracts.py`.
   Keep standalone queries and the replacement survey independent of Ray.

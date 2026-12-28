@@ -544,7 +544,9 @@ clock play
 Watch the terminator move. One second advances one simulated hour at
 this speed. A busy session can skip intermediate instants. Use `clock`
 to read the latest confirmed instant. The body frame and camera stay
-in place. Ray updates the primary light and any anchored sea phases.
+in place. Ray updates the loaded directional lights and any
+anchored sea phases. See [Compare two stars](#compare-two-stars) for
+the two-source case.
 Distant objects, thermal inputs and other scene data remain at their
 original instant during the preview.
 
@@ -793,6 +795,13 @@ two scene files to see exactly which input changed. The journey checks
 physical flux, direction, the applied display colour and strength,
 shadow mode and the change in brightness within the disc.
 
+Then follow eight `motion` updates in the two-source run. At each
+instant the adapter submits both lights together. Ray must complete
+a frame with both directions and strengths before the session accepts
+the new time. Compare `paused.png` with `both.png` to see the change
+after a full scene reload at the last confirmed instant. The observer
+remains in the same position relative to the body.
+
 For a manual inspection launch `./splat 406 --with companions`.
 
 ```text
@@ -884,10 +893,12 @@ ice would form or survive at that point.
    The solver's local age advances in fixed steps. Changing scenes
    releases a fresh specimen. Pausing reloads the fully resolved scene.
 
-The water surface is drawn at mean height. The tilted slab can appear
-partly clipped when the local wave rises or falls. The solver uses a
-filtered wave plane and still-fluid drag. These measurements exclude
-melting, fracture, wakes and transport by currents.
+For the moving slab, inspect `contactPlane` in the frame diagnostics.
+Ray clips the hull against the same filtered wave plane used for
+displacement. The correction is local to one moving hull on the open
+sea. Distant water, grazing rays and fixed scenery keep their existing
+intersection rules. The solver assumes still water for drag. The test
+excludes melting, fracture, wakes and transport by currents.
 
 ## Compare sea phase and wave response
 

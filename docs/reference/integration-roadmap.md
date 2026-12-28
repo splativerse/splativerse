@@ -87,7 +87,7 @@ For CPU-only coverage run [the provider substitution checks](../../tests/physica
 They exercise required dependencies and optional measurements with
 the UI and renderer absent.
 
-During playback the rendered preview covers the primary light and
+During playback the rendered preview covers one or two directional lights and
 anchored waves. Pause to evaluate a complete snapshot. Matching the
 clock alone cannot establish that a camera, map cell and collision
 hull sampled the same footprint.

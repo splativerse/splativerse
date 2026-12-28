@@ -62,7 +62,7 @@ flowchart LR
     Request --> Worker[One provider request in flight]
     Worker --> Check{Complete matching sample?}
     Check -->|Browsing| Publish[Commit epoch and motion together]
-    Check -->|Preview| Light[Adapter supplies numeric primary light]
+    Check -->|Preview| Light[Adapter supplies one or two directional lights]
     Light --> Frame[Ray completes the matching frame]
     Frame -->|Serial, epoch and inputs match| Publish
     Frame -->|Stale or failed| Hold
@@ -110,7 +110,7 @@ restart. A prior profile without an attachment retains world behaviour.
 
 ## Consequences
 
-An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. The live preview supports one planet-relative directional source. Its bounded update includes anchored sea phases. Distant descriptors and thermal properties stay at the loaded scene epoch. The preview carries both instants. The session accepts a provider sample only after Ray completes the matching frame and reports the applied light, camera frame and scene serial. Quitting preserves the last full checkpoint. Pausing rebuilds the complete scene even if a lost receipt leaves the session at the original instant. Cloud drift, animated assets and dynamical history require separate treatment.
+An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. The live preview supports one or two body-relative directional sources. A pair requires the same source identities, slot order and shadow policies as the loaded scene. Ray applies both numeric inputs together. A missing or stale slot leaves the confirmed clock unchanged. Its bounded update includes anchored sea phases. Distant descriptors and thermal properties stay at the loaded scene epoch. The preview carries both instants. The session accepts a provider sample only after Ray completes the matching frame and reports the applied light, camera frame and scene serial. Quitting preserves the last full checkpoint. Pausing rebuilds the complete scene even if a lost receipt leaves the session at the original instant. Cloud drift, animated assets and dynamical history require separate treatment.
 
 ## Alternatives considered
 

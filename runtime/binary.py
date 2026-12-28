@@ -79,7 +79,50 @@ def discover(tools, scenes, forms, folder, seeds):
     raise ValueError('No mapped airless binary with a lit night side. Check --seeds and directional support.')
 
 
-def capture(trip, env, log, label, ray, seed, name, site, expected):
+def advance_pair(trip, name, frame, expected, day):
+    """Compare both applied directions at each acknowledgement and after full resolution."""
+    if day.get('unit') != 'hour' or not day.get('value', 0) > 0 or 'previewLights' not in expected:
+        raise ValueError('The binary needs a resolved day and two advertised preview bindings.')
+    rate = min(1e6, day['value'] * 3600 / 12)
+    trip.send(f'clock speed {rate:.8f}\nclock play')
+    frames = []
+    for _ in range(8):
+        motion = trip.wait(lambda e: e.get('changed') == 'motion' and 'applied' in e['to'])['to']
+        clock, view = motion['clock'], motion['applied']
+        sources = motion['illumination'][name]
+        slots = view['terrain']['directionalLights']
+        if not (clock['scope'] == view['epochScope'] == 'directional-light-preview'
+                and not clock['paused'] and view['epochSeconds'] == clock['seconds']
+                and view['sceneEpochSeconds'] == frame['epochSeconds']
+                and same_view(frame, view) and view['sceneSerial'] == frame['sceneSerial']
+                and view['scene'] == frame['scene'] and len(sources) == len(slots) == 2
+                and all(source['id'] == original['id'] and source['epochSeconds'] == clock['seconds']
+                        and slot['enabled'] and slot['shadow'] == original['shadow']
+                        and math.dist(slot['towardWorld'], source['toward']) < 2e-6
+                        for source, slot, original in zip(sources, slots, expected['directionalLights'], strict=True))):
+            raise ValueError(f'Unmatched light pair at {clock}. See both.jsonl.')
+        frames.append(dict(epoch=clock['seconds'], frame=view['lastRecordedFrame'], slots=slots, sources=sources))
+    trip.capture('preview')
+    trip.send('clock pause')
+    trip.ready()
+    final = rendered(trip)
+    trip.capture('paused')
+    trip.send('survey')
+    report = trip.wait(lambda e: 'survey' in e)['survey']
+    final_slots = report['terrain']['directionalLights']
+    trip.check('Advance both lights together and keep the orbital viewpoint through a full pause',
+               all(a['epoch'] < b['epoch'] and a['frame'] < b['frame'] for a, b in zip(frames, frames[1:]))
+               and all(math.dist(a['towardWorld'], b['towardWorld']) > .1
+                       for a, b in zip(frames[0]['slots'], frames[-1]['slots'], strict=True))
+               and final['epochSeconds'] == report['clock']['seconds'] >= frames[-1]['epoch']
+               and report['clock']['paused'] and 'epochScope' not in final and same_view(frame, final)
+               and len(final_slots) == 2
+               and all(slot['enabled'] and slot['shadow'] == original['shadow']
+                       for slot, original in zip(final_slots, expected['directionalLights'], strict=True)),
+               frames=frames, resolved=final, survey=report)
+
+
+def capture(trip, env, log, label, ray, seed, name, site, expected, day=None):
     lat, lon = site
     address = f"{expected['ground']}@{lat:.7f},{lon:.7f},{2.3 * expected['terrain']['referenceRadiusM']:.2f},0,-90"
     with trip.session(env, log, label, '--with', 'companions', '--ray', ray, '--browse',
@@ -107,6 +150,8 @@ def capture(trip, env, log, label, ray, seed, name, site, expected):
                    and abs(frame['heightM'] - 2.3 * expected['terrain']['referenceRadiusM']) < 1
                    and math.dist([lat, lon], [frame['latitudeDeg'], frame['longitudeDeg']]) < .00001,
                    rendered=frame, site=report, survey=survey)
+        if day is not None:
+            advance_pair(trip, name, frame, expected, day)
         return frame, survey, report
 
 
@@ -123,7 +168,7 @@ def compare_lights(trip, catalog, expected, center, both, control):
         with (trip.folder / f'{label}.jsonl').open() as events:
             charts = [e['to'].get(center['frame']) for e in map(json.loads, events)
                       if e.get('changed') == 'illumination']
-        chart = charts[-1] if charts else None
+        chart = next((c for c in charts if c and c[0].get('epochSeconds') == 0), None)
         trip.check(f'{label} · Match Navigator illumination with the scene adapter',
                    chart == expected['illumination'], chart=chart)
     trip.check('Hold the camera, graph sources and primary fixed while masking the second light',
@@ -176,7 +221,7 @@ def binary(app, folder, tmp, seeds):
         trip = Trip(app, folder, tmp, checks)
         mask = control_launcher(private, ray, forms, 'directional')
         control = capture(trip, env, log, 'primary', mask, seed, name, site, expected)
-        both = capture(trip, env, log, 'both', ray, seed, name, site, expected)
+        both = capture(trip, env, log, 'both', ray, seed, name, site, expected, catalog[name]['day'])
         compare_lights(trip, catalog, expected, center, both, control)
         # At 2.3 radii above the surface this crop is wholly inside the
         # primary's dark hemisphere and clear of the limb and HUD.

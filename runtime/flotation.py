@@ -91,7 +91,7 @@ def balance(trip, name, facts, datum):
     mean = statistics.mean(b['submergedFraction'] for b in window) if window else None
     trip.check('Balance displaced liquid and solid mass in calm water',
                len(window) >= 6 and window[-1]['ageSeconds'] - window[0]['ageSeconds'] >= 4
-               and all(b['waves']['heightM'] == 0 for b in window)
+               and all(b['waves']['heightM'] == 0 and not b['waves'].get('contactPlane') for b in window)
                and 0 < mean < 1 and abs(mean - solid / rho) < .025,
                expectedFraction=solid / rho, meanFraction=mean, timeline=history)
 
@@ -115,6 +115,7 @@ def balance(trip, name, facts, datum):
     trip.check('Measure moving wave support on completed preview frames',
                view['terrain']['referenceRadiusM'] == radius
                and view['terrain']['seaWind']['speedMps'] == 4
+               and any(b['waves'].get('contactPlane') for b in boxes)
                and all(b['solidId'] == 'specimen' and b['waves']['status'] == 'available'
                    and b['waves']['clock'] == 'epoch' for b in boxes)
                and all(a['epoch'] < b['epoch'] and a['frame'] < b['frame'] for a, b in zip(moving, moving[1:]))

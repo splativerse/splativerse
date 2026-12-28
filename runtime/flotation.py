@@ -44,7 +44,7 @@ def assembly(root, seed, name, terrain, density):
     (placements / (terrain + '.jsonl')).write_text(json.dumps(node) + '\n')
 
 
-def balance(trip, name, facts):
+def balance(trip, name, facts, datum):
     history = []
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
@@ -66,6 +66,16 @@ def balance(trip, name, facts):
     rho = facts['sea-density']['value']
     solid = facts['sea-solid-density']['value']
     volume = 8 * math.prod(hull['halfM'])
+    radius = datum['referenceRadiusM']
+    trip.check('Use the physical ocean radius for the camera, atmosphere and hull',
+               datum['radiusExplicit'] and datum['continuousSea']
+               and report['properties']['radius']['unit'] == 'earth'
+               and abs(report['properties']['radius']['value'] * 6371000 - radius) <= .5
+               and applied['radiusExplicit'] and applied['referenceRadiusM'] == water['referenceRadiusM'] == radius
+               and ('gas' not in applied or applied['gas']['referenceRadiusM'] == radius)
+               and abs(math.hypot(*camera['position']) - radius - camera['heightM']) < .01
+               and abs(math.hypot(*hull['positionWorld']) - radius - hull['positionSceneM'][1]) < .001,
+               datum=datum, address=camera['address'])
     trip.check('Measure the placed box in the liquid selected by the graph',
                report['body'] == name and report['camera']['address'] == camera['address']
                and all(report['properties'][key] == facts[key] for key in facts)
@@ -103,9 +113,11 @@ def balance(trip, name, facts):
     boxes = [m['hull'] for m in moving]
     heights = [b['waves']['heightM'] for b in boxes]
     trip.check('Measure moving wave support on completed preview frames',
-               all(b['solidId'] == 'specimen' and b['waves']['status'] == 'available'
+               view['terrain']['referenceRadiusM'] == radius
+               and view['terrain']['seaWind']['speedMps'] == 4
+               and all(b['solidId'] == 'specimen' and b['waves']['status'] == 'available'
                    and b['waves']['clock'] == 'epoch' for b in boxes)
-               and all(a['epoch'] < b['epoch'] and a['frame'] < b['frame'] for a,b in zip(moving, moving[1:]))
+               and all(a['epoch'] < b['epoch'] and a['frame'] < b['frame'] for a, b in zip(moving, moving[1:]))
                and all(m['epoch'] == m['waveTime'] == m['hull']['waves']['seconds'] for m in moving)
                and max(heights) - min(heights) > .001
                and math.dist(boxes[0]['positionSceneM'], boxes[-1]['positionSceneM']) > .001,
@@ -127,6 +139,8 @@ def flotation(app, folder, tmp, seeds):
                                            '--scenes', os.environ.get('SCENES', parts / 'ray/scenes')],
                                           input=system, timeout=30))
     terrain = resolved['stand']['planet']
+    if not resolved.get('terrain', {}).get('radiusExplicit'):
+        raise ValueError('Need a full sea with a supported physical radius. Check the renderer and gas column.')
     chart = json.loads(sp.check_output([tools / 'regions', name], input=system, timeout=30))
     facts = {k: row[k] for k in ('sea-phase', 'sea-density', 'sea-solid-density', 'gravity')}
     resources = folder / 'resources'
@@ -154,5 +168,5 @@ def flotation(app, folder, tmp, seeds):
             trip.send(f'go {name} specimen')
             trip.ready()
             trip.capture('release')
-            balance(trip, name, facts)
+            balance(trip, name, facts, resolved['terrain'])
     return 0

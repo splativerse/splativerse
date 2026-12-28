@@ -23,7 +23,32 @@ def select(catalogs):
     raise ValueError('No resolved belt with at least two members. Check forms or change --seeds.')
 
 
-def visit(trip, distribution, label):
+def sightline(trip, provider, rows, belt, distribution, camera, limit):
+    """Estimate unresolved geometric cover up to the focus, excluding the focus itself."""
+    center = distribution['members'][0]['positionM']
+    origin = [base + (eye - offset) * camera['metresPerUnit']
+              for base, eye, offset in zip(center, camera['position'], camera['bodyCenter'], strict=True)]
+    args = [provider, belt, distribution['parent'], str(distribution['seconds'])]
+
+    def query(start, way, reach):
+        return json.loads(sp.check_output([*args, *map(str, start), *map(str, way), str(reach)],
+                                          input=rows, timeout=10))
+
+    along = query(origin, camera['forward'], limit)
+    # The complete normal chord must recover the independently reported census.
+    outer = distribution['outerM']
+    normal = query([.5 * (distribution['innerM']+outer), -outer, 0], [0, 1, 0], 2 * outer)
+    trip.check('Compare geometric depth on the camera segment and a full normal chord',
+               along['status'] == normal['status'] == 'available'
+               and along['seconds'] == camera['epochSeconds'] and along['id'] == belt
+               and along['population'] == distribution['population']
+               and math.isclose(normal['opticalDepth'], distribution['opticalDepth'], rel_tol=1e-9)
+               and 0 <= along['pathM'] <= limit and 0 <= along['transmission'] <= 1
+               and all(0 <= a < b <= limit for a, b in along['intervalsM']),
+               sightline=along, normalChord=normal)
+
+
+def visit(trip, distribution, label, provider, rows, name):
     trip.ready()
     time.sleep(.85)
     camera = rendered(trip)
@@ -58,10 +83,14 @@ def visit(trip, distribution, label):
                camera=camera, maximumPositionErrorM=max(errors),
                distanceFromCenterM=distance * scale,
                clearanceM=distance * scale - primary['diameterM'] / 2)
+    sightline(trip, provider, rows, name, distribution, camera, distance * scale - primary['diameterM'] / 2)
 
 
 def debris(app, folder, tmp, seeds):
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
+    depth = parts / 'bodies/build/bin/debris-ray'
+    if not depth.is_file():
+        raise ValueError('Build the Bodies debris-ray target for directional optical depth.')
     seed, body, initial = select(provider(parts, folder, seeds))
     name = body['id']
     primary = initial['members'][0]
@@ -96,7 +125,7 @@ def debris(app, folder, tmp, seeds):
                            != after['debris'][name]['members'][0]['positionM'],
                        before=before['clock'], after=after['clock'], paused=paused)
             trip.send(f'clock set 0\nat {name}\ngo {name} orbit')
-            visit(trip, initial, 'initial')
+            visit(trip, initial, 'initial', depth, rows, name)
             trip.send(f'clock set {seconds}')
             moved = trip.wait(lambda e: e.get('changed') == 'debris', 45)['to'][name]
             trip.check('Advance the same members in their parent frame',
@@ -104,4 +133,4 @@ def debris(app, folder, tmp, seeds):
                        and [m['id'] for m in initial['members']] == [m['id'] for m in later['members']]
                        and math.dist(primary['positionM'], later['members'][0]['positionM']) > 0,
                        first=later['members'][0], epochSeconds=seconds)
-            visit(trip, later, 'later')
+            visit(trip, later, 'later', depth, rows, name)

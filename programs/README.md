@@ -272,7 +272,9 @@ elevation in metres before applying `renderScale` or local detail.
 For bare, airless height maps with radii between 100 and 20,000 km,
 the adapter can request the physical radius rounded to metres.
 Check `terrain.radiusExplicit` and `terrain.referenceRadiusM` in Ray.
-Other terrain, including wet worlds, still uses an Earth-sized sphere.
+A complete liquid ocean can also use this range in vacuum or with a
+clear gas column when the radius spans at least 50 scale heights.
+Partial seas, ice and unsupported columns retain the Earth-sized sphere.
 The save acknowledgement must match the original camera. When a walking
 observer regains ground contact, the check allows up to 3 cm of vertical
 settling, recorded as `settlingM`. Lateral drift keeps its 1 cm limit.
@@ -695,6 +697,22 @@ against Ray's loaded spheres. It advances by one eighth of the first
 member's orbital period and repeats the comparison. A renderer without
 a canonical frame can still supply the diagram through the provider.
 
+Build the Bodies `debris-ray` target with the other providers. At each
+epoch the journey converts the camera to parent-frame metres, measures
+geometric optical depth along the segment to the near face of the focus
+and checks a complete vertical crossing against the normal depth. The
+query estimates the aggregate cross section of the catalogue. The
+rendered representatives remain individual opaque spheres. To inspect
+a different segment from the Bodies checkout, try
+
+```sh
+build/bin/system 3 | build/bin/debris-ray b2 star 0 -4e11 0 0 1 0 0
+```
+
+The result distinguishes a miss from an unsupported vertical profile.
+See the [provider contract](https://github.com/splativerse/bodies/tree/main/modules/debris)
+for the frame, inclination model and omitted particles.
+
 ## Follow a rotating body
 
 Use `clock frame focus` to stay above the same part of a distant body as
@@ -841,7 +859,8 @@ The red absorption control uses a deliberately exaggerated test spectrum.
 Run `./splat journey flotation` to test a small solid on an open ocean.
 The search starts with systems 66 and 10. Use `--seeds` to choose another
 set. The route requires a complete liquid sea with an available lighter
-solid reference, and a renderer advertising `local-solid box`. A partial
+solid reference, an eligible physical radius and a renderer advertising
+`planet radius-sea-full` and `local-solid box`. A partial
 sea needs a separate surveyed placement. A frozen sheet supports contact
 on its top surface.
 
@@ -852,7 +871,10 @@ equator and prime meridian. Its density comes from `sea-solid-density`.
 This is a reference specimen. Its presence says nothing about whether
 ice would form or survive at that point.
 
-1. Compare the body, Standpoint and `site` results at the anchor.
+1. Compare the body, Standpoint and `site` results at the anchor. Check
+   the camera, hull and gas column against the body's radius. The
+   `-rMETRES` suffix on the terrain token distinguishes placements made
+   on the physical sphere from those made on a reference sphere.
 2. State zero wind and compare the mean submerged volume fraction after
    settling with the ratio of solid to liquid density. Look for the
    separate density, volume and mass in `terrain.dynamics.bodies`.

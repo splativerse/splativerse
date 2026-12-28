@@ -6,7 +6,7 @@ from .coast_orbit import survey
 from .home import settled_surface
 
 
-def regions(trip, env, report, *, landing=None):
+def regions(trip, env, report, *, landing=None, walk_regions=False):
     pose = report['camera']
     initial = report['terrain']['surfaceStream']
     name = pose['address'].split('@')[0]
@@ -32,6 +32,33 @@ def regions(trip, env, report, *, landing=None):
             trip.send('ray stride 0 0 0 off')
         trip.settle()
         inspect('walk')
+        if walk_regions:
+            # Check changes of actual region ownership at walking height.
+            # Travel through the ordinary input path, including collisions.
+            trail = [initial['home']]
+            deadline = time.monotonic() + 90
+            previous = None
+            trip.send('ray stride 1 0 0 on')
+            try:
+                while time.monotonic() < deadline and len({tuple(h) for h in trail}) < 3:
+                    time.sleep(1)
+                    now = trip.camera()
+                    page = now['terrain']['surfaceStream']
+                    if now['navigation'] != 'walk' or page['failures']:
+                        break
+                    if page.get('digest') and page['home'] != trail[-1]:
+                        trail.append(page['home'])
+                    # Sidestep a trunk if forward progress stops.
+                    if previous and math.dist(previous, now['position']) < .5:
+                        trip.send('ray stride 0 1 0 on')
+                        time.sleep(.6)
+                        trip.send('ray stride 1 0 0 on')
+                    previous = now['position']
+            finally:
+                trip.send('ray stride 0 0 0 off')
+            trip.settle()
+            trip.check('Cross two region boundaries on foot', len({tuple(h) for h in trail}) >= 3, trail=trail)
+            inspect('on-foot')
         for distance in (320, 1400, 4500):
             arrival = trip.fly(f'ray fly-to {name}@{lat:.7f},{lon-distance/m_per_degree:.7f},0,270,-18 surface')
             if arrival['navigation'] == 'flight':

@@ -274,6 +274,8 @@ def journey(args):
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
                         help='Hold the first generator call for 1 to 10 seconds in the startup journey')
     parser.add_argument('--seed', type=int, metavar='SEED', help='Generated system for expedition or a search match for home or regions')
+    parser.add_argument('--walk-regions', action='store_true',
+                        help='Continue on foot through two boundaries before the regions flight')
     parser.add_argument('--landing', type=float, nargs=2, metavar=('LAT', 'LON'),
                         help='Visit an extra point on the regions journey before returning')
     parser.add_argument('--epoch', type=float, metavar='SECONDS',
@@ -282,6 +284,8 @@ def journey(args):
                         help='Search 2 to 12 systems. Available for ' + ', '.join(SEARCH_ROUTES))
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
+    if opt.walk_regions and opt.route != "regions":
+        parser.error("--walk-regions requires regions")
     if opt.landing and (opt.route != 'regions' or not -90 <= opt.landing[0] <= 90 or not -180 <= opt.landing[1] <= 180):
         parser.error("--landing requires regions and valid latitude and longitude in degrees")
     if opt.epoch is not None and (opt.route != 'expedition' or not abs(opt.epoch) <= 1e12):
@@ -360,9 +364,9 @@ def journey(args):
         if spec := HOME_ROUTES[opt.route]:
             module, function = spec
             activity = getattr(import_module('.' + module, __package__), function)
-            if opt.landing:
+            if opt.route == "regions":
                 from functools import partial
-                activity = partial(activity, landing=opt.landing)
+                activity = partial(activity, landing=opt.landing, walk_regions=opt.walk_regions)
         with tempfile.TemporaryDirectory() as tmp:
             return home(APP, folder, tmp, activity, selected_seed=opt.seed, log_frames=opt.route in ("coast-input", "coast-grass", "regions", "coast-cycle"))
     if opt.route == "startup":

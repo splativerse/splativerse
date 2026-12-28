@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""CPU acceptance for graph placement and selected-site reports. No Ray installation required."""
+import json
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+APP = Path(__file__).resolve().parents[1]
+PARTS = Path(os.environ.get('SPLATIVERSE_PARTS', APP.parent)).resolve()
+COVERED, SHARE = 'ray.terrain.sea-covered', 'ray.terrain.wet-share'
+
+
+# An independent, fixed survey at the equator. The centre is dry and the
+# east point is wet. One hundred metres spans this angle on the declared datum.
+PROBE = '''#!/usr/bin/env python3
+import json, os, sys
+full = os.environ['TEST_SURVEY'] == 'full'
+if sys.argv[1:] == ['--forms']:
+    offers = {'point': ['1']}
+    if full:
+        offers['footprint'] = ['1']
+    print(json.dumps({'ray.terrain': offers}))
+    sys.exit()
+_, action, terrain, lat, lon, *radius, cell = sys.argv
+assert float(lat) == float(lon) == 0 and float(cell) == 2
+base = dict(provider='ray.terrain', revision=1, terrain=terrain, cellM=2,
+            referenceRadiusM=6371000, seaFraction=.11)
+def point(name, north, east, wet=False):
+    return dict(base, name=name, latitudeDeg=north, longitudeDeg=east, radiusM=0,
+                groundM=-1 if wet else 1, seaLevelM=0, depthM=int(wet), seaCovered=wet)
+centre = point('center', 0, 0)
+if action == '--point':
+    print(json.dumps(centre))
+else:
+    assert action == '--footprint' and full and float(radius[0]) == 100
+    d = .0008993216059187306
+    points = [centre, point('east', 0, d, True), point('west', 0, -d),
+              point('north', d, 0), point('south', -d, 0)]
+    print(json.dumps(dict(base, latitudeDeg=0, longitudeDeg=0, radiusM=100, points=points)))
+'''
+
+
+def invoke(env, *args, text='', rejection=None):
+    result = subprocess.run(args, input=text, cwd=env['SPLATIVERSE_PARTS'], env=env,
+                            text=True, capture_output=True, timeout=15)
+    if rejection:
+        assert result.returncode and rejection in result.stderr and not result.stdout, result
+    elif result.returncode:
+        raise AssertionError((args, result.stderr, result.stdout[-600:]))
+    return result.stdout
+
+
+def install(root, *paths):
+    for name in paths:
+        dest = root / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.symlink_to((PARTS / name).resolve(strict=True))
+
+
+def placement(root, env):
+    # Keep the scene and its local pose when changing its host frame.
+    install(root, 'latentverse/build/scene')
+    world = root / 'scene.jsonl'
+    room = dict(id='room', kind='scene', asset='showcase/basic', x=1, y=2, z=3)
+    world.write_text(json.dumps(room) + '\n')
+    graph = [APP / 'splat', 'graph', '--world', world]
+    local = json.loads(invoke(env, *graph, '--resolve', 'room'))
+    assert local['source']['value'] == room['asset'] and local['capabilities'] == []
+
+    install(root, 'bodies/build/bin/atlas')
+    def anchor(**position):
+        home = dict(id='home', kind='planet', **position)
+        world.write_text(json.dumps(home) + '\n' + json.dumps(dict(room, parent='home')) + '\n')
+
+    anchor()
+    near = ['--near', 'planet', '0', '0', '0']
+    invoke(env, *graph, '--profile', 'planet', *near, rejection='requires space')
+    attached = json.loads(invoke(env, *graph, '--profile', 'planet', '--resolve', 'room'))
+    assert attached['source']['value'] == local['source']['value'] and attached['source']['parent'] == 'home'
+    profile = root / 'spatial.json'
+    profile.write_text(json.dumps(dict(graph='bodies.atlas', modules=['bodies.planets', 'bodies.space'])))
+    anchor(dx=2, dy=4, dz=0)
+    found = json.loads(invoke(env, *graph, '--profile', profile, *near))
+    assert found['focus']['id'] == 'home' and found['children'][0]['offset'] == [1, 2, 3]
+    print('Passed local scene, missing spatial dependency and explicit placement')
+
+
+def observe(root, env, mode):
+    env = dict(env, TEST_SURVEY=mode)
+    if mode != 'absent':
+        env['SPLATIVERSE_TERRAIN_PROBE'] = str(root / 'test survey')
+    sampler = root / 'bodies/build/bin/sample'
+    schema = json.loads(invoke(env, sampler, '--schema'))
+    names = {p['name'] for p in schema['providers']}
+    assert (COVERED in names, SHARE in names) == (mode != 'absent', mode == 'full')
+    commands = ('clock set 43\nsite p12 0 0\ntool site-report\n'
+                'site p12 0 0 within 100 filter 2\ntool site-report\n')
+    output = invoke(env, APP / 'splat', '190', '--terminal', '--json', '--no-session',
+                    '--socket', root / f'{mode}.socket', text=commands)
+    entries = [json.loads(row).get('entry', {}).get('details', {}) for row in output.splitlines()]
+    sites = [item['site'] for item in entries if 'site' in item]
+    reports = [item for item in entries if 'data' in item]
+    assert len(sites) == len(reports) == 2
+    for site, report in zip(sites, reports):
+        assert json.loads(Path(report['data']).read_text()) == site
+        page = Path(report['reports'][0]).read_text()
+        assert ('Projected terrain' in page) == ('shoreline' in site['sample'])
+    point, area = [s['sample'] for s in sites]
+    for report in (point, area):
+        assert report['frame'] == 'site.point' and report['parent'] == 'p12'
+        assert report['seconds'] == 43 and report['metres'] == [0, 0, 0]
+        assert all(report[k] and report[k] == point[k] for k in ('reality', 'revision'))
+    assert (point['radius'], point['resolutionM'], area['radius'], area['resolutionM']) == (0, None, 100, 2)
+    if mode != 'absent':
+        centre = point['targets'][0][COVERED]
+        assert centre['status'] == 'available' and centre['value'] == 0 and centre['resolutionM'] == 2
+        assert point['shoreline']['seaCovered'] is False
+        assert area['targets'][0][COVERED]['status'] == 'unsupported'
+    else:
+        assert COVERED not in point['targets'][0] and 'shoreline' not in point
+    if mode == 'full':
+        assert point['targets'][0][SHARE]['status'] == 'inapplicable'
+        wet = area['targets'][0][SHARE]
+        assert wet['status'] == 'available' and wet['value'] == .2 and wet['validity']
+        assert wet['uncertainty'] is None and wet['resolutionM'] == 2
+        assert [p['name'] for p in area['shoreline']['points'] if p['seaCovered']] == ['east']
+    else:
+        assert SHARE not in area['targets'][0] and 'shoreline' not in area
+    print(f'Passed {mode} terrain provider through site and site-report')
+    return sites
+
+
+def acceptance(root):
+    env = {k: v for k, v in os.environ.items() if not k.startswith('SPLATIVERSE_')}
+    env.update(SPLATIVERSE_PARTS=str(root), SPLATIVERSE_SETTINGS=str(root / 'settings'),
+               SPLATIVERSE_OUTPUT=str(root / 'output'), RAY=str(root / 'missing-ray'),
+               SCENES=str(root / 'missing-scenes'), DISPLAY='', WAYLAND_DISPLAY='', QT_QPA_PLATFORM='offscreen')
+    placement(root, env)
+    install(root, 'bodies/system/kept-190.jsonl',
+            *(f'bodies/build/bin/{tool}' for tool in ('system', 'sample', 'looks', 'regions', 'neighborhood')))
+    kept = (root / 'bodies/system/kept-190.jsonl').read_text()
+    scene = dict(id='site.point', kind='scene', asset='survey/reference', parent='p12', latitude=0, longitude=0, height=0)
+    direct = json.loads(invoke(env, root / 'bodies/build/bin/sample', 'site.point', '0', '0', '0', '43', '0', 'p12',
+                               text=kept + '\n' + json.dumps(scene) + '\n'))['targets'][0]
+    gravity = direct['bodies.gravity']
+    assert gravity['unit'] == 'm/s2' and gravity['value'][1] < 0 and gravity['method']
+    assert direct['bodies.sea-covered']['status'] == 'unknown'
+    assert direct['bodies.irradiance']['status'] == 'inapplicable'
+    print('Passed direct graph sampling without Navigator or Ray')
+
+    install(root, 'navigator/build/bin/ray_line')
+    env['SCENES'] = str(PARTS / 'bodies/looks/scenes')
+    probe = root / 'test survey'
+    probe.write_text(PROBE)
+    probe.chmod(0o700)
+    baseline = observe(root, env, 'absent')
+    assert baseline[0]['sample']['targets'] == [direct]
+    assert baseline[1]['sample']['targets'][0]['bodies.gravity']['status'] == 'unsupported'
+    for mode in ('point-only', 'full'):
+        augmented = observe(root, env, mode)
+        for site in augmented:
+            sample = site['sample']
+            sample.pop('shoreline', None)
+            for field in (COVERED, SHARE):
+                sample['targets'][0].pop(field, None)
+        assert augmented == baseline, 'changing the terrain probe changed independent graph or map facts'
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run without -O so the contract checks are enabled.')
+    with TemporaryDirectory() as folder:
+        acceptance(Path(folder))

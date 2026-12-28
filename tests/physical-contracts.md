@@ -1,0 +1,30 @@
+# CPU acceptance for physical observations
+
+From the application checkout run `python3 tests/physical_contracts.py`.
+Build Latentverse, Bodies and Navigator in their standard sibling
+`build` directories first. Set `SPLATIVERSE_PARTS` to their parent
+directory for a different layout. The test creates a temporary module
+tree, private command sockets and reports. It needs no display or Ray
+installation.
+
+The test first resolves a local scene with Latentverse alone. Placing
+the same scene on a planet requires a provider for planets. Finding
+the nearest planet also requires the spatial module. The rejected
+query leaves ordinary scene resolution available.
+
+Next, a direct Bodies sample at system 190, p12, 0° N, 0° E and 43 s
+provides a baseline for `./splat` and `tool site-report`. The replacement
+survey is a fixed fixture for a 100 m footprint and 2 m filter.
+
+| Provider offered through `--forms` | Point | 100 m radius |
+| --- | --- | --- |
+| Absent | Physical facts only | No terrain observations |
+| Point only | Dry | No terrain observations |
+| Point and footprint | Dry | East sample wet, other four dry |
+
+The JSON report must preserve the entire inspection. The HTML table
+for measured terrain appears only when evidence is available. Adding
+the optional survey must leave the graph facts, site identity and map
+unchanged. One wet sample out of five describes the fixture's sample
+count. For a real terrain and rendering comparison, run
+`./splat journey shoreline`.

@@ -110,9 +110,35 @@ mesh is culled. Each root must pass the receiving ground's support checks.
 This is a local distribution model. It does not update site cover or
 simulate reproduction over time.
 
+### Stand density and the cost of distance
+
+Give each occupied location a distribution of heights and densities
+that is stable as the camera moves. Life combines the viable tuft
+cover and height ceiling with a continuous field in patch metres.
+Bodies chooses a mesh within the negotiated palette. The root budget
+stays fixed when a group gains blades.
+
+```text
+Life cover and growth trials → stand density and height → Bodies mesh choice
+                                                              ↓
+Wave wind vector → Ray steady deflection → shared root-fixed geometry
+                                          ├─ nearby ray intersections
+                                          ├─ projected Gaussian levels
+                                          └─ compact shadow shapes
+```
+
+A field that subtends only a few pixels needs groups per material and
+occupied tile. Merging preserves area and spatial moments before shading.
+A tree crown and low grass have different effects on the ground. Keep
+near low instances out of the canopy litter estimate. Store their leaf
+area separately to attenuate diffuse sky light on the soil. The steady bend
+uses the same wind forcing as the waves. A time-varying wind field would
+also need consistent deformation of grouped covariance, shadow and local
+intersection data.
+
 ## Consequences
 
-The initial coast uses a static plate projection, an 11 by 11 grid of 16 m squares and one validated batch of five-point surveys. Climate support remains much coarser than local placement. The screen uses explicit illustrative loads. The current tree and grass assets approximate growth forms. The same file supplies near meshes and intermediate sketches. Distant aggregation, overlap across cell boundaries, exact blade coverage and open-ended streaming remain unresolved.
+The initial coast uses a static plate projection, an 11 by 11 grid of 16 m squares and one validated batch of five-point surveys. Climate support remains much coarser than local placement. The screen uses explicit illustrative loads. The current tree and grass assets approximate growth forms. The same file supplies near meshes and intermediate sketches. The meadow path merges placements through tile level six. Overlap across cell boundaries, exact blade coverage and open-ended streaming remain unresolved.
 
 The placement file and the camera observation expose different evidence. An unchanged file digest proves which instances were supplied. Accepted counts show which passed terrain checks. Neither proves visual fidelity or visibility. Review the movie alongside the telemetry.
 

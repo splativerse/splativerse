@@ -879,23 +879,29 @@ directories so the same coastal view can be compared directly.
 
 ```sh
 SPLATIVERSE_UNDERGROWTH=0 ./splat journey coast-grass --output /tmp/coast-tufts
+SPLATIVERSE_UNDERGROWTH=open ./splat journey coast-grass --output /tmp/coast-open
 ./splat journey coast-grass --output /tmp/coast-spread
 python3 -m runtime.coast_compare --journey /tmp/coast-spread
 ```
 
-`blades` records the close lens, walk, reversal and lamp. Compare
-`ground.png`, `detail.png` and `inland.png` side by side. The original
-tufts should stay in place. Shorter, more widely spaced blades should
-appear around them with some exposed ground. `grass-height` climbs to
-1,250 m and returns. Check the camera sidecars and the patch ID in
-`checks.jsonl` through restart. Frame timings are in `orbit.jsonl`.
+- `blades` records the close lens, walk, reversal and lamp. Compare
+  `ground.png`, `detail.png` and `inland.png`. The original tufts should
+  stay in place. Open growth uses sparse groups. The default can vary
+  group density and height when Ray provides `scatter-meadow`.
+- `grass-light` visits an opening 18 m west of the start. Compare
+  `stand.png`, `grazing.png` and `backlit.png` to see the same planting
+  at the original epoch and under low sunlight. The clock is restored.
+- `grass-height` climbs to 1,250 m. Meadow scenes continue to 20 km
+  before returning. Compare `terrain.scatter.sketched` (source instances)
+  with `fieldGaussians` (merged pieces before view filtering). Check
+  `checks.jsonl` for the same patch ID after restart.
 
-This layer is active on the surveyed coastal patch when Ray advertises
-`scatter-layered` and provides the matching meshes. Other scenes keep
-their existing vegetation. `terrain.scatter.secondaryAccepted` counts
-groups of blades across the patch, including offscreen groups. At coarse
-levels the groups contribute filtered splats. Beyond the last stand
-level the ground palette remains procedural.
+`terrain.scatter.secondaryAccepted` counts groups across the patch,
+including offscreen groups. In `orbit.jsonl`, `small-meshes` and
+`small-splats` count small instances intersecting the frustum before
+occlusion. The steady wind bends the dense meshes once at load. Wave
+motion continues independently. This option applies to the 176 m
+surveyed patch. The original opening keeps its vegetation.
 
 ## Walk, rewind, fly and return
 

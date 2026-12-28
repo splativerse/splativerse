@@ -7,7 +7,9 @@ One repository can supply multiple independently selected modules.
 
 - For changes to planted coasts, compare `./splat journey coast-grass`
   with `SPLATIVERSE_UNDERGROWTH=0` at the same site. Check the walking
-  frames, lamp, coarse tiles, restart and primary counts. Verify support
+  frames, lamp, low sun, coarse tiles, restart and primary counts.
+  Use `SPLATIVERSE_UNDERGROWTH=open` for the sparse control. Compare
+  `fieldGaussians` at both altitudes in meadow scenes. Verify support
   with `python3 -m runtime.coast_compare --journey <output>`.
 - The session dispatcher lives in Navigator. Put reusable sequences in
   programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are

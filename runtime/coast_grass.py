@@ -2,6 +2,7 @@
 import math
 import time
 
+from .coast_clock import _sunset
 from .coast_orbit import survey
 from .exploration import standing
 from .recovery import rendered
@@ -58,11 +59,42 @@ def grass(trip, env, report):
         trip.check('Light the patch', any(b['kind'] == 'lamp' for b in objects))
         view('lit')
         trip.send('ray drop nothing')
+    # Same westward transect as coast-orbit, seen across the blades.
+    lat = pose['latitudeDeg']
+    radius = report['terrain']['referenceRadiusM'] * math.cos(math.radians(lat))
+    lon = pose['longitudeDeg'] - math.degrees(18 / radius)
+    west = pose['address'].split('@')[0] + f"@{lat:.7f},{lon:.7f}"
+    trip.send('ray goto ' + west + ',0,150,-20 surface')
+    trip.settle()
+    grove = view('stand')
+    normal, sunset, day, heading = _sunset(trip, env, report)
+    trip.send(f'clock set {round(sunset - day / 24)}')
+    trip.ready()
+    trip.settle()
+    with trip.film('grass-light'):
+        side = view('grazing')
+        sun = side['terrain']['primaryTowardWorld']
+        elevation = math.degrees(math.asin(sum(a*b for a,b in zip(normal,sun))))
+        trip.check('Observe the stand under low sunlight', 0 < elevation < 22
+                   and math.dist(grove['position'], side['position']) < .1, elevationDeg=elevation)
+        trip.send(f"ray turn {math.remainder(side['headingDeg'] - heading, 360):.8f}")
+        trip.settle()
+        view('backlit')
+    original = report['clock']
+    trip.send(f"clock set {original['seconds']}" if original.get('explicit') else 'clock reset')
+    trip.ready()
+    trip.settle()
     with trip.film('grass-height'):
         trip.fly('ray fly-to ' + site + ',1250,270,-89')
         high = view('overhead')
         trip.check('Reach the coarse forest tiles', abs(high['heightM']-1250) < 1
                    and high['terrain']['scatter']['sketched'] > 0)
+        if patch.get('distant'):
+            trip.fly('ray fly-to ' + site + ',20000,270,-89')
+            distant = view('field')['terrain']['scatter']
+            trip.check('Merge grass into distant fields',
+                       0 < distant['fieldGaussians'] < high['terrain']['scatter']['fieldGaussians']
+                       and distant['sketched'] > 0, scatter=distant)
         arrival = trip.fly('ray fly-to ' + landing)
         if arrival['navigation'] == 'flight':
             trip.send('ray fly')
@@ -70,6 +102,6 @@ def grass(trip, env, report):
         view('landed')
     final = survey(trip)
     trip.check('Recover the same planting at walking height',
-               standing(final) and math.dist(start['position'],final['camera']['position']) < .1
+               standing(final) and final['clock'] == original and math.dist(start['position'],final['camera']['position']) < .1
                and final['terrain']['scatter']['id'] == patch['id'], survey=final)
     return final

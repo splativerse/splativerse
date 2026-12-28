@@ -79,6 +79,35 @@ debris belong to one update. A deferred reply cannot rewind the clock.
 A provider failure pauses at the last valid observation. A late client
 can attach to that snapshot.
 
+### Following a rotating focus
+
+The observer can opt into a rigid attachment between paused instants.
+The adapter supplies the centre, scale and three basis vectors in the
+coordinates used for the rendered sphere. The session checks the sphere
+identity, axis, turn, radius, units and epoch against a completed camera
+sample from the active scene.
+
+```mermaid
+flowchart LR
+    A[Confirmed pose at t] --> B[Resolve offset in local frame]
+    C[Focus at t] --> B
+    B --> D[Rotate position and orientation]
+    E[Focus at next epoch] --> D
+    D --> F[Restore camera in staged scene]
+    F --> G{Matching rendered frame?}
+    G -->|Yes| H[Publish clock and attachment]
+    G -->|No| I[Keep last confirmed save]
+```
+
+For centre `c` and orthonormal basis `R` with local axes as columns,
+the observer offset is `transpose(R) * (eye - c)`. At the next epoch,
+apply the new basis and add the new centre. Rotate the forward and up
+vectors without translation. The lens and target distance stay fixed.
+The first implementation requires an unchanged scale and radius. It
+records the attachment identity and transform with the saved pose,
+then checks the regenerated frame and the newly opened renderer on
+restart. A prior profile without an attachment retains world behaviour.
+
 ## Consequences
 
 An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. The live preview supports one planet-relative directional source. Its bounded update includes anchored sea phases. Distant descriptors and thermal properties stay at the loaded scene epoch. The preview carries both instants. The session accepts a provider sample only after Ray completes the matching frame and reports the applied light, camera frame and scene serial. Quitting preserves the last full checkpoint. Pausing rebuilds the complete scene even if a lost receipt leaves the session at the original instant. Cloud drift, animated assets and dynamical history require separate treatment.

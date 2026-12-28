@@ -13,6 +13,7 @@ image. A person and an agent can collect the same evidence.
 | [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
 | [Inspect a debris belt](#inspect-a-debris-belt) | `./splat journey debris` | Linux with virtual KWin and Xwayland |
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
+| [Follow a rotating body](#follow-a-rotating-body) | `./splat journey attachment` | Linux with virtual KWin and Xwayland |
 | [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
@@ -693,6 +694,39 @@ against Ray's loaded spheres. It advances by one eighth of the first
 member's orbital period and repeats the comparison. A renderer without
 a canonical frame can still supply the diagram through the provider.
 
+## Follow a rotating body
+
+Use `clock frame focus` to stay above the same part of a distant body as
+the physical clock changes. Use `clock frame world` to hold the camera
+in the same scene coordinates instead. The initial mode is world.
+Navigator selection can change without changing the camera's reference.
+
+For a reproducible example, launch `./splat 334 --browse`. Set the time
+and open the globe.
+
+```text
+clock set 0
+go p3 orbit
+```
+
+Once the camera is live, enter `clock frame focus`. After confirmation,
+enter `clock set 87879.176`. The camera moves through space with the
+rotating body. Its position and orientation relative to the surface are
+preserved. Lighting can change. Quit normally and reopen `./splat 334`.
+Return to `clock set 0` to recover the opening pose. Then try
+`clock frame world` and advance by the same interval to see the difference.
+
+Following requires a paused physical epoch and a resolved, rigid focus
+with the same size and scale across the step. A surface camera already
+uses its own body coordinates. Changing bodies detaches the camera.
+Detach explicitly before playback or clock reset. An incompatible
+transform or an unconfirmed frame cannot replace the saved attachment.
+
+`./splat journey attachment` discovers a rotating focus and records both
+processes. Compare `attached.png` and `restored.png`, then compare
+`attached.png` and `world.png` at the same epoch. The checks include
+body-relative offsets in metres, view directions, lens and projection.
+
 ## Inspect a gas envelope
 
 Run `./splat journey envelope` to search systems 334 and 406 for a
@@ -761,6 +795,14 @@ uses a wide circular orbit. Omitting `--with companions` retains the
 original system and its separate observer saves.
 
 ## Measure atmospheric transmission
+
+For a fixed reference, `survey` reports `terrain.zenith` in the event
+log. Its direct transmission and diffuse estimate use a unit source
+overhead. Ground reflection can illuminate a volume. It must scatter
+again to return as skylight. In vacuum the three diffuse values are zero
+and transmission is one. The signed-epoch `expedition` run checks this
+at the airless moon and compares the source direction and angular radius
+with the graph. A finite stellar disk can soften a shadow even in vacuum.
 
 Run `./splat journey atmosphere`. It searches systems 16 and 5 for
 a dry surface with a measurable gas column and a separate case beyond

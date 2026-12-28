@@ -105,6 +105,35 @@ def inspect(trip, orbit, belts, moons):
         return host, bodies[moon]
 
 
+def check_vacuum(trip, moon, report, epoch):
+    # The overhead diagnostic fixes incidence, independent of where the
+    # physical star currently stands. The source disk sets the penumbra.
+    terrain = report['terrain']
+    zenith = terrain['zenith']
+    trip.check('Measure an unattenuated beam and no scattered sky at the airless moon',
+               report['properties']['air'] == moon['air']
+               and report['properties']['pressure'] == moon['pressure']
+               and zenith['wavelengthNm'] == [640, 550, 440]
+               and zenith['transmission'] == [1, 1, 1] and zenith['diffuse'] == [0, 0, 0]
+               and zenith == trip.moon_orbit['terrain']['zenith'],
+               zenith=zenith, air=moon['air'], pressure=moon['pressure'])
+    if epoch is None:
+        return
+    sources = []
+    with open(trip.events.name, 'rb') as stream:
+        for event in map(json.loads, stream.read(trip.events.tell()).splitlines()):
+            if event.get('changed') == 'illumination':
+                sources = event['to'].get(moon['id'], [])
+    if len(sources) == 1 and 'angularRadiusDeg' in sources[0]:
+        star = sources[0]
+        # The light adapter caps the displayed angular radius at five degrees.
+        trip.check('Match the shadow source to the stellar disk at landing',
+                   star['epochSeconds'] == epoch and terrain['primaryEnabled']
+                   and math.dist(star['toward'], terrain['primaryTowardWorld']) < 1.e-5
+                   and abs(min(star['angularRadiusDeg'], 5) - terrain['primaryRadiusDeg']) < .0001,
+                   source=star, appliedRadiusDeg=terrain['primaryRadiusDeg'])
+
+
 def expedition(app, folder, tmp, seed, epoch=None):
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
@@ -150,6 +179,8 @@ def expedition(app, folder, tmp, seed, epoch=None):
                        report['properties']['gravity'] == moon['gravity']
                        and math.isclose(report['terrain']['gravityMps2'], moon['gravity']['value'], rel_tol=1e-5),
                        gravity=moon['gravity'], applied=report['terrain']['gravityMps2'])
+            if moon.get('air', {}).get('value') in ('lost', 'frozen'):
+                check_vacuum(trip, moon, report, epoch)
         trip.verify(held, 'orbit')
         if epoch is not None:
             with (folder / 'inbound.jsonl').open() as events:

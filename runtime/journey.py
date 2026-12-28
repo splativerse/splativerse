@@ -238,6 +238,7 @@ def verify_viewpoint(folder, point):
 # This table is the allowlist for diagnostic routes that search systems.
 # Resolve lazily so other routes work without the optional image libraries.
 SEARCH_ROUTES = {
+    'attachment': ('attachment', [334, 406]),
     'atmosphere': ('atmosphere', [16, 5]),
     'binary': ('binary', [406, 16]),
     'debris': ('debris', [3, 7]),

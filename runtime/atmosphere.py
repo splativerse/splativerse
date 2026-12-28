@@ -116,6 +116,9 @@ def capture(trip, name, label, absorption):
     # Allow for Ray's finite integration steps and interpolation of the sun table.
     trip.check(f'{label} · Measure direct transmission at zenith and toward the primary',
                terrain['primaryEnabled'] and math.isclose(gas['primaryCosine'], mu, abs_tol=1e-6)
+               and terrain['zenith']['transmission'] == gas['zenithTransmission']
+               and all(math.isfinite(d) and (d > 0 if s > 0 else d == 0)
+                       for d, s in zip(terrain['zenith']['diffuse'], gas['scatter']))
                and gas['surfaceHeightM'] == surface and math.isclose(gas['columnFraction'], fraction, rel_tol=1e-6)
                and close(gas['zenithTransmission'], zenith, .01, .0001)
                and close(gas['primaryTransmission'], local, .02, .001),

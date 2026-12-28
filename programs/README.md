@@ -888,6 +888,11 @@ python3 -m runtime.coast_compare --journey /tmp/coast-spread
   `ground.png`, `detail.png` and `inland.png`. The original tufts should
   stay in place. Open growth uses sparse groups. The default can vary
   group density and height when Ray provides `scatter-meadow`.
+  On the meadow path, look for exposed grains between groups and
+  fallen blades near their roots. Use `lit.png` to check the surface
+  under a lamp. Follow a mark through the walk to check that it stays
+  on the ground. The mix estimates visible cover. A bare spot alone
+  cannot tell you whether the habitat supports grass.
 - `grass-light` visits an opening 18 m west of the start. Compare
   `stand.png`, `grazing.png` and `backlit.png` to see the same planting
   at the original epoch and under low sunlight. The clock is restored.

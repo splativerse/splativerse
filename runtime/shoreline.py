@@ -131,7 +131,6 @@ def visit(trip, regions, seed, body, place):
                and all(Path(path).is_file() for path in details['reports']),
                windy=probe, calm=calm['probe'], inputs=details['inputs'], file=details['data'])
 
-
     apply_wind(trip, name, details)
 
 
@@ -171,6 +170,47 @@ def apply_wind(trip, name, study):
                    and not sea['windDefaulted'] and math.isclose(sea['windSpeedMps'], speed, rel_tol=1e-6)
                    and all(math.isclose(sea[k], target[k], rel_tol=1e-5) and report['terrain'][k] == sea[k]
                            for k in study['waveColumns']), survey=report, rendered=frame, expected=target)
+
+    immersion(trip, name, frame)
+
+
+def immersion(trip, name, frame):
+    """Measure a dropped ball on the same water body without guessing its density."""
+    anchor = frame['terrain']['seaWind']
+    lat, lon = anchor['anchorLatitudeDeg'], anchor['anchorLongitudeDeg']
+    trip.send(f'site {name} {lat:.9f} {lon:.9f}')
+    site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
+    water = site['sample']['shoreline']
+    trip.check('Locate the water independently before moving the observer',
+               water['seaCovered'] and water['depthM'] > 1 and water['terrain'] == frame['address'].split('@')[0]
+               and rendered(trip)['address'] == frame['address'], point=water)
+    address = f"{water['terrain']}@{lat:.9f},{lon:.9f},{water['seaLevelM'] + 2.2:.4f},90,-16"
+    trip.send('ray goto ' + address)
+    time.sleep(1.5)
+    trip.send('ray drop ball')
+    # The first dynamic object may have to wait for a background shader.
+    timeline = []
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        time.sleep(1)
+        trip.send('survey')
+        report = trip.wait(lambda e: 'survey' in e)['survey']
+        terrain = report['terrain']
+        bodies = terrain.get('dynamics', {}).get('bodies', [])
+        if bodies:
+            ball, = bodies
+            timeline.append(ball)
+            if len(timeline) == 1:
+                trip.capture('immersion')
+            if ball['rests'] or ball['ageSeconds'] > 12:
+                break
+    trip.capture('floating')
+    trip.check('Compare displaced mass with the floating collision hull',
+               bool(timeline) and ball['kind'] == 'ball' and ball['submergedFraction'] is not None
+               and 0 < ball['submergedFraction'] < 1 and terrain['center']['depthM'] > 1
+               and abs(ball['submergedFraction'] - ball['massKg'] /
+                       (ball['volumeM3'] * terrain['densityKgM3'])) < .035,
+               timeline=timeline, survey=report)
 
 
 def shoreline(app, folder, tmp, seeds):

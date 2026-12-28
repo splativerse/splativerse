@@ -37,7 +37,12 @@ One repository can supply multiple independently selected modules.
   missing material data and frozen water in `python3 tests/wind_fetch.py`.
 - For epoch changes use `./splat journey epoch`. Compare graph offsets
   with the actual primary direction, verify restart, and keep explicit
-  zero distinct from authored light and local animation time.
+  zero distinct from authored light and local animation time. For a crossing,
+  use `./splat journey expedition --epoch=-12345.125`. Inspect the scope
+  before using Up in a virtual display.
+- For clear gas changes run `./splat journey atmosphere`. Hold the camera
+  fixed and compare the independent column integral with direct transmission
+  and the saved pixels. Keep missing absorption distinct from stated zero.
 - For thermal changes run `./splat journey thermal`. Keep the shader
   build fixed while recording. Compare applied flux, spectral bands and
   the two frames at the same exposure. Retain the first frames in video.

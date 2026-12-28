@@ -77,14 +77,15 @@ def epoch(app, folder, tmp):
             trip.wait(lambda e: e.get('changed') == 'session' and e['to']['clock'].get('explicit'))
             trip.send('go p12 orbit')
             trip.ready()
+            trip.send('ray lens 40 20 0')
             initial = snapshot(trip, tools, data, 'zero', 0)
             trip.send(f'clock set {later}')
             trip.ready()
             moved = snapshot(trip, tools, data, 'quarter', later)
             trip.check('Keep the observer in the same body frame while the sky turns',
                        math.dist(initial['terrain']['primaryTowardWorld'], moved['terrain']['primaryTowardWorld']) > .5
-                       and math.dist(initial['forward'], moved['forward']) < .001
-                       and math.dist(initial['position'], moved['position']) < 2
+                       and abs(initial['focalLengthMm'] - 40) < .01 and moved['focusDistance'] == 20
+                       and same_view(initial, moved)
                        and initial['timeSeconds'] == moved['timeSeconds'])
         file, = profile.glob('sessions/*/session.json')
         saved = json.loads(file.read_text())

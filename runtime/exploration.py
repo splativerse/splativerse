@@ -121,8 +121,9 @@ class Trip:
                         raise TimeoutError(f'{step} failed. See panes.jsonl')
 
             ui.click(100, 16)
-            show('Open Spatial', lambda: ui.pane == 'Orbits')
-            ui.click(178, 52)
+            show('Open Spatial', lambda: ui.pane == 'Orbits' and bool(ui.scope))
+            if ui.scope != 'star':
+                ui.click(178, 52)
             show('Show the star', lambda: 's16-1' in ui.signs)
             ui.click(*ui.aim('s16-1'))
             show('Inspect s16-1', lambda: ui.signs.get('s16-1', {}).get('selected'))
@@ -215,7 +216,14 @@ class Trip:
             orbit = self.camera()
             self.check('Acquire the moon', orbit['heightM'] > 4e6, camera=orbit)
             world = orbit['address'].split('@')[0]
-            land = self.fly(f'ray fly-to {world}@22,-132,0,100,-10 surface')
+            lat, lon = 22, -132
+            if 'epochSeconds' in orbit:
+                # The authored landing can be in darkness at a physical epoch.
+                # Plan a day-side descent from the observed primary in body axes.
+                x, y, z = orbit['terrain']['primaryTowardWorld']
+                lat = .7 * math.degrees(math.atan2(y, math.hypot(x, z)))
+                lon = (math.degrees(math.atan2(x, z)) - 35 + 180) % 360 - 180
+            land = self.fly(f'ray fly-to {world}@{lat:.7f},{lon:.7f},0,100,-10 surface')
             if land['navigation'] == 'flight':
                 self.send('ray fly')
                 time.sleep(1.5)
@@ -225,7 +233,7 @@ class Trip:
             at = data['camera']
             self.check('Land and measure the surroundings', data['host'] == host
                        and data['body'] == moon and at['navigation'] == 'walk'
-                       and abs(at['latitudeDeg'] - 22) < .001 and abs(at['longitudeDeg'] + 132) < .001
+                       and abs(at['latitudeDeg'] - lat) < .001 and abs(at['longitudeDeg'] - lon) < .001
                        and 1 < data['clearanceM'] < 3 and data['terrain']['radiusM'] == 100
                        and Path(data['report']).is_file(), survey=data)
             self.check('Capture the landing as a passenger', self.capture('landing') > 8

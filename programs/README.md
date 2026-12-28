@@ -9,6 +9,7 @@ image. A person and an agent can collect the same evidence.
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
+| [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
@@ -316,7 +317,12 @@ To record the full exercise on private displays, use a new output directory.
 
 ```sh
 ./splat journey expedition --seed 2612097 --output output/expedition
+./splat journey expedition --epoch=-12345.125 --output output/epoch-expedition
 ```
+
+Use `--epoch` to test a paused physical clock from departure through
+interruption, restart, landing and reopening. It accepts the same seconds
+as `clock set`. Omit it for authored lighting.
 
 The driver opens a home planet with surface and orbit views. It picks
 the nearest common host with a visible signpost, opens the belt, checks
@@ -327,9 +333,10 @@ page stops with an explanation. Try another generated seed in that case.
 
 The driver checks the available views before choosing a moon. It commits
 travel with `cross start`, stops in space, exits and resumes under the
-same settings. After continuing the crossing it opens the moon, descends
-to 22° N, 132° W and compares gravity in the survey with the original
-graph and the value applied by Ray. The landing site is a test coordinate.
+same settings. After continuing the crossing it opens the moon and lands
+at 22° N, 132° W under authored lighting. At a stated epoch the driver
+chooses a day-side landing from the measured primary direction. It compares
+survey gravity with the original graph and the value applied by Ray.
 Inspect the generator and scene notes in the session logs for substitutes.
 The driver exits normally and launches the home seed a third time. It
 checks the saved host, body, revision and walking pose against a rendered
@@ -489,7 +496,8 @@ sensitivity, projection, FOV, exposure, HDR, tone mapping and saved profiles.
 ## Compare a paused epoch
 
 Run `./splat journey epoch` to record an orbit in system 190. The journey
-sets the physical clock to zero, advances it by a quarter of p12’s day,
+sets the physical clock to zero, chooses a 40 mm lens with 20 m focus,
+advances the time by a quarter of p12’s day,
 exits and starts a new session. Compare `zero.png`, `quarter.png` and
 `restored.png`. The last two views should have the same camera and primary
 direction. Early terrain, cloud motion and exposure can change pixels.
@@ -539,6 +547,39 @@ assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
 
+## Measure atmospheric transmission
+
+Run `./splat journey atmosphere`. It searches systems 16 and 5 for
+a dry surface with a measurable gas column and a separate case beyond
+Ray’s optical depth limit. Use `--seeds` with 2–12 generated systems
+to change the sample. The fallback check runs when such a case exists.
+
+Compare `column.png`, `half.png` and `absorption.png`. The first edit
+halves surface pressure. The second adds optical depth in the red band
+alone. The camera stops walking after landing so ground contact cannot
+move it between measurements. Exposure, lens, pose and primary direction
+stay fixed. The journey compares the survey with the rendered inputs,
+integrates the path to the top of the atmosphere independently and
+measures the sky in the saved pixels.
+
+To try the pressure edit in system 16, run these commands in order,
+waiting for the first view to settle before turning off walking.
+
+```text
+set exposure fixed 0
+go p3 surface
+ray walk off
+survey
+state p3.pressure 1.34291 bar
+wait ready
+survey
+```
+
+The [molecular model](https://github.com/splativerse/bodies/blob/main/system/atmosphere.md)
+assumes one scale height. Ray uses three visible bands. Unknown absorption
+remains unknown in the graph. The preview reports when it uses zero.
+The red absorption control uses a deliberately exaggerated test spectrum.
+
 ## Compare sea phase and wave response
 
 Run from the application checkout with compatible sibling builds of
@@ -565,6 +606,14 @@ study compares a wind of 9 m/s with calm air at the same water point.
 The journey then applies each observation and compares the rendered
 spectrum with the report. Inspect `wind-9.png` and `wind-0.png` alongside
 the movie to distinguish the first coarse terrain from the settled view.
+
+The final step checks the sampled depth before flying to the probe.
+It requires more than one metre of water. If the coast is too shallow,
+choose another seed pair. Inspect `immersion.png`, `floating.png` and the
+last timeline in `checks.jsonl`. A floating hull should displace its mass
+in liquid. The survey lists mass, collision volume and the fraction below
+mean sea level. Bottom contact can support part of the load in shallows.
+Wind changes the visible waves. Their motion does not yet drive the hull.
 
 To try this in system 23, open `go p4 coast` and wait for the scene.
 Use the chart centre and offsets recorded by the study for this coast.

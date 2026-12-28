@@ -75,6 +75,32 @@ A dry vacuum surface can supply two energy fluxes, uniform heating and absorbed 
 
 Matching material names in engine shaders would require engine changes for each new liquid. Passing the entire graph into local tracing would put relationship resolution in the rendering loop. Treating a familiar-looking preview as a measurement would hide mismatched scales and invented data.
 
+### Two consumers of the same measurement
+
+```mermaid
+flowchart LR
+    A[Resolved density and phase] --> B[Local fluid boundary]
+    B --> C[Hull displacement and drag]
+    B --> D[Reflection and surface waves]
+    E[Composition and pressure] --> F[Optical depths and scale height]
+    F --> G[Direct transmission]
+    F --> H[Scattered sky and reflections]
+    C & D & G & H --> I[Survey of applied inputs and results]
+```
+
+The local collision solver samples the bed independently of the liquid
+surface. An ice sheet provides support. Open liquid displaces a submerged
+hull, including when it touches the bed. The first implementation uses a
+mean surface and a local tangent plane. Animated wave normals affect light
+only. Registered observations can later supply a moving boundary.
+
+The gas provider converts composition and pressure to vertical optical
+depths. The renderer integrates those coefficients along each light path.
+The adapter records its zero-absorption assumption when no absorption
+measurement exists. The graph keeps that quantity unknown. The
+[transmission journey](../../programs/README.md#measure-atmospheric-transmission)
+checks a separate integral and a controlled image difference.
+
 ## References
 
 - [Body provider rules](https://github.com/splativerse/bodies/tree/main/system#sea-material)

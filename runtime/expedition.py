@@ -62,8 +62,10 @@ def inspect(trip, orbit, belts, moons):
                     raise TimeoutError(f'{step} failed. See panes.jsonl')
 
         ui.click(100, 16)
-        show('Open Spatial', lambda: ui.pane == 'Orbits')
-        ui.click(178, 52)
+        show('Open Spatial', lambda: ui.pane == 'Orbits' and bool(ui.scope))
+        # Attach may already be at the system. Up from there opens Nearby stars.
+        if ui.scope != 'star':
+            ui.click(178, 52)
         show('Read the Spatial signposts', lambda: ui.pane == 'Orbits' and bool(ui.signs))
         host, belt, targets = candidates(ui.signs, belts, moons)
         ui.click(*ui.aim(host))
@@ -101,7 +103,7 @@ def inspect(trip, orbit, belts, moons):
         return host, bodies[moon]
 
 
-def expedition(app, folder, tmp, seed):
+def expedition(app, folder, tmp, seed, epoch=None):
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(SPLATIVERSE_SETTINGS=str(folder / 'profile'), QT_SCALE_FACTOR='1')
@@ -114,6 +116,10 @@ def expedition(app, folder, tmp, seed):
                          and {'surface', 'orbit'} <= set(offers.get(b['id'], []))), None)
             if not home:
                 raise ValueError('This system has no planet with both surface and orbit views.')
+            if epoch is not None:
+                trip.send(f'clock set {epoch:.17g}')
+                trip.wait(lambda e: e.get('changed') == 'session'
+                          and e['to']['clock'].get('explicit') and e['to']['clock']['seconds'] == epoch)
             trip.send('set follow on\ngo ' + home['id'] + ' orbit')
             trip.ready()
             belts = search(trip, 'kind=belt')
@@ -122,6 +128,11 @@ def expedition(app, folder, tmp, seed):
                 trip.home_orbit = trip.camera()
                 host, moon = inspect(trip, trip.home_orbit, belts, moons)
             held = trip.cross(host)
+            if epoch is not None:
+                trip.check('Hold the physical epoch from orbit into empty space',
+                           all(view.get('epochSeconds') == epoch for view in
+                               (trip.home_orbit, held, trip.stopped, trip.stopped['camera']))
+                           and trip.stopped['clockSeconds'] == epoch, crossing=trip.stopped)
         with trip.session(env, log, 'inbound', '--resume', seed=seed, gui=True):
             report = trip.arrive(held, host, moon['id'])
             trip.check('Verify the surveyed moon against the preflight graph',
@@ -129,6 +140,16 @@ def expedition(app, folder, tmp, seed):
                        and math.isclose(report['terrain']['gravityMps2'], moon['gravity']['value'], rel_tol=1e-5),
                        gravity=moon['gravity'], applied=report['terrain']['gravityMps2'])
         trip.verify(held, 'orbit')
+        if epoch is not None:
+            with (folder / 'inbound.jsonl').open() as events:
+                live = [event['to'] for event in map(json.loads, events)
+                        if event.get('changed') == 'session' and event['to'].get('body') == moon['id']
+                        and event['to'].get('host') == host and 'pose' in event['to']]
+            trip.check('Publish the landed observer to Navigator at the survey epoch',
+                       bool(live) and live[-1]['clock'] == report['clock']
+                       and live[-1]['pose'].get('epochSeconds') == epoch
+                       and live[-1]['pose']['navigation'] == 'walk',
+                       observer=live[-1] if live else None)
         # Restart from the departure seed. A completed crossing cannot
         # supply this pose, and a local body ID alone is ambiguous.
         saved = json.loads(trip.crossing.with_name('session.json').read_text())
@@ -139,6 +160,13 @@ def expedition(app, folder, tmp, seed):
             restored = trip.wait(restore_event, 240)['to']
             time.sleep(1)
             pose = rendered(trip)
+            if epoch is not None:
+                trip.check('Keep the crossing epoch through landing, survey and reopening',
+                           saved['clock'] == report['clock'] == restored['clock']
+                           == {'seconds': epoch, 'explicit': True, 'paused': True}
+                           and all(item.get('epochSeconds') == epoch for item in
+                                   (report['camera'], report['terrain'], pose, pose['terrain'])),
+                           clock=report['clock'], camera=pose)
             trip.check('Reopen the surveyed moon after normal exit',
                        restored['camera'] == saved['camera']
                        and all(restored[k] == saved[k] for k in ('anchor', 'reality', 'revision'))

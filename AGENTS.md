@@ -74,7 +74,8 @@ One repository can supply multiple independently selected modules.
   build fixed while recording. Compare applied flux, spectral bands and
   both visible frames at the same exposure. Compare the infrared image
   with its own centre ray. The survey samples the site under the camera.
-  Retain the first frames in video.
+  Check both points at the same explicit epoch and export the selected
+  beam site. Retain the first frames in video.
 - For a release check, run ./splat journey reference. Inspect both mirror
   spheres and compare GPU timings at the same size before reviewing the
   saved-system views. Use the generated journeys alongside these controls.

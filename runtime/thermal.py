@@ -1,4 +1,5 @@
 """Compare a generated airless world with its own zero-emission control."""
+import json
 import math
 import os
 from pathlib import Path
@@ -55,7 +56,30 @@ def center_emission(view, body, bands):
     point = [a + b * distance for a, b in zip(origin, forward)]
     incidence = radial_incidence(point, view['terrain']['thermal']['towardWorld'])
     flux = body['thermal-base']['value'] + incidence * body['thermal-solar']['value']
-    return incidence, [radiance(nm, (flux / 5.670374419e-8)**.25) for nm in bands]
+    kelvin = (flux / 5.670374419e-8)**.25
+    return point, incidence, flux, kelvin, [radiance(nm, kelvin) for nm in bands]
+
+
+def observe_site(trip, name, position, incidence, flux, kelvin):
+    """Select a geographic point through the same interface as the map."""
+    x, y, z = position
+    lat = math.degrees(math.atan2(y, math.hypot(x, z)))
+    lon = math.degrees(math.atan2(x, z))
+    trip.send(f'site {name} {lat:.9f} {lon:.9f}')
+    entry = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']
+    site = entry['details']['site']
+    target, = site['sample']['targets']
+    def matches(field, unit, value):
+        fact = target['bodies.thermal-' + field]
+        return (fact['status'] == 'available' and fact['unit'] == unit
+                and math.isclose(fact['value'], value, rel_tol=2e-5, abs_tol=1e-6))
+    trip.check('Match the selected geographic point to the thermal model',
+               site['anchorStatus'] == 'confirmed' and site['sample']['seconds'] == 0
+               and site['clock']['explicit'] and site['clock']['paused']
+               and site['body'] == target['id'] == name
+               and matches('incidence', '', incidence) and matches('flux', 'W/m2', flux)
+               and matches('temperature', 'K', kelvin), site=site)
+    return site
 
 
 def spectral(trip, frame, body, local):
@@ -102,7 +126,17 @@ def spectral(trip, frame, body, local):
     with Image.open(trip.folder / 'infrared.png') as image:
         x, y = image.width // 2, image.height // 2
         pixel = ImageStat.Stat(image.convert('RGB').crop((x-3, y-3, x+3, y+3))).median
-    incidence, beam = center_emission(infrared, body, bands)
+    point, incidence, flux, kelvin, beam = center_emission(infrared, body, bands)
+    observe_site(trip, body['id'], frame['position'], local['incidence'], local['fluxWm2'], local['temperatureK'])
+    site = observe_site(trip, body['id'], point, incidence, flux, kelvin)
+    trip.send('tool site-report')
+    details = trip.wait(lambda e: e.get('entry', {}).get('command') == 'tool site-report'
+                        and e['entry'].get('done'))['entry']['details']
+    page, = details['reports']
+    trip.check('Export the selected beam location independently of the observer',
+               json.loads(Path(details['data']).read_text()) == site
+               and 'bodies.thermal-temperature' in Path(page).read_text()
+               and rendered(trip)['address'] == frame['address'], report=page)
     expected = [round(255 * min(1, value / 10 * 2**-5)**(1/2.2)) for value in beam]
     trip.check('Measure emission at the centre ray independently of the site below the camera',
                max(abs(a-b) for a, b in zip(pixel, expected)) <= 4,
@@ -124,7 +158,7 @@ def thermal(app, folder, tmp, seeds):
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'heat', '--no-session', '--browse', gui=True, seed=seed):
             trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
-            trip.send(f'set exposure fixed -1\nat {name}')
+            trip.send(f'set exposure fixed -1\nclock set 0\nat {name}')
             trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == name)
             trip.send(f'go {name} orbit')
             frame, survey = capture(trip, 'emission')

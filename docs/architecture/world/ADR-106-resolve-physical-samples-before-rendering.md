@@ -197,6 +197,29 @@ offset from nadir relative to that changing disc. The
 the illuminated limb from pixels independently of the renderer’s reported
 radius.
 
+### Sampling the ground in a tilted view
+
+The camera survey projects the eye radially onto the reference surface.
+An image sample follows a beam. Selecting its intersection changes the
+query while the camera remains still. Keep the two positions distinct
+even when the frame, epoch and body agree.
+
+```mermaid
+flowchart LR
+    Eye -->|radial projection| A[Survey point]
+    Eye -->|optical axis| B[Beam intersection]
+    A --> P[Thermal provider]
+    B --> P
+    P -->|point and validity| S[Site report]
+    P -->|flux at A| V[Check applied survey]
+    P -->|temperature at B| I[Check measured infrared pixel]
+```
+
+Bodies supplies the thermal model and the primary direction at the
+selected epoch. Ray uses the resolved coefficients and direction for
+each local normal. The comparison allows for displacement of the beam
+intersection by relief. The renderer never calls a provider per pixel.
+
 ### Resolving a distribution and a picture
 
 ```mermaid

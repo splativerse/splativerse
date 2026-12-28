@@ -6,6 +6,7 @@ image. A person and an agent can collect the same evidence.
 
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
+| [Replay the physical comparisons](#replay-the-physical-comparisons) | Run the route list from a clean build | Linux with the private displays |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
@@ -39,6 +40,43 @@ panel share one command language. Directives such as `wait` belong in a
 file. The Python launcher already implements commands such as `review`
 outside the session. A Python file placed in this directory has no
 effect on the session's vocabulary.
+
+## Replay the physical comparisons
+
+Start from the [five sibling checkouts](../docs/tutorials/meadow-to-moon.md)
+and build the listed targets. Run the following in Bash from the
+application checkout. Use a writable directory with space for the videos.
+Each route starts a private session. The first two launches share an
+initially empty cache, so the second measures reuse.
+
+```bash
+set -e
+mkdir -p output
+run=$(mktemp -d "$PWD/output/physical-XXXXXXXX")
+export XDG_CACHE_HOME="$run/cache" MESA_SHADER_CACHE_DIR="$run/driver"
+export __GL_SHADER_DISK_CACHE_PATH="$run/driver" MESA_SHADER_CACHE_MAX_SIZE=10G
+mkdir -p "$run/cache" "$run/driver"
+for repo in . ../latentverse ../bodies ../navigator ../ray
+do
+    printf '%s %s\n' "$repo" "$(git -C "$repo" rev-parse HEAD)"
+done > "$run/revisions.txt"
+python3 tests/physical_contracts.py
+./splat journey startup --output "$run/startup"
+./splat journey startup --output "$run/startup-warm"
+for route in shoreline flotation atmosphere thermal binary envelope debris atlas epoch attachment reference exploration
+do
+    ./splat journey "$route" --output "$run/$route"
+done
+./splat journey expedition --epoch=-12345.125 --output "$run/expedition"
+```
+
+For one change, select the relevant route from the
+[comparison table](../docs/reference/integration-roadmap.md#c-compare-a-physical-observation-across-clients).
+Read the generated system, the checks and the camera records together.
+Review the recording through the movement and pause. Camera agreement
+alone cannot reveal a missing light, and an orbiting camera can look far
+from the site directly below it. Keep failed recordings for comparison.
+Use a different output directory for any rerun.
 
 ## Check interactive startup
 
@@ -666,8 +704,13 @@ radiance fields for comparisons.
 At the hot viewpoint in system 109, try the following commands.
 
 ```text
+clock set 0
 go p4 orbit
-wait ready
+```
+
+Once the terrain is visible, request a saved profile.
+
+```text
 set exposure fixed -5
 set mapping near-infrared
 whereami
@@ -684,6 +727,14 @@ displayed pixels there using fixed exposure and gamma 2.2. Local relief
 can shift the intersection slightly. This image isolates ground emission.
 Reflected light, atmosphere, the star and distant objects are excluded.
 The Light pane previews incident starlight independently.
+
+At an explicit epoch, use `site BODY LAT LON` to check the ground at
+either point without moving the camera. For dry ground in vacuum the
+summary gives kelvin. Run `tool site-report` for the incidence, emitted
+flux in W/m² and temperature, with the assumptions behind each reading.
+The journey sets the clock to zero, checks both locations and exports
+the second one. An authored lighting direction may differ from the star
+direction at a physical epoch.
 
 Request `set mapping vegetation` to see how a band profile falls back.
 Use `set mapping eye` and `set exposure fixed -1` to restore the visible

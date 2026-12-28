@@ -19,12 +19,14 @@ In the Ray window the grave accent key opens the same prompt. Esc closes it.
 
 ## Find a point from the map
 
-1. Open **System** and enter `at p12`. If the map is folded, click the
+1. Select p12 in **Spatial** and click **System view**, or enter `at p12` in System. If the map is folded, click the
    narrow strip beside the globe. The map shows both hemispheres.
 2. Open the context menu and choose **Hatch night on map**. Hover over the
    map to see whether the star is above the local horizon. Try opposite
    edges of the map. They meet at the same longitude.
-3. Click a point. The globe turns toward it. Enter `cat $selection.latitude`
+3. Click the map. The globe turns toward the crosshair. Click elsewhere
+   on the map to move it or click blank space to clear it. With a point
+   selected, enter `cat $selection.latitude`
    to read the latitude in degrees. A negative number means south.
 4. Choose **Travel here** to place the camera, or **Orbit here** for a
    higher view. If Ray is already on this terrain, the surface actions
@@ -34,8 +36,9 @@ In the Ray window the grave accent key opens the same prompt. Esc closes it.
 
 Selecting a point keeps the observer in place. Travel moves it. Esc in
 Ray stops an active flight. With no flight in progress it frees the
-pointer. By default, hold the left mouse button over empty sky for two
-seconds to resume mouse look.
+pointer. Click empty sky to resume mouse look with the last selection
+intact. Right drag orbits that target. The HUD **Mode** row tells you
+whether you currently have a free pointer or mouse look.
 
 ## Compare two hours from one camera
 
@@ -89,7 +92,8 @@ pickable object for its available actions.
 ## Inspect a moon without leaving p12
 
 Switch to **Spatial** and enter `at p4`. Pick one of its three named
-moons and inspect the values. Ray keeps its camera over p12. To see
+moons and choose **Inspect**. Click a property for its explanation.
+Press Esc to close the inspector. Ray keeps its camera over p12. To see
 the same selection in both windows, turn on **Sync selection both ways**.
 Ray highlights the moon when it is visible in the current scene. To revisit the map, enter `at p12` and switch to **System**.
 

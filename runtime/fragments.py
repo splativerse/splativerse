@@ -70,8 +70,12 @@ def visit(trip, seed, name, site, support):
         trip.fly(f'ray fly-to {datum}@{site},{high:.4f},85.36,-89')
         trip.capture(support + '-above')
     raised = rendered(trip)
-    trip.check('Inspect the same resource from above',
-               raised['terrain']['fragments']['id'] == rocks['id']
+    detail = raised['terrain']['fragments']
+    trip.check('Keep visible blocks as smaller chips fall below a pixel',
+               detail['id'] == rocks['id'] and detail['accepted'] == rocks['accepted']
+               and detail['unavailable'] == 0 and detail['subpixel'] > 0
+               and detail['resolved'] == detail['submitted'] > 0
+               and detail['resolved'] + detail['proxy'] + detail['subpixel'] == detail['accepted']
                and abs(raised['heightM'] - high) < 1, camera=raised)
 
 

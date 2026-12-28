@@ -915,8 +915,10 @@ drop a lamp, turn back to the same blocks, then rise 800 m.
 
 Compare the two light and ascent movies with `checks.jsonl`. The
 `terrain.fragments` receipt separates supplied, accepted and submitted
-counts. The same resource can remain loaded with zero submitted
-geometry once the ground tiles coarsen. The lamp and walker collide
+counts. At 800 m the blocks should still cast shadows and the smaller
+chips should be counted as `subpixel`. Check that `unavailable` stays
+zero. Ray retains local terrain support while a projected group needs
+it. The `proxy` slot is currently zero. The lamp and walker collide
 with the supporting terrain. Fragments are visual and ray-traced.
 Fine grains remain in the substrate estimate. The frozen control uses
 the body's physical survey radius and a substitute Earth-size display

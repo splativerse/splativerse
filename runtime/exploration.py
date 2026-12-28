@@ -206,6 +206,7 @@ class Trip:
                 time.sleep(1.5)
             self.send('survey')
             data = self.wait(lambda e: 'survey' in e)['survey']
+            self.radius = data['terrain']['referenceRadiusM']
             at = data['camera']
             self.check('Land and measure the surroundings', data['host'] == 's16-1'
                        and data['body'] == 'p4.m1' and at['navigation'] == 'walk'
@@ -228,13 +229,20 @@ class Trip:
         self.check('Hold orbit throughout the Navigator visit',
                    bool(settled) and all(same_view(self.home_orbit, p) for p in settled),
                    samples=len(settled))
+        # A correct endpoint can hide seconds of empty sky in mid-descent.
+        moon = samples('moon')
+        descent = [p for p in moon if p['navigation'] == 'journey']
+        self.check('Keep the moon under the centre of the view',
+                   bool(descent) and all(p['pitchDeg'] < 0 and
+                   (self.radius + p['heightM']) * math.cos(math.radians(p['pitchDeg'])) < self.radius
+                   for p in descent), samples=len(descent))
         before, after = samples('depart'), samples('resume')
         self.check('Record both sides of the restart',
                    same_view(before[-1], held) and same_view(after[0], held)
                    and all(any(p['navigation'] == 'journey' for p in leg)
                            for leg in (before, after))
                    and meadow[0]['navigation'] == 'walk'
-                   and samples('moon')[-1]['navigation'] == 'walk')
+                   and moon[-1]['navigation'] == 'walk')
 
 
 def same_view(a, b):

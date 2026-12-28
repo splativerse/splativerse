@@ -130,7 +130,7 @@ must copy the returned file before its session exits.
 
 Use `cross status` for the committed destination and last stop. Use
 `whereami` for live motion. Wait for the saved crossing confirmation
-before quitting. The driver checks the pose from both processes and both
+before quitting. The driver checks the moon against the sightline during descent and compares the pose from both processes and both
 movies. A successful check does not guarantee physical accuracy of the
 substitute terrain or the apparent size of a star.
 

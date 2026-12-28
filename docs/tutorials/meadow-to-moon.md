@@ -52,7 +52,7 @@ describes the checks and artifacts. The compatible sibling revisions for
 this route are [Latentverse 40f1564](https://github.com/splativerse/latentverse/commit/40f1564),
 [Bodies 8c0b55e](https://github.com/splativerse/bodies/commit/8c0b55e),
 [Navigator fd26783](https://github.com/splativerse/navigator/commit/fd26783)
-and [Ray ca51a736](https://github.com/splativerse/ray/commit/ca51a736).
+and [Ray 614c3989](https://github.com/splativerse/ray/commit/614c3989).
 
 ## Walk outside
 

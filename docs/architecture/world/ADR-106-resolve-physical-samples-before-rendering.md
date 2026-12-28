@@ -101,6 +101,28 @@ measurement exists. The graph keeps that quantity unknown. The
 [transmission journey](../../../programs/README.md#measure-atmospheric-transmission)
 checks a separate integral and a controlled image difference.
 
+### Matching a footprint
+
+```mermaid
+flowchart LR
+    Selected[Selected location] --> Query[Frame, epoch, radius, filter]
+    Query --> Fields[Registered observations]
+    Fields --> Probe[CPU terrain probe]
+    Probe --> Evidence[Centre and four rim points]
+    Observer[Live camera] --> Survey[Rendered terrain survey]
+    Evidence --> Compare[Compare matching samples]
+    Survey --> Compare
+```
+
+The observing client identifies the catalogue and its revision on each
+request and checks the reply. A provider declares which spatial support
+it can measure. For example, a dry centre can coexist with wet points
+on the rim. A point property stays unsupported on a disc unless the
+provider defines its aggregation. The five-point fraction carries its
+own field identity, method and filter width. Its uncertainty is unknown.
+The optional probe and the live survey share a geodesic displacement
+function. The graph core has no terrain, projection or sampling pattern.
+
 ### Geometry and restoring an observer
 
 ```mermaid

@@ -715,6 +715,31 @@ there leaves the physical coverage estimate unchanged. Set
 provider. Lakes, terrain edits and external height maps are outside
 its scope.
 
+### Inspect a footprint
+
+Start `./splat 190` and compare these three queries.
+
+```text
+site p12 27.694 -86.873
+site p12 27.694 -86.873 within 100 filter 2
+site p12 27.694 -86.873 within 100 filter 16
+```
+
+The centre is dry. The next two queries hold the radius at 100 m
+and vary the width in metres used to filter terrain. In the reference
+system this changes the count from two wet points to one. Choose
+**Sample 100 m radius** on a selected map location for the 2 m survey.
+These actions leave the camera where it is.
+
+Read `sample.shoreline.points` for the centre and four compass points.
+The field `ray.terrain.wet-share` gives the fraction of these five
+points covered by the sea. Total wet area remains unknown. A point
+property such as `bodies.sea-covered` reports `unsupported` for this
+footprint. Check each field's status before reading its value. A
+null uncertainty means the provider supplied no error estimate.
+Compare measurements only after matching the reality, catalogue
+revision, body, coordinates, seconds, radius and filter.
+
 ## Measure one shoreline
 
 The first regional diagnostic already runs from a configured **Ray**

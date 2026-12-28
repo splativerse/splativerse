@@ -114,6 +114,24 @@ def visit(trip, regions, seed, body, place):
                and all(abs(terrain_point[key] - terrain['center'][key]) < .02
                        for key in ('groundM', 'depthM')),
                projected=terrain_point, center=terrain['center'])
+    trip.send(command + ' within 100 filter 2')
+    area = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
+    sample = area['sample']
+    target, = sample['targets']
+    share = target['ray.terrain.wet-share']
+    points = sample['shoreline']['points']
+    trip.check('Match the five survey points without moving the observer',
+               sample['radius'] == terrain['radiusM'] == 100
+               and sample['resolutionM'] == terrain['cellM'] == 2
+               and all(sample[k] == site['sample'][k] and sample[k] is not None
+                       for k in ('reality', 'revision', 'seconds'))
+               and target['bodies.sea-covered']['status'] == 'unsupported'
+               and share['status'] == 'available' and share['uncertainty'] is None
+               and [p['name'] for p in points] == ['center', 'east', 'west', 'north', 'south']
+               and share['value'] == sum(p['seaCovered'] for p in points) / 5
+               and all(abs(p[k] - terrain[p['name']][k]) < .02
+                       for p in points for k in ('groundM', 'depthM'))
+               and rendered(trip)['address'] == camera['address'], site=area)
     command = 'tool wind-fetch 9 65 0'
     trip.send(command)
     event = trip.wait(lambda e: e.get('entry', {}).get('command') == command

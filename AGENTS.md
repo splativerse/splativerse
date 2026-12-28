@@ -12,6 +12,9 @@ One repository can supply multiple independently selected modules.
   For the integration check, build Ray's wind_fetch target and record
   ./splat journey --program wind-study. Compare the saved camera and
   terrain checksum, then reproduce one HTML report using Ray's fetch.py.
+- For site changes compare the point and footprint examples in the
+  programming guide. Keep the filter independent of footprint radius.
+  Check identity, epoch and field status before comparing values.
 - Keep the programming guide current with changes to scripts, tools,
   camera controls and report formats. Document both manual and programmed
   use, errors and output paths. Distinguish proposals from working commands.

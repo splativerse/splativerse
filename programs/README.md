@@ -610,6 +610,13 @@ action is offered. The reported optical depth is the mean normal
 geometric cross section per unit annulus area for objects at least
 one kilometre across. It omits finer debris and dust.
 
+In a Cartesian view, `whereami` reports the focus as `body` and the
+session keeps the belt as the enclosing entity. Both `position` and
+`bodyCenter` use scene units. Subtract the centre from the position,
+take the length, subtract `bodyRadius` and multiply by `metresPerUnit`
+for metres above the reference sphere. Such a view has no geographic
+address or terrain height. Save its full pose for recovery.
+
 `./splat journey debris` searches systems 3 and 7, compares Navigator’s
 sample with the provider and checks the local positions and diameters
 against Ray's loaded spheres. It advances by one eighth of the first
@@ -1066,6 +1073,12 @@ variance. `wind-fetch.json` records the body, address, paused session
 time, units, arguments, sampler and template hashes, terrain checksum
 and wave tables. The HTML contains the grid. Reproduce either study
 using its saved address and [the standalone tool](#measure-one-shoreline).
+
+The [saved comparison](../diagnostics/README.md) follows a continuous
+stretch of water across the chart. At each speed the sampler measures
+both a short and a long upwind reach with the same wave model. The table
+stays at the recorded bearing as you rotate the interactive map. An open
+edge or a lack of contrast can leave the comparison unavailable.
 
 The registered command requires a live liquid sea. Ice, missing state,
 invalid material values and a mismatched terrain address stop the study.

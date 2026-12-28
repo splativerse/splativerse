@@ -34,6 +34,13 @@ def visit(trip, distribution, label):
     primary = members[0]
     center = spheres[0]['center']
     distance = math.dist(center, camera['position'])
+    pose = trip.camera()
+    for sample in (camera, pose):
+        if not (sample.get('cartesian') is True and sample['frame'] == 'world'
+                and sample['body'] == primary['id'] and sample['bodyCenter'] == center
+                and sample['metresPerUnit'] == scale and sample['bodyRadius'] == spheres[0]['radius']
+                and not {'address', 'latitudeDeg', 'longitudeDeg', 'heightM'} & sample.keys()):
+            raise ValueError(f'Expected a scaled Cartesian pose for {primary["id"]}. Got {sample}')
     aim = [x + distance*f for x, f in zip(camera['position'], camera['forward'], strict=True)]
     errors = []
     for member, sphere in zip(members[:len(spheres)], spheres, strict=True):
@@ -48,7 +55,9 @@ def visit(trip, distribution, label):
                and math.dist(aim, center) < .001 * spheres[0]['radius']
                and len(spheres) == scene['count'] == min(16, len(members))
                and scene['focusId'] == primary['id'] and trip.capture(label) > 8,
-               camera=camera, maximumPositionErrorM=max(errors))
+               camera=camera, maximumPositionErrorM=max(errors),
+               distanceFromCenterM=distance * scale,
+               clearanceM=distance * scale - primary['diameterM'] / 2)
 
 
 def debris(app, folder, tmp, seeds):

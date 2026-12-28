@@ -202,6 +202,18 @@ def visit(trip, regions, seed, body, place, control=None):
                and all(Path(path).is_file() for path in details['reports']),
                windy=probe, calm=calm['probe'], inputs=details['inputs'], file=details['data'])
 
+    exposed, still = windy['contrast'], calm['contrast']
+    fields = ('eastM', 'northM', 'directFetchM', 'fetchM')
+    trip.check('Compare one sheltered and one exposed reach on the same chart',
+               exposed['status'] == still['status'] == 'available'
+               and all(exposed[key][k] == still[key][k]
+                       for key in ('open', 'sheltered') for k in fields)
+               and all(not exposed[key]['edge'] and not exposed[key]['directEdge']
+                       and still[key]['heightRmsM'] == 0 for key in ('open', 'sheltered'))
+               and all(exposed['open'][k] >= 2 * exposed['sheltered'][k]
+                       for k in ('directFetchM', 'fetchM'))
+               and exposed['open']['heightRmsM'] > exposed['sheltered']['heightRmsM'] > 0,
+               windy=exposed, calm=still)
     apply_wind(trip, name, details)
 
 

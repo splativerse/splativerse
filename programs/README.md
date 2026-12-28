@@ -7,8 +7,10 @@ image. A person and an agent can collect the same evidence.
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
+| [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Record a crossing](#record-a-crossing) | `./splat journey exploration` | Linux with both private display backends |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
+| [Check the Navigator prompt](#check-the-navigator-prompt) | `./splat journey prompt` | Linux with Xvfb |
 | [Pick and orbit in Ray](#pick-and-orbit-in-ray) | `./splat journey controls` | Linux with virtual KWin and Xwayland |
 | [Measure one shoreline](#measure-one-shoreline) | Ray’s standalone wind-fetch tool | Available |
 | [Record scene changes](#record-scene-changes) | `./splat journey --program switches --cold` | Linux with virtual KWin and Xwayland |
@@ -137,6 +139,54 @@ These routes are application tests in [runtime](../runtime/journey.py).
 Keep desktop input outside the in-session command language. A trusted
 command file can still automate the underlying operations without a UI.
 The controls route below also tests terminal editing.
+
+## Check observer recovery
+
+Run `./splat journey recovery --output output/recovery` in a fresh output
+directory with the crossing dependencies. The journey uses private
+settings and a virtual display. Compare `before.png` and `after.png` with
+`display.mp4`. The camera can still coast after the first picture.
+`checks.jsonl` compares the actual checkpoint with the new renderer and
+checks that quitting during a replacement load preserves the file.
+
+To repeat by hand, run `./splat 190`, fly with W and roll with Q. Inspect
+p8 in Navigator while Ray stays at p12. Enter `quit yes` and launch the
+same system again. Use `whereami` for the current controls and
+`ray view-sample` for a completed frame. The session requests a sample
+only at a checkpoint and allows up to 2.5 seconds on quit. Normal Ray
+window closure also supplies a final sample.
+
+The private file lives at `sessions/<id>/session.json` under the settings
+directory. Use `SPLATIVERSE_SETTINGS` to isolate profiles. The home system
+and graph profile must match. If an installed scene or regenerated recipe
+has changed, the launcher warns and keeps the file. Use `--fresh` to skip
+reading and allow a new save, or `--no-session` to skip both operations.
+Use `--terminal --restore` for an explicit terminal restore. `--browse`
+defers opening Ray but can save a later view. Programs launched with
+`--run`, headless queries and ordinary piped terminal scripts leave this
+file alone. A stopped crossing still needs `--resume`.
+
+## Check the Navigator prompt
+
+Run `./splat journey prompt --output output/prompt` with a fresh directory,
+Python Xlib, Pillow, xvfb-run, xauth and FFmpeg. The route attaches
+Navigator to an interactive terminal on a private X display. It needs
+no Ray window. To try the same sequence by hand, start `./splat 190 --browse`.
+
+1. Enter `state` in the terminal. In Navigator type `p8` without pressing
+   Enter and resize the window. The question and draft should stay visible.
+   Press Ctrl+C with no text selected. Both clients should leave the question.
+2. Enter `where` and then `quit` in the terminal. The confirmation reminder
+   leaves the session open. Type `sta` in Navigator, press Up, then Enter.
+   Navigator should run the terminal's `where`.
+3. Type `qui` in Navigator. Press Up, then Down to restore your draft.
+   Tab completes `quit`. Enter shows the confirmation reminder again.
+   Run `where` in the terminal to verify it still works. End with `quit yes`.
+
+Compare `navigator.mp4` with `checks.jsonl` and `events.jsonl`. The recorder
+checks the question through the read-only socket immediately before and
+after Ctrl+C. Reviewing those frames helps distinguish a keyboard action
+from a layout save that accidentally interrupts a question.
 
 ## Record a crossing
 

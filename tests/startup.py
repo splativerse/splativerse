@@ -27,4 +27,10 @@ for args in (['--terminal'], ['--headless', '--socket', 'example'], ['--scene', 
 
 for source in ('kinds', 'sun', '42', 'custom.jsonl'):
     assert '--start-orbit' not in command(source)
+    assert command(source).count('--restore') == 1
+    assert '--restore' not in command(source, '--browse')
+    assert '--restore' not in command(source, '--no-session')
+    assert '--restore' not in command(source, '--scene', 'cornell')
+assert '--start-orbit' in command('190','--fresh')
+assert '--restore' in command('190','--terminal','--restore')
 print('Kept orbits, browse mode and caller-selected starts passed.')

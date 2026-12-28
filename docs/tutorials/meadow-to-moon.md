@@ -51,8 +51,8 @@ The first run may spend minutes preparing shaders. The [programming guide](../..
 describes the checks and artifacts. The compatible sibling revisions for
 this route are [Latentverse 40f1564](https://github.com/splativerse/latentverse/commit/40f1564),
 [Bodies e42b2cf](https://github.com/splativerse/bodies/commit/e42b2cf),
-[Navigator c18dec5](https://github.com/splativerse/navigator/commit/c18dec5)
-and [Ray 8df21076](https://github.com/splativerse/ray/commit/8df21076).
+[Navigator 41a5a8c](https://github.com/splativerse/navigator/commit/41a5a8c)
+and [Ray 143acf39](https://github.com/splativerse/ray/commit/143acf39).
 
 ## Walk outside
 

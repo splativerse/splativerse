@@ -114,7 +114,9 @@ sequenceDiagram
     end
 ```
 
-Kept systems 190, 278 and 1797 supply opening orbits. Use `--browse`
+The ordinary launcher first tries a compatible saved observer. The session
+regenerates its scene on the initial worker. If no compatible save exists,
+kept systems 190, 278 and 1797 supply opening orbits. Use `--browse`
 to defer the first render. A terminal-only, headless, scripted, explicit
 scene or resumed start leaves the opening decision to its caller.
 Piped terminal-only and headless clients receive a complete first system.
@@ -124,7 +126,13 @@ An interactive client can see `startup.phase` progress from `system` to
 snapshot before listening for changes. An empty body list is valid during
 generation. The command queue holds dependent requests until providers
 are available. Each worker hands its result back to the session thread.
-Subsequent edits and travel can still run synchronous provider work.
+Later system changes, edits, scene builds and crossing preparation use a
+single provider worker. A newly attached client can read `preparing` in
+its snapshot. Dependent commands queue behind the request. Help, log
+inspection and cancellation remain available. The session applies results
+in order and can combine intermediate live edits into one rendered view.
+Explicit `cross resume` validation and final export writes still take place
+on the session thread.
 
 Once dispatched, follow Ray's `loading` result separately. On a compatible
 direct switch Ray can retain the device, pipeline cache and previous

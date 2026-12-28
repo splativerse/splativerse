@@ -182,10 +182,39 @@ lens. The session atomically replaces a private crossing.json only on
 interruption. A restart validates the catalogue and home reality,
 regenerates the provider output and checks its digest before starting
 Ray. It restores numeric camera arguments in the regenerated scene.
-The route holds a fixed clock and local Cartesian frame. General
-session.json persistence, moving anchors and presentation acknowledgements
-remain separate work. The [programming guide](../../../programs/README.md#record-a-crossing)
-describes how the recording checks the stop across processes.
+The route holds a fixed clock and local Cartesian frame. The [recorded
+crossing](../../../programs/README.md#record-a-crossing) checks the stop
+across processes.
+
+### Ordinary observer checkpoint
+
+The session owns the association between the rendered scene and its
+source. Navigator may already be browsing another system when Ray closes.
+
+```text
+Ray completes a frame  ──► pose + lens + frame + scene clock
+                                      │
+session binds home, host and recipe ──┴──► private session.json
+                                                   │
+next launch ──► rebuild anchor ──► compare revision ◄┘
+                                         │ match
+                                         ▼
+                              restore camera in Ray
+                                         │
+                              completed frame ──► restored
+```
+
+A checkpoint names a generated body and place or a scene in the installed
+catalogue. The session verifies the profile, home identity, checksum and
+top-level scene digest before replaying numeric camera data. No saved
+command or temporary scene path runs. A failed or unfinished load leaves
+the existing checkpoint intact. The [recovery journey](../../../programs/README.md#check-observer-recovery)
+covers both a successful restart and an interrupted replacement.
+
+Completion means the GPU finished the frame. A compositor presentation
+timestamp, transitive asset revisions, moving frames and a shared
+simulation timeline remain open. A camera checkpoint carries the scene
+clock and pause state. It cannot reconstruct an evolving physics history.
 
 ## Consequences
 

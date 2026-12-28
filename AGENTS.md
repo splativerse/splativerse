@@ -19,6 +19,10 @@ One repository can supply multiple independently selected modules.
   `./splat journey startup --generation-delay 3`. Compare prompt,
   Navigator, camera and framebuffer timings separately. Use `--cold`
   for an isolated empty cache. Keep the user's existing caches intact.
+- For observer changes, run `python3 tests/observer.py` and record
+  `./splat journey recovery`. Compare the saved sample with Ray after
+  restart. Keep failed loads from replacing the save. For interactive
+  input use `./splat journey prompt` with the private terminal and display.
 - For motion, use ./splat 190 --terminal --run explorer --exit-after on a
   visible display. Review a short interval of the MP4 with ./splat review
   and the matching JSONL. Compare source time, pose, lens and active mapping.

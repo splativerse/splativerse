@@ -28,11 +28,16 @@ Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes
 
 The terminal accepts `help` while Navigator draws the system. A moving
 trace on the torus indicates that the diagram is still being prepared.
-You can browse as soon as it appears. Ray opens p12 in orbit and may
-spend longer preparing shaders on a new graphics card or empty cache.
-Use `./splat 190 --browse` for Navigator and the prompt alone. Systems
-278 and 1797 open p4. Explicit scenes, programs and resumed crossings
-keep their own starting views.
+You can browse as soon as it appears. On first launch Ray opens p12
+in orbit. Systems 278 and 1797 open p4. A new graphics card or an empty
+cache can make the first render take longer.
+
+Fly and roll in Ray, then enter `quit yes`. Run `./splat 190` again to
+return to that camera, even if you inspected another body in Navigator.
+Use `--fresh` to start at the opening orbit and replace the save on exit,
+`--no-session` to leave your save untouched, or `--browse` to open just
+Navigator and the prompt. Explicit scenes, programs and resumed crossings
+keep their own starting views. See [observer recovery](programs/README.md#check-observer-recovery).
 
 Try `at p12`, then `why water`. Use `go p12 coast` to move Ray to the coast. In a running view, `frame` requests the current image for Kitty and Navigator. Ctrl+C cancels input. Type `quit yes` to end the interactive session. Closing either window leaves the terminal usable.
 
@@ -48,7 +53,7 @@ Run `./splat 190 --profile atlas`. Click **Atlas** at the left of the strip to f
 
 Use `at p12` to see a planet in the generated system. Click a point on the globe or its map to inspect the location, or right-click for actions. **Travel here** and **Orbit here** send the coordinates through `go` on bodies with supported ground. The rendered landscape can differ from the diagram.
 
-Use `graph resolve cornell` in the default profile or `graph path studio` in the atlas. The profile supplies a graph for asynchronous inspection alongside the generated system. Queries leave the selected body and the camera in place. The current profile, pending query and last result or error are available under `graph` in the session snapshot. Later system edits and scene changes can still block the console. See [startup and frame readiness](docs/reference/scene-nodes-and-renderer-resources.md#interactive-startup).
+Use `graph resolve cornell` in the default profile or `graph path studio` in the atlas. The profile supplies a graph for asynchronous inspection alongside the generated system. Queries leave the selected body and the camera in place. The current profile, pending query and last result or error are available under `graph` in the session snapshot. During system edits and scene generation, try `help` or press Esc at the terminal to cancel the request. See [startup and frame readiness](docs/reference/scene-nodes-and-renderer-resources.md#interactive-startup).
 
 ### Attach to a running session
 

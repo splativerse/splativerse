@@ -44,7 +44,9 @@ These examples illustrate selection. The [Bodies atlas](https://github.com/splat
 
 Land graph registration and Ray's local surface gravity first. Follow with the Bodies providers, Navigator against those providers, then the application launcher and resources. Record compatible revisions and a repeatable build. Keep the previous launcher available until the integrated build has had visual review.
 
-Check a standalone optical scene, the kept system 190, its coast and a live observer capture. Account for generated planet assets and local program files. Evaluate the wind diagnostics, shader caching, cloud traversal and lake reflection branches individually against the resulting baseline before cleanup.
+The [meadow to moon route](../tutorials/meadow-to-moon.md) exercises the integrated session. Keep the standalone optical scene, system 190, its coast and a live observer capture in the comparison. Account for generated planet assets and local program files.
+
+Ray owns [persistent Vulkan cache data and shader worker limits](https://github.com/splativerse/ray/blob/main/docs/shader-startup.md). The launcher can hint file reads. The application records [scene changes](../../programs/README.md#record-scene-changes) without parsing driver data. Scene switches can still recreate a device and load terrain assets. Track those costs separately from startup in [#22](https://github.com/splativerse/splativerse/issues/22). Keep older experiments and reference builds available for review.
 
 ## B. Deliver the first integrated experience
 

@@ -31,7 +31,9 @@ One repository can supply multiple independently selected modules.
   result and the independent camera check in sync.
 - For scene changes use `./splat journey --program switches --cold` on a
   Linux host with KWin and Xwayland. Compare the continuous display movie,
-  timed session log and Ray clips. Preserve the operator's caches.
+  timed session log and Ray clips. Preserve the operator's caches. To
+  isolate Ray's cache, follow the [reopen procedure](programs/README.md#record-scene-changes)
+  with an empty driver directory. Separate command readiness from presentation.
 - Use `./splat journey controls` for the interactive terminal, Ray
   pointer and palette, and independent picks in Navigator. Compare
   checks.jsonl with the display, Navigator and Ray recordings.

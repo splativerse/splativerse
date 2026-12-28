@@ -196,6 +196,24 @@ and X server are private to the run. No input goes to your desktop.
 under the output folder. Drivers can also keep state elsewhere. No
 existing cache is deleted. Omit it to use the normal cache directories.
 
+To test reuse across processes, keep the Ray cache from the first run
+and point the driver at a new, empty directory. From the same checkout
+on Linux, run this once after the example above.
+
+```sh
+mkdir output/another-driver
+XDG_CACHE_HOME="$PWD/output/first-switch/cache" \
+MESA_SHADER_CACHE_DIR="$PWD/output/another-driver" \
+__GL_SHADER_DISK_CACHE_PATH="$PWD/output/another-driver" \
+./splat journey --program switches --output output/reopen
+```
+
+Look for `Shaders: cache restored` in `output/reopen/logs/switches.log`.
+The byte count records the initial data accepted by Vulkan. A new scene
+can still need other pipelines. For a driver-only comparison set
+`RAY_PIPELINE_CACHE=0` and choose another output directory. See
+[Ray's cache and worker limits](https://github.com/splativerse/ray/blob/main/docs/shader-startup.md).
+
 [The switches program](switches.splat) visits p8, p4, p8 and p4 in orbit.
 It records two seconds after each arrival with the navigation HUD. A
 standalone `./splat 190 --terminal --run switches --exit-after` on a live

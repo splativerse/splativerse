@@ -82,6 +82,33 @@ debris belong to one update. A deferred reply cannot rewind the clock.
 A provider failure pauses at the last valid observation. A late client
 can attach to that snapshot.
 
+### Images between confirmed observations
+
+For a surface scene, the renderer can interpolate within a supplied
+interval. It keeps both endpoint samples fixed. It evaluates light
+directions, sky orientation, finite positions, orbit guides and water
+phase at the same fraction of the interval. It holds the endpoint when
+the interval expires. The graph receives one completed endpoint receipt.
+
+```mermaid
+flowchart LR
+    Start[Confirmed A] --> Next[Resolve B]
+    Next --> Check{Short compatible arc}
+    Check -->|yes| Draw[Render intermediate poses]
+    Check -->|no| Submit[Submit B]
+    Draw --> Submit
+    Submit --> Fence[Confirm B after queue completion]
+    Draw -->|interrupted| Camera[Match scene, request and interval]
+    Camera --> Reload[Transfer camera and resolve A]
+```
+
+Intermediate poses carry no authority to advance the saved clock.
+A changed lens can make the next sky pass unavailable. Recovery
+requires the same scene serial, outstanding request, both endpoints
+and consistent view and terrain time inside the interval. In that
+case only the camera can cross into a fully resolved scene. A failure
+to establish the match preserves the previous save.
+
 ### Following a rotating focus
 
 The observer can opt into a rigid attachment for a step or live preview.

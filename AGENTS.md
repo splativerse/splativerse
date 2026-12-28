@@ -22,6 +22,11 @@ One repository can supply multiple independently selected modules.
 - For surface clock changes run `./splat journey coast-clock` and compare
   the forward and reverse light directions, sky, finite bodies and frame
   numbers. Keep the original camera and placement through pause and restart.
+  Use `RAY_LOG_FRAMES=1` and `python3 -m runtime.clock_metrics PATH`
+  to compare renderer timings. Keep presentation measurements separate.
+- For mineral and ice controls use `./splat journey fragments`. Verify
+  the no-Life build, lamp observations and detail during ascent. Preserve
+  the distinction between the physical and displayed frozen radii.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

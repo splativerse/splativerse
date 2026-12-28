@@ -32,7 +32,7 @@ Discover a generated coast through a bounded search, inspect a mixed community i
 
 ## 2 · Objects on surfaces
 
-[Run the recorded coastal walk](../../programs/README.md#walk-inland-on-a-generated-coast). The [placement contract](../architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) separates patch membership from mesh choice, terrain contact and what Ray submitted. This first patch covers 176 m. The forest beyond it, geological controls and far aggregation remain open.
+[Run the recorded coastal walk](../../programs/README.md#walk-inland-on-a-generated-coast). The [placement contract](../architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) separates patch membership from mesh choice, terrain contact and what Ray submitted. This first patch covers 176 m. [Mineral and frozen controls](../../programs/README.md#compare-mineral-ground-and-frozen-water) exercise a separate provider with Life absent. The forest beyond the patch, filtered fines and far aggregation remain open.
 
 **Question** · Does the same patch make sense from orbit, at eye level and under a dropped light?
 
@@ -70,6 +70,8 @@ flowchart LR
 - Match input receipt, camera application, GPU completion and presentation by frame ID. Report median and p95 input age and presentation delay, missed or repeated frames and any drift after release. Separate synthetic timings from [physical display measurements](https://github.com/splativerse/splativerse/issues/22). Record missing feedback explicitly.
 
 ### Frame and lighting updates
+
+[Record a sunset and rewind](../../programs/README.md#watch-the-same-coast-through-sunset) to compare confirmed endpoints with short interpolated intervals. The optional interval reduces large steps. Some frames still hold their prior sky while the next sample is resolved.
 
 - Compare attachment to a spinning surface, following a translating center without spin, and holding an inertial pose. Include a moon and a nested local frame. Preserve the observer pose through frame changes. Evaluate the full chain at one time.
 - Test bounded interpolation at render cadence between provider samples. Rotate the lookup direction into the fixed star catalog. Include translation for finite bodies. Resolve each illumination source. Enforce a validity interval and hold the last coherent state when data runs out. Discard stale updates on reversal, seek, scene change or failure.

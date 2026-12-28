@@ -253,7 +253,7 @@ SEARCH_ROUTES = {
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=[*SEARCH_ROUTES, 'atlas', 'epoch', 'reference', 'standpoint', 'signposts', 'contexts', 'controls', 'expedition', 'exploration', 'home', 'coast', 'coast-clock', 'recovery', 'startup', 'prompt'])
+    source.add_argument('route', nargs='?', choices=[*SEARCH_ROUTES, 'atlas', 'epoch', 'reference', 'standpoint', 'signposts', 'contexts', 'controls', 'expedition', 'exploration', 'home', 'coast', 'coast-clock', 'fragments', 'recovery', 'startup', 'prompt'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
@@ -280,7 +280,7 @@ def journey(args):
         parser.error("--generation-delay requires startup")
     if opt.cold and not opt.program and opt.route != 'startup':
         parser.error("--cold requires --program or startup")
-    private = opt.program or opt.route in (*SEARCH_ROUTES, "atlas", "epoch", "reference", "controls", "expedition", "exploration", "home", "coast", "coast-clock", "recovery", "startup")
+    private = opt.program or opt.route in (*SEARCH_ROUTES, "atlas", "epoch", "reference", "controls", "expedition", "exploration", "home", "coast", "coast-clock", "fragments", "recovery", "startup")
     tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
     if opt.route in ("atlas", "controls", "expedition", "exploration"):
         tools += ("xvfb-run",)
@@ -328,6 +328,10 @@ def journey(args):
         from .expedition import expedition
         with tempfile.TemporaryDirectory() as tmp:
             return expedition(APP, folder, tmp, opt.seed or 2612097, opt.epoch)
+    if opt.route == "fragments":
+        from .fragments import fragments
+        with tempfile.TemporaryDirectory() as tmp:
+            return fragments(APP, folder, tmp)
     if opt.route in ("home", "coast", "coast-clock"):
         from .home import home
         activity = None

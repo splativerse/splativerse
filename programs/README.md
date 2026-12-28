@@ -10,6 +10,8 @@ image. A person and an agent can collect the same evidence.
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Discover and pin a generated coast](#discover-and-pin-a-generated-coast) | `./splat journey home` | Private display with Life enabled in Bodies |
 | [Walk inland on a generated coast](#walk-inland-on-a-generated-coast) | Run `./splat journey coast` | Life, Ray scatter, Xwayland and Python Xlib |
+| [Watch a sunset and rewind](#watch-the-same-coast-through-sunset) | `./splat journey coast-clock` | Same providers as the walk with moving sky and spheres |
+| [Compare mineral ground and frozen water](#compare-mineral-ground-and-frozen-water) | `./splat journey fragments` | Ray fragment support, independent of Life |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Inspect an atlas from orbit](#inspect-an-atlas-from-orbit) | `./splat journey atlas` | Linux with both private display backends |
@@ -885,6 +887,40 @@ Compare successive frame numbers to see how many frames share one
 lighting sample. A completed update establishes which sky Ray submitted.
 The display movie alone cannot measure physical presentation or how
 long the terrain shadow map took to catch up.
+
+To compare short render intervals with endpoint-only playback, run
+`RAY_LOG_FRAMES=1 SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-clock`.
+Inspect `to.applied.epochSegment` on motion events in `orbit.jsonl`.
+It gives the start time, number of intermediate frames and largest
+step in simulated seconds. Large arcs, the first sample, moving local
+hulls and older renderers can skip interpolation. The default is off.
+The [clock contract](../docs/architecture/world/ADR-107-resolve-the-session-at-a-paused-epoch.md#images-between-confirmed-observations)
+explains how a camera survives interruption.
+
+From the application checkout, run
+`python3 -m runtime.clock_metrics PATH --json` with the journey folder
+or its `orbit.jsonl`. This groups timings by signed speed, joins delayed
+GPU samples to their frames and counts held intervals. The angular step
+estimate uses the centre of the lens. It excludes camera motion, lens
+distortion off axis and compositor delay. Use `--stall-ms` and
+`--pixel-limit` to change the reporting thresholds.
+
+### Compare mineral ground and frozen water
+
+Run `./splat journey fragments`. This visit uses the preserved 190/p5
+dry map and generated 10/p13 frozen ocean. It works with a Bodies build
+configured with `-DLIFE=`. The private sessions set
+`SPLATIVERSE_FRAGMENT_SITE` once per site, land there and pitch down,
+drop a lamp, turn back to the same blocks, then rise 800 m.
+
+Compare the two light and ascent movies with `checks.jsonl`. The
+`terrain.fragments` receipt separates supplied, accepted and submitted
+counts. The same resource can remain loaded with zero submitted
+geometry once the ground tiles coarsen. The lamp and walker collide
+with the supporting terrain. Fragments are visual and ray-traced.
+Fine grains remain in the substrate estimate. The frozen control uses
+the body's physical survey radius and a substitute Earth-size display
+sphere. Neither visit needs a vegetation provider.
 
 ### Measure emitted near infrared
 

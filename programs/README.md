@@ -228,6 +228,15 @@ temporary assets. The visit and return logs contain session events.
 The HTML reports in `reports/` separate five local height samples from
 body-wide properties. A shared terrain address can occur on different
 worlds. Identify a visit by its reality and body, then compare the site.
+On eligible dry surfaces the driver compares the Standpoint revision
+with `survey.terrain.heightMap.id`. Four independent `regions --terrain-at`
+queries reconstruct the bilinear sample at the camera. Compare that
+elevation in metres before applying `renderScale` or local detail. Ray
+still uses an Earth-sized sphere. Wet worlds keep substitute terrain.
+The save acknowledgement must match the original camera. When a walking
+observer regains ground contact, the check allows up to 3 cm of vertical
+settling, recorded as `settlingM`. Lateral drift keeps its 1 cm limit.
+
 The adapter reports substitute terrain and Earth-like scattering where
 applicable. Matching pressure in the report verifies data delivery.
 The current sky can scale Earth-like scattering by a pressure and gravity
@@ -238,7 +247,10 @@ supporting zero cover can omit clouds and report the missing estimate.
 ## Find a moon and fly there
 
 To plan a flight yourself, open a generated system with `./splat 2612097`.
-Enter these commands in the application console.
+Use **Explore → Find nearby** in Navigator to choose a distance, host
+budget and filters. Open a result to inspect the host. For numeric conditions
+use the console.
+Try searching for belts and solid moons.
 
 ```text
 find near 5 16 kind=belt
@@ -292,7 +304,7 @@ second process belong outside a command file that would exit with the first.
 | `display.mp4` | Ray window, including loading gaps and restart |
 | `navigator.mp4`, `navigator.jsonl`, `panes.jsonl` | Actual private mouse input and browsing. The fixed departure reference is independent of Ray's concurrent camera samples. |
 | `meadow-*`, `depart-*`, `resume-*`, `moon-*` | Ray framebuffer movies and camera logs. Compare the last held frame to the first resumed one. Each clip has its own time origin. |
-| `profile/crossing.json`, `held.png`, `restored.png` | Saved pose and independent framebuffer reads. Check the stars away from both HUD strips. |
+| `profile/sessions/<key>/crossing.json`, `held.png`, `restored.png` | Saved pose and independent framebuffer reads. Check the stars away from both HUD strips. |
 | `landing.png`, `reports/survey-*.html` | Passenger capture and five local terrain samples at the same landing |
 
 The session command `survey` also works in a command file on a loaded

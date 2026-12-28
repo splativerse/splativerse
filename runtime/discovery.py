@@ -57,7 +57,7 @@ def provider(parts, folder, seeds):
 
 def reference_gravity(sampler, folder, seed, name, pose):
     # Query at the same angles and clock on the provider's reference sphere.
-    # Ray's substitute terrain has its own radius and elevation datum.
+    # The renderer has its own radius and local surface detail.
     frame = dict(id='survey.point', kind='scene', parent=name, asset='survey/reference',
                  latitude=pose['latitudeDeg'], longitude=pose['longitudeDeg'], height=0)
     rows = (folder / f'{seed}-system.jsonl').read_bytes()
@@ -65,6 +65,56 @@ def reference_gravity(sampler, folder, seed, name, pose):
     query = sp.check_output([sampler, frame['id'], '0', '0', '0', str(pose['timeSeconds']), '0', name],
                             input=world, timeout=15)
     return dict(frame=frame, result=json.loads(query))
+
+
+def compare_relief(trip, seed, name, regions, report):
+    """Reconstruct the map sample independently from four provider queries."""
+    source = (trip.folder / f'{seed}-system.jsonl').read_bytes()
+
+    def query(*args):
+        return json.loads(sp.check_output([regions, name, *args], input=source, timeout=20))
+
+    view = query()
+    mapped = report['terrain'].get('heightMap')
+    if not mapped and 'terrain' not in view:
+        return
+    expected = view.get('terrain', {}).get('id')
+    trip.check(f'Compare the Standpoint and rendered terrain identities in {seed}',
+               bool(expected and mapped and expected == mapped['id']),
+               provider=view.get('terrain'), rendered=mapped)
+    step = view['stepDeg']
+    camera = report['camera']
+    x = (camera['longitudeDeg'] + 180) / step - .5
+    y = (camera['latitudeDeg'] + 90) / step - .5
+    grid = []
+    height = 0.
+    for j in (math.floor(y), math.floor(y) + 1):
+        for i in (math.floor(x), math.floor(x) + 1):
+            lat = min(90 - step/2, max(-90 + step/2, (j + .5)*step - 90))
+            lon = ((i + .5)*step) % 360 - 180
+            cell = query('--terrain-at', str(lat), str(lon))
+            weight = (1 - abs(i - x)) * (1 - abs(j - y))
+            height += weight * cell['heightM']
+            grid.append(dict(lat=lat, lon=lon, heightM=cell['heightM'], weight=weight,
+                             id=cell['terrain']['id']))
+    trip.check(f'Compare provider elevation with Ray before scaling and local detail in {seed}',
+               all(c['id'] == expected for c in grid) and 0 < mapped['renderScale'] <= 1
+               and math.isclose(height, mapped['heightM'], abs_tol=.001),
+               cells=grid, heightM=height, rendered=mapped, groundM=report['terrain']['center']['groundM'])
+
+
+def restored_view(saved, rendered):
+    """The physics walker can settle vertically when rebuilding its contacts."""
+    if same_view(saved, rendered):
+        return True
+    if saved['navigation'] != 'walk' or rendered['navigation'] != 'walk' or saved['frame'] != 'world':
+        return False
+    delta = rendered['heightM'] - saved['heightM']
+    if abs(delta) > .03:
+        return False
+    length = math.hypot(*saved['position'])
+    vertical = [v * (1 + delta/length) for v in saved['position']]
+    return same_view(dict(saved, position=vertical), rendered)
 
 
 def inspect(trip, seed, name, catalog, sampler):
@@ -119,6 +169,7 @@ def inspect(trip, seed, name, catalog, sampler):
                and target['id'] == name and gravity['unit'] == 'm/s2'
                and math.isclose(-gravity['value'][1], terrain['gravityMps2'], rel_tol=1e-5),
                reference=reference)
+    compare_relief(trip, seed, name, sampler.with_name('regions'), report)
     scene = Path(sample['scene']).read_bytes()
     (trip.folder / f'{seed}-surface.scene').write_bytes(scene)
     trip.check(f'Confirm Ray rendered the surveyed site in {seed}',
@@ -173,11 +224,13 @@ def discover(app, folder, tmp, seeds):
                 time.sleep(1)  # Record the refining terrain after the first restored frame.
                 sample = rendered(trip)
                 trip.check(f'Regenerate {seed} and restore its own observer',
-                           bodies == catalogs[seed][0] and same_view(record['camera'], sample)
+                           bodies == catalogs[seed][0] and restored['camera'] == record['camera']
+                           and restored_view(record['camera'], sample)
                            and sample['sample'] == 'rendered'
                            and sample['navigation'] == record['camera']['navigation']
                            and all(restored[k] == record[k] for k in ('anchor', 'reality', 'revision')),
-                           camera=sample, reality=restored['reality'])
+                           camera=sample, reality=restored['reality'],
+                           settlingM=sample['heightM'] - record['camera']['heightM'])
                 trip.capture(f'{seed}-return')
         trip.check('Use one generator build throughout', hashlib.sha256(generator.read_bytes()).hexdigest() == revision)
         if recorder.poll() is not None:

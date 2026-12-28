@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from runtime.discovery import contrast, restore_event
+from runtime.discovery import contrast, restore_event, restored_view
 from runtime.expedition import candidates
 
 
@@ -17,6 +17,15 @@ def catalog(name, air, pressure, surface=True):
 
 
 class Discovery(unittest.TestCase):
+    def test_only_a_walker_can_settle_radially(self):
+        saved = dict(navigation='walk', position=[0, 0, 6371000], heightM=0, frame='world',
+                     forward=[0, 1, 0], up=[0, 0, 1], focalLengthMm=30)
+        moved = dict(saved, position=[0, 0, 6370999.98], heightM=-.02)
+        self.assertTrue(restored_view(saved, moved))
+        self.assertFalse(restored_view(saved, dict(moved, navigation='flight')))
+        self.assertFalse(restored_view(saved, dict(moved, position=[.02, 0, 6370999.98])))
+        self.assertFalse(restored_view(saved, dict(moved, position=[0, 0, 6370999.9], heightM=-.1)))
+
     def test_join_only_visible_hosts(self):
         posts = {'far': {'screen': [-30, 40]}, 'near': {'screen': [300, 100]},
                  'next': {'screen': [20, 100]}}

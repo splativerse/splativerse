@@ -31,7 +31,10 @@ One repository can supply multiple independently selected modules.
   `./splat journey discovery`. Try a fresh contrast with `--seeds A B`.
   Keep missing pressure distinct from zero. Compare body IDs within
   the saved reality and verify scene revisions across temporary roots.
-  See the programming guide for evidence and limits of substitute terrain.
+  Compare provider heights before render scaling and local detail.
+  See the programming guide for the limitations of dry maps and wet terrain.
+- Keep live session poses independent of Follow, saved rendered views and
+  crossing stops. Verify the profile and reality on each side of a restart.
 - For motion, use ./splat 190 --terminal --run explorer --exit-after on a
   visible display. Review a short interval of the MP4 with ./splat review
   and the matching JSONL. Compare source time, pose, lens and active mapping.

@@ -178,8 +178,10 @@ resume ────────► validate and rebuild ◄── saved pose + r
 ```
 
 A stop acknowledgement supplies the actual position, forward, up and
-lens. The session atomically replaces a private crossing.json only on
-interruption. A restart validates the catalogue and home reality,
+lens. The session atomically records a confirmed stop in
+`sessions/<key>/crossing.json`. The graph profile and home reality
+determine the key. Arrival marks that slot complete to prevent an old
+stop from replaying. A restart validates the catalogue and home reality,
 regenerates the provider output and checks its digest before starting
 Ray. It restores numeric camera arguments in the regenerated scene.
 The route holds a fixed clock and local Cartesian frame. The [recorded
@@ -225,3 +227,24 @@ clock and pause state. It cannot reconstruct an evolving physics history.
 ## Alternatives considered
 
 A single spatial triple loses the intent to ride with a moving object. A hierarchy alone cannot express a stop in empty space. Saving the last camera into the shared world would change the opening for every other explorer. Keeping the pose, browse selection and transition separate costs more state but lets each change independently.
+
+## Live observer and persistence
+
+The session host owns the latest valid live pose independently of any
+open windows. Follow changes the map marker. Browsing a different system
+leaves the observer attached to its original scene until travel begins.
+
+```text
+Ray camera ── live pose ──► SessionPose ──► watch clients
+                               │
+                               └── Follow on ──► Navigator marker
+Ray GPU completion ───────► session.json     (ordinary exit)
+Ray stop acknowledgement ► crossing.json    (interrupted journey)
+```
+
+A subscriber reads `now.session` and later session changes. During a
+scene change or disconnection, absence of a pose means unavailable.
+The shared epoch is currently paused at zero. Neither camera flight time
+nor Ray's local animation clock advances it. Moving ephemerides and
+arbitrary time control remain future work. Keep renderer time in the
+ordinary checkpoint to restore animation playback.

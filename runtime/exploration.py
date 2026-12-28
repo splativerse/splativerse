@@ -174,7 +174,9 @@ class Trip:
             camera = self.camera()
             time.sleep(.4)
             self.check('See stars away from the HUD', self.capture('held') > 8)
-            saved = json.loads((self.folder / 'profile/crossing.json').read_text())
+            self.crossing, = (self.folder / 'profile/sessions').glob('*/crossing.json')
+            saved = json.loads(self.crossing.read_text())
+            self.stopped = saved
             begin, end, here = held['start']['position'], held['end']['position'], camera['position']
             length = math.dist(begin, end)
             self.check('Stop in space and save the live camera',
@@ -197,7 +199,9 @@ class Trip:
             end = self.passage('arrived')
             camera = self.camera()
             self.check('Complete the crossing', same_view(end['end'], camera)
-                       and end['host'] == host, camera=camera)
+                       and end['host'] == host and end['reality'] == self.stopped['reality']
+                       and json.loads(self.crossing.read_text()) == dict(self.stopped, completed=True),
+                       camera=camera)
         self.send(f'go {moon} orbit')
         self.ready()
         with self.film('moon'):

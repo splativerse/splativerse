@@ -1,0 +1,69 @@
+---
+contract: adr/v1
+kind: decision
+verb: constrain
+capability: navigation
+basis:
+  - precedent: ADR-102
+  - precedent: ADR-106
+agent:
+  name: codex
+  model: gpt-6
+observable:
+  - 'see: At a stated epoch, changing the selected viewpoint leaves the direction of the primary fixed in body coordinates.'
+  - 'see: A point sample, Spatial and a rendered frame agree after a quarter turn.'
+  - 'see: An explicit epoch survives a restart independently of local animation time.'
+status: accepted
+date: 2026-12-28
+deciders:
+  - Splativerse maintainers
+related: [ADR-102, ADR-106]
+---
+
+# ADR-107: Resolve the session at a paused epoch
+
+## Summary
+
+The session owns one optional simulation instant. Providers resolve moving frames at that instant. A scene carries the result to the engine. An observer save records the instant confirmed by the rendered frame.
+
+## Context
+
+An authored coast view can arrange the sun for sunrise. An orbital inspection may use a different angle. Those defaults are useful for a tour, but changing viewpoints would also change the sky during a measurement. A paused clock reading zero was ambiguous. The user also needs to be able to restart at a chosen instant without advancing the world by the time spent rendering or travelling.
+
+## Decision
+
+```mermaid
+flowchart TD
+    Request[Clock command or saved epoch] --> Snapshot[Session snapshot]
+    Snapshot --> Query[Point or region query]
+    Snapshot --> Bodies[Motion and illumination providers]
+    Bodies --> Spatial[Spatial positions and light directions]
+    Bodies --> Scene[Local scene with an epoch]
+    Scene --> Ray[Ray]
+    Ray --> Frame[Completed camera and applied epoch]
+    Frame --> Check{Matches request and scene?}
+    Check -->|Yes| Save[Checkpoint pose and epoch]
+    Check -->|No| Keep[Keep previous checkpoint]
+    Query --> Compare[Compare site and survey]
+    Frame --> Compare
+```
+
+1. Missing time keeps authored views. An explicit zero selects the initial physical orientation. Signed seconds refer to the reality's local origin. The initial implementation accepts finite values within ±10¹² seconds. This is an input range, without an accuracy guarantee over that entire interval.
+2. Capture the request when scheduling work. Reuse the same motion functions for the body frame, the point query and the positions used by the interface. Materialize light direction and scene data before drawing. A different camera does not rotate a physical sky.
+3. Keep camera travel duration, recording time and local track playback independent. Anchored sea waves can use the stated epoch. A scene without an epoch keeps its previous timing. A change is a new snapshot and can require a scene load.
+4. Publish the requested clock while a replacement loads. Withhold a stale pose and refuse a mismatched survey. An interrupted update must preserve the last confirmed checkpoint. Version 1 observer records store local track time. Version 2 adds the explicit epoch separately from the camera's track time.
+5. A crossing holds its simulation instant until arrival or departure from the crossing. An observer can inspect a different system without transferring ownership of the live camera to the selection.
+
+## Consequences
+
+An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. The first implementation covers paused steps. Continuous evolution would require bounded validity intervals and a policy for replacing local scene data during motion. Cloud drift, animated assets and dynamical history require separate treatment.
+
+## Alternatives considered
+
+Using elapsed video time makes the simulated instant depend on frame rate. Reusing animation time would bind an orbital period to the playback state of an unrelated scene. Resolving all providers per frame would compete with local rendering.
+
+## References
+
+- [Observer coordinates and recovery](ADR-102-keep-observer-addresses-independent-of-travel.md)
+- [Physical sample contract](ADR-106-resolve-physical-samples-before-rendering.md)
+- [Recorded clock comparison](../../../programs/README.md#compare-a-paused-epoch)

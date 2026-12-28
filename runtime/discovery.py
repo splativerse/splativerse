@@ -56,14 +56,14 @@ def provider(parts, folder, seeds):
     return catalogs
 
 
-def reference_gravity(sampler, folder, seed, name, pose):
+def reference_gravity(sampler, folder, seed, name, pose, seconds):
     # Query at the same angles and clock on the provider's reference sphere.
     # The renderer has its own radius and local surface detail.
     frame = dict(id='survey.point', kind='scene', parent=name, asset='survey/reference',
                  latitude=pose['latitudeDeg'], longitude=pose['longitudeDeg'], height=0)
     rows = (folder / f'{seed}-system.jsonl').read_bytes()
     world = rows.rstrip() + b'\n' + json.dumps(frame).encode() + b'\n'
-    query = sp.check_output([sampler, frame['id'], '0', '0', '0', str(pose['timeSeconds']), '0', name],
+    query = sp.check_output([sampler, frame['id'], '0', '0', '0', str(seconds), '0', name],
                             input=world, timeout=15)
     return dict(frame=frame, result=json.loads(query))
 
@@ -161,12 +161,13 @@ def inspect(trip, seed, name, catalog, sampler):
                and Path(report['report']).is_file(), survey=report)
     trip.capture(f'{seed}-surface')
     sample = rendered(trip)
-    reference = reference_gravity(sampler, trip.folder, seed, name, sample)
+    reference = reference_gravity(sampler, trip.folder, seed, name, sample, report['clock']['seconds'])
     target, = reference['result']['targets']
     gravity = target['bodies.gravity']
     trip.check(f'Compare reference gravity at the observed coordinates in {seed}',
                before['paused'] and sample['paused'] and same_view(before, sample)
-               and before['timeSeconds'] == sample['timeSeconds'] == reference['result']['seconds']
+               and before['timeSeconds'] == sample['timeSeconds']
+               and report['clock']['seconds'] == reference['result']['seconds']
                and target['id'] == name and gravity['unit'] == 'm/s2'
                and math.isclose(-gravity['value'][1], terrain['gravityMps2'], rel_tol=1e-5),
                reference=reference)

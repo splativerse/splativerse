@@ -35,6 +35,19 @@ def sampled(speed, grid=b"\x00\x00\x01\x02", toward=0, east=0, applied=model, fr
 
 
 class WindFetch(unittest.TestCase):
+    def test_explicit_epoch(self):
+        state = session()
+        state["clock"].update(explicit=True, seconds=0)
+        state["pose"].update(epochSeconds=0, timeSeconds=36)
+        state["pose"]["terrain"]["epochSeconds"] = 0
+        self.assertEqual(wind_fetch._inputs(["9", "65"], state)["clock"], state["clock"])
+        state["pose"]["terrain"]["epochSeconds"] = 36
+        with self.assertRaisesRegex(ValueError, "simulation epoch"):
+            wind_fetch._inputs(["9", "65"], state)
+        del state["clock"]["explicit"]
+        with self.assertRaisesRegex(ValueError, "simulation epoch"):
+            wind_fetch._inputs(["9", "65"], state)
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

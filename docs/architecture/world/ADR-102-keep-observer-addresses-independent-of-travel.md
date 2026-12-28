@@ -228,8 +228,8 @@ the existing checkpoint intact. The [recovery journey](../../../programs/README.
 covers both a successful restart and an interrupted replacement.
 
 Completion means the GPU finished the frame. The optional [Wayland probe](https://github.com/splativerse/ray/blob/main/docs/presentation.md)
-records surface timing separately. Transitive asset revisions, moving frames and a shared
-simulation timeline remain open. A camera checkpoint carries the scene
+records surface timing separately. Transitive asset revisions and continuously evolving
+physical state remain open. A camera checkpoint carries the scene
 clock and pause state. It cannot reconstruct an evolving physics history.
 
 ## Consequences
@@ -258,7 +258,6 @@ Ray stop acknowledgement ► crossing.json    (interrupted journey)
 
 A subscriber reads `now.session` and later session changes. During a
 scene change or disconnection, absence of a pose means unavailable.
-The shared epoch is currently paused at zero. Neither camera flight time
-nor Ray's local animation clock advances it. Moving ephemerides and
-arbitrary time control remain future work. Keep renderer time in the
-ordinary checkpoint to restore animation playback.
+The [paused session epoch](ADR-107-resolve-the-session-at-a-paused-epoch.md)
+can be set explicitly. Camera flight and local animation leave it
+unchanged. The ordinary checkpoint also retains the renderer's track time.

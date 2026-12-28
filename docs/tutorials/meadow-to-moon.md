@@ -115,7 +115,7 @@ pause at each. The room uses a fixed tangent frame with a 50 km lateral
 limit. Each visit loads one authored placement. The star field has fixed
 distant directions and up to 96 enlarged nearby discs with parallax.
 The journey ends at 98.8% of the catalogue separation. The simulation
-clock is fixed at zero. Travel time controls the camera only.
+clock stays at the authored default for this journey. Travel time controls the camera only.
 
 Interrupted travel uses a separate checkpoint for each home system and
 graph profile. Confirmed arrival marks that crossing complete. The old

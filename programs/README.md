@@ -8,6 +8,7 @@ image. A person and an agent can collect the same evidence.
 | --- | --- | --- |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
+| [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
@@ -484,6 +485,40 @@ when comparing two runs. Check `exposureMode` and `exposureStops` when
 available. Older clips can lack these fields. The camera controls still
 need a shared capability description for autofocus, depth of field,
 sensitivity, projection, FOV, exposure, HDR, tone mapping and saved profiles.
+
+## Compare a paused epoch
+
+Run `./splat journey epoch` to record an orbit in system 190. The journey
+sets the physical clock to zero, advances it by a quarter of p12’s day,
+exits and starts a new session. Compare `zero.png`, `quarter.png` and
+`restored.png`. The last two views should have the same camera and primary
+direction. Early terrain, cloud motion and exposure can change pixels.
+
+To try it manually, launch `./splat 190 --browse` and enter these commands.
+Wait for each new view before requesting the next change.
+
+```text
+clock
+clock set 0
+go p12 orbit
+site p12 0 0
+clock set 18706.95
+survey
+clock reset
+```
+
+An explicit zero selects the provider's initial orientation. Reset returns
+to authored lighting, where a coast may be arranged for sunrise.
+`clock set` accepts signed, finite seconds within ±10¹² of the reality
+epoch. A change can load a new scene. Finish a crossing and return to the
+system being rendered before setting the clock. Simulation time stays
+paused during travel, observation and recording.
+
+The session clock carries `explicit: true` when set. Read `epochSeconds`
+in the camera and terrain to confirm that Ray applied it. A missing pose
+during loading means the new scene has yet to confirm the request.
+`timeSeconds` still measures Ray’s local animation. An observer checkpoint
+can restore both independently. See the [clock contract](../docs/architecture/world/ADR-107-resolve-the-session-at-a-paused-epoch.md).
 
 ## Check ground emission
 

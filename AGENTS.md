@@ -35,6 +35,9 @@ One repository can supply multiple independently selected modules.
   the session clock. Preserve the distinction between an unknown coast in
   the provider and approximate rendered geography. Test explicit calm,
   missing material data and frozen water in `python3 tests/wind_fetch.py`.
+- For epoch changes use `./splat journey epoch`. Compare graph offsets
+  with the actual primary direction, verify restart, and keep explicit
+  zero distinct from authored light and local animation time.
 - For thermal changes run `./splat journey thermal`. Keep the shader
   build fixed while recording. Compare applied flux, spectral bands and
   the two frames at the same exposure. Retain the first frames in video.

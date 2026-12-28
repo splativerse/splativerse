@@ -40,6 +40,14 @@ def _inputs(args, session):
     applied = pose.get("terrain")
     if not isinstance(applied, dict) or type(applied.get("frozenSea")) is not bool:
         raise ValueError("Sea phase unavailable. Wind fetch needs a live renderer reporting the sea state.")
+    snapshot = {"seconds": clock["seconds"], "paused": clock["paused"]}
+    if clock.get("explicit") is True:
+        snapshot["explicit"] = True
+        if any(not _number(item.get("epochSeconds")) or item["epochSeconds"] != clock["seconds"]
+               for item in (pose, applied)):
+            raise ValueError("The camera and terrain must match the requested simulation epoch.")
+    elif "epochSeconds" in pose or "epochSeconds" in applied:
+        raise ValueError("An explicit simulation epoch requires a matching session clock.")
     if applied["frozenSea"]:
         raise ValueError("The rendered sea is frozen. Open-water waves do not apply.")
     fraction = applied.get("seaFraction")
@@ -65,7 +73,7 @@ def _inputs(args, session):
     parts = site.split(",")
     if len(parts) != 5 or not all(re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", x) for x in parts):
         raise ValueError("The live camera needs a complete spherical address.")
-    return {**identity, "address": address, "clock": {"seconds": clock["seconds"], "paused": clock["paused"]},
+    return {**identity, "address": address, "clock": snapshot,
             "model": model, "seaFraction": fraction, "frozenSea": False,
             "arguments": list(args), "speedsMps": speeds, "towardDeg": int(args[1])}
 

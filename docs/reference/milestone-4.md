@@ -7,6 +7,7 @@ related:
   - "[[ADR-105]]"
   - "[[ADR-106]]"
   - "[[ADR-107]]"
+  - "[[ADR-108]]"
 aliases: []
 ---
 
@@ -30,6 +31,8 @@ Discover a generated coast through a bounded search, inspect a mixed community i
 **Exit check** · Run the same query twice, revisit a matched footprint after restart and explain both inclusion and rejection. Compare the graph, map, survey and Ray's actual inputs at matched times. A different seed must produce a distinct population without changing the rules.
 
 ## 2 · Objects on surfaces
+
+[Run the recorded coastal walk](../../programs/README.md#walk-inland-on-a-generated-coast). The [placement contract](../architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) separates patch membership from mesh choice, terrain contact and what Ray submitted. This first patch covers 176 m. The forest beyond it, geological controls and far aggregation remain open.
 
 **Question** · Does the same patch make sense from orbit, at eye level and under a dropped light?
 

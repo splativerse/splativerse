@@ -1,0 +1,75 @@
+---
+contract: adr/v1
+kind: decision
+verb: constrain
+capability: entities
+basis:
+  - precedent: ADR-105
+  - precedent: ADR-106
+  - precedent: ADR-107
+agent:
+  name: codex
+  model: gpt-6
+observable:
+  - 'see: Moving a camera vertically or reversing a survey leaves the local lineage mixture unchanged.'
+  - 'see: The same placement resource survives walking and restart.'
+  - 'see: An explicitly sterile world has zero vegetation on surveyed land. Missing evidence retains its status.'
+status: accepted
+date: 2026-12-28
+deciders:
+  - Splativerse maintainers
+related: [ADR-105, ADR-106, ADR-107]
+---
+
+# ADR-108: Resolve surface populations before choosing render detail
+
+## Summary
+
+A provider decides what can occupy a physical patch. The scene adapter translates those occupants into a bounded set of instances. Ray checks contact against its actual geometry and selects the detail level for drawing. Camera movement must preserve the identity of a surviving instance.
+
+## Context
+
+The old coastal preview could grow the same forest on two worlds even when one was explicitly sterile. A moving observer could also sample a different procedural patch by changing altitude. A useful test needs to distinguish world occupancy, an estimated local community, a proposed root and a visible plant.
+
+## Decision
+
+Resolve the site in a stable frame before evaluating the community. Keep the original request and its epoch, footprint, filter and graph revision. Use the world generation key, pool revision, lineage and fixed physical cell for persistent choices. A lens, map raster, query order or display frame must never choose a species.
+
+```mermaid
+flowchart TD
+    World[World key and physical fields] --> Eligibility[Occupancy and pool]
+    Ground[Terrain survey] --> Contact[Ground contact and grade]
+    Contact --> Water[Seasonal water and rooting]
+    World --> Water
+    Eligibility --> Mix[Local mixture]
+    Water --> Mix
+    Mix --> Growth[Growth trials and constraints]
+    Growth --> Instances[Stable cell placements]
+    Instances --> Adapter[Scene adapter and proxy selection]
+    Adapter --> Asset[Bounded placement file]
+    Asset --> Terrain[Ray water and clearing checks]
+    Terrain --> View[Mesh or splat and local tracing]
+    Terrain --> Receipt[Accepted and submitted counts]
+```
+
+Latentverse provides the sample identity, dependencies and validity. Bodies supplies the terrain projection, climate and example soil assumptions. The optional Life providers own the plant pool, local suitability, transport and mechanical checks, and placement candidates. Navigator requests observations. The application selects the profile and runs the journey. Ray receives only ordinary scene resources and optical or geometric inputs.
+
+The adapter can thin a proxy set against mesh width and available slots. It preserves the physical estimate and reports limits. Keep generated or authored positions independent of a renderer's tile ordering. A sterile site is a valid empty community. An underwater centre has no terrestrial column. Without a terrain probe, local cover is unavailable. Unsupported scene features must be reported.
+
+## Consequences
+
+The initial coast uses a static plate projection, an 11 by 11 grid of 16 m squares and one validated batch of five-point surveys. Climate support remains much coarser than local placement. The screen uses explicit illustrative loads. The current tree and grass assets approximate growth forms. The same file supplies near meshes and intermediate sketches. Distant aggregation, overlap across cell boundaries, exact blade coverage and open-ended streaming remain unresolved.
+
+The placement file and the camera observation expose different evidence. An unchanged file digest proves which instances were supplied. Accepted counts show which passed terrain checks. Neither proves visual fidelity or visibility. Review the movie alongside the telemetry.
+
+## Alternatives considered
+
+Choosing plants from map colors would entangle the population with a display palette and resolution. Recomputing site conditions per rendered instance would repeat terrain work on the render path. A bounded batch keeps the graph out of the frame loop and permits a standalone scene to be replayed.
+
+## References
+
+- [Milestone 4](../../reference/milestone-4.md)
+- [Recorded coast](../../../programs/README.md#walk-inland-on-a-generated-coast)
+- [Bodies land sampling](https://github.com/splativerse/bodies/blob/main/sample/README.md#seasonal-communities-on-land)
+- [Life providers](https://github.com/splativerse/life)
+- [Ray scene format](https://github.com/splativerse/ray/blob/main/docs/scene-format.md)

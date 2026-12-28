@@ -9,6 +9,7 @@ image. A person and an agent can collect the same evidence.
 | [Replay the physical comparisons](#replay-the-physical-comparisons) | Run the route list from a clean build | Linux with the private displays |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Discover and pin a generated coast](#discover-and-pin-a-generated-coast) | `./splat journey home` | Private display with Life enabled in Bodies |
+| [Walk inland on a generated coast](#walk-inland-on-a-generated-coast) | Run `./splat journey coast` | Life, Ray scatter, Xwayland and Python Xlib |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Inspect an atlas from orbit](#inspect-an-atlas-from-orbit) | `./splat journey atlas` | Linux with both private display backends |
@@ -835,6 +836,55 @@ These are three samples of an ideal blackbody spectrum. The current model
 assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
+
+### Walk inland on a generated coast
+
+Build Life into Bodies as described above. Use a matching Ray build with
+`wind_fetch`. Run `./splat journey coast` on Linux with the private display
+tools and Python Xlib installed. The recording starts with the same
+bounded search as `journey home`. It enables the experimental population
+patch for this run only.
+
+The journey turns inland using mouse input, walks with held keys, checks
+that movement stops and surveys the new footprint. It restarts there.
+Look at the Ray movie and its camera log beside `display.mp4`. Compare
+`inland.png` with `return.png` and check the following fields in
+`checks.jsonl`.
+
+| Observation | Interpretation |
+| --- | --- |
+| `life.cover` and `life.growth` on the sampled target | Seasonal community and viable shapes at that footprint |
+| `survey.terrain.scatter.id` | Identity of the placement file across visits |
+| `supplied` and `accepted` | Proposed instances and those left after Ray checks water and clearings |
+| `submitted`, `trees` and `small` | Streamed placements before occlusion. A count alone cannot prove visible contact. |
+
+For a manual visit, run
+`SPLATIVERSE_SURFACE_PATCH=1 ./splat 17305 --with biosphere --no-session`
+and enter `go p2 coast`. Use `survey` to confirm the resource.
+The patch uses existing meshes in a 176 m square. At present there are
+no stands beyond it. The growth screen assumes 800 kPa of available
+water potential, 5 m/s wind and 15 m/s gusts. These are design inputs.
+The gas density and gravity come from the selected world's properties.
+[See the placement decision](../docs/architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md)
+for what the test can establish.
+
+### Watch the same coast through sunset
+
+Run `./splat journey coast-clock` with the same builds as the walk.
+The journey uses the site's surface normal and the generated solar day
+to bracket the descending horizon crossing, turns towards the sunset,
+advances time and reverses through the same interval. It pauses at the
+last confirmed sample, returns to the original epoch and heading and
+restarts. A ridge or cloud can hide the solar disk before the local
+geometric crossing.
+
+Review `display.mp4`, `sunset.png`, `dusk.png` and `rewound.png`.
+Each leg in `checks.jsonl` records the clock, Ray frame number,
+applied direction, sky axes, neighboring centers and placement count.
+Compare successive frame numbers to see how many frames share one
+lighting sample. A completed update establishes which sky Ray submitted.
+The display movie alone cannot measure physical presentation or how
+long the terrain shadow map took to catch up.
 
 ### Measure emitted near infrared
 

@@ -47,6 +47,7 @@ def population(trip, report):
     sample = site['sample']
     target, = sample['targets']
     cover = target['life.cover']
+    growth = target['life.growth']
     layers = ('ground', 'canopy')
     values = cover['value']
     trip.check('Resolve seasonal cover at the surveyed contact',
@@ -55,19 +56,34 @@ def population(trip, report):
                and sample['seconds'] == report['clock']['seconds']
                and target['life.pool']['status'] == 'available'
                and cover['status'] == 'available' and cover['patchWidthM'] == 16
+               and growth['status'] == 'available' and growth['value'] == len(growth['shapes']) > 0
+               and all(min(shape['budget'][k] for k in ('remainingPa', 'stemRemainingNm', 'anchorageRemainingNm')) >= 0
+                       for shape in growth['shapes'])
                and len(values) == 2 and len(cover['members']) > 1
                and all(0 < total <= 1 and math.isclose(total, sum(
                    member['fraction'] for member in cover['members'] if member['stratum'] == layer))
                        for layer, total in zip(layers, values)), site=site)
-    return target['bodies.land-contact'], target['life.pool'], cover
+    return target['bodies.land-contact'], target['life.pool'], cover, growth
 
 
-def home(app, folder, tmp):
+def placement(trip, report):
+    scatter = report['terrain'].get('scatter', {})
+    trip.check('Render the supplied patch with trees and ground plants',
+               bool(scatter.get('id')) and 0 < scatter['accepted'] <= scatter['supplied']
+               and scatter['trees'] > 0 and scatter['small'] > 0
+               and scatter['submitted'] == scatter['trees'] + scatter['small'],
+               scatter=scatter)
+    return scatter['id'], scatter['supplied'], scatter['accepted']
+
+
+def home(app, folder, tmp, activity=None):
     profile = folder / 'profile'
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(SPLATIVERSE_SETTINGS=str(profile), QT_SCALE_FACTOR='1')
         env.pop('QT_SCREEN_SCALE_FACTORS', None)
+        if activity:
+            env['SPLATIVERSE_SURFACE_PATCH'] = '1'
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'find', '--no-session', '--browse', '--with', 'biosphere', gui=True):
             seed, body, matches = discover(trip)
@@ -100,6 +116,11 @@ def home(app, folder, tmp):
                        and math.isclose(report['terrain']['gravityMps2'],
                                         report['properties']['gravity']['value'], rel_tol=1e-5)
                        and trip.capture('coast') > 8, survey=report)
+            if activity:
+                population(trip, report)
+                patch = placement(trip, report)
+                report = activity(trip, env, report)
+                trip.check('Keep the placement resource during the visit', placement(trip, report) == patch)
             before = population(trip, report)
         checkpoint, = profile.glob('sessions/*/session.json')
         saved = json.loads(checkpoint.read_bytes())
@@ -124,6 +145,8 @@ def home(app, folder, tmp):
                        and abs(report['terrain']['walkSupport']['clearanceM'] -
                                again['terrain']['walkSupport']['clearanceM']) < .05, survey=again)
             trip.check('Keep the same contact, pool and local mixture on return', population(trip, again) == before)
+            if activity:
+                trip.check('Restore the same placement resource', placement(trip, again) == patch)
             trip.send('pin clear')
             trip.wait(lambda e: e.get('changed') == 'pinnedOrbit' and not e['to'])
         trip.check('Clear the pin while retaining the observer',

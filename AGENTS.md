@@ -16,6 +16,12 @@ One repository can supply multiple independently selected modules.
   `./splat journey home` with the optional Life build in the programming
   guide. Inspect the first and refined frames alongside the camera and
   contact samples. A valid pose can precede resident ground tiles.
+- For coastal placement use `./splat journey coast`. Inspect the turn,
+  walk and stop alongside the patch receipt and restored observer. Keep
+  synthetic input confined to the journey's private display.
+- For surface clock changes run `./splat journey coast-clock` and compare
+  the forward and reverse light directions, sky, finite bodies and frame
+  numbers. Keep the original camera and placement through pause and restart.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

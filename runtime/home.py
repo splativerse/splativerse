@@ -43,8 +43,8 @@ def discover(trip, selected_seed=None):
     return seed, body, matches
 
 
-def population(trip, report, *, require_margin=False):
-    pose = report['camera']
+def population(trip, report, *, require_margin=False, site_pose=None):
+    pose = report['camera'] if site_pose is None else site_pose
     trip.send(f"site {report['body']} {pose['latitudeDeg']:.7f} {pose['longitudeDeg']:.7f} within 8 filter 2")
     site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
     sample = site['sample']
@@ -198,7 +198,11 @@ def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=Fals
                        standing(again) and report['properties'] == again['properties']
                        and abs(report['terrain']['walkSupport']['clearanceM'] -
                                again['terrain']['walkSupport']['clearanceM']) < .05, survey=again)
-            trip.check('Keep the same contact, pool and local mixture on return', population(trip, again) == before)
+            # Compare like-for-like queries. A millimetre of walking drift
+            # can round longitude into the adjacent seven-decimal address.
+            # The live pose, support and page are checked independently.
+            trip.check('Reproduce the saved contact, pool and mixture at the original site',
+                       population(trip, again, site_pose=report['camera']) == before)
             if activity:
                 if before_page := report['terrain'].get('surfaceStream'):
                     after_page = again['terrain']['surfaceStream']

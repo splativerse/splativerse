@@ -567,6 +567,29 @@ Enter `clock pause` to commit the current instant before travelling,
 changing systems or opening Ray. Playback and the rate last for the
 current session.
 
+## Step through a sunset or reverse time
+
+From a loaded ground scene, enter `clock set 0` and wait for the physical
+scene to load. The sun can move when you switch from an authored view.
+Run these commands individually in the terminal or either command palette.
+
+| Command | Effect |
+| --- | --- |
+| `clock step +1h` | Move forward one hour while paused. Wait for each scene refresh. |
+| `clock step -5m` | Move back five minutes to refine the view. |
+| `clock speed 600` | Select ten simulated minutes per real second. |
+| `clock play` | Start the preview. |
+| `clock speed -60` | Reverse at one simulated minute per real second during playback. |
+| `clock pause` | Resolve the full scene before a new step or survey. |
+| `clock speed 1` | Restore the normal forward rate. |
+
+A step takes signed seconds, or an optional suffix of `s`, `m`, `h` or
+`d` (86,400 seconds). The first step from authored lighting starts at
+physical zero. `clock reset` restores authored lighting. Speed accepts
+nonzero rates between −1,000,000 and 1,000,000. Reversing evaluates
+time-dependent samples at earlier instants. It does not undo edits,
+camera motion, or local physics interactions.
+
 ## Preview a moving sun
 
 Start `./splat 190 --browse`. Use a single light and a ground frame.

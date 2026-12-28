@@ -57,7 +57,7 @@ def check_site(result, body, established):
                 'Viable forms must belong to the community')
         if not established:
             require(cover['value'] == [0, 0] and not members and not shapes, 'Growth on sterile land')
-    return dict(locationDeg=[centre['latitudeDeg'], centre['longitudeDeg']], wetShare=wet,
+    return dict(body=body, locationDeg=[centre['latitudeDeg'], centre['longitudeDeg']], wetShare=wet,
                 centreWet=centre['seaCovered'], groundAboveSeaM=centre['groundM']-centre['seaLevelM'],
                 support=contact['status'], pool=pool['value'], cover=cover['value'],
                 coverResolutionM=cover['resolutionM'], status=cover['status'], reason=cover.get('none'),
@@ -77,6 +77,12 @@ def proxies(scene, site, terrain, probe):
         require(receipt[key] == expected, f"Scatter {key} {receipt[key]} differs from sample {expected}")
     resource = json.loads(scene['files'][file])
     items = resource['instances']
+    population = scene.get('lifePopulation')
+    if population:
+        require(population['host'] == site['body'] and population['pool'] == site['pool']
+                and population['count'] >= len(items), 'Display lost its source population')
+    require(len(resource.get('prototypes', [])) == receipt.get('prototypeCount', 0),
+            'Mesh catalogue and receipt differ')
     require(receipt['id'] == resource['id'] and receipt['supplied'] == len(items) > 0
             and len({p['id'] for p in items}) == len(items) == sum(receipt['lineages'].values()),
             'Inconsistent scatter identity or counts')
@@ -102,7 +108,9 @@ def proxies(scene, site, terrain, probe):
         return sum(values[2*((j+dz)*side+i+dx)]*wx*wz
                    for dx,wx in enumerate((1-(x-i),x-i))
                    for dz,wz in enumerate((1-(z-j),z-j)))/255
-    support = [fines(p) for p in items if p['model'] in {'grass','sward','meadow','tall-grass'}]
+    low = {'grass', 'sward', 'meadow', 'tall-grass'}
+    low.update(p['model'] for p in resource.get('prototypes', []) if not p['trunkRadiusM'])
+    support = [fines(p) for p in items if p['model'] in low]
     require(not support or min(support) >= .18-1e-7, 'Tuft established on excluded soil')
     wet = Counter()
     for start in range(0, len(items), 1024):
@@ -202,6 +210,7 @@ def compare_journey(folder, worlds):
                 'The rendered ground material differs from the independent survey')
         require((visit['system'], visit['body']) == (str(match['seed']), match['body'])
                 and patch['id'] == proposed['id'] and patch['supplied'] == proposed['supplied']
+                and patch.get('prototypeCount', 0) == proposed.get('prototypeCount', 0)
                 and patch['accepted'] == initial['accepted']
                 and patch['accepted'] + wet + patch['capacityDropped'] == patch['supplied'],
                 'Journey placement, wet exclusions or tile capacity differ from the surveyed patch')

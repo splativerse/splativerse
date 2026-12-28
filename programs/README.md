@@ -983,8 +983,23 @@ Look at the Ray movie and its camera log beside `display.mp4`. Compare
 For a manual visit, run
 `SPLATIVERSE_SURFACE_PATCH=1 ./splat 17305 --with biosphere --no-session`
 and enter `go p2 coast`. Use `survey` to confirm the resource.
-The patch uses existing meshes in a 176 m square. At present there are
-no stands beyond it. The growth screen assumes 800 kPa of available
+In this 176 m square Life supplies the blade and seed-head geometry.
+Woody plants still use stock meshes. The patch has no stands beyond its
+boundary. Keep the ordinary opening for unrestricted flight.
+
+To inspect a plant, use the Bodies `looks` diagnostic with the same
+catalogue, scene folder, terrain probe and Ray capabilities. Read
+`lifePopulation.firstShootId`, repeat with `--life-entity ID` and follow
+`lifePopulation.entity.parentId` to the primary plant. The offsets are
+metres east and north of the patch centre. `lifePopulation.count` includes
+established plants before drawing limits. `terrain.scatter.prototypeCount`
+in Ray counts reusable shapes. A restart should preserve the scatter ID,
+which covers placement, geometry and material data.
+
+Run `./splat journey coast-grass` to walk the patch, add a light, watch
+the low sun, fly out and return. Compare `fieldGaussians` at 1.25 km
+and 20 km. A change of view can release a tile without deleting a plant.
+The growth screen assumes 800 kPa of available
 water potential, 5 m/s wind and 15 m/s gusts. These are design inputs.
 The gas density and gravity come from the selected world's properties.
 [See the placement decision](../docs/architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md)

@@ -11,7 +11,9 @@ One repository can supply multiple independently selected modules.
   Use `SPLATIVERSE_UNDERGROWTH=open` for the sparse control. Compare
   `fieldGaussians` at both altitudes in meadow scenes. Compare
   `terrain.surfaceMix.id` across display budgets. Bodies checks the
-  actual material bytes even with no scatter reader. Verify support
+  actual material bytes even with no scatter reader. Include
+  `prototypeCount` and check a shoot and its parent across policies.
+  Compare placements separately from mesh and Gaussian residency. Verify support
   with `python3 -m runtime.coast_compare --journey <output>`.
 - The session dispatcher lives in Navigator. Put reusable sequences in
   programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are

@@ -54,7 +54,10 @@ flowchart TD
     Mat --> Material[Independent surface material grid]
     Fines --> Material
     Material --> GroundView[Ray surface shading]
-    Instances --> Adapter[Scene adapter and proxy selection]
+    Instances --> Census[Root IDs and parent links]
+    Census --> Shapes[Shared geometry per lineage and variant]
+    Shapes --> Adapter[Scene adapter and proxy selection]
+    Census --> Adapter
     Adapter --> Asset[Bounded placement file]
     Asset --> Terrain[Ray water and clearing checks]
     Terrain --> Budget[Stable subset per occupied tile]
@@ -67,6 +70,29 @@ flowchart TD
 Latentverse provides the sample identity, dependencies and validity. Bodies supplies the terrain projection, climate and example soil assumptions. The optional Life providers own the plant pool, local suitability, transport and mechanical checks, and placement candidates. Navigator requests observations. The application selects the profile and runs the journey. Ray receives only ordinary scene resources and optical or geometric inputs.
 
 The adapter can thin a proxy set against mesh width and available slots. It preserves the physical estimate and reports limits. Keep generated or authored positions independent of a renderer's tile ordering. A sterile site is a valid empty community. An underwater centre has no terrestrial column. Without a terrain probe, local cover is unavailable. Unsupported scene features must be reported.
+
+### What the scheduler may forget
+
+A generated entity needs a stable identity within its reality, revision
+and host. Its current representation can change independently. Providers
+must be able to rebuild an unchanged sample from its fixed inputs. A saved
+edit, removal or authored attachment needs durable state keyed to that
+identity before discarding a changed sample. Persistent edits to these
+populations remain future work.
+
+Life registers `life.population` for the exact surveyed patch and time.
+A shoot retains its parent's ID even if the renderer omits the parent.
+Blades and seed heads are geometry within a shared prototype. Bodies
+writes the requested geometry and the per-instance pose and scale.
+The renderer receives no lineage rules. The same separation can apply to
+mineral fragments under their own provider. Individual sand grains below
+resolution can contribute to a material field without an ID per grain.
+
+Ray retains the bounded scene placement list. Its forest scheduler can
+release near mesh slots, coarser Gaussian pages and cached tiles. Returning
+rebuilds the view from the list. Reloading the scene regenerates the list.
+A traversal across multiple generated patch boundaries still needs
+provider-side paging. The current 176 m survey does not exercise it.
 
 ### Tile capacity
 

@@ -29,6 +29,7 @@ def grass(trip, env, report):
         layer = last['terrain']['scatter']
         trip.check('Inspect ' + name,
                    layer['id'] == patch['id'] and layer['accepted'] == patch['accepted']
+                   and layer.get("prototypeCount", 0) == patch.get("prototypeCount", 0)
                    and last['terrain']['surfaceMix'] == material
                    and last['lastRecordedFrame'] > first['lastRecordedFrame']
                    and trip.capture(name) > 8, camera=last, firstFrame=first['lastRecordedFrame'])

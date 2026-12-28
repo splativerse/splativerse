@@ -110,7 +110,7 @@ def settled_contact(saved, after):
     """Allow only vertical settling within the walk-support tolerance."""
     p, q = saved['position'], after['position']
     r, s = math.hypot(*p), math.hypot(*q)
-    if not s or abs(r - s) >= .05 or saved['navigation'] != 'walk' or after['navigation'] != 'walk':
+    if not r or not s or abs(r - s) >= .05 or saved['navigation'] != 'walk' or after['navigation'] != 'walk':
         return False
     return same_view(saved, dict(after, position=[x * r / s for x in q]))
 
@@ -171,17 +171,20 @@ def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=Fals
                    saved['clock'] == report['clock'] and same_view(report['camera'], saved['camera'])
                    and not same_view(first, saved['camera']), checkpoint=saved)
         with trip.session(env, log, 'return', gui=True, seed=None):
-            trip.wait(lambda e: e.get('changed') == 'checkpoint' and e['to']['status'] == 'restored', 240)
-            # The checkpoint event echoes the saved pose. Check the first
-            # live pose independently, before requesting a GPU sample that
-            # might already include settling on the refined ground.
+            restored = trip.wait(lambda e: e.get('changed') == 'checkpoint'
+                                 and e['to']['status'] == 'restored', 240)['to']
+            trip.check('Reload the exact saved checkpoint',
+                       all(restored[key] == saved[key] for key in ('camera', 'clock', 'anchor', 'reality', 'revision')))
+            # Physics can already have refined support before the first
+            # session event. Check both live and rendered poses independently.
             live = trip.wait(lambda e: e.get('changed') == 'session'
                              and e['to'].get('pose', {}).get('position'))['to']['pose']
             early = rendered(trip)
             trip.capture('return-first')
-            trip.check('Apply the saved pose before refining ground contact',
-                       same_view(saved['camera'], live) and settled_contact(saved['camera'], early)
-                       and saved['camera']['timeSeconds'] == early['timeSeconds'], live=live, early=early)
+            trip.check('Restore the walking pose at first contact',
+                       settled_contact(saved['camera'], live) and settled_contact(saved['camera'], early)
+                       and saved['camera']['timeSeconds'] == early['timeSeconds'], live=live, early=early,
+                       liveSettledM=live['heightM'] - saved['camera']['heightM'])
             time.sleep(3)
             after = rendered(trip)
             trip.check('Resume the observer before the pinned orbit',

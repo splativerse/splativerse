@@ -164,7 +164,9 @@ def atmosphere(app, folder, tmp, seeds):
                       for f in (half, red)]
             trip.check('Hold the observer, lens and light direction through both edits',
                        all(f['navigation'] == 'camera' and same_view(start, f) for f in (start, half, red))
-                       and max(angles) < 1e-7, displacementM=offsets, primaryDirectionError=angles)
+                       # The uploaded float light rotates back through the local terrain basis.
+                       # Use the same direction precision as the camera axes in same_view.
+                       and max(angles) < 1e-6, displacementM=offsets, primaryDirectionError=angles)
 
             def sky(label):
                 with Image.open(folder / (label + '.png')) as image:

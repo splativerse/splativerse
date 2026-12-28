@@ -16,6 +16,7 @@ image. A person and an agent can collect the same evidence.
 | [Follow a rotating body](#follow-a-rotating-body) | `./splat journey attachment` | Linux with virtual KWin and Xwayland |
 | [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
+| [Float a reference solid](#float-a-reference-solid) | `./splat journey flotation` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
 | [Find a moon and fly there](#find-a-moon-and-fly-there) | `./splat journey expedition` | Linux with both private display backends |
@@ -834,6 +835,37 @@ The [molecular model](https://github.com/splativerse/bodies/blob/main/system/atm
 assumes one scale height. Ray uses three visible bands. Unknown absorption
 remains unknown in the graph. The preview reports when it uses zero.
 The red absorption control uses a deliberately exaggerated test spectrum.
+
+## Float a reference solid
+
+Run `./splat journey flotation` to test a small solid on an open ocean.
+The search starts with systems 66 and 10. Use `--seeds` to choose another
+set. The route requires a complete liquid sea with an available lighter
+solid reference, and a renderer advertising `local-solid box`. A partial
+sea needs a separate surveyed placement. A frozen sheet supports contact
+on its top surface.
+
+The recording folder contains the generated graph rows, a private
+`resources/` directory, the session log and the measurements. The program
+places a 60 × 12 × 60 cm diffuse slab 25 cm above mean sea level at the
+equator and prime meridian. Its density comes from `sea-solid-density`.
+This is a reference specimen. Its presence says nothing about whether
+ice would form or survive at that point.
+
+1. Compare the body, Standpoint and `site` results at the anchor.
+2. State zero wind and compare the mean submerged volume fraction after
+   settling with the ratio of solid to liquid density. Look for the
+   separate density, volume and mass in `terrain.dynamics.bodies`.
+3. Set wind to 4 m/s, select physical time zero and start `clock play`.
+   Each of twelve `motion` events carries a completed frame. Check the
+   applied wave time and the hull contact time against the session epoch.
+   The solver's local age advances in fixed steps. Changing scenes
+   releases a fresh specimen. Pausing reloads the fully resolved scene.
+
+The water surface is drawn at mean height. The tilted slab can appear
+partly clipped when the local wave rises or falls. The solver uses a
+filtered wave plane and still-fluid drag. These measurements exclude
+melting, fracture, wakes and transport by currents.
 
 ## Compare sea phase and wave response
 

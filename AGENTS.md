@@ -18,6 +18,9 @@ One repository can supply multiple independently selected modules.
 - Test landings against grounded collision support. Keep filtered survey
   height separate. Compare wave samples at the same point and clock,
   and distinguish a calm measurement from a missing or frozen surface.
+- For buoyancy changes use `./splat journey flotation`. Separate the
+  reference material from the surface phase. Check displaced mass in
+  calm water and compare the hull clock to the applied preview frame.
 - Keep the programming guide current with changes to scripts, tools,
   camera controls and report formats. Document both manual and programmed
   use, errors and output paths. Distinguish proposals from working commands.

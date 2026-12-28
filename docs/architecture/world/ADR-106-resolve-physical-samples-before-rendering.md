@@ -110,7 +110,10 @@ hull, including when it touches the bed. A resolved sea packet feeds
 both reflection and buoyancy. A point survey uses its unfiltered modes.
 For each hull the solver filters those modes with a Gaussian footprint,
 then evaluates the local tangent plane. The last submitted packet can
-lag the display by one frame. Missing modes and lakes use mean level.
+lag the display by one frame. Lakes share a bounded wind-driven packet.
+Missing modes use mean level. In an explicit clock preview, Ray defers
+confirmation until the hull has sampled the requested sea epoch. It
+records that step before waiting for GPU completion.
 The approximation excludes current, fluid velocity and wakes.
 
 ```mermaid
@@ -119,10 +122,23 @@ flowchart LR
     Waves --> Pixel[Pixel-filtered reflection]
     Waves --> Point[Height and slope at a point]
     Waves --> Hull[Hull-filtered tangent plane]
+    Material[Companion reference density] --> Box[Opt-in local solid]
+    Assembly[Frame and dimensions] --> Box
+    Box --> Mass[Mass from collision volume]
+    Box --> Hull
     Hull --> Force[Displaced volume and buoyancy]
+    Mass --> Force
     Point --> Report[Survey]
     Force --> Report
 ```
+
+The [flotation journey](../../../programs/README.md#float-a-reference-solid)
+uses a companion material property independently of the phase at the
+surface. A placed sample has a frame, dimensions and an initial pose. It
+does not change the sea state. Ray accepts a generic box and density.
+A local physics step can use that density without access to the graph
+or the name of the material. Explicit specimen placement, generation of
+an ice field and the prediction of a phase change are separate operations.
 
 The gas provider converts composition and pressure to vertical optical
 depths. The renderer integrates those coefficients along each light path.

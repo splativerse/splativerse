@@ -244,6 +244,7 @@ SEARCH_ROUTES = {
     'debris': ('debris', [3, 7]),
     'discovery': ('discover', [847291, 685713]),
     'envelope': ('envelope', [334, 406]),
+    'flotation': ('flotation', [66, 10]),
     'shoreline': ('shoreline', [10, 707]),
     'thermal': ('thermal', [109, 23]),
 }

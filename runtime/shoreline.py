@@ -261,39 +261,21 @@ def immersion(trip, name, frame, speed):
     """Measure a dropped ball on the same water body without guessing its density."""
     anchor = frame['terrain']['seaWind']
     lat, lon = anchor['anchorLatitudeDeg'], anchor['anchorLongitudeDeg']
-    trip.send(f'site {name} {lat:.9f} {lon:.9f}')
-    site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
-    water = site['sample']['shoreline']
+
+    def sample_water():
+        trip.send(f'site {name} {lat:.9f} {lon:.9f}')
+        entry = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']
+        return entry['details']['site']['sample']['shoreline']
+
+    water = sample_water()
     trip.check('Locate the water independently before moving the observer',
                water['seaCovered'] and water['depthM'] > 1 and water['terrain'] == frame['address'].split('@')[0]
                and rendered(trip)['address'] == frame['address'], point=water)
     address = f"{water['terrain']}@{lat:.9f},{lon:.9f},{water['seaLevelM'] + 2.2:.4f},90,-16"
     trip.send('ray goto ' + address)
     time.sleep(1.5)
-    trip.send('ray drop ball')
-    # The first dynamic object may have to wait for a background shader.
-    timeline = []
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline:
-        time.sleep(1)
-        trip.send('survey')
-        report = trip.wait(lambda e: 'survey' in e)['survey']
-        terrain = report['terrain']
-        bodies = terrain.get('dynamics', {}).get('bodies', [])
-        if bodies:
-            ball, = bodies
-            timeline.append(ball)
-            if len(timeline) == 1:
-                trip.capture('immersion')
-            if ball['rests'] or ball['ageSeconds'] > 12:
-                break
-    trip.capture('floating')
-    trip.check('Compare displaced mass with the floating collision hull',
-               bool(timeline) and ball['kind'] == 'ball' and ball['submergedFraction'] is not None
-               and 0 < ball['submergedFraction'] < 1 and terrain['center']['depthM'] > 1
-               and abs(ball['submergedFraction'] - ball['massKg'] /
-                       (ball['volumeM3'] * terrain['densityKgM3'])) < .035,
-               timeline=timeline, survey=report)
+    report = floating_hull(trip, water, windy=False)
+    terrain = report['terrain']
     calm = terrain['center']['waves']
     values = ('heightM', 'slopeEast', 'slopeNorth')
     trip.check('Resolve zero wave height and slope in calm water',
@@ -318,6 +300,79 @@ def immersion(trip, name, frame, speed):
                    and (clock != 'epoch' or waves['seconds'] == -12.5)
                    and all(math.isfinite(waves[k]) for k in values)
                    and math.hypot(waves['slopeEast'], waves['slopeNorth']) > 0, survey=report)
+
+    # The epoch change loads a fresh scene. Recheck the water datum there
+    # before measuring a second hull at the held, windy phase.
+    held = sample_water()
+    trip.check('Match the sea datum at the held epoch',
+               held['seconds'] == -12.5 and held['seaCovered'] and held['depthM'] > 1
+               and all(held[k] == water[k] for k in ('terrain', 'body', 'referenceRadiusM', 'seaLevelM')),
+               point=held)
+    floating_hull(trip, held, windy=True)
+
+
+def floating_hull(trip, water, *, windy):
+    """Read the actual hull plane independently of the point under the camera."""
+    trip.send('ray drop ball')
+    # The first dynamic object may have to wait for a background shader.
+    timeline, report = [], None
+    suffix = '-epoch' if windy else ''
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        time.sleep(1)
+        trip.send('survey')
+        report = trip.wait(lambda e: 'survey' in e)['survey']
+        terrain = report['terrain']
+        bodies = terrain.get('dynamics', {}).get('bodies', [])
+        if bodies:
+            ball, = bodies
+            timeline.append(ball)
+            if len(timeline) == 1:
+                trip.capture('immersion' + suffix)
+            if ball['rests'] or ball['ageSeconds'] > 12:
+                break
+    trip.capture('floating' + suffix)
+    label = 'windy epoch' if windy else 'calm sea'
+    trip.check(f'Compare displaced mass with the floating collision hull in the {label}',
+               bool(timeline) and ball['kind'] == 'ball' and ball['submergedFraction'] is not None
+               and (ball['rests'] or ball['ageSeconds'] > 12)
+               and 0 < ball['submergedFraction'] < 1 and terrain['center']['depthM'] > 1
+               and abs(ball['submergedFraction'] - ball['massKg'] /
+                       (ball['volumeM3'] * terrain['densityKgM3'])) < .035,
+               timeline=timeline, survey=report)
+    plane = ball.get('waves', {})
+    trip.check(f'Identify the immersion plane in the {label}',
+               plane.get('status') == 'available' and plane['method'] == 'resolved-sea-modes/1'
+               and plane['clock'] == ('epoch' if windy else 'track')
+               and plane['seconds'] == water['seconds'] == report['clock']['seconds']
+               and report['body'] == water['body']
+               and report['camera']['address'].split('@')[0] == water['terrain']
+               and terrain['referenceRadiusM'] == water['referenceRadiusM']
+               and terrain['densityKgM3'] == plane['densityKgM3']
+               and (terrain['windSpeedMps'] > 0 if windy else terrain['windSpeedMps'] == 0)
+               and all(len(plane[k]) == 3 and all(map(math.isfinite, plane[k]))
+                       for k in ('atWorld', 'normalWorld', 'slopeWorld'))
+               and math.hypot(*plane['atWorld']) > 0,
+               plane=plane, point=water)
+
+    radius = math.hypot(*plane['atWorld'])
+    up = [v / radius for v in plane['atWorld']]
+    slope = plane['slopeWorld']
+    normal = [u - s for u, s in zip(up, slope)]
+    magnitude = math.hypot(*normal)
+    expected = [v / magnitude for v in normal] if magnitude else None
+    # A Gaussian matching the per-axis variance of the equivalent disk.
+    sigma = .5 * (3 * ball['volumeM3'] / (4 * math.pi)) ** (1 / 3)
+    height = radius - terrain['referenceRadiusM'] - water['seaLevelM']
+    trip.check(f'Resolve the filtered displacement and tilt in the {label}',
+               math.isclose(plane['sigmaM'], sigma, rel_tol=1e-6)
+               and abs(plane['heightM'] - height) < 1e-5
+               and abs(sum(u * s for u, s in zip(up, slope))) < 1e-6
+               and expected is not None and math.dist(expected, plane['normalWorld']) < 1e-7
+               and (math.hypot(*slope) > 0 if windy else math.hypot(*slope) == plane['heightM'] == 0),
+               expectedSigmaM=sigma, observedHeightM=height, expectedNormalWorld=expected,
+               displacedKg=ball['volumeM3'] * ball['submergedFraction'] * plane['densityKgM3'], ball=ball)
+    return report
 
 
 def shoreline(app, folder, tmp, seeds):

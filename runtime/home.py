@@ -1,0 +1,109 @@
+"""Find a generated coast, pin its orbit, then return to a different saved pose."""
+import json
+import math
+import time
+
+from .exploration import Trip, same_view, standing
+from .program_capture import recording_display
+from .recovery import rendered
+
+
+QUERY = ('find 20000 kind=planet class=rock ground=yes pressure>0.65 pressure<1.6 '
+         'sea>0.08 sea<0.88 gravity>6 gravity<15 light>0.55 light<1.5 '
+         'water=liquid warmth>273 warmth<305 cloud>0.05 settled=yes biosphere=')
+
+
+def discover(trip):
+    def page(condition):
+        trip.send(QUERY + condition)
+        entry = trip.wait(lambda e: e.get('entry', {}).get('done') and
+                          'search' in e['entry'].get('details', {}), 120)['entry']
+        search = entry['details']['search']
+        trip.check('Complete bounded search for ' + condition,
+                   search['completed'] and not search['truncated'] and search['results']
+                   and search['examined'] == search['lastSeed'] == 20000 and search['firstSeed'] == 1
+                   and all(r['values']['biosphere'] == condition and r['values']['biosphere-eligible'] == 1
+                           and r['units']['gravity'] == 'm/s2' for r in search['results']), search=search)
+        return search
+
+    page('sterile')
+    matches = page('established')
+    trip.send('find save coasts')
+    trip.wait(lambda e: e.get('said','').startswith('Saved '))
+    # Choose a familiar surface gravity without relying on a particular seed or ordinal.
+    target = min(matches['results'], key=lambda r: (abs(r['values']['gravity'] - 9.81), r['seed'], r['id']))
+    seed, body = str(target['seed']), target['id']
+    trip.send(f'seed {seed} {body}')
+    trip.wait(lambda e: e.get('changed') == 'seed' and e.get('to') == seed)
+    trip.send('pin orbit ' + body)
+    trip.wait(lambda e: e.get('changed') == 'pinnedOrbit' and e.get('to') == f'{seed} / {body}')
+    return seed, body, matches
+
+
+def home(app, folder, tmp):
+    profile = folder / 'profile'
+    with (recording_display(folder, tmp) as (env, log, recorder),
+          (folder / 'checks.jsonl').open('x') as checks):
+        env.update(SPLATIVERSE_SETTINGS=str(profile), QT_SCALE_FACTOR='1')
+        env.pop('QT_SCREEN_SCALE_FACTORS', None)
+        trip = Trip(app, folder, tmp, checks)
+        with trip.session(env, log, 'find', '--no-session', '--browse', '--with', 'biosphere', gui=True):
+            seed, body, matches = discover(trip)
+        pin = (profile / 'startup.json').read_bytes()
+        trip.check('Save generated orbit separately from the observer',
+                   json.loads(pin)['seed'] == seed and not list(profile.glob('sessions/*/session.json')))
+        with trip.session(env, log, 'orbit', gui=True, seed=None):
+            trip.ready()
+            time.sleep(1)
+            first = rendered(trip)
+            trip.check('Open the pinned orbit', first['sample'] == 'rendered' and first['heightM'] > 100000
+                       and trip.capture('orbit') > 8, camera=first)
+            trip.send('find read coasts')
+            entry = trip.wait(lambda e: 'search' in e.get('entry', {}).get('details', {}))['entry']
+            trip.check('Inspect the saved page without moving Ray',
+                       entry['details']['search'] == matches and same_view(first, rendered(trip)))
+            command = f'go {body} coast'
+            trip.send(command)
+            # A same-scene jump can finish without any new scene-load event.
+            trip.wait(lambda e: e.get('entry', {}).get('command') == command and e['entry'].get('done'))
+            trip.wait(lambda e: e.get('changed') == 'session' and e['to'].get('body') == body
+                      and e['to'].get('pose', {}).get('heightM', math.inf) < 10000, 90)
+            time.sleep(2)
+            trip.send('survey')
+            report = trip.wait(lambda e: 'survey' in e, 60)['survey']
+            trip.check('Survey the generated coast',
+                       report['system'] == seed and report['body'] == body
+                       and report['properties']['biosphere']['value'] == 'established'
+                       and report['properties']['sea-phase']['value'] == 'liquid' and standing(report)
+                       and math.isclose(report['terrain']['gravityMps2'],
+                                        report['properties']['gravity']['value'], rel_tol=1e-5)
+                       and trip.capture('coast') > 8, survey=report)
+        checkpoint, = profile.glob('sessions/*/session.json')
+        saved = json.loads(checkpoint.read_bytes())
+        trip.check('Save the coastal observer', saved['anchor']['body'] == body and
+                   not same_view(first, saved['camera']), checkpoint=saved)
+        with trip.session(env, log, 'return', gui=True, seed=None):
+            trip.wait(lambda e: e.get('changed') == 'checkpoint' and e['to']['status'] == 'restored', 240)
+            # Keep the early restored frame as well as the refined one. A correct
+            # camera can precede the first resident shoreline tiles.
+            early = rendered(trip)
+            trip.capture('return-first')
+            time.sleep(3)
+            after = rendered(trip)
+            trip.check('Resume the observer before the pinned orbit',
+                       same_view(saved['camera'], after) and after['timeSeconds'] == saved['camera']['timeSeconds']
+                       and (profile / 'startup.json').read_bytes() == pin and trip.capture('return') > 8,
+                       camera=after, early=early)
+            trip.send('survey')
+            again = trip.wait(lambda e: 'survey' in e, 60)['survey']
+            trip.check('Restore the same ground and graph inputs',
+                       standing(again) and report['properties'] == again['properties']
+                       and abs(report['terrain']['walkSupport']['clearanceM'] -
+                               again['terrain']['walkSupport']['clearanceM']) < .05, survey=again)
+            time.sleep(.5)
+            trip.send('pin clear')
+            trip.wait(lambda e: e.get('changed') == 'pinnedOrbit' and not e['to'])
+        trip.check('Clear the pin while retaining the observer',
+                   not (profile / 'startup.json').exists() and checkpoint.exists())
+        if recorder.poll() is not None:
+            raise OSError('Display recording stopped early')

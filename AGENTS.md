@@ -12,6 +12,10 @@ One repository can supply multiple independently selected modules.
   For the integration check, build Ray's wind_fetch target and record
   ./splat journey --program wind-study. Compare the saved camera and
   terrain checksum, then reproduce one HTML report using Ray's fetch.py.
+- For generated startup changes run `python3 tests/startup.py` and
+  `./splat journey home` with the optional Life build in the programming
+  guide. Inspect the first and refined frames alongside the camera and
+  contact samples. A valid pose can precede resident ground tiles.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

@@ -30,7 +30,8 @@ class Trip:
         self.control = self.tmp + '/control-' + leg
         self.watch = self.tmp + '/watch-' + leg
         windows = [] if gui else ['--terminal']
-        cmd = [self.app, str(seed), *windows, '--log', events, '--socket', self.control,
+        source = [] if seed is None else [str(seed)]
+        cmd = [self.app, *source, *windows, '--log', events, '--socket', self.control,
                '--watch-socket', self.watch, *args]
         with (self.folder / (leg + '.log')).open('x') as stdout, child(
                 cmd, log, env, stdin=sp.PIPE, stdout=stdout) as self.proc:

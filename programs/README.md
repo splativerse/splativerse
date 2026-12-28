@@ -8,6 +8,7 @@ image. A person and an agent can collect the same evidence.
 | --- | --- | --- |
 | [Replay the physical comparisons](#replay-the-physical-comparisons) | Run the route list from a clean build | Linux with the private displays |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
+| [Discover and pin a generated coast](#discover-and-pin-a-generated-coast) | `./splat journey home` | Private display with Life enabled in Bodies |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Inspect an atlas from orbit](#inspect-an-atlas-from-orbit) | `./splat journey atlas` | Linux with both private display backends |
@@ -354,6 +355,65 @@ trajectory from the current system. For a connected route, use the
 nearby search below. Each saved nearby page records the catalogue
 revision, center, host identifiers, distances, volume completeness
 and continuation offset. Reopening a record leaves live paging alone.
+
+### Discover and pin a generated coast
+
+Build the optional Life composition from the directory of sibling checkouts.
+The generator still uses the ordinary profile until you request `biosphere`.
+
+```sh
+cmake -S bodies -B bodies/build -DLIFE="$PWD/life"
+cmake --build bodies/build --target system sample looks --parallel
+cd splativerse
+./splat journey home
+```
+
+This journey uses private settings and display windows. It records the
+search, orbit, shoreline survey and restart. Compare `coast.png`,
+`return-first.png` and `return.png` with `display.mp4` and `checks.jsonl`.
+The first restored frame can still be missing shoreline tiles. Compare
+the contact measurement and the refined picture before declaring a match.
+
+To choose your own starting orbit, run `./splat 190 --terminal --with biosphere`
+and enter the following commands. Use a fresh name for each saved search.
+
+```text
+find 20000 kind=planet class=rock ground=yes pressure>0.65 pressure<1.6 sea>0.08 sea<0.88 gravity>6 gravity<15 light>0.55 light<1.5 water=liquid warmth>273 warmth<305 cloud>0.05 settled=yes biosphere=established
+find save inhabited
+seed 17305 p2
+values p2 biosphere-reason
+pin orbit p2
+pin
+quit yes
+```
+
+The reference journey chooses the closest gravity to 9.81 m/s² among the
+matches. In the first scenario, 5158/p3, 8946/p3 and 17305/p2 pass.
+Replace `established` with `sterile` to find 9354/p6. The scenario admits
+partial water seas with exposed land and liquid water at the modeled
+mean temperature and pressure. It assumes a minimum age of 0.5 billion
+years and a 50% occurrence fraction among eligible worlds. These are
+scenario choices. `survey` records the inputs separately from local ground
+measurements. The current rendered vegetation still uses the previous
+terrain preview, so its presence cannot verify a local population.
+
+Launch `./splat` without a destination. An explicit launch takes priority.
+Otherwise the pin selects a home system and module set. A compatible
+observer save for that home takes priority over the opening orbit.
+Use `--no-session` to visit the orbit without loading or replacing a
+checkpoint. In Navigator, open a generated planet or moon and use
+**Explore → Pin startup orbit**. Use **Explore → Clear startup pin** or
+`pin clear` to remove it. A seed match has no physical route to the
+current observer. Browse a connected neighbor to plan a flight instead.
+
+The pin lives in `startup.json` under the settings directory. A changed
+generator executable, incompatible profile, unavailable target or invalid
+pin produces a warning and falls back to the kept opening. The file stays
+in place. The system generator itself is required for either opening.
+Rebuilds can change the executable fingerprint even with identical rules.
+Only an unedited generated planet or moon can supply a pinned orbit in
+this version. Kept worlds, nearby host overrides, named places and camera
+poses need more information. Camera poses remain in observer checkpoints.
 
 ## Find a moon and fly there
 

@@ -149,6 +149,34 @@ records the attachment identity and transform with the saved pose,
 then checks the regenerated frame and the newly opened renderer on
 restart. A prior profile without an attachment retains world behaviour.
 
+### Choosing a reference for a paused step
+
+Switching modes leaves the current camera alone. The mode chooses which
+quantities the next step preserves. The display can recompose a globe
+at each epoch. Comparing its displayed longitude or scene coordinates
+alone therefore gives a misleading measure of motion.
+
+| Mode | Preserved pose | Required inputs |
+| --- | --- | --- |
+| `world` | In the loaded scene | No attachment |
+| `focus` | In the rotating body | Body centre and body axes |
+| `translating` | Relative to the moving centre, along system axes | Also the projected system axes |
+| `inertial` | Relative to a fixed system origin | Also physical centre positions in the same fixed system |
+
+For the last two modes use the columns of `reference.axes` as the
+basis. For an inertial step add the old physical origin minus the new
+one to the local offset, divided by metres per scene unit. Subtract
+the two origins in double precision before adding the nearby offset.
+Only points receive this displacement. Reject an inertial request
+against a moving primary in a binary. A legacy provider can still
+restore a body-fixed checkpoint without the optional reference.
+
+The [moon comparison](../../../programs/README.md#compare-frames-at-a-moon)
+uses the independent physical coordinates to check reversals and restart.
+These modes cover resolved globe views. Attaching directly to an arbitrary
+terrain camera or nested local geometry requires a transform for that
+specific scene.
+
 ## Consequences
 
 An observer can revisit the same phase of a rotating body, compare samples and keep local rendering independent of graph traversal. A missing period, unsupported frame override or incompatible renderer may block an explicit snapshot. The live preview supports one or two body-relative directional sources. A pair requires the same source identities, slot order and shadow policies as the loaded scene. Ray applies both numeric inputs together. A missing or stale slot leaves the confirmed clock unchanged. Its bounded update includes anchored sea phases. Distant descriptors and thermal properties stay at the loaded scene epoch. The preview carries both instants. The session accepts a provider sample only after Ray completes the matching frame and reports the applied light, camera frame and scene serial. Quitting preserves the last full checkpoint. Pausing rebuilds the complete scene even if a lost receipt leaves the session at the original instant. Cloud drift, animated assets and dynamical history require separate treatment.

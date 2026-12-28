@@ -19,6 +19,9 @@ One repository can supply multiple independently selected modules.
 - For coastal placement use `./splat journey coast`. Inspect the turn,
   walk and stop alongside the patch receipt and restored observer. Keep
   synthetic input confined to the journey's private display.
+  Use `python3 -m runtime.coast_compare` to compare the two established
+  sites and sterile control. For the combined check run
+  `./splat journey coast-orbit` and inspect the globe cuts and landing.
 - For surface clock changes run `./splat journey coast-clock` and compare
   the forward and reverse light directions, sky, finite bodies and frame
   numbers. Keep the original camera and placement through pause and restart.
@@ -27,6 +30,8 @@ One repository can supply multiple independently selected modules.
   Use `./splat journey coast-input` for mouse and key response, and
   `./splat journey frame-step` for paused attachment changes and restart.
   Compare the observer in the selected frame, including orientation.
+  Use `./splat journey flight-input` for focus rotation during key input
+  and braking. Keep the live clock independent of operator input.
 - For mineral and ice controls use `./splat journey fragments`. Verify
   the no-Life build, lamp observations and detail during ascent. Preserve
   the distinction between the physical and displayed frozen radii.

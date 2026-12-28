@@ -12,6 +12,9 @@ image. A person and an agent can collect the same evidence.
 | [Walk inland on a generated coast](#walk-inland-on-a-generated-coast) | Run `./splat journey coast` | Life, Ray scatter, Xwayland and Python Xlib |
 | [Watch a sunset and rewind](#watch-the-same-coast-through-sunset) | `./splat journey coast-clock` | Same providers as the walk with moving sky and spheres |
 | [Compare mineral ground and frozen water](#compare-mineral-ground-and-frozen-water) | `./splat journey fragments` | Ray fragment support, independent of Life |
+| [Walk, rewind, fly and return](#walk-rewind-fly-and-return) | `./splat journey coast-orbit` | Life-enabled build with private displays |
+| [Compare three coasts](#compare-three-coasts-without-a-display) | `python3 -m runtime.coast_compare` | Matching provider and terrain probe |
+| [Replay orbit and flight](#measure-input-at-different-clock-rates) | `./splat journey flight-input` | Private display with XTest |
 | [Replay camera input](#measure-input-at-different-clock-rates) | `./splat journey coast-input` | Same setup as the walk, with frame timing |
 | [Change the observer frame](#compare-frames-at-a-moon) | `./splat journey frame-step` | Generated moon and a provider with physical references |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
@@ -868,6 +871,40 @@ Even a centimetre of rounding can change a cover fraction. Compare
 check counts proposed roots and samples their support. Only the
 renderer reports actual acceptance and visible geometry.
 
+## Walk, rewind, fly and return
+
+Use the [Linux sibling build](../docs/tutorials/meadow-to-moon.md#build-the-siblings).
+Clone `splativerse/life` beside Bodies and [enable its optional profile](#discover-and-pin-a-generated-coast).
+From the application checkout run the following command.
+
+```sh
+SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-orbit
+```
+
+This is a regression route for the discovered plate coast. A changed
+search winner or a shifted shoreline can require a new surveyed transect.
+The journey checks the actual contact and vegetation at each stop.
+
+1. Inspect the bounded search, pin the closest gravity match and walk
+   east until the eight-metre footprint includes water. Check the wet
+   probes around the dry centre.
+2. Walk west through the clearing into the grove. Compare the pool and
+   the canopy fractions. Look at `grove.png` and `grove-lit.png` for
+   light on the ground and trunks. The automated lamp check confirms
+   placement and camera stability.
+3. Watch sunset and rewind. Ascend to 5,000 km in the terrain scene.
+4. Switch to the provider's globe view. This cuts to a different camera
+   and a coarser map. Follow the rotating surface, follow the centre
+   without its spin and hold in the system frame. Reverse each step.
+5. Switch back to the terrain orbit, fly down, quit and reopen. Compare
+   the landed and restored camera, contact and placement identifier. The
+   first live pose must match within a centimetre. Ground refinement
+   may settle a walker vertically by less than five centimetres.
+
+`display.mp4` spans the session changes. Each Ray recording has its own
+camera log. `checks.jsonl` contains elapsed time and the observations
+used for each check. The speed of travel and clock speed are independent.
+
 ## Walk inland on a generated coast
 
 Build Life into Bodies as described above. Use a matching Ray build with
@@ -886,7 +923,8 @@ Look at the Ray movie and its camera log beside `display.mp4`. Compare
 | --- | --- |
 | `life.cover` and `life.growth` on the sampled target | Seasonal community and viable shapes at that footprint |
 | `survey.terrain.scatter.id` | Identity of the placement file across visits |
-| `supplied` and `accepted` | Proposed instances and those left after Ray checks water and clearings |
+| `supplied` and `accepted` | Proposed instances and those retained after support and capacity checks |
+| `capacityDropped` when available | Eligible small meshes omitted because a tile was full. Subtract this and accepted from supplied to count support rejections. |
 | `submitted`, `trees` and `small` | Streamed placements before occlusion. A count alone cannot prove visible contact. |
 
 For a manual visit, run
@@ -935,6 +973,15 @@ distortion off axis and compositor delay. Use `--stall-ms` and
 `--pixel-limit` to change the reporting thresholds.
 
 ### Measure input at different clock rates
+
+Use `./splat journey flight-input` to compare a 96-pixel right drag and
+its reversal at 40 and 240 Hz, followed by forward and backward flight.
+The replay compares immediate and 12 ms eased input with time paused
+and at −120×. Read the radius, heading error and displacement in the
+moving target's frame. The two key holds are timed independently.
+Inspect drift after braking separately from the distance back to the
+starting point. The latter includes differences in key hold duration.
+
 
 Run `SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-input`. The
 private display receives the same mouse sweep and a short walk out and

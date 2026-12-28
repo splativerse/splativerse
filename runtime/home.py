@@ -40,12 +40,17 @@ def discover(trip):
     return seed, body, matches
 
 
-def population(trip, report):
+def population(trip, report, *, require_margin=False):
     pose = report['camera']
     trip.send(f"site {report['body']} {pose['latitudeDeg']:.7f} {pose['longitudeDeg']:.7f} within 8 filter 2")
     site = trip.wait(lambda e: 'site' in e.get('entry', {}).get('details', {}))['entry']['details']['site']
     sample = site['sample']
     target, = sample['targets']
+    if require_margin:
+        wet = target['ray.terrain.wet-share']['value']
+        trip.check('Stand on dry ground with water inside the survey footprint',
+                   0 < wet < 1 and target['bodies.land-contact']['status'] == 'available',
+                   site=site)
     cover = target['life.cover']
     growth = target['life.growth']
     layers = ('ground', 'canopy')
@@ -74,6 +79,15 @@ def placement(trip, report):
                and scatter['submitted'] == scatter['trees'] + scatter['small'],
                scatter=scatter)
     return scatter['id'], scatter['supplied'], scatter['accepted']
+
+
+def settled_contact(saved, after):
+    """Allow only vertical settling within the walk-support tolerance."""
+    p, q = saved['position'], after['position']
+    r, s = math.hypot(*p), math.hypot(*q)
+    if not s or abs(r - s) >= .05 or saved['navigation'] != 'walk' or after['navigation'] != 'walk':
+        return False
+    return same_view(saved, dict(after, position=[x * r / s for x in q]))
 
 
 def home(app, folder, tmp, activity=None, *, log_frames=False):
@@ -127,19 +141,26 @@ def home(app, folder, tmp, activity=None, *, log_frames=False):
         checkpoint, = profile.glob('sessions/*/session.json')
         saved = json.loads(checkpoint.read_bytes())
         trip.check('Save the coastal observer', saved['anchor']['body'] == body and
-                   not same_view(first, saved['camera']), checkpoint=saved)
+                   saved['clock'] == report['clock'] and same_view(report['camera'], saved['camera'])
+                   and not same_view(first, saved['camera']), checkpoint=saved)
         with trip.session(env, log, 'return', gui=True, seed=None):
             trip.wait(lambda e: e.get('changed') == 'checkpoint' and e['to']['status'] == 'restored', 240)
-            # Keep the early restored frame as well as the refined one. A correct
-            # camera can precede the first resident shoreline tiles.
+            # The checkpoint event echoes the saved pose. Check the first
+            # live pose independently, before requesting a GPU sample that
+            # might already include settling on the refined ground.
+            live = trip.wait(lambda e: e.get('changed') == 'session'
+                             and e['to'].get('pose', {}).get('position'))['to']['pose']
             early = rendered(trip)
             trip.capture('return-first')
+            trip.check('Apply the saved pose before refining ground contact',
+                       same_view(saved['camera'], live) and settled_contact(saved['camera'], early)
+                       and saved['camera']['timeSeconds'] == early['timeSeconds'], live=live, early=early)
             time.sleep(3)
             after = rendered(trip)
             trip.check('Resume the observer before the pinned orbit',
-                       same_view(saved['camera'], after) and after['timeSeconds'] == saved['camera']['timeSeconds']
+                       settled_contact(saved['camera'], after) and after['timeSeconds'] == saved['camera']['timeSeconds']
                        and (profile / 'startup.json').read_bytes() == pin and trip.capture('return') > 8,
-                       camera=after, early=early)
+                       camera=after, early=early, settledM=after['heightM'] - saved['camera']['heightM'])
             trip.send('survey')
             again = trip.wait(lambda e: 'survey' in e, 60)['survey']
             trip.check('Restore the same ground and graph inputs',

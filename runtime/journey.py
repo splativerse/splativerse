@@ -250,10 +250,22 @@ SEARCH_ROUTES = {
 }
 
 
+# A coast activity receives an already surveyed landing. The common
+# journey owns the search, pin, restart and independent contact checks.
+HOME_ROUTES = {
+    'home': None,
+    'coast': ('coast_walk', 'walk'),
+    'coast-clock': ('coast_clock', 'clock'),
+    'coast-input': ('coast_input', 'input_replay'),
+    'coast-orbit': ('coast_orbit', 'excursion'),
+}
+PRIVATE_ROUTES = ('flight-input', 'frame-step', 'fragments', 'recovery')
+
+
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=[*SEARCH_ROUTES, 'atlas', 'epoch', 'reference', 'standpoint', 'signposts', 'contexts', 'controls', 'expedition', 'exploration', 'home', 'coast', 'coast-clock', 'coast-input', 'frame-step', 'fragments', 'recovery', 'startup', 'prompt'])
+    source.add_argument('route', nargs='?', choices=[*SEARCH_ROUTES, 'atlas', 'epoch', 'reference', 'standpoint', 'signposts', 'contexts', 'controls', 'expedition', 'exploration', *HOME_ROUTES, *PRIVATE_ROUTES, 'startup', 'prompt'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
@@ -280,7 +292,7 @@ def journey(args):
         parser.error("--generation-delay requires startup")
     if opt.cold and not opt.program and opt.route != 'startup':
         parser.error("--cold requires --program or startup")
-    private = opt.program or opt.route in (*SEARCH_ROUTES, "atlas", "epoch", "reference", "controls", "expedition", "exploration", "home", "coast", "coast-clock", "coast-input", "frame-step", "fragments", "recovery", "startup")
+    private = opt.program or opt.route in (*SEARCH_ROUTES, "atlas", "epoch", "reference", "controls", "expedition", "exploration", *HOME_ROUTES, *PRIVATE_ROUTES, "startup")
     tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
     if opt.route in ("atlas", "controls", "expedition", "exploration"):
         tools += ("xvfb-run",)
@@ -328,32 +340,21 @@ def journey(args):
         from .expedition import expedition
         with tempfile.TemporaryDirectory() as tmp:
             return expedition(APP, folder, tmp, opt.seed or 2612097, opt.epoch)
-    if opt.route == "frame-step":
-        from .frame_step import frame_step
+    if opt.route in PRIVATE_ROUTES:
+        from importlib import import_module
+        name = opt.route.replace('-', '_')
+        run = getattr(import_module('.' + name, __package__), name)
         with tempfile.TemporaryDirectory() as tmp:
-            return frame_step(APP, folder, tmp)
-    if opt.route == "fragments":
-        from .fragments import fragments
-        with tempfile.TemporaryDirectory() as tmp:
-            return fragments(APP, folder, tmp)
-    if opt.route in ("home", "coast", "coast-clock", "coast-input"):
+            return run(APP, folder, tmp)
+    if opt.route in HOME_ROUTES:
+        from importlib import import_module
         from .home import home
         activity = None
-        if opt.route == "coast":
-            from .coast_walk import walk
-            activity = walk
-        elif opt.route == "coast-clock":
-            from .coast_clock import clock
-            activity = clock
-        elif opt.route == "coast-input":
-            from .coast_input import input_replay
-            activity = input_replay
+        if spec := HOME_ROUTES[opt.route]:
+            module, function = spec
+            activity = getattr(import_module('.' + module, __package__), function)
         with tempfile.TemporaryDirectory() as tmp:
             return home(APP, folder, tmp, activity, log_frames=opt.route == "coast-input")
-    if opt.route == "recovery":
-        from .recovery import recovery
-        with tempfile.TemporaryDirectory() as tmp:
-            return recovery(APP, folder, tmp)
     if opt.route == "startup":
         from .startup import startup
         with tempfile.TemporaryDirectory() as tmp:

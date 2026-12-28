@@ -83,6 +83,24 @@ def _inputs(args, session):
             "arguments": list(args), "speedsMps": speeds, "towardDeg": int(args[1])}
 
 
+_LOCATION = ("eastM", "northM", "directFetchM", "fetchM", "directEdge", "edge")
+
+
+def _check_probe(probe, data):
+    if type(probe["valid"]) is not bool:
+        raise ValueError
+    if not probe["valid"]:
+        return
+    if not all(type(probe[k]) is bool for k in ("edge", "directEdge")):
+        raise ValueError
+    for k in ("eastM", "northM"):
+        if not _number(probe[k]) or abs(probe[k]) > data["step"] * data["side"] / 2:
+            raise ValueError
+    for k in ("directFetchM", "fetchM", "totalSlopeVariance", "longWaveSlopeVariance", "heightRmsM"):
+        if not _number(probe[k]) or probe[k] < 0:
+            raise ValueError
+
+
 def _sample(sampler, inputs, speed, deadline):
     model = inputs["model"]
     parameters = [str(model[key]) for key in ("gravityMps2", "densityKgM3", "tensionNPerM")]
@@ -108,18 +126,20 @@ def _sample(sampler, inputs, speed, deadline):
                 _number(data["model"][k]) and math.isclose(data["model"][k], v, rel_tol=1e-6)
                 for k, v in model.items()):
             raise ValueError
-        probe = data["probe"]
-        if type(probe["valid"]) is not bool:
-            raise ValueError
-        if probe["valid"]:
-            if not all(type(probe[k]) is bool for k in ("edge", "directEdge")):
+        _check_probe(data["probe"], data)
+        if "contrast" in data:
+            pair = data["contrast"]
+            if pair["status"] == "available":
+                for name in ("sheltered", "open"):
+                    point = pair[name]
+                    _check_probe(point, data)
+                    if not point["valid"] or point["edge"] or point["directEdge"]:
+                        raise ValueError
+                if any(pair["open"][k] <= pair["sheltered"][k] for k in ("fetchM", "directFetchM")):
+                    raise ValueError
+            elif (pair["status"] != "unavailable" or not isinstance(pair["reason"], str)
+                  or not 0 < len(pair["reason"]) <= 512):
                 raise ValueError
-            for k in ("eastM", "northM"):
-                if not _number(probe[k]) or abs(probe[k]) > data["step"] * data["side"] / 2:
-                    raise ValueError
-            for k in ("directFetchM", "fetchM", "totalSlopeVariance", "longWaveSlopeVariance", "heightRmsM"):
-                if not _number(probe[k]) or probe[k] < 0:
-                    raise ValueError
         previous = 0
         for row in waves:
             if (not isinstance(row, list) or len(row) != 4 or any(not _number(n) or n < 0 for n in row)
@@ -144,6 +164,7 @@ def run(args: list[str], session: dict, output: Path, ray: Path | None) -> dict:
         raise ValueError("The private wind-fetch output directory is unavailable.")
     output = output.resolve()
     samples = []
+    contrasts = []
     reports = []
     shared = None
     deadline = time.monotonic() + 45
@@ -164,13 +185,20 @@ def run(args: list[str], session: dict, output: Path, ray: Path | None) -> dict:
             if not data["probe"]["valid"]:
                 raise ValueError("No open sea in the visible report area. Move closer to the coast.")
             if samples and any(data["probe"][key] != samples[0]["probe"][key]
-                               for key in ("eastM", "northM", "directFetchM", "fetchM", "directEdge", "edge")):
+                               for key in _LOCATION):
                 raise ValueError("The selected sea point changed between wind speeds.")
+            pair = data.get("contrast", {"status": "unavailable",
+                                         "reason": "This Ray sampler did not supply an open and sheltered comparison."})
+            if contrasts and (pair["status"] != contrasts[0]["status"] or
+                              (pair["status"] == "available" and any(
+                                  pair[name][k] != contrasts[0][name][k]
+                                  for name in ("open", "sheltered") for k in _LOCATION))):
+                raise ValueError("The shoreline comparison changed between wind speeds.")
+            contrasts.append(pair)
             shared = site
             samples.append(data)
             reports.append(str(output / f"wind-fetch-{number}.html"))
 
-        contrasts = fetch_contrast.compare(samples, grid)
         details = {"reports": reports, "data": str(output / "wind-fetch.json"), "provider": provider,
                    "inputs": inputs, "grid": shared,
                    "waveColumns": ["fetchM", "totalSlopeVariance", "longWaveSlopeVariance", "heightRmsM"],
@@ -182,7 +210,7 @@ def run(args: list[str], session: dict, output: Path, ray: Path | None) -> dict:
                              "Slope variance is dimensionless. Long waves have wavelengths above 2 m.",
                              "The probe records the initial sea point relative to the camera in metres east and north. Grid edges give lower bounds.",
                              "Contrast uses the 10% and 90% points of one wet line through the probe in the central 60% of the grid. Offsets are metres east and north from inputs.address.",
-                             "Both points require land on all five rays. Wave estimates interpolate the table in log distance. Shelter means shorter fetch under the same wind.",
+                             "Both points require land on all five rays. Ray evaluates the spectrum at each measured fetch. Shelter means shorter fetch under the same wind.",
                              "Excludes individual lakes, remote swell, tides and wave breaking. Zero wind gives a flat model sea."]}
         speeds = " and ".join(f"{value:g}" for value in inputs["speedsMps"])
         summary = f"{shared['waterCells']:,} water cells · {speeds} m/s toward {inputs['towardDeg']}°"

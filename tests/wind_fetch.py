@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 app = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(app))
-from diagnostics import fetch_contrast, wind_fetch
+from diagnostics import wind_fetch
 
 ray = Path(os.environ.get("SPLATIVERSE_TEST_RAY", app.parents[1] / "ray/build/ray")).resolve()
 address = "1-plates-sea0.11@27.6936909,-86.8752053,194.65,58.95,-11.30"
@@ -59,7 +59,7 @@ class WindFetch(unittest.TestCase):
         self.ray.with_name("wind_fetch").touch()
         template = self.root / "tools/liquid/fetch.html.in"
         template.parent.mkdir(parents=True)
-        template.write_text("const data = /*SAMPLE*/;")
+        template.write_text("<main></main><script>const data = /*SAMPLE*/;</script>")
 
     @patch.object(subprocess, "run")
     def test_snapshot(self, run):
@@ -88,31 +88,25 @@ class WindFetch(unittest.TestCase):
         for path in details["reports"]:
             self.assertEqual(Path(path).parent, self.out)
             self.assertIn('"toward": 359', Path(path).read_text())
+            self.assertIn("This Ray sampler did not supply", Path(path).read_text())
 
-    def test_transect(self):
-        # A one-cell barrier divides the grid. Both probes must be on the
-        # same side as the original point, even with open water behind it.
-        n = 160
-        grid = (bytes(60) + b"\x01" + bytes(n - 61)) * n
-        data = dict(side=n, step=32, toward=90, probe=dict(eastM=0, northM=0),
-                    waves=[[100, 0, 0, 0], [10000, 1, 1, 1]])
-        calm = dict(data, waves=[[100, 0, 0, 0], [10000, 0, 0, 0]])
-        windy, flat = fetch_contrast.compare([data, calm], grid)
-        self.assertEqual(windy["status"], "available")
-        self.assertTrue(-20*32 < windy["sheltered"]["eastM"] < 0 < windy["open"]["eastM"])
-        for name in ("sheltered", "open"):
-            p = windy[name]
-            self.assertAlmostEqual(p["northM"], 0)
-            self.assertEqual(p["directFetchM"], p["eastM"] + 20*32)
-            for key in ("eastM", "northM", "directFetchM", "fetchM"):
-                self.assertEqual(p[key], flat[name][key])
-            self.assertEqual(flat[name]["heightRmsM"], 0)
-            self.assertAlmostEqual(100 * 100 ** p["heightRmsM"], p["fetchM"])
-        # Reversing the wind leaves no measured upwind shore.
-        reverse, = fetch_contrast.compare([dict(data, toward=270)], grid)
-        self.assertEqual(reverse["status"], "unavailable")
-        self.assertIn("edge", reverse["reason"])
-        self.assertNotIn("open", reverse)
+    @patch.object(subprocess, "run")
+    def test_bad_contrasts(self, run):
+        def reply(speed, east, clipped=False):
+            response = sampled(speed)
+            data = json.loads(response.stdout)
+            point = dict(data["probe"], edge=clipped, directEdge=False)
+            data["contrast"] = dict(status="available", sheltered=point,
+                                    open=dict(point, eastM=east, directFetchM=80, fetchM=90))
+            response.stdout = json.dumps(data).encode()
+            return response
+
+        for changed, reason in ((reply(1, 42), "invalid shoreline"), (reply(1, 10, True), "invalid shoreline"),
+                                (reply(1, 11), "comparison changed"), (sampled(1), "comparison changed")):
+            run.side_effect = [reply(0, 10), changed]
+            with self.assertRaisesRegex(ValueError, reason):
+                wind_fetch.run(["0", "0", "1"], session(), self.out, self.ray)
+            self.assertFalse(list(self.out.iterdir()))
 
     @patch.object(subprocess, "run")
     def test_invalid_requests(self, run):
@@ -180,6 +174,7 @@ class WindFetch(unittest.TestCase):
             self.assertTrue(row["probe"]["valid"])
             self.assertEqual(sample["waves"], row["waves"])
             pair = row["contrast"]
+            self.assertEqual(pair, sample["contrast"])
             self.assertEqual(pair["status"], "available")
             self.assertIn(address, page)
             for name in ("sheltered", "open"):

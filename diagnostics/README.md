@@ -21,10 +21,14 @@ outside the model.
 In `wind-fetch.json`, each `details.results[].contrast` has either
 `status: "available"` with `sheltered` and `open`, or `status: "unavailable"`
 with a reason. Coordinates are signed metres east and north from
-`details.inputs.address`. The two wave estimates use the same log-distance
-interpolation of Ray’s table as the interactive map. The original
-`probe` keeps Ray’s direct spectrum calculation. Slope variances are
-dimensionless and can respond differently from RMS height in metres.
+`details.inputs.address`. Ray evaluates the spectrum
+directly at all three measured fetches on the same grid. Only interactive
+map exploration uses table interpolation. Slope variances are dimensionless
+and can respond differently from RMS height in metres.
+
+An older sampler may supply just the initial `probe`. Its report keeps
+the original measurement and identifies the comparison as unavailable.
+Rebuild Ray’s `wind_fetch` target to enable the comparison.
 
 See the [programming guide](../programs/README.md#tool-registration-and-composition)
 for setup, replay and output paths. The standalone Ray report supplies

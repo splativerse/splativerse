@@ -161,6 +161,9 @@ class Trip:
             self.check('Fly to orbit', abs(orbit['heightM'] - 5e6) < 5, camera=orbit)
             self.home_orbit = orbit
             self.browse(orbit)
+        return self.cross('s16-1')
+
+    def cross(self, host):
         self.send('cross start 18')
         self.ready()
         with self.film('depart'):
@@ -175,7 +178,7 @@ class Trip:
             begin, end, here = held['start']['position'], held['end']['position'], camera['position']
             length = math.dist(begin, end)
             self.check('Stop in space and save the live camera',
-                       held == dict(saved, state='held') and held['host'] == 's16-1'
+                       held == dict(saved, state='held') and held['host'] == host
                        and moving['navigation'] == 'journey' and camera['navigation'] != 'journey'
                        and camera.get('cartesian') and same_view(saved['camera'], camera)
                        and .01 < math.dist(begin, here) / length < .95
@@ -183,7 +186,7 @@ class Trip:
                        camera=camera, fraction=math.dist(begin, here) / length)
         return camera
 
-    def arrive(self, held):
+    def arrive(self, held, host='s16-1', moon='p4.m1'):
         self.ready()
         with self.film('resume'):
             restored = self.camera()
@@ -194,8 +197,8 @@ class Trip:
             end = self.passage('arrived')
             camera = self.camera()
             self.check('Complete the crossing', same_view(end['end'], camera)
-                       and end['host'] == 's16-1', camera=camera)
-        self.send('go p4.m1 orbit')
+                       and end['host'] == host, camera=camera)
+        self.send(f'go {moon} orbit')
         self.ready()
         with self.film('moon'):
             orbit = self.camera()
@@ -209,15 +212,17 @@ class Trip:
             data = self.wait(lambda e: 'survey' in e)['survey']
             self.radius = data['terrain']['referenceRadiusM']
             at = data['camera']
-            self.check('Land and measure the surroundings', data['host'] == 's16-1'
-                       and data['body'] == 'p4.m1' and at['navigation'] == 'walk'
+            self.check('Land and measure the surroundings', data['host'] == host
+                       and data['body'] == moon and at['navigation'] == 'walk'
                        and abs(at['latitudeDeg'] - 22) < .001 and abs(at['longitudeDeg'] + 132) < .001
                        and 1 < data['clearanceM'] < 3 and data['terrain']['radiusM'] == 100
                        and Path(data['report']).is_file(), survey=data)
             self.check('Capture the landing as a passenger', self.capture('landing') > 8
                        and same_view(at, self.camera()), frame='landing.png')
 
-    def verify(self, held):
+        return data
+
+    def verify(self, held, origin='meadow'):
         def samples(name):
             movie, = self.folder.glob(name + '-*.mp4')
             if not movie.stat().st_size:
@@ -225,8 +230,8 @@ class Trip:
             with movie.with_suffix('.jsonl').open() as stream:
                 return [json.loads(line) for line in stream]
 
-        meadow = samples('meadow')
-        settled = [p for p in meadow if p['lastRecordedFrame'] > self.home_orbit['lastRecordedFrame']]
+        home = samples(origin)
+        settled = [p for p in home if p['lastRecordedFrame'] > self.home_orbit['lastRecordedFrame']]
         self.check('Hold orbit throughout the Navigator visit',
                    bool(settled) and all(same_view(self.home_orbit, p) for p in settled),
                    samples=len(settled))
@@ -242,7 +247,7 @@ class Trip:
                    same_view(before[-1], held) and same_view(after[0], held)
                    and all(any(p['navigation'] == 'journey' for p in leg)
                            for leg in (before, after))
-                   and meadow[0]['navigation'] == 'walk'
+                   and (origin != 'meadow' or home[0]['navigation'] == 'walk')
                    and moon[-1]['navigation'] == 'walk')
 
 

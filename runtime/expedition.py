@@ -1,0 +1,130 @@
+"""Discover a neighboring system through graph queries and visit one of its moons."""
+import math
+import time
+
+from .exploration import Trip, same_view
+from .program_capture import recording_display
+from .virtual_ui import desktop, recording, WIDTH, HEIGHT
+
+
+def search(trip, predicate):
+    command = f'find near 5 16 {predicate}'
+    trip.send(command)
+    entry = trip.wait(lambda e: e.get('entry', {}).get('command') == command
+                      and e['entry']['done'], 45)['entry']
+    details = entry['details']
+    result = details['search']
+    trip.check(f'Search nearby systems for {predicate}', result['center'] == 'home'
+               and result['generated'] <= 16 and result['radiusPc'] == 5,
+               search=result)
+    return [(row[0], row[3]) for row in details.get('rows', [])]
+
+
+def candidates(posts, belts, moons):
+    """Prefer the nearest visible sign that offers both parts of the trip."""
+    for host, belt in belts:
+        spot = posts.get(host, {}).get('screen')
+        if not spot or not (0 < spot[0] < WIDTH and 0 < spot[1] < HEIGHT):
+            continue
+        targets = [name for star, name in moons if star == host]
+        if targets:
+            return host, belt, targets
+    raise ValueError('No visible signpost with both a belt and a solid moon in this page. '
+                     'See the search results in outbound.jsonl or try another --seed.')
+
+
+def neighborhood(trip, host):
+    snapshot = {}
+
+    def accept(event):
+        if event.get('changed') in ('bodies', 'neighborhood', 'worlds'):
+            snapshot[event['changed']] = event['to']
+        return snapshot.get('neighborhood', {}).get('current') == host and len(snapshot) == 3
+
+    trip.wait(accept, 30)
+    return snapshot
+
+
+def inspect(trip, orbit, belts, moons):
+    with desktop([trip.app, 'attach', trip.control, '--tell'], trip.folder / 'panes.jsonl') as ui, \
+            recording(ui, trip.folder) as frame:
+        def show(step, ok):
+            deadline = time.monotonic() + 12
+            steady = 0
+            while steady < 6:
+                ui.refresh()
+                frame(dict(loading={}, observer={}), step, 'Hold home orbit', orbit)
+                steady = steady + 1 if ok() else 0
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f'{step} failed. See panes.jsonl')
+
+        ui.click(100, 16)
+        show('Open Spatial', lambda: ui.pane == 'Orbits')
+        ui.click(178, 52)
+        show('Read the Spatial signposts', lambda: ui.pane == 'Orbits' and bool(ui.signs))
+        host, belt, targets = candidates(ui.signs, belts, moons)
+        ui.click(*ui.aim(host))
+        show('Select ' + host, lambda: ui.signs.get(host, {}).get('selected'))
+        ui.double_click(*ui.aim(host))
+        remote = neighborhood(trip, host)
+        show('Inspect ' + host, lambda: ui.signs.get('home', {}).get('return') and belt in ui.belts)
+        bodies = {b['id']: b for b in remote['bodies']}
+        offered = remote['worlds']
+        moon = next((m for m in targets if {'surface', 'orbit'} <= set(offered.get(m, []))), None)
+        if moon is None:
+            raise ValueError('The matched moons have no compatible orbit and surface views.')
+        trip.send('at ' + belt)
+        trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == belt)
+        show('Inspect the belt ' + belt, lambda: ui.scope == belt and belt in ui.belts)
+        model, seen = bodies[belt], ui.belts[belt]
+        trip.check('Compare the belt population and extent with the diagram',
+                   model['kind'] == 'belt' and seen['population'] == model['bodies']
+                   and 0 < seen['dots'] <= seen['samples'] and not offered.get(belt)
+                   and all(model[k]['unit'] == 'km' and math.isclose(model[k]['value'], seen[k + 'Km'])
+                           for k in ('inner', 'outer')), host=host, model=model, diagram=seen)
+        ui.double_click(*ui.aim('home'))
+        neighborhood(trip, 'home')
+        show('Return to the departure system', lambda: ui.signs.get(host, {}).get('selected'))
+        ui.double_click(*ui.aim(host))
+        revisit = neighborhood(trip, host)
+        show('Reopen ' + host, lambda: ui.signs.get('home', {}).get('return'))
+        trip.send('at ' + moon)
+        trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == moon)
+        show('Inspect the destination ' + moon, lambda: ui.scope == moon)
+        after = trip.camera()
+        trip.check('Return to the same neighborhood without moving Ray',
+                   revisit['bodies'] == remote['bodies'] and after['scene'] == orbit['scene']
+                   and same_view(after, orbit), camera=after, host=host, target=bodies[moon])
+        return host, bodies[moon]
+
+
+def expedition(app, folder, tmp, seed):
+    with (recording_display(folder, tmp) as (env, log, recorder),
+          (folder / 'checks.jsonl').open('x') as checks):
+        env.update(SPLATIVERSE_SETTINGS=str(folder / 'profile'), QT_SCALE_FACTOR='1')
+        env.pop('QT_SCREEN_SCALE_FACTORS', None)
+        trip = Trip(app, folder, tmp, checks)
+        with trip.session(env, log, 'outbound', seed=seed):
+            rows = trip.wait(lambda e: e.get('changed') == 'bodies')['to']
+            offers = trip.wait(lambda e: e.get('changed') == 'worlds')['to']
+            home = next((b for b in rows if b['kind'] == 'planet'
+                         and {'surface', 'orbit'} <= set(offers.get(b['id'], []))), None)
+            if not home:
+                raise ValueError('This system has no planet with both surface and orbit views.')
+            trip.send('set follow on\ngo ' + home['id'] + ' orbit')
+            trip.ready()
+            belts = search(trip, 'kind=belt')
+            moons = search(trip, 'kind=moon ground=yes gravity>0')
+            with trip.film('orbit'):
+                trip.home_orbit = trip.camera()
+                host, moon = inspect(trip, trip.home_orbit, belts, moons)
+            held = trip.cross(host)
+        with trip.session(env, log, 'inbound', '--resume', seed=seed):
+            report = trip.arrive(held, host, moon['id'])
+            trip.check('Verify the surveyed moon against the preflight graph',
+                       report['properties']['gravity'] == moon['gravity']
+                       and math.isclose(report['terrain']['gravityMps2'], moon['gravity']['value'], rel_tol=1e-5),
+                       gravity=moon['gravity'], applied=report['terrain']['gravityMps2'])
+        trip.verify(held, 'orbit')
+        if recorder.poll() is not None:
+            raise OSError('Display recording stopped early')

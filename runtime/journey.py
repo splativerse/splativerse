@@ -238,15 +238,19 @@ def verify_viewpoint(folder, point):
 def journey(args):
     parser = argparse.ArgumentParser(prog='splat journey', description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts', 'controls', 'discovery', 'exploration', 'recovery', 'startup', 'prompt'])
+    source.add_argument('route', nargs='?', choices=['standpoint', 'signposts', 'contexts', 'controls', 'discovery', 'expedition', 'exploration', 'recovery', 'startup', 'prompt'])
     source.add_argument('--program', metavar='NAME', help='Record an installed program on a private virtual display')
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
                         help='Hold the first generator call for 1 to 10 seconds in the startup journey')
+    parser.add_argument('--seed', type=int, metavar='SEED', help='Generated home system for expedition')
     parser.add_argument('--seeds', nargs='+', type=int, metavar='SEED',
                         help='Search 2 to 12 generated seeds in the discovery journey')
     parser.add_argument('--output', type=Path, help='create a new directory for this run')
     opt = parser.parse_args(args)
+    if opt.seed is not None and (opt.route != 'expedition' or not 0 < opt.seed < 2**53
+                                 or opt.seed in (190, 278, 1797)):
+        parser.error("--seed requires expedition and a generated positive seed below 2^53")
     if opt.seeds is not None:
         if opt.route != 'discovery':
             parser.error("--seeds requires discovery")
@@ -257,9 +261,9 @@ def journey(args):
         parser.error("--generation-delay requires startup")
     if opt.cold and not opt.program and opt.route != 'startup':
         parser.error("--cold requires --program or startup")
-    private = opt.program or opt.route in ("controls", "discovery", "exploration", "recovery", "startup")
+    private = opt.program or opt.route in ("controls", "discovery", "expedition", "exploration", "recovery", "startup")
     tools = ("kwin_wayland", "dbus-run-session", "Xwayland") if private else ("xvfb-run",)
-    if opt.route in ("controls", "exploration"):
+    if opt.route in ("controls", "expedition", "exploration"):
         tools += ("xvfb-run",)
     for command in (*tools, "xauth", "ffmpeg"):
         if not shutil.which(command):
@@ -283,6 +287,10 @@ def journey(args):
         from .navigator_prompt import prompt
         with tempfile.TemporaryDirectory() as tmp:
             return prompt(APP, folder, tmp)
+    if opt.route == "expedition":
+        from .expedition import expedition
+        with tempfile.TemporaryDirectory() as tmp:
+            return expedition(APP, folder, tmp, opt.seed or 2612097)
     if opt.route == "discovery":
         from .discovery import discover
         with tempfile.TemporaryDirectory() as tmp:

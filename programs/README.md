@@ -9,6 +9,7 @@ image. A person and an agent can collect the same evidence.
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare generated systems](#compare-generated-systems) | `./splat journey discovery` | Linux with virtual KWin and Xwayland |
+| [Find a moon and fly there](#find-a-moon-and-fly-there) | `./splat journey expedition` | Linux with both private display backends |
 | [Record a crossing](#record-a-crossing) | `./splat journey exploration` | Linux with both private display backends |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
 | [Check the Navigator prompt](#check-the-navigator-prompt) | `./splat journey prompt` | Linux with Xvfb |
@@ -229,7 +230,52 @@ body-wide properties. A shared terrain address can occur on different
 worlds. Identify a visit by its reality and body, then compare the site.
 The adapter reports substitute terrain and Earth-like scattering where
 applicable. Matching pressure in the report verifies data delivery.
-The current sky does not simulate the reported gas mixture or pressure.
+The current sky can scale Earth-like scattering by a pressure and gravity
+estimate. It caps the air column at Earth density and does not model
+the reported gas mixture. When cloud coverage is unknown, a renderer
+supporting zero cover can omit clouds and report the missing estimate.
+
+## Find a moon and fly there
+
+To plan a flight yourself, open a generated system with `./splat 2612097`.
+Enter these commands in the application console.
+
+```text
+find near 5 16 kind=belt
+find near 5 16 kind=moon ground=yes gravity>0
+```
+
+Each search examines up to 16 hosts within five parsecs of the system
+in Navigator. Look for a host common to both lists. Select a result to
+inspect it. Use Back to retrace your investigation. Ray stays where you
+left it. Use `find near more` to continue the last query or Ctrl+C to
+cancel. See [search coverage and limits](https://github.com/splativerse/navigator/blob/main/line/neighborhood-search.md).
+
+To record the full exercise on private displays, use a new output directory.
+
+```sh
+./splat journey expedition --seed 2612097 --output output/expedition
+```
+
+The driver opens a home planet with surface and orbit views. It picks
+the nearest common host with a visible signpost, opens the belt, checks
+its population and radii, then follows the return sign and reopens the
+host. Only the belt has a graph identity. Its dots sample a distribution.
+A seed without a home planet or a suitable visible match on the first
+page stops with an explanation. Try another generated seed in that case.
+
+The driver checks the available views before choosing a moon. It commits
+travel with `cross start`, stops in space, exits and resumes under the
+same settings. After continuing the crossing it opens the moon, descends
+to 22° N, 132° W and compares gravity in the survey with the original
+graph and the value applied by Ray. The landing site is a test coordinate.
+Inspect the generator and scene notes in the session logs for substitutes.
+
+Compare `navigator.mp4` with the orbit movie to see the investigation.
+`display.mp4` spans both processes. `checks.jsonl` records the chosen
+host, belt, moon, saved camera and survey. Each Ray movie has a companion
+camera log. The default seed is 2612097. The saved controls 190, 278 and
+1797 belong to separate checks.
 
 ## Record a crossing
 

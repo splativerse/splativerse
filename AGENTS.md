@@ -23,6 +23,10 @@ One repository can supply multiple independently selected modules.
   `./splat journey recovery`. Compare the saved sample with Ray after
   restart. Keep failed loads from replacing the save. For interactive
   input use `./splat journey prompt` with the private terminal and display.
+- For a change to nearby search or travel, use `./splat journey expedition`.
+  Review Navigator and Ray recordings together. Choose hosts by properties,
+  keep preview samples separate from graph entities and check camera stability
+  before committing travel.
 - For generated system changes, run `python3 tests/discovery.py` and
   `./splat journey discovery`. Try a fresh contrast with `--seeds A B`.
   Keep missing pressure distinct from zero. Compare body IDs within

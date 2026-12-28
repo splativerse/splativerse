@@ -119,6 +119,8 @@ class Desktop(Input):
         super().__init__(server)
         self.events = events
         self.signs = {}
+        self.belts = {}
+        self.scope = ""
         self.spatial = {}
         self.locate = {}
         self.pane = self.diagram = self.focus = ""
@@ -145,9 +147,11 @@ class Desktop(Input):
                 if 'held' in event:
                     self.held = event['held']
                 self.focus = event.get('stands', '')
+                self.scope = event['orbits']
                 self.spatial = {p.get('body') or p.get('word'): p
                                 for p in event.get('places', [])
                                 if not event.get('moving') and (p.get('word') or p.get('body'))}
+                self.belts = {b['belt']: b for b in event.get('belts', []) if not event.get('moving')}
                 self.signs = {p['target']: p for p in event.get('posts', [])
                               if p.get('target') and p['seen'] > .2 and not event.get('moving')}
             if 'card' in event:

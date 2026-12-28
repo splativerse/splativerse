@@ -42,6 +42,24 @@ class Registry(unittest.TestCase):
         self.invoke(dict(name="wind-fetch", args=[], session={}, output="../file"))
         self.assertFalse((self.root/"reports").exists())
 
+    def test_recorded_site(self):
+        request = dict(name="site-report", args=[], session={})
+        self.assertIn("Inspect a location", self.invoke(request)["error"])
+        site = dict(system="42", body="<script>demo</script>", frame=dict(latitude=0, longitude=0),
+                    sample=dict(seconds=-1, radius=0, targets=[dict(id="target",
+                        example=dict(status="available", value=[0, False, None]))]))
+        request["session"] = {"site": site, "clock": {"seconds": 65000}}
+        task = subprocess.run([sys.executable, "-I", app/"diagnostics/runner.py", "--run"],
+                              input=json.dumps(request), env=self.env, cwd=self.root,
+                              capture_output=True, text=True, timeout=5, check=True)
+        details = json.loads(task.stdout)["details"]
+        self.assertEqual(json.loads(Path(details["data"]).read_text()), site)
+        html = Path(details["reports"][0]).read_text()
+        self.assertIn("[0, false, null]", html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertNotIn("<script>", html)
+        self.assertNotIn("65000", html)
+
     def test_report_root(self):
         request = dict(name="wind-fetch", args=["5", "45"], session={})
         self.assertIn("live camera", self.invoke(request)["error"])

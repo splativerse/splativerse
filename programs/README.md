@@ -796,7 +796,9 @@ Start `./splat 190` and compare these three queries.
 ```text
 site p12 27.694 -86.873
 site p12 27.694 -86.873 within 100 filter 2
+tool site-report
 site p12 27.694 -86.873 within 100 filter 16
+tool site-report
 ```
 
 The centre is dry. The next two queries hold the radius at 100 m
@@ -804,6 +806,13 @@ and vary the width in metres used to filter terrain. In the reference
 system this changes the count from two wet points to one. Choose
 **Sample 100 m radius** on a selected map location for the 2 m survey.
 These actions leave the camera where it is.
+
+`tool site-report` saves the last successful inspection as an HTML
+table and the full JSON observation. Use **Open report in browser**
+to compare the two. A clock change, a camera move or an unsuccessful
+query leaves the previous observation intact. The heading identifies
+the sampled site and time. Inspect again for a fresh observation.
+This report works with Ray closed.
 
 Read `sample.shoreline.points` for the centre and four compass points.
 The field `ray.terrain.wet-share` gives the fraction of these five

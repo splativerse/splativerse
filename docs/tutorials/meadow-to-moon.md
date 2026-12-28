@@ -24,6 +24,11 @@ during configuration. For the recorded route install FFmpeg with libx264,
 Python Xlib and Pillow, KWin Wayland, Xwayland, dbus-run-session, xauth,
 Xvfb and xvfb-run. Allow space for the generated planet models and movies.
 
+If Bullet is installed outside the system paths, set `BULLET_ROOT` to
+its installation prefix before running CMake. The directory should
+contain `include/bullet` and `lib`. Keep the library directory on the
+runtime loader's search path for shared builds.
+
 From an empty parent directory with GitHub CLI available, run the following
 in Bash. The standard launcher finds each sibling without a wrapper.
 

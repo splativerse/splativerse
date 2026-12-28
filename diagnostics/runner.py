@@ -7,10 +7,12 @@ import tempfile
 
 # Neither the command-file directory nor the report directory is an import root.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import site_report
 import wind_fetch
 
 
 TOOLS = {
+    "site-report": (site_report.run, "Export the last inspected site at its recorded time as HTML and JSON.", "site-report"),
     "wind-fetch": (wind_fetch.run, "Estimate waves at the current shoreline, optionally at two speeds.",
                    "wind-fetch SPEED TOWARD [SECOND_SPEED]"),
 }

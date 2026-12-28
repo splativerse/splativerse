@@ -174,6 +174,15 @@ def visit(trip, regions, seed, body, place, control=None):
                and all(abs(p[k] - terrain[p['name']][k]) < .02
                        for p in points for k in ('groundM', 'depthM'))
                and rendered(trip)['address'] == camera['address'], site=area)
+    trip.send('tool site-report')
+    entry = trip.wait(lambda e: e.get('entry', {}).get('command') == 'tool site-report'
+                      and e['entry'].get('done'))['entry']
+    details = entry['details']
+    page, = details['reports']
+    trip.check('Keep the selected footprint and recorded epoch in the exported observation',
+               json.loads(Path(details['data']).read_text()) == area
+               and 'ray.terrain.wet-share' in Path(page).read_text()
+               and rendered(trip)['address'] == camera['address'], report=page)
     command = 'tool wind-fetch 9 65 0'
     trip.send(command)
     event = trip.wait(lambda e: e.get('entry', {}).get('command') == command

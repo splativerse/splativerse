@@ -16,6 +16,8 @@ aliases: []
 
 # Integration roadmap
 
+[Sixth milestone proposal · Continuous detail and planetary weather](milestone-6.md)
+
 [Fifth milestone · Continuous worlds](milestone-5.md)
 
 [Fourth milestone · Honest procedural generation, objects on surfaces and motion](milestone-4.md)

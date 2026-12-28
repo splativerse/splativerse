@@ -10,6 +10,7 @@ image. A person and an agent can collect the same evidence.
 | [Check observer recovery](#check-observer-recovery) | `./splat journey recovery` | Linux with virtual KWin and Xwayland |
 | [Compare a paused epoch](#compare-a-paused-epoch) | `./splat journey epoch` | Linux with virtual KWin and Xwayland |
 | [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
+| [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
 | [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
 | [Compare sea phase and wave response](#compare-sea-phase-and-wave-response) | `./splat journey shoreline` | Linux with virtual KWin and Xwayland |
@@ -560,6 +561,38 @@ These are three samples of an ideal blackbody spectrum. The current model
 assumes dry ground in vacuum, one direct light and no heat transport.
 The display compresses 10 W/m²/sr/nm into one scene unit. Use the numeric
 radiance fields for comparisons.
+
+## Inspect a gas envelope
+
+Run `./splat journey envelope` to search systems 334 and 406 for a
+resolved jet spacing and an orbit view. To explore the reference case
+yourself, launch `./splat 334` and enter the following commands.
+
+```text
+at p3
+values p3 envelope-jet-spacing
+clock set 0
+go p3 orbit
+wait ready
+whereami
+clock set 87879.176
+wait ready
+whereami
+```
+
+The interval is about a quarter of the rotation period. Orbit framing
+also changes, so the scene's turn angle alone does not measure the
+spin. The journey compares the compiled and applied axis, angle,
+radius and scale at both times. It checks the RGBA digest against a
+separate compilation from the catalogue, then captures the result.
+
+The visible layer is at the model's bulk radius. Its pressure and local
+weather remain unknown. The estimated band spacing uses an assumed
+wind speed. Cloud colours and storms use a fixed map. Navigator offers
+an orbit and omits surface travel. Ray receives a textured sphere.
+`distant.spheres` describes up to 16 loaded spheres with the focus
+first. Multiply a radius by `distant.metresPerUnit` only when the
+scene supplies that scale. A loaded sphere can be outside the frame.
 
 ## Compare two stars
 

@@ -9,6 +9,11 @@ import struct
 import subprocess
 import time
 
+if __package__:
+    from . import fetch_contrast
+else:
+    import fetch_contrast  # The isolated diagnostic runner imports its siblings directly.
+
 
 def _number(value):
     return type(value) in (int, float) and -math.inf < value < math.inf
@@ -165,15 +170,19 @@ def run(args: list[str], session: dict, output: Path, ray: Path | None) -> dict:
             samples.append(data)
             reports.append(str(output / f"wind-fetch-{number}.html"))
 
+        contrasts = fetch_contrast.compare(samples, grid)
         details = {"reports": reports, "data": str(output / "wind-fetch.json"), "provider": provider,
                    "inputs": inputs, "grid": shared,
                    "waveColumns": ["fetchM", "totalSlopeVariance", "longWaveSlopeVariance", "heightRmsM"],
                    "results": [{"speedMps": sample["speed"], "waves": sample["waves"],
-                                "model": sample["model"], "probe": sample["probe"]} for sample in samples],
+                                "model": sample["model"], "probe": sample["probe"], "contrast": contrast}
+                               for sample, contrast in zip(samples, contrasts)],
                    "notes": ["Uses the rendered sea state and gravity. Grid locations and material values may be approximations.",
                              "Wind is supplied by the caller. The session clock records the capture epoch. The terrain study is static.",
                              "Slope variance is dimensionless. Long waves have wavelengths above 2 m.",
                              "The probe records the initial sea point relative to the camera in metres east and north. Grid edges give lower bounds.",
+                             "Contrast uses the 10% and 90% points of one wet line through the probe in the central 60% of the grid. Offsets are metres east and north from inputs.address.",
+                             "Both points require land on all five rays. Wave estimates interpolate the table in log distance. Shelter means shorter fetch under the same wind.",
                              "Excludes individual lakes, remote swell, tides and wave breaking. Zero wind gives a flat model sea."]}
         speeds = " and ".join(f"{value:g}" for value in inputs["speedsMps"])
         summary = f"{shared['waterCells']:,} water cells · {speeds} m/s toward {inputs['towardDeg']}°"
@@ -182,10 +191,11 @@ def run(args: list[str], session: dict, output: Path, ray: Path | None) -> dict:
             raise ValueError("Wind fetch exceeds the diagnostic response limit.")
         # The host created this private directory. Fixed exclusive names
         # prevent replacements, including writes through existing symlinks.
-        for path, sample in zip(reports, samples):
+        for path, sample, contrast in zip(reports, samples, contrasts):
             payload = json.dumps(sample, allow_nan=False).replace("<", r"\u003c")
             with Path(path).open("x", encoding="utf-8") as report:
-                report.write(page.replace("/*SAMPLE*/", payload))
+                comparison = fetch_contrast.table(sample, contrast, inputs["address"])
+                report.write(page.replace("/*SAMPLE*/", payload).replace("</main>", comparison + "</main>", 1))
         with Path(details["data"]).open("x", encoding="utf-8") as record:
             json.dump(answer, record, ensure_ascii=False, allow_nan=False, indent=2)
             record.write("\n")

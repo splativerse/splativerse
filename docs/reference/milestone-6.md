@@ -26,7 +26,55 @@ Keep ordinary `./splat` as the only exploration path. A journey may
 choose where to go and when to observe. Every supported location must
 work without a special scenery switch.
 
-## First proof · One cloud form on two worlds
+## Forest regression · Keep the far hillside populated
+
+In the hillside review, a sparse stand ends along a sharp line. Whole
+tiles of trees appear on approach. Closer in, individual crowns also
+turn blurry while their silhouettes are still easy to distinguish.
+Measure these two transitions separately.
+
+The [earlier dense forest](https://github.com/splativerse/ray/blob/081cce491a08114ec5bac1d26d299fc214f49a97/src/apps/ray/live_land.cpp#L434-L489)
+used stand Gaussians through level 9. The [streamed path](https://github.com/splativerse/ray/blob/3e58854d20a565321364923eade39d9788513fe5/src/apps/ray/live_land.cpp#L544-L548)
+stops at level 2. At that level [uncached cells are skipped](https://github.com/splativerse/ray/blob/3e58854d20a565321364923eade39d9788513fe5/src/parametric/land/planet.cpp#L1781-L1797).
+Use the older stands as the reference for reach and cost. Preserve
+the population and gaps chosen by today's providers.
+
+1. Supply bounded canopy estimates for unvisited cells from the same
+   physical fields and placement rules as individual plants. Carry
+   coverage, crown dimensions, height variation, material and validity.
+   Distinguish a pending sample from verified open ground.
+2. In Ray, preserve individual silhouettes while resolvable, then merge
+   crowns into stand Gaussians and filter subpixel cover into the ground.
+   Keep the parent visible until its replacement is ready. Transfer
+   coverage and shadows once as finer detail arrives. Bound work without
+   requesting every individual out to the horizon.
+3. Record the first view, slow pan, approach, retreat and return from
+   another direction after eviction. Compare sparse slopes and dense
+   stands against the older view at matched lens, height and resolution.
+   Vegetation should reach the visible horizon wherever supported.
+   Reject a moving tree line, tile-sized jumps, premature crown blur or
+   filled clearings. Check water and sterile terrain. Compare coverage,
+   shadow continuity, frame intervals, resident memory and provider work.
+
+### Compare stands on one planet
+
+Run `./splat 5158 --with biosphere --no-session`. These controls share
+the same planet and lineage pool. At epoch zero, sample `life.cover`
+with an 8 m radius and 2 m filter. For each point, also sample four
+neighbors at ±0.001° in latitude or longitude.
+
+| Destination | Estimated canopy at centre | Range over five samples |
+| --- | ---: | ---: |
+| `go p3 22.6957669 -151.4166621` · dense grove 320 m west of the coast | 81% | 54–81% |
+| `go p3 22.6957669 -151.5` · mixed cover | 14% | 14–49% |
+| `go p3 22.7 -152` · sparse cover | 4% | 1–29% |
+
+These are seasonal estimates. Compare them with accepted roots and
+rendered silhouettes separately. The Milestone 5 inland recording
+shows the dense grove at walking height. The other two sites are survey
+candidates for the flight review.
+
+## Parallel atmospheric proof · One cloud form on two worlds
 
 Extend [the existing cloud types](https://github.com/splativerse/bodies/issues/9).
 Start with a sheet or plume that Ray already draws. Use it for a

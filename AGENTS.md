@@ -18,7 +18,11 @@ One repository can supply multiple independently selected modules.
 - For motion, use ./splat 190 --terminal --run explorer --exit-after on a
   visible display. Review a short interval of the MP4 with ./splat review
   and the matching JSONL. Compare source time, pose, lens and active mapping.
-  The example covers a local descent. The full acceptance journey remains open.
+  The example covers a local descent. For the integrated trip use
+  `./splat journey exploration`. Review the two session logs, the camera
+  clips spanning the restart, the Navigator recording, passenger captures
+  and the survey report. See docs/tutorials/meadow-to-moon.md. Check
+  the launcher against clean sibling builds before updating the work tree.
 - Run ./splat journey standpoint for a recorded Navigator visit. Read checks.jsonl,
   then compare the two movies and their separate timelines. Keep test input
   on the virtual display. Never inject it into a user desktop.

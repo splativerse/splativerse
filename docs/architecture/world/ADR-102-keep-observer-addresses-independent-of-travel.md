@@ -155,6 +155,38 @@ A world can instead name an opening view and let Navigator resolve it at startup
 
 Save the last successfully presented pose and clock atomically on normal exit. Do not persist an unfinished journey as an arrival. Navigator can edit the opening separately from private state.
 
+### First implementation of an interrupted crossing
+
+The [meadow to moon route](../../tutorials/meadow-to-moon.md) exercises a
+bounded case of this decision. One local scene or passage is active in
+Ray. The application supplies placement resources. The session currently
+lives in Navigator's non-widget command service. The geographic renderer
+address alone cannot identify a moon because several local views can use
+the same terrain. Keep the catalogue, host and selected body with it.
+
+```text
+Spatial browse ──► session candidate ◄── Bodies neighborhood
+                         │ explicit cross start
+                         ▼
+Bodies route ──► session route + sky ──► Ray world camera
+                         ▲                     │ stop or Esc
+                         │                     ▼
+resume ────────► validate and rebuild ◄── saved pose + route identity
+                         │ continue
+                         ▼
+                  destination marker ──► explicit moon view ──► site sample
+```
+
+A stop acknowledgement supplies the actual position, forward, up and
+lens. The session atomically replaces a private crossing.json only on
+interruption. A restart validates the catalogue and home reality,
+regenerates the provider output and checks its digest before starting
+Ray. It restores numeric camera arguments in the regenerated scene.
+The route holds a fixed clock and local Cartesian frame. General
+session.json persistence, moving anchors and presentation acknowledgements
+remain separate work. The [programming guide](../../../programs/README.md#record-a-crossing)
+describes how the recording checks the stop across processes.
+
 ## Consequences
 
 - With Ray closed, browse both ways through the [atlas example](https://github.com/splativerse/bodies/blob/1e9d12c/atlas/example.jsonl), then try a standalone scene directly under `world`. The selection path must work in both. Changing the root hatch must leave every graph query unchanged.

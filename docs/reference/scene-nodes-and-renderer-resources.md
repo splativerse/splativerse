@@ -10,7 +10,7 @@ aliases: []
 
 # Scene nodes and renderer resources
 
-The default graph resolves an authored scene in a local frame. The host registers the selected Ray build's rendering and simulation forms. Bodies is optional. The prototype opens each scene with its own camera and lighting. Joint composition, procedural asset generation and continuous travel between frames are future work.
+The default graph resolves an authored scene in a local frame. The host registers the selected Ray build's rendering and simulation forms. Bodies is optional. The prototype opens each scene with its own camera and lighting. The [meadow trip](../tutorials/meadow-to-moon.md) combines one local assembly with generated terrain and changes scenes for the crossing. General composition and uninterrupted rendering between frames remain future work.
 
 ## Scene entry
 
@@ -81,7 +81,7 @@ cmake --build navigator/build
 ./splativerse/splat 190
 ```
 
-For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. The initial compatible source revisions are [Latentverse](https://github.com/splativerse/latentverse/commit/f97be30), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
+For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. See the [crossing build](../tutorials/meadow-to-moon.md#build-the-siblings) for the current compatible set. The earlier standalone interface used [Latentverse](https://github.com/splativerse/latentverse/commit/f97be30), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
 
 ## Graph profiles
 

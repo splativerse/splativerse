@@ -63,4 +63,14 @@ with tempfile.TemporaryDirectory() as temp:
         expected = json.loads(run("graph", "--profile", "atlas", "--" + args[0], *args[1:]))
         events = run("190", "--terminal", "--json", "--profile", "atlas", text="graph " + " ".join(args) + "\n")
         changes = [e["to"] for e in map(json.loads, events.splitlines()) if e.get("changed") == "graph"]
-        assert changes[-1]["result"] == expected
+        actual = changes[-1]["result"]
+        # Qt can print this double as a decimal integer well beyond uint64.
+        # Compare the physical distance at the provider's precision, keeping
+        # all other fields, including catalogue identifiers, exact.
+        for result in (actual, expected):
+            density = result.get("density", {})
+            if "sampleMedianRadius" in density:
+                radius = density["sampleMedianRadius"]
+                assert type(radius) in (float, int)
+                density["sampleMedianRadius"] = float(radius)
+        assert actual == expected

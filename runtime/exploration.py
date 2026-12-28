@@ -1,0 +1,258 @@
+"""A recorded trip across two real sessions, with one private observer profile."""
+from contextlib import contextmanager
+import json
+import math
+import shutil
+from pathlib import Path
+import subprocess as sp
+import time
+
+from .program_capture import child, recording_display
+from .virtual_ui import desktop, recording
+
+
+class Trip:
+    def __init__(self, app, folder, tmp, checks):
+        self.app, self.folder, self.tmp, self.checks = app, folder, tmp, checks
+        self.start = time.monotonic()
+
+    def check(self, step, passed, **sample):
+        elapsed = round(time.monotonic() - self.start, 2)
+        print(json.dumps(dict(step=step, seconds=elapsed, passed=passed, **sample)),
+              file=self.checks, flush=True)
+        if not passed:
+            raise ValueError(f'{step} failed. See checks.jsonl')
+        print(f'{elapsed:6.2f}s  {step}', flush=True)
+
+    @contextmanager
+    def session(self, env, log, leg, *args):
+        events = self.folder / (leg + '.jsonl')
+        self.control = self.tmp + '/control-' + leg
+        self.watch = self.tmp + '/watch-' + leg
+        cmd = [self.app, '190', '--terminal', '--log', events, '--socket', self.control,
+               '--watch-socket', self.watch, *args]
+        with (self.folder / (leg + '.log')).open('x') as stdout, child(
+                cmd, log, env, stdin=sp.PIPE, stdout=stdout) as self.proc:
+            deadline = time.monotonic() + 18
+            while not events.exists() and self.proc.poll() is None and time.monotonic() < deadline:
+                time.sleep(.05)
+            with events.open('rb') as self.events:
+                yield
+                self.send('quit yes')
+                if self.proc.wait(timeout=20):
+                    raise OSError(f'Session failed. See {leg}.log')
+
+    def send(self, command):
+        self.proc.stdin.write((command + '\n').encode())
+        self.proc.stdin.flush()
+
+    def wait(self, matches, seconds=15):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline and self.proc.poll() is None:
+            offset = self.events.tell()
+            line = self.events.readline()
+            if not line.endswith(b'\n'):
+                self.events.seek(offset)
+                time.sleep(.05)
+                continue
+            event = json.loads(line)
+            if event.get('refused'):
+                raise ValueError(event['refused'])
+            if matches(event):
+                return event
+        raise TimeoutError(f'Missing event. See {self.events.name}')
+
+    def ready(self):
+        self.wait(lambda e: e.get('changed') == 'loading' and e['to'].get('done') == 'shows', 300)
+        self.send('ray hud minimal\nray overlay navigation on')
+
+    def camera(self):
+        self.send('whereami')
+        return json.loads(self.wait(lambda e: e.get('from') == 'ray'
+                                    and e.get('said', '').startswith('{'))['said'])
+
+    def passage(self, state):
+        return self.wait(lambda e: e.get('changed') == 'passage' and e['to']['state'] == state, 60)['to']
+
+    @contextmanager
+    def film(self, name):
+        self.send('ray record ' + name)
+        self.wait(lambda e: e.get('said', '').startswith('Recording '))
+        time.sleep(.8)
+        yield
+        time.sleep(.8)
+        self.send('ray record stop')
+        self.wait(lambda e: e.get('said', '').startswith('Saved '), 30)
+
+    def fly(self, command):
+        self.send(command)
+        deadline = time.monotonic() + 70
+        moving = False
+        while time.monotonic() < deadline:
+            time.sleep(.8)
+            pose = self.camera()
+            if pose['navigation'] == 'journey':
+                moving = True
+            elif moving:
+                return pose
+        raise TimeoutError('No completed flight')
+
+    def browse(self, orbit):
+        with desktop([self.app, 'attach', self.control, '--tell'], self.folder / 'panes.jsonl') as ui, \
+                recording(ui, self.folder) as frame:
+            def show(step, done):
+                deadline = time.monotonic() + 12
+                count = 0
+                while count < 6:
+                    ui.refresh()
+                    # The departure reference is fixed. Actual camera samples
+                    # are in the concurrent meadow movie, checked below.
+                    frame(dict(loading={}, observer={}), step, 'Hold home orbit', orbit)
+                    count = count + 1 if done() else 0
+                    if time.monotonic() > deadline:
+                        raise TimeoutError(f'{step} failed. See panes.jsonl')
+
+            ui.click(100, 16)
+            show('Open Spatial', lambda: ui.pane == 'Orbits')
+            ui.click(178, 52)
+            show('Show the star', lambda: 's16-1' in ui.signs)
+            ui.click(*ui.aim('s16-1'))
+            show('Inspect s16-1', lambda: ui.signs.get('s16-1', {}).get('selected'))
+            ui.double_click(*ui.aim('s16-1'))
+            self.wait(lambda e: e.get('changed') == 'neighborhood' and e['to'].get('current') == 's16-1')
+            show('Browse the new system', lambda: 'p4' in ui.spatial)
+            ui.click(*ui.aim('p4'))
+            show('Inspect p4', lambda: ui.held == 'p4')
+            after = self.camera()
+            self.check('Browse s16-1 without moving Ray', same_view(orbit, after)
+                       and orbit['scene'] == after['scene'], camera=after)
+
+    def capture(self, name):
+        from PIL import Image
+        frame = sp.check_output([self.app, 'observe', self.watch, 'frame'], text=True, timeout=22).strip()
+        # Watch replies name a file owned by the temporary session.
+        path = self.folder / (name + '.png')
+        shutil.copyfile(frame, path)
+        with Image.open(path) as image:
+            w, h = image.size
+            # Exclude both HUD strips. A working camera can still deliver an
+            # empty sky when the reference illumination is wrong.
+            middle = image.crop((0, h//4, w, 3*h//4)).convert('L')
+            return sum(middle.histogram()[64:])
+
+    def depart(self):
+        self.send('set follow on\nat p12\ngo p12 meadow')
+        self.ready()
+        with self.film('meadow'):
+            first = self.camera()
+            self.check('Start on foot in the meadow box', first['navigation'] == 'walk'
+                       and first['address'].startswith('1-plates-sea0.11@')
+                       and abs(first['longitudeDeg'] + 21.4902182) < .000002, camera=first)
+            time.sleep(1)
+            self.send('ray stride 1 0 0 off')
+            time.sleep(5)
+            self.send('ray stride 0 0 0 off')
+            time.sleep(.6)
+            outside = self.camera()
+            self.check('Walk out through the open side', outside['navigation'] == 'walk'
+                       and outside['longitudeDeg'] > -21.49015, camera=outside)
+            orbit = self.fly('ray fly-to 1-plates-sea0.11@30.4233796,-21.4900800,5000000,90,-72')
+            self.check('Fly to orbit', abs(orbit['heightM'] - 5e6) < 5, camera=orbit)
+            self.home_orbit = orbit
+            self.browse(orbit)
+        self.send('cross start 18')
+        self.ready()
+        with self.film('depart'):
+            time.sleep(4)
+            moving = self.camera()
+            self.send('cross stop')
+            held = self.passage('held')
+            camera = self.camera()
+            time.sleep(.4)
+            self.check('See stars away from the HUD', self.capture('held') > 8)
+            saved = json.loads((self.folder / 'profile/crossing.json').read_text())
+            begin, end, here = held['start']['position'], held['end']['position'], camera['position']
+            length = math.dist(begin, end)
+            self.check('Stop in space and save the live camera',
+                       held == dict(saved, state='held') and held['host'] == 's16-1'
+                       and moving['navigation'] == 'journey' and camera['navigation'] != 'journey'
+                       and camera.get('cartesian') and same_view(saved['camera'], camera)
+                       and .01 < math.dist(begin, here) / length < .95
+                       and abs(math.dist(begin, here) + math.dist(here, end) - length) < 1,
+                       camera=camera, fraction=math.dist(begin, here) / length)
+        return camera
+
+    def arrive(self, held):
+        self.ready()
+        with self.film('resume'):
+            restored = self.camera()
+            self.check('Restart at the stopped pose', restored.get('cartesian')
+                       and same_view(held, restored), camera=restored)
+            self.check('Restore the star field', self.capture('restored') > 8)
+            self.send('cross continue 9')
+            end = self.passage('arrived')
+            camera = self.camera()
+            self.check('Complete the crossing', same_view(end['end'], camera)
+                       and end['host'] == 's16-1', camera=camera)
+        self.send('go p4.m1 orbit')
+        self.ready()
+        with self.film('moon'):
+            orbit = self.camera()
+            self.check('Acquire the moon', orbit['heightM'] > 4e6, camera=orbit)
+            world = orbit['address'].split('@')[0]
+            land = self.fly(f'ray fly-to {world}@22,-132,0,100,-10 surface')
+            if land['navigation'] == 'flight':
+                self.send('ray fly')
+                time.sleep(1.5)
+            self.send('survey')
+            data = self.wait(lambda e: 'survey' in e)['survey']
+            at = data['camera']
+            self.check('Land and measure the surroundings', data['host'] == 's16-1'
+                       and data['body'] == 'p4.m1' and at['navigation'] == 'walk'
+                       and abs(at['latitudeDeg'] - 22) < .001 and abs(at['longitudeDeg'] + 132) < .001
+                       and 1 < data['clearanceM'] < 3 and data['terrain']['radiusM'] == 100
+                       and Path(data['report']).is_file(), survey=data)
+            self.check('Capture the landing as a passenger', self.capture('landing') > 8
+                       and same_view(at, self.camera()), frame='landing.png')
+
+    def verify(self, held):
+        def samples(name):
+            movie, = self.folder.glob(name + '-*.mp4')
+            if not movie.stat().st_size:
+                raise ValueError(f'Empty movie {movie}')
+            with movie.with_suffix('.jsonl').open() as stream:
+                return [json.loads(line) for line in stream]
+
+        meadow = samples('meadow')
+        settled = [p for p in meadow if p['lastRecordedFrame'] > self.home_orbit['lastRecordedFrame']]
+        self.check('Hold orbit throughout the Navigator visit',
+                   bool(settled) and all(same_view(self.home_orbit, p) for p in settled),
+                   samples=len(settled))
+        before, after = samples('depart'), samples('resume')
+        self.check('Record both sides of the restart',
+                   same_view(before[-1], held) and same_view(after[0], held)
+                   and all(any(p['navigation'] == 'journey' for p in leg)
+                           for leg in (before, after))
+                   and meadow[0]['navigation'] == 'walk'
+                   and samples('moon')[-1]['navigation'] == 'walk')
+
+
+def same_view(a, b):
+    return (math.dist(a['position'], b['position']) < .01
+            and all(math.dist(a[k], b[k]) < 1e-6 for k in ('forward', 'up'))
+            and abs(a['focalLengthMm'] - b['focalLengthMm']) < .0001)
+
+
+def exploration(app, folder, tmp):
+    with (recording_display(folder, tmp) as (env, log, recorder),
+          (folder / 'checks.jsonl').open('x') as checks):
+        env.update(SPLATIVERSE_SETTINGS=str(folder / 'profile'), QT_SCALE_FACTOR='1')
+        env.pop('QT_SCREEN_SCALE_FACTORS', None)
+        trip = Trip(app, folder, tmp, checks)
+        with trip.session(env, log, 'outbound'):
+            held = trip.depart()
+        with trip.session(env, log, 'inbound', '--resume'):
+            trip.arrive(held)
+        trip.verify(held)
+        if recorder.poll() is not None:
+            raise OSError('Display recording stopped early')

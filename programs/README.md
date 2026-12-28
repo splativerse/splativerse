@@ -6,6 +6,7 @@ image. A person and an agent can collect the same evidence.
 
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
+| [Record a crossing](#record-a-crossing) | `./splat journey exploration` | Linux with both private display backends |
 | [Drive and record Navigator](#drive-and-record-navigator) | `./splat journey standpoint` | Available on Linux |
 | [Pick and orbit in Ray](#pick-and-orbit-in-ray) | `./splat journey controls` | Linux with virtual KWin and Xwayland |
 | [Measure one shoreline](#measure-one-shoreline) | Ray’s standalone wind-fetch tool | Available |
@@ -101,8 +102,37 @@ the evidence collected so far. See [the illustrated loop](../docs/reference/inte
 These routes are application tests in [runtime](../runtime/journey.py).
 Keep desktop input outside the in-session command language. A trusted
 command file can still automate the underlying operations without a UI.
-The controls route below also tests terminal editing. Restart and
-interstellar travel still need coverage.
+The controls route below also tests terminal editing.
+
+## Record a crossing
+
+Run `./splat journey exploration --output output/first-crossing` with a new
+directory. Follow the [illustrated route and build instructions](../docs/tutorials/meadow-to-moon.md)
+to repeat it manually. The test uses the same commands as the terminal.
+The outer driver owns the private displays and starts two independent
+processes with the same isolated settings. Quitting and launching the
+second process belong outside a command file that would exit with the first.
+
+| Evidence | What to check |
+| --- | --- |
+| `checks.jsonl`, `outbound.jsonl`, `inbound.jsonl` | Step results, decisions, refusals, live camera replies and the structured survey |
+| `display.mp4` | Ray window, including loading gaps and restart |
+| `navigator.mp4`, `navigator.jsonl`, `panes.jsonl` | Actual private mouse input and browsing. The fixed departure reference is independent of Ray's concurrent camera samples. |
+| `meadow-*`, `depart-*`, `resume-*`, `moon-*` | Ray framebuffer movies and camera logs. Compare the last held frame to the first resumed one. Each clip has its own time origin. |
+| `profile/crossing.json`, `held.png`, `restored.png` | Saved pose and independent framebuffer reads. Check the stars away from both HUD strips. |
+| `landing.png`, `reports/survey-*.html` | Passenger capture and five local terrain samples at the same landing |
+
+The session command `survey` also works in a command file on a loaded
+surface. The script waits for its report or refusal. The JSON event
+separates `terrain`, `camera` and body-wide `properties`. A scene change
+during sampling invalidates the result. A watcher requesting a frame
+must copy the returned file before its session exits.
+
+Use `cross status` for the committed destination and last stop. Use
+`whereami` for live motion. Wait for the saved crossing confirmation
+before quitting. The driver checks the pose from both processes and both
+movies. A successful check does not guarantee physical accuracy of the
+substitute terrain or the apparent size of a star.
 
 ## Pick and orbit in Ray
 

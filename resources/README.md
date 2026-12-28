@@ -17,3 +17,24 @@ Keep authored assets and includes here. Generated caches and user output belong 
 - `showcase/teapot` exercises transmission and caustics through tessellated patches.
 
 The catalog format `ray.scene/1` selects a complete local scene. A future adapter for composable instances will need explicit bounds and policies for floors, cameras and global lights.
+
+## Rooms on terrain
+
+The [assembly catalog](assemblies/catalog.json) lists local Ray includes,
+their camera offsets in metres and focal lengths in millimetres. Each
+[placement](placements/190/1-plates-sea0.11.jsonl) is a geographic scene
+node. Bodies resolves the named instance for the active terrain and
+provides the floor centre to the include. The planet supplies light, sky
+and gravity. An assembly owns its local geometry and clearings.
+
+On kept system 190 try `go p12 meadow` or `go p12 annex`. Both instantiate
+the same [Cornell room](assemblies/cornell.inc) at different surveyed
+locations. Walk east through the opening. Only the chosen room loads.
+The adapter currently uses the original tangent axes and accepts sites
+within 50 km of the drawing origin. Recheck the floor height when the
+terrain generator changes.
+
+The room and its brilliant cut mesh come from Ray's
+[planet examples](https://github.com/splativerse/ray/tree/main/scenes/planet)
+under the accompanying license. The room leaves a clear aisle through its
+centre and measures every offset from its own floor.

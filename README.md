@@ -4,6 +4,13 @@ Splativerse aims to let you travel from a leaf to a whole planet and on to the s
 
 This repository holds the [example worlds](worlds/showcase.jsonl), [resource catalog](resources/README.md), launcher and shared architecture. The prototype uses separate sibling checkouts. Follow the [build and checkout instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) first.
 
+## Walk from the meadow to a star flight
+
+Follow [From the Cornell meadow to another system](docs/tutorials/meadow-to-moon.md)
+to build the five siblings and try the trip by hand. On Linux,
+`./splat journey exploration` records the walk, Navigator visit, interrupted
+crossing, restart, moon landing and field report on private displays.
+
 ## Record a flight
 
 Run `./splat 190 --terminal --run explorer --exit-after` to record an

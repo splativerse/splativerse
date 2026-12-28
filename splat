@@ -72,6 +72,7 @@ def main():
     options, extra = parser.parse_known_args(args)
     if options.exit_after and not options.run:
         parser.error("--exit-after requires --run NAME")
+    os.environ.setdefault("SPLATIVERSE_RESOURCES", str(base / "resources"))
     os.environ.setdefault("SPLATIVERSE_OUTPUT", str(base / "output"))
     if options.session_help:
         os.execv(line, [line, "--help"])

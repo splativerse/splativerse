@@ -1,0 +1,8 @@
+{
+  "assemblies/cornell": {
+    "file": "cornell.inc",
+    "eye": [-2.1, 1.82, 0],
+    "target": [6, 1.12, 0],
+    "focalLength": 20
+  }
+}

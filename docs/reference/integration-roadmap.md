@@ -15,7 +15,7 @@ aliases: []
 # Integration roadmap
 
 
-The first integrated build should let an observer leave a room on one world, stop in empty space and resume a journey to a moon in another system. The stages below describe planned work. See the [working scene interface](scene-nodes-and-renderer-resources.md) for commands available in the prototype.
+The [first recorded route](../tutorials/meadow-to-moon.md) connects a room on one world, a stop in empty space and a moon in another system. The stages below include longer-term goals beyond this route. See the [working scene interface](scene-nodes-and-renderer-resources.md) for commands available in the prototype.
 
 ## Ownership and module selection
 
@@ -278,6 +278,11 @@ comparison, camera logging and automatic exit. Run
 `./splat 190 --terminal --run explorer --exit-after`. The program uses the
 same commands available in the session. It covers one part of the longer
 journey below.
+
+Run `./splat journey exploration` to exercise the interrupted route. Its
+checkpoint restores the stopped crossing. The integrated trip uses explicit
+scene handoffs and a fixed clock. General startup, seamless frame changes
+and arbitrary points of departure remain open.
 
 **Full journey target**
 

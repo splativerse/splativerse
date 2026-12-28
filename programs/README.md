@@ -325,6 +325,36 @@ Earth-like scattering using pressure and gravity, caps the air column at
 Earth density and ignores the mixture. When cloud coverage is unknown, a renderer
 supporting zero cover can omit clouds and report the missing estimate.
 
+### Save and review a generated search
+
+In `./splat 190 --terminal --no-session`, run the following steps. Choose a
+new record name if you have already used `coasts`.
+
+```text
+find 20000 kind=planet class=rock ground=yes pressure>0.65 pressure<1.6 sea>0.08 sea<0.88 gravity>6 gravity<15 light>0.55 light<1.5 water=liquid warmth>273 warmth<305 cloud>0.05 settled=yes
+find save coasts
+```
+
+In a new session run `find read coasts`. The saved table opens without
+rerunning generation or moving Ray. The same commands work in Navigator.
+The reference search returns 5158/p3, 8946/p3, 9354/p6 and 17305/p2.
+The climate model converged for these candidates. Establishing a local
+coast and the presence of life requires additional provider evidence.
+
+The file under `searches/coasts.json` in the settings directory preserves
+the query, selected generator parts, executable SHA-256, bounds, counts,
+truncation and up to 200 matching rows. Inspect `search.results` for the
+full provider values, units and body-local frames. An empty unit means
+the provider declares none. Older generators can omit the units object.
+`find save` records the last successful search, even after a later search
+fails or is cancelled. It refuses to overwrite an existing file.
+
+Use `seed 17305 p2` to inspect the generated system. A seed gives no
+trajectory from the current system. For a connected route, use the
+nearby search below. Each saved nearby page records the catalogue
+revision, center, host identifiers, distances, volume completeness
+and continuation offset. Reopening a record leaves live paging alone.
+
 ## Find a moon and fly there
 
 To plan a flight yourself, open a generated system with `./splat 2612097`.

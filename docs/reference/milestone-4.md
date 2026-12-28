@@ -12,7 +12,7 @@ aliases: []
 
 # Milestone 4 · Honest procedural generation, objects on surfaces and motion
 
-Proposed goal · [Integration issue #41](https://github.com/splativerse/splativerse/issues/41) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10)
+Active goal · [Integration issue #41](https://github.com/splativerse/splativerse/issues/41) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10)
 
 ## Goal
 
@@ -22,7 +22,7 @@ Discover a generated coast through a bounded search, inspect a mixed community i
 
 **Question** · Can we explain why this place exists and reproduce it without a privileged seed?
 
-- Log the query, search extent, provider revisions, results and truncation. Fix [scalar predicates](https://github.com/splativerse/latentverse/issues/4) before filtering on convergence. Inspect a match, open it or travel when a route exists, then [pin it](https://github.com/splativerse/splativerse/issues/38) and restart. Keep startup, resume and authored content separate.
+- [Save the query and results](../../programs/README.md#save-and-review-a-generated-search) with bounds, provider revisions and truncation. [Scalar predicates](https://github.com/splativerse/latentverse/issues/4) now support the convergence check. Inspect a match, open it or travel when a route exists, then [pin it](https://github.com/splativerse/splativerse/issues/38) and restart. Keep startup, resume and authored content separate.
 - Reconcile stellar inputs, pressure, surface temperature, material phase, clouds and local water availability. Distinguish unknowns, measured zero, inapplicability, unsupported inputs and substitutes. Vary pressure at fixed terrain and illumination. Prove a liquid coast can remain sterile.
 - Give an inhabited world a bounded [species pool](https://github.com/splativerse/life/issues/2). Use underlying Standpoint fields to weight regional abundance. Carry identity through transitions, with dominant species, understory, gaps and rare patches. Compare similar climates on different worlds. Map resolution, camera motion and generation order must leave individuals unchanged.
 - Review [a generated starting world](https://github.com/splativerse/splativerse/issues/39) visually before changing defaults. 17305/p2 is a candidate. Preserve 190, 278, 1797, earlier saves and the anchored Cornell meadow.

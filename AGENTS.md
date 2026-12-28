@@ -6,9 +6,12 @@ the launcher, module selection, trusted resources and application programs.
 One repository can supply multiple independently selected modules.
 
 - The session dispatcher lives in Navigator. Put reusable sequences in
-  programs/*.splat. Launcher utilities belong in runtime/. The registered
-  Python tool interface is planned in issue #17. A Python file in programs/
-  has no command registration or execution privileges.
+  programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are
+  registered in diagnostics/runner.py. Files in programs/ cannot register
+  code. Run python3 tests/diagnostics.py and python3 tests/wind_fetch.py.
+  For the integration check, build Ray's wind_fetch target and record
+  ./splat journey --program wind-study. Compare the saved camera and
+  terrain checksum, then reproduce one HTML report using Ray's fetch.py.
 - Keep the programming guide current with changes to scripts, tools,
   camera controls and report formats. Document both manual and programmed
   use, errors and output paths. Distinguish proposals from working commands.

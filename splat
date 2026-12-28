@@ -75,12 +75,14 @@ def main():
     args = sys.argv[1:]
     system = args.pop(0) if args and not args[0].startswith("-") else "190"
     options, extra = parser.parse_known_args(args)
+    if any(arg.partition("=")[0] == "--tools" for arg in extra):
+        parser.error("The application supplies the diagnostic registry.")
     if options.exit_after and not options.run:
         parser.error("--exit-after requires --run NAME")
     if options.restore and (options.browse or options.headless or options.run):
         parser.error("--restore conflicts with --browse, --headless and --run")
     os.environ.setdefault("SPLATIVERSE_RESOURCES", str(base / "resources"))
-    os.environ.setdefault("SPLATIVERSE_OUTPUT", str(base / "output"))
+    os.environ["SPLATIVERSE_OUTPUT"] = str(Path(os.environ.get("SPLATIVERSE_OUTPUT", base / "output")).resolve())
     if options.session_help:
         os.execv(line, [line, "--help"])
     systems = bodies / "system"
@@ -92,10 +94,11 @@ def main():
     else:
         source = system
     ray = options.ray.resolve()
+    os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"] = str(ray)
     command = [line, source, "--systems", systems, "--ray", ray, "--scenes", options.scenes.resolve(),
                "--generator", programs / "system", "--looks", programs / "looks",
                "--regions", programs / "regions", "--neighborhood", programs / "neighborhood"]
-    command.extend(["--programs", options.programs.resolve()])
+    command.extend(["--programs", options.programs.resolve(), "--tools", base / "diagnostics/runner.py"])
     if options.run:
         command.extend(["--run", options.run])
         if options.exit_after:

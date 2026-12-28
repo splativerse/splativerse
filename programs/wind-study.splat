@@ -1,0 +1,5 @@
+# System 190. Both runs use the camera at the same command barrier.
+mode async
+go p12 coast
+wait ready
+tool wind-fetch 9 65 4.5

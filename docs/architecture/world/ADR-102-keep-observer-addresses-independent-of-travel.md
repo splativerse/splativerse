@@ -188,6 +188,20 @@ The route holds a fixed clock and local Cartesian frame. The [recorded
 crossing](../../../programs/README.md#record-a-crossing) checks the stop
 across processes.
 
+### Local measurements
+
+A command barrier can request the live camera immediately after preceding
+commands. The session validates that pose against the active Ray scene
+and passes a copy of its observer and clock to a [registered diagnostic](../../../programs/README.md#tool-registration-and-composition).
+The operation may finish after the observer moves. Its report stays bound
+to the original site. A live sample cannot replace a completed frame in a
+checkpoint. A report cannot issue commands.
+
+```text
+Ray live camera → session pose + host + clock → snapshot → tool → files
+Navigator focus → possible destination → explicit travel → Ray
+```
+
 ### Ordinary observer checkpoint
 
 The session owns the association between the rendered scene and its
@@ -213,8 +227,8 @@ command or temporary scene path runs. A failed or unfinished load leaves
 the existing checkpoint intact. The [recovery journey](../../../programs/README.md#check-observer-recovery)
 covers both a successful restart and an interrupted replacement.
 
-Completion means the GPU finished the frame. A compositor presentation
-timestamp, transitive asset revisions, moving frames and a shared
+Completion means the GPU finished the frame. The optional [Wayland probe](https://github.com/splativerse/ray/blob/main/docs/presentation.md)
+records surface timing separately. Transitive asset revisions, moving frames and a shared
 simulation timeline remain open. A camera checkpoint carries the scene
 clock and pause state. It cannot reconstruct an evolving physics history.
 

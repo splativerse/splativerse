@@ -20,7 +20,7 @@ image. A person and an agent can collect the same evidence.
 | [Sequence commands](#writing-a-program) | `run NAME` in a session, with directives in `NAME.splat` | Available |
 | [Investigate a moving defect](#investigate-a-moving-defect) | `ray record` in the session and `./splat review` from the shell | Available |
 | Inspect a live session without steering | [`./splat observe`](../README.md#observe-without-steering) | Available |
-| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Planned in [#17](https://github.com/splativerse/splativerse/issues/17) |
+| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Available with Ray’s `wind_fetch` target |
 
 `./splat` examples are shell commands from the application checkout.
 Inside a running session, the terminal, Navigator and Ray's command
@@ -595,47 +595,82 @@ the output directory. Check for local paths before sharing camera logs.
 
 ## Tool registration and composition
 
-**Planned contract.** A Python tool can add a calculation that ordinary
-commands cannot express. The host will resolve a registered command
-name to a trusted implementation. A command file can then call it by
-the same name a person uses at the prompt. The runner continues to
-schedule commands without knowing which language implements them.
+To measure the coast in the current **Ray view**, right-click Navigator's
+session history and choose **List diagnostics**. **Insert** fills an
+empty prompt with the operation name. Enter the arguments and press
+Return. Use **Open report in browser** under the result to inspect each
+local map. The reports follow the order of the two speeds.
 
-| Participant | Responsibility |
-| --- | --- |
-| Tool provider | Declare a stable name, short help, arguments and units, required data or capabilities, result fields and possible artifacts. Own the calculation and a direct diagnostic entry point. |
-| Application host | Select trusted providers at startup, reject conflicts or missing requirements, validate requests and allocate output locations. |
-| Session dispatcher | Offer registered names through help and completion. Resolve explicit inputs or a snapshot of the selection, camera and graph at invocation. Return completion, cancellation or a useful error to the caller. |
-| Command file | Order ordinary commands and tool calls, wait for results and register cleanup. An asynchronous file still runs its own steps in order. |
-| Clients | Present a short answer, structured data or a link to a report. Keep results usable from the host filesystem without Navigator. |
-
-The first candidate is the wind-fetch study. An operator could select
-a shore and call the registered study directly. A comparison program
-could use the same site, time and wind direction for two speeds, wait
-for both results and open the report. The following is a **design
-example only**. The two wind commands are provisional.
+You can also type `tool` in any
+session prompt. Tab completes an installed name. With a coastline visible,
+try these commands. The second speed is optional.
 
 ```text
-mode async
-go p12 coast
-wait ready
-wind-fetch --speed 9 --direction 65 --output full
-wind-fetch --site-from full --speed 4.5 --direction 65 --output half
-compare-wind full half
+tool wind-fetch 9 65 4.5
+show
 ```
 
-For a valid comparison, both calls must receive the same captured
-site and environmental inputs even if someone moves the camera during
-the run. The integration still needs a way to hold that snapshot.
-Record the provider version, inputs, units and sample time with each
-result. Distinguish missing data from a measured zero.
+Speeds are in m/s from 0 through 60. The middle argument is the direction
+the wind blows **toward**, in whole degrees clockwise from north (0–359).
+The session takes one snapshot when the calculation starts. Browsing a
+different system leaves the measurement on Ray's body. A missing live
+camera, a dry map or a grid with no sea returns an error.
 
-Keep execution bounded to installed operations. A command argument
-must never select a Python module, executable or shell fragment. A
-registry limits what users can invoke. It does not sandbox Python or
-make an untrusted provider safe. Keep installed code and user output
-separate, validate artifact paths and preserve the standalone tools
-while the adapters mature.
+To reproduce the kept coast example from the application checkout, build
+`wind_fetch` beside `ray` in the sibling Ray build directory. Run the
+installed [wind study](wind-study.splat) from your shell.
+
+```sh
+cmake --build ../ray/build --target wind_fetch
+./splat 190 --terminal --run wind-study --exit-after
+```
+
+The program goes to p12's coast. `wait ready` collects the live pose
+after the camera commands. A flight still needs `wait idle` to reach its
+destination. In an existing system 190 session use `run wind-study`.
+An asynchronous program waits for its own results in order. Use
+`run stop` to cancel it. Use `./splat journey --program wind-study` to
+capture the window, events and reports in a private display run.
+
+Open `wind-fetch-1.html` and `wind-fetch-2.html` in the new
+`output/reports/wind-fetch-*/` directory. The host can override the
+output root with `SPLATIVERSE_OUTPUT`. Pick the same water point on both
+maps. At 900 m ahead in the kept example, the 9 m/s report showed 880 m
+of open water directly upwind and 910 m across the five weighted bearings.
+The grid is identical for both speeds. Compare wave heights and slope
+variance. `wind-fetch.json` records the body, address, paused session
+time, units, arguments, sampler and template hashes, terrain checksum
+and wave tables. The HTML contains the grid. Reproduce either study
+using its saved address and [the standalone tool](#measure-one-shoreline).
+
+This samples the terrain in Ray's built-in sea model. It can stand in
+for a provider's geography. Wind is a user input. The study assumes
+open water and Earth gravity, and cannot infer ice, liquid composition
+or remote swell. A zero wind input requests a flat sea.
+
+### How to register another diagnostic
+
+Add a trusted adapter and a fixed entry in [the application registry](../diagnostics/runner.py).
+Implement `run(args, session, output, ray)`. Validate inputs before any
+expensive work. Use fixed executables and argument lists. Keep child
+processes in the worker's process group. Return a short `summary` and
+a `details` object containing measurements and limitations. Write files
+directly in the private output directory. Return absolute HTML paths in
+`details.reports` and an optional record in `details.data`. Raise
+`ValueError` with a corrective action on failure.
+
+Navigator requests the catalogue once with `python3 -I RUNNER --list`.
+It invokes `--run` with one JSON object on stdin containing `name`,
+`args` and `session`. Requests and replies are limited to 64 KiB.
+Allow at most 32 arguments and 4 KiB of argument text. The dispatcher
+allows three seconds for discovery and 60 seconds per operation. Wind
+sampling has a 45-second budget shared by both speeds. Cancellation can
+leave partial files. Use the completed JSON result to identify a valid run.
+
+The registry restricts what a command can select. Installed Python still
+runs with the user's privileges. Review it as application code. Neither
+`--programs` nor a tool argument can install an adapter or name an
+executable. Keep standalone diagnostics usable independently.
 
 ### Keeping this guide current
 
@@ -655,9 +690,9 @@ flowchart LR
     T[Terminal, Navigator, Ray prompt] --> S
     S --> G[Graph query]
     S --> V[Ray viewer commands]
-    S -. planned .-> P[Registered tool]
-    P -. result or error .-> S
-    P -. artifacts .-> O[Host output directory]
+    S -->|Snapshot and arguments| P[Registered tool]
+    P -->|Result or error| S
+    P -->|Reports| O[Host output directory]
     G -->|Result| A
     V -->|Command receipt and motion state| A
     V --> H[Window and optional navigation HUD]

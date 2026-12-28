@@ -73,7 +73,7 @@ The atlas example contains a binary system with a shared barycenter. The [sample
 With the sibling layout above, configure Ray using its build instructions first. Install NumPy for the Python interpreter used by CMake and allow it to write to Ray’s planet scene directory. The `planet_models` target generates vegetation and town resources omitted from Git. The interactive session also requires Qt 6 and the Bodies programs.
 
 ```sh
-cmake --build ray/build --target ray planet_models
+cmake --build ray/build --target ray planet_models wind_fetch
 cmake -S bodies -B bodies/build
 cmake --build bodies/build
 cmake -S navigator -B navigator/build

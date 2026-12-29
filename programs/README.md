@@ -1467,6 +1467,25 @@ On windy worlds with movable terrain, `whereami` reports the live
 is paused. Check `terrain.waveClock` before comparing water movement.
 Anchored waves can follow the track or astronomical epoch instead.
 
+### When does the ground come into focus?
+
+Record the first approach with an isolated profile and a fresh output directory.
+
+```sh
+./splat journey revisit --seed 8946 --landing 21.0566954 -27.3623237 --output output/approach
+python3 tests/stand_field/arrival.py output/approach
+./splat review output/approach/revisit-*.mp4 --verify --at 9.5 --seconds 3 --frames 12 --sheet output/approach/arrival.png
+```
+
+The report checks the film timeline with ffprobe. Zero is the first
+sample within 25 cm of the surveyed walking position. Negative times
+mean the event happened on approach. The placement, renderer and small
+detail observations must match the surveyed home, digest and accepted
+count. A missing observation is `null`. The times measure readiness.
+Use the film to judge visibility and the contact survey to check support.
+If the timing shifts, move the review window around `arrival.filmMs`.
+An empty spot inside a populated page can be genuine.
+
 ### Revisit a surface entity through orbit
 
 Choose an occupied point with trees and small ground cover on a body

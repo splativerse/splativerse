@@ -42,6 +42,9 @@ One repository can supply multiple independently selected modules.
   coasts. Use `--walk-regions` for two crossings on foot. Confirm the
   same accepted ID, measurements and digest after independent page
   release, renderer retirement and restart.
+  For a change to landing priority, compare the [first approach](programs/README.md#when-does-the-ground-come-into-focus)
+  on 8946/p3, including the second before the stop. Match the page digest
+  and check the movie independently of the residency flags.
   Check an occupied point with `./splat journey revisit --seed 5158
   --landing 22.7011208 -151.4149915`. Confirm the nearest record
   through both landings and restart. To inspect a mixed stand at a region

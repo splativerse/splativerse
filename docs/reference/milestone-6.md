@@ -13,7 +13,7 @@ aliases: []
 
 [Tracking issue #44](https://github.com/splativerse/splativerse/issues/44) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10) · [Baseline and limitations](milestone-5.md#acceptance-results--28-december-2026)
 
-**Status** · [Independent landing and orbit](#independent-landing-and-orbit) replayed on eight clean main checkouts. The [remaining limits](#release-criteria) include first-arrival detail and cloud streaking. The current opening and saved observers stay in place.
+**Status** · [Independent landing and orbit](#independent-landing-and-orbit) replayed on eight clean main checkouts. The [remaining limits](#release-criteria) include [other landing conditions](#detail-on-final-approach) and cloud streaking. The current opening and saved observers stay in place.
 
 ## Review the evidence
 
@@ -140,6 +140,28 @@ ground, loose fragments and fines together. Then repeat on a different
 material. A similar pattern in mineral and ice terrain can be valid.
 Require independent evidence for rounding, bedding or transport before
 claiming a cause. A change in tint alone cannot pass this review.
+
+### Separate the history of a world from its present conditions
+
+The [survey of alternatives to plate tectonics](https://worldbuildingpasta.blogspot.com/2020/01/an-apple-pie-from-scratch-part-vb.html)
+offers a useful question for the independent study. Could two rocky
+worlds with the same mass, radius and stellar forcing retain different
+records of impacts? Compare an old, mostly inactive lid with a surface
+that has undergone local volcanic burial. Keep the impact history
+fixed. Measure which rims survive, where flows end and how relief
+changes across the boundary. Leave the history unresolved where the
+evidence cannot distinguish burial from erosion. A terrain provider
+could supply those observations. Ray need only see the resulting shapes
+and materials. This comparison remains a proposal.
+
+For climate, [Bodies varies the tilt of a circular orbit](https://github.com/splativerse/bodies/blob/d98cd43/climate/README.md#can-the-equator-receive-less-sunlight-than-the-poles)
+based on [VPLanet’s ice belt example](https://virtualplanetarylaboratory.github.io/vplanet/examples/IceBelts.html).
+The annual sunlight contrast reverses while the equator still loses its
+snow at sea level. Keep forcing, local cover and long-term storage separate.
+[VPLanet's abiotic oxygen example](https://virtualplanetarylaboratory.github.io/vplanet/examples/AbioticO2.html)
+suggests another control for the Life provider. Oxygen alone cannot
+establish that the planet supports vegetation. Neither comparison
+requires VPLanet at runtime.
 
 ### Two coastal catchments
 
@@ -3619,6 +3641,46 @@ the mineral sweeps and four sunrise holds brings the review to 238
 checks and 6,412 matched camera records. Counts exclude independent
 compiler tests, the Cornell timing series and the additional arrival
 movie after the inland leg.
+
+### Detail on final approach
+
+![The same patch of grass from two filmed approaches. In the earlier build the first three views show blurred ground. The later build already shows leaves in the first view.](figures/arrival-detail.jpg)
+
+The top row shows [the original flight](#what-came-back-after-orbit)
+and the bottom row shows [Ray 7c5e80ee](https://github.com/splativerse/ray/commit/7c5e80ee)
+through ordinary `./splat`. Read across at 0, 160, 400, 800 and 1,400 ms
+after the camera first came within 25 cm of the surveyed walking pose.
+Both recordings reached that point at frame 261, 10.44 s into the film.
+It precedes the end of the camera turn and the switch to walking.
+
+| 8946/p3, first sample relative to arrival | Placement digest | Home and small detail resident |
+| --- | ---: | ---: |
+| Previous main | +280 ms | +760 ms |
+| Prioritise pages already requested | +120 ms | +160 ms |
+| Prepare the landing branch on approach | −80 ms | −80 ms |
+
+The worker could finish the right page before the renderer could
+use it. Each split needs its siblings. During the last 18% of an eased
+surface flight, Ray requests one branch of the ground and scatter trees,
+including each set of four siblings under a ready parent. A refused
+sibling stops that branch under memory pressure. The normal view still
+chooses what to display. The extra requests stop with the flight.
+No provider changes its placement or stores extra entities in the graph.
+
+All three runs kept the same 6,944 placements and digest. At 25 fps,
+events in one slot may still be almost 40 ms apart. A ready page
+doesn't guarantee a visible blade. Compare the decoded frames above.
+In the normal launcher run 1,003 movie frames matched the camera log,
+one repeating a Ray frame. Among the 1,002 unique samples, p95 frame
+interval was 17.46 ms and p95 GPU time was 8.41 ms, compared with
+17.55 and 8.59 ms before. Peak process memory was 4,529 MiB and GPU
+residency was 5,049 MiB. This is one paired flight on one machine.
+
+The 5158/p3 flower and its neighbouring gap passed 35 checks through
+orbit and restart. Its first detail was already resident 80 ms before
+arrival on both builds. The 8946/p3 flight passed 30 checks. This
+leaves other landing angles, short approaches and tight memory open.
+[Reproduce the comparison and inspect the film](../../programs/README.md#when-does-the-ground-come-into-focus).
 
 ### Release criteria
 

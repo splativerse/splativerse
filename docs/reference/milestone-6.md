@@ -1653,6 +1653,27 @@ out across water and showed little visible change. The results leave
 open shadow continuity and changes in individual locations as surveyed
 cover gives way to exact placements.
 
+### A ridge above the snow basin
+
+![The same ridge on 5158/p3. At left the low sun lights the crest and leaves the snow basin blue. At right a higher sun reaches the basin.](figures/ridge-pair.jpg)
+
+[Fly the route](../../programs/README.md#watch-a-ridge-shade-the-valley)
+at the generated scale. The crest reaches 4,335 m above the terrain
+reference sphere. The basin sits at 2,848 m. The 1,487 m difference
+is independent of the sea datum. At 78,000 s the sun is 18.52° up
+from the basin and the survey reports a 23.95° horizon in that
+direction. A separate transect sampled every 4 m finds a shoulder
+1,412 m away at 24.30°. At 64,000 s the sun clears the ridge.
+
+At fixed exposure the 9 × 9 patch around the projected basin at
+(535, 508) averaged RGB (127, 141, 152) at 78,000 s and (248, 243, 233)
+at 64,000 s. The low-sun result repeated to the same rounded values
+after a climb to 8,500 m and return. All 534 movie frames matched
+GPU timing. Frame interval p95 was 17.11 ms and GPU p95 was 5.94 ms
+on the Radeon. The terrain probe establishes occlusion. Pixel values
+also depend on clouds, surface angle and atmospheric scattering.
+This route tests local relief. It leaves horizon coverage open.
+
 ### Following a shadow around a bend
 
 ![Three views of the same forest. On the left shadows stop near the observer. On the right shadows follow the outside of the bend.](figures/forest-shade.jpg)
@@ -2208,8 +2229,8 @@ These are fixed-exposure recordings on one Radeon RX 7900 XTX.
 The intervals exclude physical presentation. The 27 checks covered
 the globe view. The model still assumes moist low land. It requires
 explicit selection, wind and extinction. Updating the clock by command
-rebuilds the field. During playback wind moves the loaded pattern.
-Continuous seasonal replacement remains open. Seven warm sampler
+rebuilds the field. [Live playback](#ice-during-live-playback) now
+updates the focused layer at confirmed clock samples. Seven warm sampler
 launches took a median 122.83 ms including serialization with a prepared
 catalogue. Recomputing that work every frame would be too expensive.
 
@@ -3113,11 +3134,34 @@ Intervals on the shared desktop remained above the earlier 17 ms.
 Two abandoned test renderers had raised the first replay to 51–58 ms.
 These results do not isolate a change in presentation cost.
 
-Continuous playback still moves a fixed supply pattern. The next test
-should cross a supply boundary in both directions with the clock running.
-The provider must report when the current layer expires. The observer
-should see a matching pose, light and layer together, or a clear reason
-why the change could not be made.
+### Ice during live playback
+
+[Run the flight](../../programs/README.md#render-regional-ice) or inspect
+[its checks](../../tests/season_play.py). On 704/p2 the orbital phase
+puts the transition at approximately 343707.000423 s. The first
+integer in the next step is almost one second later.
+
+[Bodies](https://github.com/splativerse/bodies/commit/8f37c86) samples
+the requested focus and writes changed optical maps to the private
+scene folder. [Navigator](https://github.com/splativerse/navigator/commit/78bf604)
+pairs the optical update with the rotation and light.
+[Ray](https://github.com/splativerse/ray/commit/d3ce24ec) checks the
+pixels and commits the layer with the frame. A zero depth observation
+clears it. Missing supply, a changed veil or an unmatched receipt
+stops playback at the last confirmed time. Pause resolves the full
+scene. Unchanged textures can stay resident.
+
+All 17 checks passed. There were 26 confirmed updates, two crossings
+and one scene serial throughout playback. The movie captured 25
+updates plus the lead-in. All 185 frames matched GPU measurements.
+Frame interval p95 was 16.85 ms and GPU p95 was 0.86 ms. The mean
+absolute RGB difference from a matching seek was 0.13 levels in both
+directions, compared with 0.66 and 0.91 against the wrong step.
+
+The supply changes in discrete steps. The provider runs once per
+requested sample. Uploading changed pixels waits on the graphics queue.
+This trial covers one mapped globe. Local weather, neighbouring bodies,
+generated optical inputs and continuous interpolation remain separate.
 
 ### Release criteria
 

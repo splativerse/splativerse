@@ -159,6 +159,10 @@ One repository can supply multiple independently selected modules.
   Run `python3 tests/season_step.py` for the seasonal boundary. Match
   the fixed camera and body-relative probe separately. Compare the mask,
   wind, light and unsupported equatorial point on rewind and pressure undo.
+  Use `python3 tests/season_play.py` for the corresponding live flight.
+  Check both directions at fractional epochs. Match the submitted mask,
+  wind, light and camera to each published tick, then pause and compare
+  the resolved scene. Preserve the distinction between zero and unavailable.
   Compare fresh processes with and without SPLATIVERSE_ICE_CACHE=off.
   For regional optics, use `python3 tests/region_flight.py` with matching
   sampler, Looks, Navigator and Ray. Inspect the polar and sunward views

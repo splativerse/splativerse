@@ -1773,6 +1773,30 @@ ray fly-to 1-plates-sea0.5@22.6955622,-151.4135693,65,90,-21
 ray fly-to 1-plates-sea0.5@22.6955622,-151.4255693,715,90,-24
 ```
 
+### Watch a ridge shade the valley
+
+Start `./splat 5158 --terminal --no-session --with biosphere`. Run
+these commands in order and wait for the globe to appear.
+
+```text
+clock set 78000
+at p3
+go p3 orbit
+```
+
+```text
+set exposure fixed 0
+ray lens 24 25 0
+ray goto 1-plates-sea0.5@-20.7354319,-117.7168237,4000,305,-11
+```
+
+The high point on the left catches the sun. The snow on the valley
+floor at lower right is in shadow. Enter `clock set 64000`. After
+the new scene loads, repeat the lens and address commands. The sun
+now clears the ridge. [Compare the two views](../docs/reference/milestone-6.md#a-ridge-above-the-snow-basin).
+Check the terrain independently at either epoch with
+`site p3 -20.7216197354 -117.7297489049 within 2880 filter 2 landscape`.
+
 ### Follow a forest shadow from above
 
 Start `RAY_LOG_LAND=1 ./splat 190 --no-session` with the preserved p12
@@ -2216,6 +2240,16 @@ run `python3 tests/season_step.py` in the application checkout with
 the regional flight prerequisites. The test finds the next boundary,
 takes six fixed-exposure views and writes `comparison.png`,
 `changes.json` and `checks.jsonl` alongside the recording.
+
+For the [live comparison](../docs/reference/milestone-6.md#ice-during-live-playback),
+run `python3 tests/season_play.py` under the same conditions. To try it by
+hand on 704, use the regional settings below with `clock set 343705`.
+Open `go p2 globe`, wait for a camera sample and enter `clock frame focus`.
+Use `clock speed 1` and `clock play`. After 343708 seconds, change to
+`clock speed -1` until the clock reads below 343707. Enter `clock pause`.
+Compare the two `motion` fields `sheet` and `applied.distant.spheres` for
+the focused body. The coarse image digest changes twice. The detail
+digest stays fixed. Older engines can use the paused steps.
 
 The sampler and scene exporter can share regional ice pixels across
 processes. Use `SPLATIVERSE_ICE_CACHE=off` to compare a fully regenerated

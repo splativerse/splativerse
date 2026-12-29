@@ -40,7 +40,22 @@ class Registry(unittest.TestCase):
         for args in (["1"]*33, ["x"*4097], ["x"*65536], [1], ["\x00"]):
             self.invoke(dict(name="wind-fetch", args=args, session={}))
         self.invoke(dict(name="wind-fetch", args=[], session={}, output="../file"))
+        oversized = dict(name="site-report", args=[], session={"payload": "x" * (128 * 1024)})
+        self.assertIn("request exceeds 128 KiB", self.invoke(oversized)["error"])
         self.assertFalse((self.root/"reports").exists())
+
+    def test_large_observation(self):
+        # A landscape with optional providers can exceed 64 KiB in the
+        # session. Its reply still contains only a summary and file paths.
+        site = dict(system=1, body="p1", frame=dict(latitude=0, longitude=0),
+                    sample=dict(seconds=0, radius=1000, targets=[], evidence="x" * (64 * 1024)))
+        request = dict(name="site-report", args=[], session=dict(site=site))
+        task = subprocess.run([sys.executable, "-I", app/"diagnostics/runner.py", "--run"],
+                              input=json.dumps(request), env=self.env, cwd=self.root,
+                              capture_output=True, text=True, timeout=5, check=True)
+        self.assertEqual(json.loads(Path(json.loads(task.stdout)["details"]["data"]).read_text()), site)
+        site["body"] = site["sample"].pop("evidence")
+        self.assertIn("result exceeds 64 KiB", self.invoke(request)["error"])
 
     def test_recorded_site(self):
         del self.env["SPLATIVERSE_DIAGNOSTIC_RAY"]
@@ -73,12 +88,90 @@ class Registry(unittest.TestCase):
         self.assertIn("Only the centre", html)
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>", html)
+        self.assertNotIn("<svg", html)
         self.assertNotIn("65000", html)
 
         site["mapCell"] = dict(status="missing", none="No <region> supplied")
         task = subprocess.run(task.args, input=json.dumps(request), env=self.env, cwd=self.root,
                               capture_output=True, text=True, timeout=5, check=True)
         self.assertIn("No &lt;region&gt; supplied", Path(json.loads(task.stdout)["details"]["reports"][0]).read_text())
+
+    def test_landscape(self):
+        def fact(value, **data):
+            return dict(status="available", value=value, **data)
+
+        # Higher in the north. Each column drains south to the sea.
+        grid = dict(side=5, groundM=[i//5 for i in range(25)], seaLevelM=0, referenceRadiusM=6371000)
+        route = dict(receivers=[max(-1, i-5) for i in range(25)],
+                     areasM2=[min(4, 5-i//5)*4 for i in range(25)])
+        target = {"id": "<site>", "bodies.landscape-spacing": fact(2, grid=grid),
+                  "bodies.catchment-area": fact(12, route=route), "bodies.catchment-edge": fact(1),
+                  "bodies.drain-outlet": fact("sea"), "bodies.spill-depth": fact(0),
+                  "bodies.drain-fill": fact(0), "bodies.horizon": fact([0]*72),
+                  "bodies.sky-view": fact(1), "bodies.slope-incidence": fact(0)}
+        site = dict(system=3, body="p4", frame=dict(latitude=0, longitude=0),
+                    sample=dict(seconds=43, radius=4, targets=[target]))
+        request = dict(name="site-report", args=[], session=dict(site=site))
+
+        def render():
+            task = subprocess.run([sys.executable, "-I", app/"diagnostics/runner.py", "--run"],
+                                  input=json.dumps(request), env=self.env, cwd=self.root,
+                                  capture_output=True, text=True, timeout=5, check=True)
+            details = json.loads(task.stdout)["details"]
+            self.assertEqual(json.loads(Path(details["data"]).read_text()), site)
+            return Path(details["reports"][0]).read_text()
+
+        html = render()
+        self.assertIn("default-src 'none'", html)
+        self.assertIn("Local terrain · &lt;site&gt;", html)
+        self.assertIn("M50,30L50,50M50,10L50,30", html)
+        self.assertIn("M50,50L50,70L50,90", html)
+        self.assertIn("2 upstream samples", html)
+        self.assertIn("E +0 m · N +2 m · Ground 3 m · Contributing area 8 m²", html)
+        self.assertIn("catchment touches the edge", html)
+        self.assertIn("to sea level", html)
+        self.assertIn("Sky view 100.0% · Slope incidence 0.0%", html)
+        self.assertNotIn("fills and overflows", html)
+
+        primary = dict(elevationDeg=.5, azimuthDeg=123, horizonDeg=.75, visibility="terrain")
+        target["bodies.slope-incidence"]["primary"] = primary
+        html = render()
+        self.assertIn("Terrain blocks the primary · elevation 0.50° · bearing 123.00°", html)
+        self.assertIn('translate(123.000 0)', html)
+        self.assertIn('cy="36.00"', html)
+        primary["azimuthDeg"] = 360
+        self.assertIn("bearing", self.invoke(request)["error"])
+        primary["azimuthDeg"] = 0
+        primary["visibility"] = "<script>"
+        self.assertIn("visibility", self.invoke(request)["error"])
+        primary.update(elevationDeg=-3, visibility="below-horizontal")
+        self.assertIn("Primary below horizontal", render())
+
+        target["bodies.spill-depth"] = fact(0.75)
+        target["bodies.depression-volume"] = fact(3)
+        target["bodies.drain-fill"] = fact(1)
+        target["bodies.drain-length"] = fact(4)
+        grid["groundM"][12] = .25
+        html = render()
+        self.assertIn("0.75 m below its spill height", html)
+        self.assertIn("volume below spill across this depression · 3 m³", html)
+        self.assertIn("fills and overflows", html)
+        self.assertIn("to sea level · 4 m", html)
+
+        route["receivers"][7] = 12
+        self.assertIn("Cycle", self.invoke(request)["error"])
+        route["receivers"][7] = 25
+        self.assertIn("receiver", self.invoke(request)["error"])
+        target["bodies.catchment-area"]["status"] = "unsupported"
+        del target["bodies.horizon"]
+        grid["seaLevelM"] = None
+        grid["groundM"] = [0]*25
+        html = render()
+        self.assertIn("Uniform height", html)
+        self.assertNotIn("Potential drainage", html)
+        self.assertNotIn("At or below sea level", html)
+        grid["side"] = 33
+        self.assertIn("Invalid landscape", self.invoke(request)["error"])
 
     def test_report_root(self):
         request = dict(name="wind-fetch", args=["5", "45"], session={})

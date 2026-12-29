@@ -45,10 +45,15 @@ describes the handoff from independent providers to Ray.
 - [x] Preserve the input range of [Plantae](https://github.com/splativerse/life/tree/main/plantae)
   and [Lithos](https://github.com/splativerse/bodies/tree/main/modules/lithos).
   Native growth covers 24 controls and 23 studies. Native material and
-  wear evaluation covers 15 controls and 24 studies. These are reference
-  checks. Neither library currently determines the visible populations.
-- [ ] Resolve exposure, drainage, deposition and support at a ridge,
-  hollow and shore on contrasting worlds. Compare evidence across seams.
+  wear evaluation covers 15 controls and 24 studies. Native Lithos geometry
+  now covers six resolutions with dimensional and vertex checks on 137
+  specimens. Both libraries still await integration with visible populations.
+- [x] [Measure potential drainage and terrain shadow](../../programs/README.md#trace-a-potential-drainage-route).
+  Sample a bounded height grid once for both providers. On 5158/p3,
+  distinguish night from a low primary behind a ridge, then direct light.
+  Rewinding the clock restores the original sample.
+- [ ] Resolve deposition and support at a ridge, hollow and shore on
+  contrasting worlds. Compare evidence across seams.
   Retain unknown values outside the supported physical ranges.
 - [ ] Measure the generated mixture, accepted placements and visible
   features separately across regions and seeds. Include sparse stands,
@@ -219,6 +224,39 @@ points among rays losing over 1% of light in either model. The worst
 ray differed by 62.43 points despite close agreement in total extinction.
 Include local errors when reviewing shadows and gaps. These are static
 field measurements. Ray performance and motion remain untested.
+
+### How far should a cloud splat reach?
+
+The Atmos systems v1 convective complex supplies 10,830 Gaussians at
+570 sites. For this packet the full mixture itself serves as the reference.
+At minute 30 of seed 1729, trace 64 × 64 rays from the flat datum in
+each of three directions. Keep the density inside each ellipsoid fixed
+while dropping its tails. Measure the change in **transmitted light**.
+
+| Cutoff | Paths changing by more than one percentage point out of 12,288 | Largest change |
+| --- | ---: | ---: |
+| 3σ | 1,046 | 61.44 percentage points |
+| 4σ | 32 | 2.16 percentage points |
+| 5σ | 0 | 0.038 percentage points |
+
+The worst ray pointed east at 42°. Transmission rose from 33.96% to
+95.40% at 3σ. Test 5σ as a comparison when tuning culling. A 9.375 km
+sample spacing can miss narrower gaps. For lights inside the layer, stop
+at the emitter. Vertical rays to a plane 6 km above the datum transmitted
+89.54% on average, versus 79.29% for rays continuing to infinity.
+These measurements exclude scattering and cover a single static snapshot.
+
+Reproduce with [the optional optical test](../../tests/atmos_transmission.py),
+NumPy, SciPy and the independent Atmos export. The measured archive has
+SHA-256 `0839b0fef4effe0923db8290cf8a0a9576a4c072fc8ca43fd1a2ee87e4990158`.
+The script checks nine finite segments against numerical integration.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/atmos_transmission.py "$ATMOS_ROOT/examples/convective-complex.zip"
+```
+
+### Compare a terrestrial layer with a deep envelope
+
 Start with a sheet or plume that Ray already draws. Use it for a
 water-bearing atmosphere above land and for a layer in a deep envelope.
 Change the material, altitude, optical depth and motion through data.

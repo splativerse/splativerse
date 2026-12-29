@@ -16,12 +16,13 @@ TOOLS = {
     "wind-fetch": (wind_fetch.run, "Estimate waves at the current shoreline, optionally at two speeds.",
                    "wind-fetch SPEED TOWARD [SECOND_SPEED]"),
 }
-LIMIT = 65536
+REQUEST_LIMIT = 128 * 1024
+REPLY_LIMIT = 64 * 1024
 
 
 def execute(payload):
-    if len(payload) > LIMIT:
-        raise ValueError("Diagnostic request exceeds 64 KiB.")
+    if len(payload) > REQUEST_LIMIT:
+        raise ValueError("Diagnostic request exceeds 128 KiB.")
     request = json.loads(payload)
     if not isinstance(request, dict) or set(request) != {"name", "args", "session"}:
         raise ValueError("Expected a tool name, arguments and session snapshot.")
@@ -65,11 +66,11 @@ def main():
         if sys.argv[1:] == ["--list"]:
             result = {"tools": [dict(name=k, summary=s, usage=u) for k, (_, s, u) in TOOLS.items()]}
         elif sys.argv[1:] == ["--run"]:
-            result = execute(sys.stdin.buffer.read(LIMIT + 1))
+            result = execute(sys.stdin.buffer.read(REQUEST_LIMIT + 1))
         else:
             raise ValueError("Expected --list or --run.")
         message = json.dumps(result, allow_nan=False)
-        if len(message) >= LIMIT:
+        if len(message) >= REPLY_LIMIT:
             raise ValueError("Diagnostic result exceeds 64 KiB.")
         print(message)
     except (ValueError, OSError, OverflowError, RecursionError, KeyError) as error:

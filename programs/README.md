@@ -14,6 +14,7 @@ image. A person and an agent can collect the same evidence.
 | [Compare mineral ground and frozen water](#compare-mineral-ground-and-frozen-water) | `./splat journey fragments` | Ray fragment support, independent of Life |
 | [Walk, rewind, fly and return](#walk-rewind-fly-and-return) | `./splat journey coast-orbit` | Life-enabled build with private displays |
 | [Compare three coasts](#compare-three-coasts-without-a-display) | `python3 -m runtime.coast_compare` | Matching provider and terrain probe |
+| [Trace a potential drainage route](#trace-a-potential-drainage-route) | `site … within 960 filter 2 landscape` then `tool site-report` | Bodies landscape and Ray batched footprints |
 | [Replay orbit and flight](#measure-input-at-different-clock-rates) | `./splat journey flight-input` | Private display with XTest |
 | [Replay camera input](#measure-input-at-different-clock-rates) | `./splat journey coast-input` | Same setup as the walk, with frame timing |
 | [Change the observer frame](#compare-frames-at-a-moon) | `./splat journey frame-step` | Generated moon and a provider with physical references |
@@ -457,6 +458,44 @@ convex slope. Check **Sources and limits** before inferring where water
 collects. The five samples alone cannot trace a flow path. On dry worlds
 the regional height model can report an elevation while leaving a
 metre-scale grade unsupported. See [landform observations](https://github.com/splativerse/bodies/tree/main/modules/landform).
+
+### Trace a potential drainage route
+
+Start `./splat 5158 --terminal --no-session`. This survey leaves the camera
+in place. Run it twice to see the star clear the ridge.
+
+```text
+clock set 33100
+site p3 22.6988859 -151.99261091238202 within 960 filter 2 landscape
+tool site-report
+clock set 36000
+site p3 22.6988859 -151.99261091238202 within 960 filter 2 landscape
+tool site-report
+```
+
+![Terrain draining northwest from the white point. The primary lies behind the southeast ridge.](../docs/reference/figures/local-horizon.png)
+
+The white dot marks your sample. Follow the orange path to the northwest
+edge. Cyan branches show which cells feed the centre. The catchment reaches
+the southern edge, so the reported area can omit contributing land. The
+route assumes that depressions can fill to their spill height. Actual
+runoff or sediment transport requires additional evidence.
+
+The gold dot starts 0.37° above horizontal, hidden by terrain at 2.81°.
+At 36,000 seconds, the primary has risen to 4.85°. The slope now receives
+6.8% of the direct light a perpendicular surface would intercept before
+atmospheric losses. A chevron means the star is outside the chart's
+vertical range. The grid and horizon stay fixed. Repeat the query after
+each clock change since the report uses the last completed observation.
+
+For the shore, try `site p3 22.6957669 -151.4135428 within 960 filter 2 landscape`.
+Here a 128 m path reaches sea level. Both maps use a 2 m source filter
+and sample every 64 m. Smaller features can escape detection. See the
+[sampling limits](https://github.com/splativerse/bodies/blob/main/sample/README.md#survey-the-horizon-and-potential-drainage).
+
+From the application checkout, `python3 tests/landscape.py` checks these
+two sites, the saved report and exact recovery on clock rewind in a
+temporary session. It requires `wind_fetch` beside your Ray executable.
 
 ### Return to a pinned home
 
@@ -1886,7 +1925,7 @@ directly in the private output directory. Return absolute HTML paths in
 
 Navigator requests the catalogue once with `python3 -I RUNNER --list`.
 It invokes `--run` with one JSON object on stdin containing `name`,
-`args` and `session`. Requests and replies are limited to 64 KiB.
+`args` and `session`. Requests can carry up to 128 KiB including the site grid. Replies stay below 64 KiB.
 Allow at most 32 arguments and 4 KiB of argument text. The dispatcher
 allows three seconds for discovery and 60 seconds per operation. Wind
 sampling has a 45-second budget shared by both speeds. Cancellation can

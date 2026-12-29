@@ -1,6 +1,7 @@
 """Export a completed site observation unchanged, independently of the live camera."""
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 
@@ -19,6 +20,191 @@ def table(caption, columns, rows):
     return f'<div><table><caption>{escape(caption)}</caption><thead><tr>{headings}</tr></thead><tbody>{records}</tbody></table></div>'
 
 
+def available(target, key):
+    fact = target.get('bodies.' + key)
+    return fact if isinstance(fact, dict) and fact.get('status') == 'available' else {}
+
+
+def number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def drainage_paths(route, side):
+    count = side * side
+    edges, areas = route.get('receivers'), route.get('areasM2')
+    if (not isinstance(edges, list) or len(edges) != count or
+            not isinstance(areas, list) or len(areas) != count or
+            not all(number(a) and a >= 0 for a in areas)):
+        raise ValueError('Invalid drainage grid.')
+    # Validate the entire forest before following links from the selected site.
+    upstream = [[] for _ in edges]
+    outlets = []
+    for i, j in enumerate(edges):
+        if type(j) is not int or not -1 <= j < count:
+            raise ValueError('Invalid drainage receiver.')
+        if j == -1:
+            outlets.append(i)
+        elif max(abs(i % side - j % side), abs(i // side - j // side)) == 1:
+            upstream[j].append(i)
+        else:
+            raise ValueError('Drainage links must join neighbours.')
+    for i in outlets:
+        outlets.extend(upstream[i])
+    if len(outlets) != count:
+        raise ValueError('Cycle in drainage routes.')
+    contributors = [count // 2]
+    for i in contributors:
+        contributors.extend(upstream[i])
+    path = [count // 2]
+    while edges[path[-1]] != -1:
+        path.append(edges[path[-1]])
+    return contributors[1:], path
+
+
+def primary_marker(primary, top):
+    if primary is None:
+        return '', ''
+    captions = {'below-horizontal': 'Primary below horizontal', 'terrain': 'Terrain blocks the primary',
+                'lit': 'Primary illuminates this slope', 'back-facing': 'Slope faces away from the primary'}
+    if not isinstance(primary, dict):
+        raise ValueError('Invalid primary source.')
+    status, elevation = primary.get('visibility'), primary.get('elevationDeg')
+    if not isinstance(status, str) or status not in captions or not number(elevation) or not -90 <= elevation <= 90:
+        raise ValueError('Invalid primary visibility or elevation.')
+    caption = f'{captions[status]} · elevation {elevation:.2f}°'
+    if 'azimuthDeg' not in primary and 'horizonDeg' not in primary:
+        return '', f'<p>{caption}</p>'
+    az, ridge = primary.get('azimuthDeg'), primary.get('horizonDeg')
+    if not number(az) or not 0 <= az < 360 or not number(ridge) or not 0 <= ridge <= 90:
+        raise ValueError('Invalid primary bearing or horizon.')
+    caption += f' · bearing {az:.2f}° · horizon {ridge:.2f}°'
+    if elevation < 0:
+        point = '<path d="M-4 69L0 73L4 69" fill="none" stroke-width="2"/>'
+    elif elevation > top:
+        point = '<path d="M-4 3L0 -1L4 3" fill="none" stroke-width="2"/>'
+    else:
+        point = f'<circle cy="{72-72*elevation/top:.2f}" r="3" fill="#ffd172"/>'
+    marker = (f'<g transform="translate({az:.3f} 0)" stroke="#ffd172"><title>{caption}</title>'
+              f'<path d="M0 0V72"/>{point}</g>')
+    return marker, f'<p style="color:#ffd172">{caption}</p>'
+
+
+def horizon_chart(angles, primary=None):
+    if (not isinstance(angles, list) or len(angles) != 72 or
+            not all(number(a) and 0 <= a <= 90 for a in angles)):
+        raise ValueError('Invalid horizon profile.')
+    top = max(1, math.ceil(max(angles)))
+    marker, caption = primary_marker(primary, top)
+    points = ' '.join(f'{5*i},{72-72*a/top:.2f}' for i, a in enumerate(angles + angles[:1]))
+    bearings = ''.join(f'<text x="{90*i}" y="92">{b}</text>' for i, b in enumerate('NESWN'))
+    return (f'<h3>Horizon above horizontal</h3><svg viewBox="-17 -6 414 102" role="img" '
+            f'aria-label="Local horizon clockwise from north. Highest angle {max(angles):.3g} degrees.">'
+            '<path d="M0 0H360M0 36H360M0 72H360M90 0V72M180 0V72M270 0V72" stroke="#536777"/>'
+            f'<polygon points="0,72 {points} 360,72" fill="#427876"/>'
+            f'<polyline points="{points}" fill="none" stroke="#9ae9dc" stroke-width="2"/>'
+            f'{marker}<g fill="#cbd7df" font-size="13" text-anchor="middle">{bearings}'
+            f'<text x="380" y="5">{top}°</text><text x="380" y="76">0°</text></g></svg>{caption}')
+
+
+def magnitude(value):
+    return f'{value:,.0f}' if value >= 1000 else f'{value:.5g}'
+
+
+def landscape(target):
+    survey = available(target, 'landscape-spacing')
+    grid, spacing = survey.get('grid'), survey.get('value')
+    if grid is None:
+        return ''
+    if not isinstance(grid, dict):
+        raise ValueError('Invalid landscape grid.')
+    side, heights, sea = grid.get('side'), grid.get('groundM'), grid.get('seaLevelM')
+    if (type(side) is not int or not 5 <= side <= 31 or side % 2 == 0 or
+            not number(spacing) or spacing <= 0 or not isinstance(heights, list) or
+            len(heights) != side*side or not all(map(number, heights)) or
+            (sea is not None and not number(sea))):
+        raise ValueError('Invalid landscape samples.')
+    centre = len(heights) // 2
+    route = available(target, 'catchment-area').get('route')
+    if route is not None and not isinstance(route, dict):
+        raise ValueError('Invalid drainage route.')
+    if route is not None:
+        contributors, path = drainage_paths(route, side)
+    low, high = min(heights), max(heights)
+    size = 20*side
+    tiles = [f'<svg viewBox="0 0 {size} {size}" role="img" '
+             'aria-label="Terrain heights with the selected site in the centre, north up, east right.">',
+             '<g shape-rendering="crispEdges">']
+    for i, h in enumerate(heights):
+        x, y = i % side, side-1-i//side
+        t = (h-low)/(high-low) if high > low else .5
+        color = f'rgb({round(63+177*t)},{round(73+137*t)},{round(72+84*t)})'
+        if sea is not None and h <= sea:
+            color = '#23568a'
+        east, north = (x-side//2)*spacing, (side//2-y)*spacing
+        hint = f'E {east:+.5g} m · N {north:+.5g} m · Ground {h:.6g} m'
+        if route is not None:
+            hint += f' · Contributing area {magnitude(route["areasM2"][i])} m²'
+        tiles.append(f'<rect x="{20*x}" y="{20*y}" width="20" height="20" fill="{color}">'
+                     f'<title>{hint}</title></rect>')
+    tiles.append('</g>')
+    notes = [f'<h3>● Ground at the centre · {heights[centre]:.6g} m</h3>',
+             f'<p>{low:.6g} m <span class="scale"></span> {high:.6g} m</p>' if high > low
+             else '<p>Uniform height across this survey.</p>']
+    if sea is not None:
+        notes.append(f'<p><span class="sea">■</span> At or below sea level ({sea:.6g} m)</p>')
+    if route is not None:
+        def point(i):
+            return f'{20*(i % side)+10},{size-20*(i//side)-10}'
+
+        branches = ''.join(f'M{point(i)}L{point(route["receivers"][i])}' for i in contributors)
+        trace = 'M' + 'L'.join(map(point, path))
+        tiles.append('<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">')
+        for d, color, width in ((branches, '#62fff1', 3), (trace, '#ffad63', 5)):
+            if d:
+                tiles.append(f'<path d="{d}" stroke="#10212b" stroke-width="{width+3}"/>'
+                             f'<path d="{d}" stroke="{color}" stroke-width="{width}"/>')
+        tiles.append('</g>')
+        outlet = available(target, 'drain-outlet').get('value')
+        destination = {'boundary': ' to the survey edge', 'sea': ' to sea level'}.get(str(outlet), '')
+        length = available(target, 'drain-length').get('value')
+        if number(length):
+            destination += f' · {length:.5g} m'
+        count = '1 upstream sample' if len(contributors) == 1 else f'{len(contributors)} upstream samples'
+        notes.extend(['<h3>Potential drainage</h3>',
+                      f'<p><span class="up">━</span> {count} · '
+                      f'{magnitude(route["areasM2"][centre])} m² including the dry centre</p>',
+                      f'<p><span class="down">━</span> Route from the centre{destination}</p>'])
+        if available(target, 'catchment-edge').get('value') == 1:
+            notes.append('<p>The catchment touches the edge. More area may contribute from outside.</p>')
+        depth = available(target, 'spill-depth').get('value')
+        if number(depth) and depth > 0:
+            notes.append(f'<p>The centre lies {depth:.4g} m below its spill height.</p>')
+            volume = available(target, 'depression-volume').get('value')
+            if number(volume) and volume > 0:
+                notes.append(f'<p>Estimated volume below spill across this depression · {magnitude(volume)} m³</p>')
+        if available(target, 'drain-fill').get('value') == 1:
+            notes.append('<p>The route assumes a depression fills and overflows.</p>')
+        notes.append('<p>Terrain alone cannot establish actual runoff.</p>')
+    tiles.append(f'<circle cx="{size//2}" cy="{size//2}" r="6" stroke="#12212b" '
+                 'stroke-width="3" fill="white" pointer-events="none"/></svg>')
+    angles = available(target, 'horizon').get('value')
+    if angles is not None:
+        notes.append(horizon_chart(angles, available(target, 'slope-incidence').get('primary')))
+    exposure = []
+    for key, label in [('sky-view', 'Sky view'), ('slope-incidence', 'Slope incidence')]:
+        fraction = available(target, key).get('value')
+        if number(fraction):
+            exposure.append(f'{label} {fraction:.1%}')
+    if exposure:
+        notes.append('<p>' + ' · '.join(exposure) + '</p>')
+    support = survey.get('resolutionM')
+    source = f' · {support:.5g} m source support' if number(support) else ''
+    return (f'<section class="landscape"><h2>Local terrain · {cell(target.get("id"))}</h2>'
+            f'<p>{side} × {side} samples · {spacing:.5g} m spacing{source} · north ↑ · east →</p>'
+            f'<article><figure>{"".join(tiles)}<figcaption>Hover over a sample for local offsets and height.</figcaption>'
+            f'</figure><aside>{"".join(notes)}</aside></article></section>')
+
+
 def run(args, session, folder: Path, _ray):
     if args:
         raise ValueError('Use tool site-report after inspecting a location.')
@@ -31,14 +217,23 @@ def run(args, session, folder: Path, _ray):
     summary = (f"System {site['system']} · {site['body']} · {frame['latitude']}°, {frame['longitude']}°"
                f" · {sample['seconds']} s · radius {sample['radius']} m")
     html = ['''<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Site observation</title>
 <style>body{background:#121820;color:#edf2f5;font:15px/1.5 system-ui;margin:3vw}
 h1,caption{color:#ffbc77;text-align:left}caption{font-size:1.3em;margin-top:1.3em}
 div{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.5em;
 border-bottom:1px solid #45505d}th,summary{color:#9ed4da;white-space:nowrap}td{font-variant-numeric:tabular-nums}
-td:first-child,td:nth-child(2){white-space:nowrap}summary{cursor:pointer}details{margin-top:1em}</style>
+td:first-child,td:nth-child(2){white-space:nowrap}summary{cursor:pointer}details{margin-top:1em}
+.landscape{max-width:64rem}.landscape article{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.landscape figure{margin:0}.landscape svg{display:block;width:100%}.landscape h2{color:#ffbc77}
+.landscape figcaption{color:#b8c6cf;font-size:.93em;margin-top:.4em}
+.landscape h3{margin:1.2em 0 .4em}.landscape h3:first-child{margin-top:0}.landscape p{margin:.45em 0}
+.landscape .scale{display:inline-block;width:32%;height:.8em;background:linear-gradient(90deg,#3f4948,#f0d29c)}
+.sea{color:#4989c7}.up{color:#62fff1}.down{color:#ffad63}
+@media(max-width:44rem){.landscape article{grid-template-columns:1fr;gap:1rem}}</style>
 <h1>Site observation</h1>''', f'<p>{escape(summary)}</p>',
+            *(landscape(t) for t in sample['targets'] if isinstance(t, dict)),
             table('Recorded sample', ['Property', 'Value'], [
                 ('Reality', sample.get('reality')), ('Revision', sample.get('revision')),
                 ('Host', site.get('host')), ('Frame', sample.get('frame')),

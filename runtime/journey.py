@@ -275,10 +275,13 @@ def journey(args):
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
                         help='Hold the first generator call for 1 to 10 seconds in the startup journey')
     parser.add_argument('--seed', type=int, metavar='SEED', help='Generated system for expedition or a search match for home, regions or revisit')
-    parser.add_argument('--walk-regions', action='store_true',
+    visit = parser.add_mutually_exclusive_group()
+    visit.add_argument('--walk-regions', action='store_true',
                         help='Walk across two boundaries in regions or inspect both sides of a western boundary in revisit')
     parser.add_argument('--landing', type=float, nargs=2, metavar=('LAT', 'LON'),
                         help='Extra stop for regions or the occupied contact for revisit')
+    visit.add_argument('--gap', type=float, nargs=3, metavar=('LAT', 'LON', 'RADIUS'),
+                        help='Revisit a nearby gap before and after orbit, radius in nominal metres (up to 16)')
     parser.add_argument('--epoch', type=float, metavar='SECONDS',
                         help='Hold expedition at a physical epoch across both restarts')
     parser.add_argument('--seeds', nargs='+', type=int, metavar='SEED',
@@ -291,6 +294,9 @@ def journey(args):
         parser.error("revisit requires --seed and --landing LAT LON")
     if opt.landing and (opt.route not in ('regions', 'revisit') or not -90 <= opt.landing[0] <= 90 or not -180 <= opt.landing[1] <= 180):
         parser.error("--landing requires regions or revisit and valid latitude and longitude in degrees")
+    if opt.gap and (opt.route != 'revisit' or not -90 <= opt.gap[0] <= 90
+                    or not -180 <= opt.gap[1] <= 180 or not 0 < opt.gap[2] <= 16):
+        parser.error("--gap requires revisit, valid latitude and longitude and a radius above 0 through 16")
     if opt.epoch is not None and (opt.route != 'expedition' or not abs(opt.epoch) <= 1e12):
         parser.error("--epoch requires expedition and finite seconds within ±10^12")
     if opt.seed is not None and ((opt.route not in ('expedition', 'regions', 'revisit', 'home')) or not 0 < opt.seed < 2**53
@@ -370,8 +376,11 @@ def journey(args):
             if opt.route in ("regions", "revisit"):
                 from functools import partial
                 activity = partial(activity, landing=opt.landing, walk_regions=opt.walk_regions)
+                if opt.gap:
+                    activity = partial(activity, gap=opt.gap)
         with tempfile.TemporaryDirectory() as tmp:
             return home(APP, folder, tmp, activity, selected_seed=opt.seed,
+                        log_selection=bool(opt.gap),
                         check_nearby=opt.route == "revisit" and opt.walk_regions,
                         log_frames=opt.route in ("coast-input", "coast-grass", "regions", "revisit", "coast-cycle"))
     if opt.route == "startup":

@@ -1521,6 +1521,45 @@ At this revision the root is `growth-1-3516140522879324627`.
 `form` (`tuft`), `morphology` (`flowering-herb`) and height in metres.
 A nearby shoot can have the same lineage without the flower.
 
+### Check a flower and a nearby gap
+
+Build [Bodies with Life](#discover-and-pin-a-generated-coast) and Ray
+with the surface selection diagnostic. From the application checkout,
+choose unused output directories and run the flights one at a time.
+
+```sh
+sh tests/stand_field/run.sh output/stand-survey ../ray
+./splat journey revisit --seed 5158 --landing 22.7011208 -151.4149915 \
+  --gap 22.7011581123 -151.4146900177 2.5 --output output/stand-5158
+./splat journey revisit --seed 17305 --landing 39.2835605 -70.9526185 \
+  --gap 39.2834431065 -70.9527969360 2.5 --output output/stand-17305
+./splat journey sterile --output output/sterile
+for run in stand-5158 stand-17305 sterile
+do
+  python3 tests/stand_field/compare.py output/stand-survey/stand.json "output/$run"
+done
+python3 -m runtime.region_metrics output/stand-5158/orbit.jsonl output/stand-5158/revisit-*.jsonl
+python3 -m runtime.region_metrics --disk output/stand-5158
+```
+
+`--gap LAT LON RADIUS` asks for an empty disk in nominal terrain
+metres, with a positive radius up to 16. Use it separately from
+`--walk-regions`. The flight pauses 20 and 6 m above the walking pose,
+visits the gap on both sides of orbital travel, then returns to the
+flower for restart. Inspect the [independent census](../tests/stand_field/README.md)
+before attributing a gap to the generator. The live search covers
+accepted centres. Compare the submitted detail in the matched camera
+with the film to see which shapes survive occlusion.
+
+The two routes enable `RAY_SURFACE_SELECTION=1` for the local page.
+Journeys with frame logging also save `LEG.resources.json` on each
+session. Linux reports observed peak RSS and available per-client DRM
+counters sampled every 250 ms. An empty set means no observations.
+Keep the output size separate from transient storage. In the timing
+report, `renderer` includes consecutive handoffs between movie samples.
+Handoff precedes compositor presentation. Use the same device, window
+size, capture mode and telemetry for comparisons.
+
 ### Watch the same coast through sunset
 
 Run `./splat journey coast-clock` with the same builds as the walk.

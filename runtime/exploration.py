@@ -9,6 +9,7 @@ import time
 
 from .program_capture import child, recording_display
 from .virtual_ui import desktop, recording
+from .region_metrics import measure_session
 
 
 class Trip:
@@ -34,7 +35,8 @@ class Trip:
         cmd = [self.app, *source, *windows, '--log', events, '--socket', self.control,
                '--watch-socket', self.watch, *args]
         with (self.folder / (leg + '.log')).open('x') as stdout, child(
-                cmd, log, env, stdin=sp.PIPE, stdout=stdout) as self.proc:
+                cmd, log, env, stdin=sp.PIPE, stdout=stdout) as self.proc, measure_session(
+                self.proc.pid, events, enabled=bool(env.get('RAY_LOG_FRAMES'))):
             deadline = time.monotonic() + 18
             while not events.exists() and self.proc.poll() is None and time.monotonic() < deadline:
                 time.sleep(.05)

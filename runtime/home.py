@@ -129,7 +129,8 @@ def settled_contact(saved, after):
     return same_view(saved, dict(after, position=[x * r / s for x in q]))
 
 
-def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=False, check_nearby=False):
+def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=False,
+         log_selection=False, check_nearby=False):
     profile = folder / 'profile'
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
@@ -137,6 +138,8 @@ def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=Fals
         env.pop('QT_SCREEN_SCALE_FACTORS', None)
         if log_frames:
             env['RAY_LOG_FRAMES'] = '1'
+        if log_selection:
+            env['RAY_SURFACE_SELECTION'] = '1'
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'find', '--no-session', '--browse', '--with', 'biosphere', gui=True):
             seed, body, matches = discover(trip, selected_seed)

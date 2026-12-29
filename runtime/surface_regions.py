@@ -4,6 +4,7 @@ import time
 
 from . import neighbors
 from .coast_orbit import survey
+from .exploration import standing
 from .home import check_optical_pieces, settled_surface
 
 
@@ -108,14 +109,35 @@ def regions(trip, env, report, *, landing=None, walk_regions=False):
     return final
 
 
-def revisit(trip, env, report, *, landing, walk_regions=False):
+def gap_contact(page, radius):
+    """Check accepted centres. Full population evidence comes from the worker survey."""
+    hits = neighbors.complete_hits(page)
+    if not hits or page.get('omitted'):
+        return None
+    nearest = page['nearby']['nearest']
+    if nearest['distanceNominalM'] >= radius:
+        return hits[nearest['id']]
+    return None
+
+
+def regenerated(before, after):
+    return (before['generation'] != after['generation']
+            and before['renderGeneration'] != after['renderGeneration']
+            and after['released'] > before['released']
+            and after['renderRetired'] > before['renderRetired']
+            and all(before[k] == after[k] for k in ('home', 'digest', 'accepted'))
+            and before.get('nearest') == after.get('nearest'))
+
+
+def revisit(trip, env, report, *, landing, walk_regions=False, gap=None):
     """Compare a populated contact across a flight away, return and home restart."""
     datum = report['camera']['address'].split('@')[0]
     lat, lon = landing
     angle = '57,-20' if walk_regions else '0,-89'
-    target = f'{datum}@{lat:.7f},{lon:.7f},0,{angle}'
 
-    def land(label):
+    def land(label, site=landing, radius=None):
+        x, y = site
+        target = f'{datum}@{x:.7f},{y:.7f},0,{angle}'
         arrival = trip.fly('ray fly-to ' + target + ' surface')
         if arrival['navigation'] == 'flight':
             trip.send('ray fly')
@@ -123,12 +145,19 @@ def revisit(trip, env, report, *, landing, walk_regions=False):
         current = settled_surface(trip, survey(trip))
         pose = current['camera']
         page = current['terrain']['surfaceStream']
+        tolerance = .00001
+        found = bool(page.get('nearest', {}).get('id'))
+        evidence = dict(survey=current)
+        if radius is not None:
+            # Check within a few centimetres of the requested gap centre.
+            tolerance = .0000005
+            found = standing(current) and bool(gap_contact(page, radius))
+            evidence.update(radiusNominalM=radius, coordinates=site)
         trip.check('Inspect ' + label, current['body'] == report['body']
-                   and abs(pose['latitudeDeg'] - lat) < .00001
-                   and abs(math.remainder(pose['longitudeDeg'] - lon, 360)) < .00001
-                   and page.get('nearest', {}).get('id') and page.get('digest')
-                   and page.get('renderResident') and not page['failures']
-                   and trip.capture(label) > 8, survey=current)
+                   and abs(pose['latitudeDeg'] - x) < tolerance
+                   and abs(math.remainder(pose['longitudeDeg'] - y, 360)) < tolerance
+                   and page.get('digest') and page.get('renderResident') and not page['failures']
+                   and trip.capture(label) > 8 and found, **evidence)
         return current
 
     with trip.film('revisit'):
@@ -137,6 +166,18 @@ def revisit(trip, env, report, *, landing, walk_regions=False):
         before = contact['terrain']['surfaceStream']
         if walk_regions:
             neighbors.walk_across(trip, contact)
+        if gap:
+            for offset in (20, 6):
+                height = contact['camera']['heightM'] + offset
+                trip.fly(f'ray fly-to {datum}@{lat:.7f},{lon:.7f},{height:.4f},0,-89')
+                time.sleep(1)
+                view = trip.camera()
+                trip.check(f'Approach contact from {offset} m above the walking pose',
+                           abs(view['heightM'] - height) < .1 and abs(view['pitchDeg'] + 89) < .1
+                           and abs(view['latitudeDeg'] - lat) < .00001
+                           and abs(math.remainder(view['longitudeDeg'] - lon, 360)) < .00001
+                           and trip.capture(f'approach-{offset}') > 8, camera=view)
+            first_gap = land('gap', gap[:2], gap[2])['terrain']['surfaceStream']
         away = math.remainder(lon + 5, 360)
         orbit = trip.fly(f'ray fly-to {datum}@{lat/2:.7f},{away:.7f},350000,0,-85')
         trip.check('Reach orbit over another region', orbit['heightM'] > 340000
@@ -153,6 +194,12 @@ def revisit(trip, env, report, *, landing, walk_regions=False):
         trip.check('Visit a second surface region', region.get('digest')
                    and region['home'] != before['home'] and not region['failures'],
                    survey=stop)
+        if gap:
+            last_gap = land('gap-return', gap[:2], gap[2])['terrain']['surfaceStream']
+            trip.check('Recover the same gap after provider and renderer release',
+                       regenerated(first_gap, last_gap)
+                       and gap_contact(first_gap, gap[2]) == gap_contact(last_gap, gap[2]),
+                       first=first_gap, returned=last_gap, radiusNominalM=gap[2])
         result = land('revisited')
         check_optical_pieces(trip, 'Keep the same optical groups through orbital travel',
                              contact=contact['camera'], revisited=result['camera'])
@@ -160,10 +207,6 @@ def revisit(trip, env, report, *, landing, walk_regions=False):
         if walk_regions:
             neighbors.compare(trip, 'Recover the inspected group members after orbit', before, after)
         trip.check('Regenerate the same contact after orbital travel',
-                   before['generation'] != after['generation']
-                   and before['renderGeneration'] != after['renderGeneration']
-                   and after['released'] > before['released']
-                   and after['renderRetired'] > before['renderRetired']
-                   and all(before[k] == after[k] for k in ('home', 'digest', 'nearest', 'accepted')),
+                   regenerated(before, after),
                    first=before, returned=after)
     return result

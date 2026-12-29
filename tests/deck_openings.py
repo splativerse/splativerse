@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 
-from deck_contrast import CAMERA, registration, rms
+from deck_contrast import CAMERA, registration, rms, same_except_taper
 
 
 def read(folder, world, *, diagnose_shadow=False):
@@ -48,10 +48,11 @@ def read(folder, world, *, diagnose_shadow=False):
     return poses, control, gaussian_filter(above, 2), transmission
 
 
-def compare(world, baseline, candidate, *, diagnose_shadow=False):
+def compare(world, baseline, candidate, *, diagnose_shadow=False, taper=False):
     a, clear, x, t = read(baseline, world)
     b, other, y, u = read(candidate, world, diagnose_shadow=diagnose_shadow)
-    if a != b or not np.array_equal(clear, other):
+    matched = same_except_taper(a, b) if taper else a == b
+    if not matched or not np.array_equal(clear, other):
         raise ValueError(f"{world} requires identical holds, source maps and clear image")
     cutoff = np.quantile(x, .10)
     old, new = x <= cutoff, y <= cutoff
@@ -70,10 +71,11 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--diagnose-shadow", action="store_true",
                         help="Inspect a candidate stopped at the final p1 shadow failure")
+    parser.add_argument('--taper', action='store_true', help='Only allow a new local taper')
     args = parser.parse_args()
     try:
         rows = [compare(world, args.baseline, args.candidate,
-                        diagnose_shadow=args.diagnose_shadow) for world in ("p5", "p1")]
+                        diagnose_shadow=args.diagnose_shadow, taper=args.taper) for world in ("p5", "p1")]
     except (OSError, KeyError, ValueError) as exc:
         parser.error(str(exc))
     for row in rows:

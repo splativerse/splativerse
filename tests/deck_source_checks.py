@@ -2,6 +2,8 @@
 import numpy as np
 
 from deck_columns import alignment, measure
+from deck_contrast import same_except_taper
+from runtime.deck import local_span
 from deck_source import bend, sunlight
 
 
@@ -32,6 +34,22 @@ def check_probe():
         displacement = bend(sheet, z, k).reshape(4, -1).mean(1)
         assert abs(displacement @ sheet['fractions']) < 1.e-10
 
+    # The optical centroid for these asymmetric shares is 5/8.
+    sheet['taper'] = .75
+    for sample in shadow['probes']:
+        sample.update(insetFraction=.375, baseRadiusRatio=1.0075+.005*.375*.625,
+                      topRadiusRatio=1.0125-.005*.375*.375)
+    assert abs(sunlight(body, tile, shadow, [1., 0., 0.], 0) - shadow['expected']) < 1.e-12
+    local_span(sheet, shadow['probes'][0])
+    moved = dict(shadow['probes'][0])
+    for key in ('baseRadiusRatio', 'topRadiusRatio'):
+        moved[key] += .0001
+    try:
+        local_span(sheet, moved)
+    except ValueError as error:
+        assert 'centroid' in str(error)
+    else:
+        raise AssertionError('Accepted a displaced column')
     shadow['probes'][1]['resolvedDepth'] = .1
     try:
         sunlight(body, tile, shadow, [1., 0., 0.], 0)
@@ -41,6 +59,17 @@ def check_probe():
         raise AssertionError('Accepted a probe from a different tile')
 
 
+def check_pair():
+    sheet = dict(fractions=[.1, .2, .3, .4], detail=dict(rgbaSha256='original'))
+    before = dict(sphere=dict(sheet=sheet))
+    after = dict(sphere=dict(sheet=dict(sheet, taper=0)))
+    assert same_except_taper(before, after)
+    assert not same_except_taper(before, before)
+    after['sphere']['sheet']['detail'] = dict(rgbaSha256='different')
+    assert not same_except_taper(before, after)
+
+
 if __name__ == '__main__':
+    check_pair()
     check_alignment()
     check_probe()

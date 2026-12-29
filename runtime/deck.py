@@ -47,6 +47,19 @@ def centre(folder, label):
         return ImageStat.Stat(image.convert('RGB').crop((x-4, y-4, x+4, y+4))).mean
 
 
+def local_span(layer, probe):
+    """Check the provider's local support against the optical centroid."""
+    mid, width = layer['radiusRatio'], layer['thicknessRatio']
+    inset = probe['insetFraction']
+    lo, hi = probe['baseRadiusRatio'], probe['topRadiusRatio']
+    centre = sum((2*i+1)*f/8 for i,f in enumerate(layer['fractions']))
+    if not (0 <= inset <= layer['taper'] and lo < hi
+            and math.isclose(hi-lo, width*(1-inset), abs_tol=1e-12, rel_tol=0)
+            and math.isclose(lo+centre*(hi-lo), mid+width*(centre-.5), abs_tol=1e-12, rel_tol=0)):
+        raise ValueError('Local support changed the column centroid or exceeded its bounds')
+    return lo, hi
+
+
 def transmission(trip, name, body, normal):
     # Sample independent provider directions along the slanted light
     # path. Filtering and block compression affect the displayed result.
@@ -65,23 +78,32 @@ def transmission(trip, name, body, normal):
         point = offset(normal, sun, a+.5*step)
         unit = [x/math.hypot(*point) for x in point]
         field = column(trip, name, local(body, unit))['fields']['bodies.column-ice-sheet']
-        if not matches_span(layer, field) or field['detail']['rgbaSha256'] != layer['detail']['rgbaSha256']:
+        if (not matches_span(layer, field) or layer.get('taper') != field.get('taper')
+                or field['detail']['rgbaSha256'] != layer['detail']['rgbaSha256']):
             raise ValueError('The sampled pattern changed during the light path')
         # Slant distance in each radial quarter, clipped to this probe.
         probe = field['probe']
+        local_cuts, active = cuts, width
+        if 'taper' in layer:
+            base, top = local_span(layer, probe)
+            active = top-base
+            local_cuts = [math.sqrt((base+active*i/4)**2 - 1 + mu*mu)-mu for i in range(5)]
         if 'upperPhaseRad' in layer:
             densities = [probe['lowerResolvedDepth']]*2 + [probe['upperResolvedDepth']]*2
         else:
             densities = [probe['resolvedDepth']]*4
         depth += sum(4*f*d*max(0., min(a+step, hi)-max(a, lo))
-                     for f, d, lo, hi in zip(shares, densities, cuts[:-1], cuts[1:], strict=True))/width
+                     for f, d, lo, hi in zip(shares, densities, local_cuts[:-1], local_cuts[1:], strict=True))/active
         samples.append(probe)
     return math.exp(-depth), samples
 
 
-def approach(trip, name, opacity):
+def approach(trip, name, opacity, taper=None):
     trip.send(f'state {name}.level-ice-extinction {opacity} m2/kg')
     trip.ready()
+    if taper is not None:
+        trip.send(f'state {name}.level-ice-taper {taper}')
+        trip.ready()
     start = rendered(trip)
     body = sphere(start, name)
     layer = body['sheet']
@@ -104,6 +126,7 @@ def approach(trip, name, opacity):
                and field['rgbaSha256'] == layer['rgbaSha256'] and tau > 0
                and layer['detail'] == dict(field['detail'], status='loaded')
                and dot(normal, body['lightTowardWorld']) > 0
+               and layer.get('taper') == field.get('taper') == taper
                and matches_span(layer, field)
                and mid-width/2 > 1 and 'anchor' not in point,
                column=point, camera=start, afterInspection=inspected,
@@ -151,7 +174,7 @@ def approach(trip, name, opacity):
                    for v in (within, low)), within=within, below=low)
 
     shadow(trip, name, body, normal, low)
-    return body
+    return body, field['probe']
 
 
 def shadow(trip, name, body, normal, low):
@@ -178,24 +201,31 @@ def shadow(trip, name, body, normal, low):
 DECKS = (GIANT, (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .003, 20))
 
 
-def deck(app, folder, tmp):
+def deck(app, folder, tmp, taper=None):
     with recording_display(folder, tmp) as (env, log, _), (folder/'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
         for seed, name, place, carrier, amount, opacity in DECKS:
             with trip.session(env, log, name, '--browse', '--no-session', gui=True, seed=seed):
                 open_control(trip, name, place, carrier, amount)
-                body = approach(trip, name, opacity)
+                body, probe = approach(trip, name, opacity, taper)
             views = timings(trip, name)
             layer = body['sheet']
             heights = [(math.dist(v['position'],body['center'])/body['radius']-layer['radiusRatio'])
                        /layer['thicknessRatio'] for v in views]
-            inside = sum(-.5 < h < .5 for h in heights)
+            # All descent poses follow the same radial column at a frozen
+            # epoch. Count frames inside the local cloud, even if its top
+            # and base both fall between two full-profile interfaces.
+            lo, hi = -.5, .5
+            if 'taper' in layer:
+                lo, hi = ((r-layer['radiusRatio'])/layer['thicknessRatio']
+                          for r in local_span(layer, probe))
+            inside = sum(lo < h < hi for h in heights)
             # Count the largest recorded step during entry, passage and
             # exit, including any jump that skips a whole boundary.
             steps = [a-b for a,b in zip(heights, heights[1:]) if min(a,b) <= .75]
             trip.check('Record a continuous pass through both boundaries',
                        heights[0] > 1 and heights[-1] < -.5 and inside >= 15
-                       and min(steps) >= -1e-6 and max(steps) < .25
+                       and min(steps) >= -1e-6 and max(steps) < .25*(hi-lo)
                        and min(heights) > (1-layer['radiusRatio'])/layer['thicknessRatio'],
-                       inside=inside, largestStepWidths=max(steps, default=None))
+                       inside=inside, largestStepWidths=max(steps)/(hi-lo))

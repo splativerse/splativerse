@@ -61,6 +61,15 @@ def bend(sheet, height, k):
     return k*pitch*(4*height*(1-height) - mean)
 
 
+def radii(sheet, detail):
+    """Quarter interfaces for one or more unfiltered, nonpolar columns."""
+    width = sheet['thicknessRatio']
+    centre = np.dot(sheet['fractions'], [.125, .375, .625, .875])
+    inset = sheet.get('taper', 0.)*(1-detail)
+    lo = sheet['radiusRatio'] + width*(centre*inset-.5)
+    return lo[..., None] + (width*(1-inset))[..., None]*(np.arange(5)/4)
+
+
 def sunlight(body, tile, shadow, normal, k):
     """Reconstruct the eight recorded light samples, including their varying coarse depth."""
     sheet = body['sheet']
@@ -70,8 +79,6 @@ def sunlight(body, tile, shadow, normal, k):
         raise ValueError('Expected eight probes on a sunlit surface')
     cuts = np.sqrt((radius + width*(np.arange(5)/4-.5))**2 - 1 + mu*mu) - mu
     edges = np.linspace(cuts[0], cuts[-1], 9)
-    spans = np.diff(np.clip(edges[:, None], cuts[:-1], cuts[1:]), axis=0)
-    weights = (4/width)*(spans @ sheet['fractions'])
     t = (edges[1:] + edges[:-1])/2
     z = .5 + (np.sqrt(1 + 2*t*mu + t*t) - radius)/width
 
@@ -82,9 +89,27 @@ def sunlight(body, tile, shadow, normal, k):
     u = (.5 + values('longitudeDeg')/360)*repeats
     v = (.25 - values('latitudeDeg')/360)*repeats
 
-    def depth(shift):
+    def detail(shift):
         indices = [v*tile.shape[0]-.5, (u+shift)*tile.shape[1]-.5]
-        return 2*values('opticalDepth')*map_coordinates(tile, indices, order=1, mode='grid-wrap')
+        return map_coordinates(tile, indices, order=1, mode='grid-wrap')
+
+    def depth(shift):
+        return 2*values('opticalDepth')*detail(shift)
+
+    if np.any(np.cos(np.deg2rad(values('latitudeDeg'))) < .1):
+        raise ValueError('This diagnostic excludes the polar detail fade')
+    bounds = radii(sheet, detail(0))
+    if 'taper' in sheet:
+        if k:
+            raise ValueError('Compare taper and horizontal bending separately')
+        if not (np.allclose(bounds[:, 0], values('baseRadiusRatio'), atol=1e-11, rtol=0)
+                and np.allclose(bounds[:, -1], values('topRadiusRatio'), atol=1e-11, rtol=0)
+                and np.allclose(sheet['taper']*(1-detail(0)), values('insetFraction'), atol=1e-9)):
+            raise ValueError('Regenerated light path has different local support')
+    local = np.sqrt(bounds**2 - 1 + mu*mu) - mu
+    spans = np.maximum(0, np.minimum(edges[1:, None], local[:, 1:])
+                       - np.maximum(edges[:-1, None], local[:, :-1]))
+    weights = (4/(bounds[:, -1]-bounds[:, 0]))*(spans @ sheet['fractions'])
 
     if (not np.allclose(depth(0), values('resolvedDepth'), atol=1.e-6)
             or not np.isclose(np.exp(-weights @ depth(0)), shadow['expected'], atol=1.e-6)):
@@ -139,7 +164,18 @@ def source(body, camera, tile, probe, steps, curvatures):
                 point = eye + (a + delta*(i+.5))[..., None]*direction
                 height = (np.linalg.norm(point, axis=-1) - bottom)/width
                 shift = bend(sheet, height, k)
-                tau += 4*share*delta/width*sample(point, shift)
+                depth = sample(point, shift)
+                if sheet.get('taper', 0):
+                    # The compressed quarter can sit across a full-profile
+                    # boundary. Clip all four to this ray interval.
+                    bounds = radii(sheet, depth/(2*probe['opticalDepth']))
+                    edges = np.sqrt(mu[..., None]**2 + bounds**2 - eye@eye) - mu[..., None]
+                    start = (a + delta*i)[..., None]
+                    spans = np.maximum(0, np.minimum(start + delta[..., None], edges[..., 1:])
+                                       - np.maximum(start, edges[..., :-1]))
+                    tau += 4*depth*(spans @ fractions)/(bounds[..., -1]-bounds[..., 0])
+                else:
+                    tau += 4*share*delta/width*depth
         yield 'profile', k, -np.expm1(-tau)
 
 
@@ -160,6 +196,7 @@ def compare(args, reader, seed, world):
         below, = (r['below'] for r in checks if 'below' in r and r['below']['body'] == world)
     if ('fractions' not in sheet or not matches_span(sheet, field) or 'upperPhaseRad' in sheet
             or not np.isclose(sum(sheet['fractions']), 1) or min(sheet['fractions']) < 0
+            or sheet.get('taper') != field.get('taper')
             or sheet['phaseRad'] != 0 or field['phaseRad'] != 0
             or sheet['detail'] != dict(field['detail'], status='loaded')
             or sheet['rgbaSha256'] != field['rgbaSha256']
@@ -178,7 +215,7 @@ def compare(args, reader, seed, world):
         predicted = horizontal(opacity)
         excess, _, _, peak, shift = measure(opacity)[0]
         corr = np.corrcoef(observed, predicted)[0, 1] if observed.std() and predicted.std() else None
-        print(json.dumps(dict(seed=seed, body=world, patch='upper', model=kind, curvature=k,
+        print(json.dumps(dict(seed=seed, body=world, patch='upper', model=kind, curvature=k, taper=sheet.get("taper"),
                               stepsPerQuarter=args.steps if k is not None else None,
                               coarseDepth=field['probe']['opticalDepth'], pngExcess=actual,
                               predictedTransmission=sent, recordedTransmission=shadow['measured'],

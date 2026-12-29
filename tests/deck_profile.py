@@ -94,6 +94,8 @@ def compare(column, derive_missing):
     case, z, p, ice = parcel(fields)
     # The pressure reference need not be the bulk radius. The old slab
     # is centred at the reported centroid in metres above that reference.
+    if 'taper' in sheet:
+        raise ValueError('This pressure-only comparison requires the deck without local taper')
     bulk = (reference + case['centroidM']) / sheet['radiusRatio']
     uniform = bulk*(sheet['radiusRatio'] + np.array([-.5, .5])*sheet['thicknessRatio'])
     edges = np.linspace(z[0], z[-1], 5)

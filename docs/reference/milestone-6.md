@@ -3205,9 +3205,56 @@ multiplied by twice the fine map value at an offset of (0.37, 0.71)
 tile periods minus one. It added a lookup and left peak agreement
 on the ocean world unchanged.
 
-Further work needs a provider that describes where clouds start and
-end within a column. Check that the same field predicts openings,
-oblique shadows and motion before switching the renderer.
+#### Where does a cloud start and end?
+
+The same optical depth can occupy a deep column or a thin one.
+Bodies now offers a local base and top for a supplied ice profile.
+Use [the paired deck journeys](../../programs/README.md#compare-cloud-openings-and-shadows)
+to see how much of the apparent streaking comes from that choice.
+
+![Matched crops from left to right show full height, local height and a costlier sampling trial. Above, a slanted view across the giant. Below, vertical stripes persist under the ocean world's cloud until the sampling rate increases.](figures/deck-taper.jpg)
+
+The left column uses the full pressure interval. In the middle, a taper
+of 0.5 lets the thinnest parts occupy half that interval. The right
+column keeps those bounds and raises the number of view samples per
+half chord from four to twelve in an experimental shader. Each row
+uses the same camera, exposure, coarse map and fine tile.
+
+Bodies scales the contraction with the complement of the fine map
+value and fades it near the poles. It moves the four pressure intervals
+together around their optical centroid. Ray clips each view and light
+segment to the new radial boundaries, increasing extinction in inverse
+proportion to the remaining thickness. Vertical optical depth stays
+fixed. An oblique ray can cross several different columns. A grazing
+ray can miss the top entirely. Ray filters across a pixel's footprint,
+so local variation fades at distance. Navigator reports point samples.
+
+| Crossing with taper 0.5 | 5775/p5 giant | 276/p1 ocean |
+| --- | ---: | ---: |
+| Local thickness retained along the descent | 72.3% | 57.4% |
+| Distinct recorded frames inside those bounds | 53 | 49 |
+| Transmission predicted from eight light probes | 55.4% | 17.4% |
+| Transmission measured against the clear hold | 53.4% | 16.7% |
+| Overlap of dark openings with the full-height view | 96.3% | 85.3% |
+| Peak alignment across the deck, full → local | .480 → .339 | .324 → .220 |
+| Peak alignment under the deck, upper crop, full → local | .812 → .764 | .449 → .482 |
+
+The last two rows use decoded video at the held poses. Smaller values
+indicate weaker alignment. The ocean world's underside still has bars.
+Twelve samples reduced that peak to .108 but increased it to .433 in
+the view across the same deck. That trial also raised the 95th percentile
+GPU time on the two 800 × 600 descents from 1.01 / 1.04 to 1.33 / 1.28 ms
+on a Radeon RX 7900 XTX. The standard renderer keeps four samples.
+Replaying the earlier build on the same desktop gave 1.01 / .95 ms
+against .96 / .97 ms with taper omitted. The timing comparison covers
+these descents only.
+
+Taper remains opt-in. A single wind carries both boundaries. Independent
+upper winds and deformation have their own motion tests. Combining them
+would require a rule for how the two moving halves share local boundaries.
+The two supplied columns demonstrate the effect of changing height.
+A generated source of vertical variation and a solution for streaks at
+all angles remain open.
 
 #### What can a visitor inspect?
 

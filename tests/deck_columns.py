@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 
-from deck_contrast import registration, rms
+from deck_contrast import registration, rms, same_except_taper
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from runtime.review import check_timeline
@@ -121,12 +121,14 @@ def main():
     parser.add_argument('baseline', type=Path)
     parser.add_argument('candidate', type=Path)
     parser.add_argument('--film', action='store_true', help='decode the middle frame of each hold')
+    parser.add_argument('--taper', action='store_true', help='Only allow a new local taper')
     args = parser.parse_args()
     rows = []
     for world in ('p5', 'p1'):
         poses, base = observations(args.baseline, world, args.film)
         other, test = observations(args.candidate, world, args.film)
-        if poses != other:
+        matched = same_except_taper(poses, other) if args.taper else poses == other
+        if not matched:
             parser.error(f'{world}: camera or source changed')
         for region in PATCHES:
             old, before, reference = base[region]

@@ -228,6 +228,11 @@ One repository can supply multiple independently selected modules.
   for tilted bars. On single-phase decks compare the recorded underside
   with `python3 tests/deck_source.py DECK_DIRECTORY` using the same provider
   sources. Check the light probes separately from the image correlation.
+  For local cloud bounds, pair the ordinary deck with
+  `./splat journey deck --taper 0.5`. Add `--taper` to the openings, columns
+  and contrast comparisons. Verify local frame counts and use the source
+  check on each recording without curvature. Repeat the previous build on
+  the same desktop before attributing a GPU timing change to a shader.
   A diagnostic run after a failed shadow
   check cannot count toward acceptance. Replay `./splat journey flow`
   to check motion and rewind before changing the next input.

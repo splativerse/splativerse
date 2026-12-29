@@ -2892,6 +2892,30 @@ uses all eight logged light probes. Compare `predictedTransmission` with
 `recordedTransmission` from the actual run. See the
 [matched views and assumptions](../docs/reference/milestone-6.md#can-a-bend-hide-a-cloud-column).
 
+To vary the local cloud height, use the same base recording and a
+second directory. Run these commands from the application checkout.
+
+```sh
+./splat journey deck --taper 0.5 --output output/local-deck
+python3 tests/deck_openings.py output/base-deck output/local-deck --taper
+python3 tests/deck_columns.py output/base-deck output/local-deck --taper --film
+python3 tests/deck_contrast.py output/base-deck output/local-deck --taper
+python3 tests/deck_source.py output/local-deck
+```
+
+The journey accepts a maximum fractional reduction from 0 through 0.75.
+The comparison flag allows only the addition of this setting. It checks
+both source maps and all camera holds. The journey counts frames between
+the local base and top and checks the light path against eight directed
+column readings. Keep the offline bend and the pressure-only comparison
+on the base recording.
+
+For an existing single-wind ice profile with a fine tile, try
+`state p5.level-ice-taper 0.5` on p5. Inspect the local bounds in the
+column report and the active sheet in `whereami`. A stated zero requests
+the full height. Omit the property for the ordinary profile or before
+using a separate upper wind. See the [matched views and limitations](../docs/reference/milestone-6.md#where-does-a-cloud-start-and-end).
+
 If the candidate stopped at the second world's transmission discrepancy
 after recording both descents, append `--diagnose-shadow` to the
 contrast or opening command to inspect

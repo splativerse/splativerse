@@ -17,6 +17,15 @@ CAMERA = ("body position forward up horizontalFovDeg verticalFovDeg pixels epoch
           "exposureMode exposureStops spectralMapping").split()
 
 
+def same_except_taper(a, b):
+    """Require an untapered reference. Keep every other field, including both map hashes."""
+    old, new = (r['sphere']['sheet'] for r in (a, b))
+    if ('taper' in old or 'taper' not in new or not 0 <= new['taper'] <= .75
+            or 'fractions' not in old or 'detail' not in old):
+        return False
+    return dict(a, sphere=dict(a['sphere'], sheet=dict(old, taper=new['taper']))) == b
+
+
 def registration(folder, world, *, diagnose_shadow=False, frames=None):
     sidecar, = folder.glob(f"ice-{world}-*.jsonl")
     with sidecar.open() as log:
@@ -85,7 +94,9 @@ def main():
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--diagnose-shadow", action="store_true",
                         help="Inspect a candidate stopped at the final p1 shadow failure")
-    parser.add_argument("--profile", action="store_true",
+    change = parser.add_mutually_exclusive_group()
+    change.add_argument("--taper", action="store_true", help="Only allow a new local taper")
+    change.add_argument("--profile", action="store_true",
                         help="Compare a uniform fallback with a profiled band at identical camera holds")
     args = parser.parse_args()
     folders = (args.baseline, args.candidate)
@@ -102,14 +113,16 @@ def main():
             for layer in (old, new):
                 for key in ("radiusRatio", "thicknessRatio"):
                     layer.pop(key)
-        else:
+        elif not args.taper:
             # The filtered provider trial changes just this tile.
             old, new = (r["sphere"]["sheet"]["detail"].pop("rgbaSha256") for r in (a, b))
             if old != new:
                 print(f"{world} detail tile changed from {old} to {new}", file=sys.stderr)
-        for name in a:
-            if a[name] != b[name]:
-                parser.error(f"{world} mismatch at {name}")
+        if args.taper:
+            if not same_except_taper(a, b):
+                parser.error(f"{world} expected only an added taper")
+        elif a != b:
+            parser.error(f"{world} mismatch at {next(name for name in a if a[name] != b[name])}")
         for view, region in ROWS.items():
             pose = world + "-" + view
             (y, d, base), (z, e, test) = (measure(folder / (pose + ".png"), region) for folder in folders)

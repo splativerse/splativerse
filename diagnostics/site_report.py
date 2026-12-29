@@ -202,6 +202,8 @@ def fragment_areas(target, radius):
 def slope_mobility(target):
     # The declared disk and the terrain footprint have different support.
     # Keep the provider's decision even when some controls are unknown.
+    deposit = 'deposit' in available(target, 'loose-mass-area')
+
     def groups(fields):
         readings = {}
         for key, label, unit in fields:
@@ -222,6 +224,8 @@ def slope_mobility(target):
                 suffix = {'1': '', 'm': ' m', 'm/s2': ' m/s²', 'Pa': ' Pa',
                           'kg/m2': ' kg/m²', 'kg/m3': ' kg/m³'}[unit]
                 reading = f'{value:.4g}' + suffix
+            if deposit and key in ('loose-depth', 'loose-resistance', 'loose-mass-area'):
+                label += ' at centre'
             readings.setdefault(span, []).append(f'{label} {reading}')
         return readings
 
@@ -279,10 +283,67 @@ def loose_layer(target):
     return text + f'<p>{cell(depth.get("validity", "Hypothetical exchange only."))}</p>'
 
 
+def mass_map(grid, side, spacing, peak, *, initial=False):
+    size = side*20
+    label = 'Initial mass by square' if initial else 'Net gain and loss by square'
+    blocks = [f'<svg viewBox="0 0 {size} {size}" role="img" aria-label="{label}">',
+              '<g shape-rendering="crispEdges">']
+    for i, value in enumerate(grid):
+        if value is None:
+            continue
+        x, y = i % side, i//side
+        strength = math.sqrt(abs(value)/peak) if peak else 0
+        end = (255, 225, 141) if initial else (98, 255, 241) if value > 0 else (255, 173, 99)
+        rgb = tuple(round(a+(b-a)*strength) for a, b in zip((45, 54, 65), end))
+        east, north = (x-side//2)*spacing, (y-side//2)*spacing
+        reading = f'Initial mass {value:.5g} kg' if initial else f'{value:+.5g} kg'
+        hint = f'E {east:+.5g} m · N {north:+.5g} m · {reading}'
+        blocks.append(f'<rect x="{20*x}" y="{size-20*(y+1)}" width="20" height="20" fill="rgb{rgb}">'
+                      f'<title>{hint}</title></rect>')
+    blocks.append(f'</g><rect x="{size//2-9}" y="{size//2-9}" width="18" height="18" '
+                  'fill="none" stroke="white" stroke-width="2" pointer-events="none"/></svg>')
+    return ''.join(blocks)
+
+
+def deposit_summary(deposit, spacing):
+    if not isinstance(deposit, dict):
+        raise ValueError('Invalid deposit description.')
+    mass, radius, pitch = (deposit.get(key) for key in ('massKg', 'radiusM', 'cellM'))
+    if (not number(mass) or mass < 0 or not number(radius) or radius <= 0
+            or not number(pitch) or pitch != spacing):
+        raise ValueError('Invalid deposit mass, radius or grid spacing.')
+    return (f'<h3>Tapered deposit · {magnitude(mass)} kg declared</h3>'
+            f'<p>Fixed to the body · cap radius {radius:.5g} m · grid spacing {pitch:.5g} m</p>')
+
+
+def initial_chart(initial, net, stock, side, spacing):
+    if not isinstance(initial, list) or len(initial) != len(net):
+        raise ValueError('Invalid initial mass grid.')
+    for amount, change in zip(initial, net):
+        if amount is None and change is None:
+            continue
+        if not number(amount) or amount < 0 or change is None or amount + change < 0:
+            raise ValueError('Invalid initial mass or transfer at a square.')
+    # The sampled stock can differ from the continuous deposit mass.
+    values = [v for v in initial if v is not None]
+    if not math.isclose(math.fsum(values), stock, rel_tol=1.e-10):
+        raise ValueError('Initial mass grid disagrees with starting stock.')
+    peak = max(values)
+    return (f'<h3>Initial mass · {magnitude(stock)} kg on surveyed ground</h3>'
+            f'{mass_map(initial, side, spacing, peak, initial=True)}'
+            f'<figcaption>Grey squares start empty · <span style="color:#ffe18d">■</span> '
+            f'up to {magnitude(peak)} kg per square · blank outside the calculation</figcaption>'
+            f'<p>Centre {magnitude(initial[len(initial)//2])} kg. '
+            'Mass outside the survey or over the sea is not redistributed.</p>')
+
+
 def exchange_chart(target, side, spacing):
+    source = available(target, 'loose-mass-area')
+    has_deposit = 'deposit' in source
+    summary = deposit_summary(source['deposit'], spacing) if has_deposit else ''
     fact = available(target, 'loose-exchange')
     if not fact:
-        return ''
+        return summary
     data = fact.get('exchange')
     if (fact.get('unit') != 'kg' or fact.get('resolutionM') != spacing or
             not number(fact.get('value')) or not isinstance(data, dict) or
@@ -297,31 +358,24 @@ def exchange_chart(target, side, spacing):
     tolerance = moved * 1.e-10
     if abs(math.fsum(values)) > tolerance or math.fsum(v for v in values if v > 0) > moved + tolerance:
         raise ValueError('Unbalanced mass transfer.')
+    if has_deposit != ('initialKg' in data):
+        raise ValueError('A deposit and its initial mass grid must be supplied together.')
+    if has_deposit:
+        if stock > source['deposit']['massKg'] * (1 + 1.e-8):
+            raise ValueError('Initial stock exceeds the declared deposit.')
+        summary += '<article><figure>' + initial_chart(data['initialKg'], net, stock, side, spacing)
+        summary += '</figure><figure>'
     peak = max(map(abs, values))
-    size = side*20
-    blocks = [f'<svg viewBox="0 0 {size} {size}" role="img" aria-label="Net gain and loss by square">',
-              '<g shape-rendering="crispEdges">']
-    for i, value in enumerate(net):
-        if value is None:
-            continue
-        x, y = i % side, i//side
-        strength = math.sqrt(abs(value)/peak) if peak else 0
-        end = (98, 255, 241) if value > 0 else (255, 173, 99)
-        rgb = tuple(round(a+(b-a)*strength) for a, b in zip((45, 54, 65), end))
-        east, north = (x-side//2)*spacing, (y-side//2)*spacing
-        hint = f'E {east:+.5g} m · N {north:+.5g} m · {value:+.5g} kg'
-        blocks.append(f'<rect x="{20*x}" y="{size-20*(y+1)}" width="20" height="20" fill="rgb{rgb}">'
-                      f'<title>{hint}</title></rect>')
-    blocks.append(f'</g><rect x="{size//2-9}" y="{size//2-9}" width="18" height="18" '
-                  'fill="none" stroke="white" stroke-width="2" pointer-events="none"/></svg>')
     centre = ('+' if fact['value'] > 0 else '−' if fact['value'] < 0 else '') + magnitude(abs(fact['value']))
-    return (f'<h3>Declared material · one trial pass</h3>{"".join(blocks)}'
+    heading = 'Net change' if has_deposit else 'Declared material'
+    return (f'{summary}<h3>{heading} · one trial pass</h3>{mass_map(net, side, spacing, peak)}'
             f'<figcaption><span class="up">■ Gain</span> · <span class="down">■ Loss</span>'
             f' · range ±{magnitude(peak)} kg · blank outside the calculation</figcaption>'
             f'<p>Centre {centre} kg · {len(values)} squares</p>'
             f'<p>{magnitude(moved)} kg crossed shared edges from {magnitude(stock)} kg of starting material. '
             'Each crossing counts once. The survey edge and sea are closed. Moving the boundary can change the two nearest rows. '
-            'This pass has no duration and leaves the terrain unchanged.</p>')
+            'This pass has no duration and leaves the terrain unchanged.</p>'
+            + ('</figure></article>' if has_deposit else ''))
 
 
 def landscape(target):
@@ -421,10 +475,13 @@ def landscape(target):
         notes.append('<p>' + ' · '.join(exposure) + '</p>')
     support = survey.get('resolutionM')
     source = f' · {support:.5g} m source support' if number(support) else ''
+    exchange = exchange_chart(target, side, spacing)
+    paired = 'deposit' in available(target, 'loose-mass-area')
     return (f'<section class="landscape"><h2>Local terrain · {cell(target.get("id"))}</h2>'
             f'<p>{side} × {side} samples · {spacing:.5g} m spacing{source} · north ↑ · east →</p>'
             f'<article><figure>{"".join(tiles)}<figcaption>Hover over a sample for local offsets and height.</figcaption>'
-            f'{exchange_chart(target, side, spacing)}</figure><aside>{"".join(notes)}</aside></article></section>')
+            f'{"" if paired else exchange}</figure><aside>{"".join(notes)}</aside></article>'
+            f'{exchange if paired else ""}</section>')
 
 
 def run(args, session, folder: Path, _ray):

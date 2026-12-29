@@ -45,8 +45,8 @@ def inspect(world, commands, life, output, inventory=False):
                 assert json.loads(Path(report['data']).read_text()) == site
                 html = Path(report['reports'][0]).read_text()
                 onset = 'yes' if rows[-1]['fields']['loose-active']['value'] else 'no'
-                for text in ('Declared slope experiment', f'Survey disk · {2*disk} m across',
-                             f'Terrain footprint · {2*radius} m across', f'Potential mobility {onset}'):
+                for text in ('Declared slope experiment', f'Survey disk · {2*disk:.5g} m across',
+                             f'Terrain footprint · {2*radius:.5g} m across', f'Potential mobility {onset}'):
                     assert text in html, text
                 if inventory:
                     for label in ('Declared material · one trial pass', 'Mass per slope area 300 kg/m²',

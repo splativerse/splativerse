@@ -631,6 +631,43 @@ partitioning **one pass on the same samples**. Multiple passes require
 fresh boundary data at every step. Keep the walls visible in the
 analysis and avoid using the results for training or live placement.
 
+#### How does a fixed deposit cross a survey boundary?
+
+A [finite deposit](../../programs/README.md#follow-a-finite-deposit)
+gives each donor its own mass. The survey can move while the source
+stays fixed on the reference sphere. An empty square can receive
+material even though nothing there can start sliding.
+
+![A deposit cut by the shore leaves a partial disk of available material.](figures/finite-deposit.png)
+
+On 1/p5.m1 we declared a billion kg within 12 km of the equator at
+longitude zero. Moving the 26,582 m survey changed the centre loading
+and eventually clipped the deposit. The remainder stayed outside the
+calculation. On 5158/p3, the shoreline cut through the deposit even
+with the entire cap inside the survey.
+
+| Site | Captured mass fraction | Centre kg per m² of slope |
+| --- | ---: | ---: |
+| 1/p5.m1 at the deposit centre | 100% | 13.026 |
+| Same deposit, survey at 1.5° N | 100% | 4.445 |
+| Same deposit, survey at 6° N | 90.65% | 0 |
+| 217/p2 on mineral ground | 100% | 71.969 |
+| 5158/p3 inland, 32 m survey | 100% | 286.349 |
+| 5158/p3 shoreline, 960 m survey | 59.20% | 137.770 |
+
+The [launcher comparison](../../tests/deposit.py) integrates the
+[declared distribution](https://github.com/splativerse/bodies/blob/464535f/modules/regolith/README.md#measure-a-finite-deposit)
+with a separate 32-point rule in each axis. Across 3,572 participating
+squares the largest discrepancy in starting mass was less than
+2 × 10⁻¹¹ of the corresponding deposit. An independent calculation of
+signed transfers agreed within 0.000001 kg at each square.
+
+The source, bulk density and strength are stated. These examples give
+no estimate of how much loose material formed on a generated world.
+There is no clock, erosion history, settlement or effect on placement.
+Use independent observations of supply and strength before fitting a
+timed transport model.
+
 #### Can tiles advance independently?
 
 ![The eastern survey has artificial ridges along closed tile edges. Reading neighbours only once reduces the worst error from 94.8 to 10.1 cm. Refreshing them every pass removes the difference.](figures/terrain-partition.png)

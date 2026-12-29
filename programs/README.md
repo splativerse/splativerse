@@ -740,6 +740,44 @@ to rotate the sampled slopes through 360 bearings. [Compare the two
 transfer rules](../tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver).
 This offline check leaves the surface and observer unchanged.
 
+### Follow a finite deposit
+
+Start a fresh `./splat 5158 --terminal --no-session`. Declare a deposit
+centred just inland. Its radius controls the spread of material. The
+larger survey radius limits where the inputs apply.
+
+```text
+clock set 36000
+state p3.loose-latitude 22.6957669 degree
+state p3.loose-longitude -151.4135428 degree
+state p3.loose-radius 1200 m
+state p3.loose-deposit-mass 30000000 kg
+state p3.loose-deposit-radius 640 m
+state p3.loose-bulk-density 1200 kg/m3
+state p3.loose-friction 0
+state p3.loose-cohesion 0 Pa
+site p3 22.6957669 -151.4135428 within 960 filter 2 landscape
+tool site-report
+```
+
+![The initial distribution stops at the coast. The exchange map shows gains in teal and losses in orange.](../docs/reference/figures/finite-deposit.png)
+
+Hover over the same square on both maps to compare its initial mass
+and net change. Grey marks zero on each scale. Blank cells lie outside
+the calculation. The white square at the centre starts with about
+568,205 kg and receives a net 3,501 kg. The survey includes 17.76 million
+kg of the original 30 million. Material beyond exposed land stays out.
+
+This trial deliberately removes friction and cohesion to show the
+effect of relief. The inputs are hypothetical. The trial has no
+duration and leaves the rendered terrain unchanged. Use a fresh session
+when changing between a finite deposit and a uniform inventory.
+
+From the application checkout, `python3 tests/deposit.py output/deposit`
+writes six reports and checks the mass in each square independently.
+Use a new output path, a built Bodies sampler and Ray’s `wind_fetch`.
+See [how the grid moves over a fixed deposit](../docs/reference/milestone-6.md#how-does-a-fixed-deposit-cross-a-survey-boundary).
+
 ### Return to a pinned home
 
 Launch `./splat` without a destination. An explicit launch takes priority.

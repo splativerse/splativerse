@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from relax import propose
-from slope_flux import Layer
+from slope_flux import Layer, derivative
 from transport import PITCH
 
 
@@ -85,10 +85,19 @@ def checked_layer(path):
     if grid['seaLevelM'] is not None:
         dry &= height > grid['seaLevelM']
     gravity = np.hypot(value('slope-normal'), value('slope-downhill'))
-    layer, mass = Layer.start(height, dry, value('loose-mass-area'), value('loose-bulk-density'),
+    result = target['bodies.loose-exchange']['exchange']
+    sigma = value('loose-mass-area')
+    if 'initialKg' in result:
+        initial = np.array(result['initialKg'], dtype=float).reshape(n, n)
+        np.testing.assert_array_equal(np.isnan(initial), ~dry)
+        dy, dx = [derivative(height, dry, axis, spacing) for axis in (0, 1)]
+        area = spacing**2 * np.hypot(1., np.hypot(dx, dy))
+        loading = np.where(dry, initial / area, 0.)
+        np.testing.assert_allclose(loading[n//2, n//2], sigma, rtol=1.e-12)
+        sigma = loading
+    layer, mass = Layer.start(height, dry, sigma, value('loose-bulk-density'),
                               value('loose-friction'), value('loose-cohesion'), spacing, gravity)
     after, faces = layer.step(mass, .25, fractional=True)
-    result = target['bodies.loose-exchange']['exchange']
     assert result['order'] == grid['order']
     recorded = np.array(result['netKg'], dtype=float).reshape(n, n)
     np.testing.assert_array_equal(np.isnan(recorded), ~dry)

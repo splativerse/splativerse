@@ -355,6 +355,18 @@ uses already reconstructed charts.
 
 [Read the comparison](../../docs/reference/milestone-6.md#where-should-we-measure-next).
 
+## Check an initial mass distribution
+
+Run `python3 tests/deposit.py output/deposit` from the application checkout
+using a new output path. The [six observations](../../programs/README.md#follow-a-finite-deposit)
+include a clipped shoreline, a translated survey on an icy moon and a
+dry mineral surface. The test uses independent spherical integration
+for the starting mass. Then `survey_flux.checked_layer` divides each
+recorded square’s mass by its slope area and checks the exchange against
+the array calculation. Uniform inventories still use the scalar loading.
+Nulls denote excluded squares. All six trials use zero friction and
+cohesion. The separate inventory check covers resisted transfers.
+
 ## Check an exit and its rim
 
 With the sibling Bodies sampler built, run the independent CPU study

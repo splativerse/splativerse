@@ -1748,7 +1748,7 @@ This route tests local relief. It leaves horizon coverage open.
 
 ### A ridge beyond the local survey
 
-![The valley from above and three metres above the snow. The left column shows the low sun behind the ridge. The right column shows sunlight crossing the slope.](figures/valley-sun.jpg)
+![The valley from above and 43 metres above the snow. The left column shows the low sun behind the ridge. The right column shows sunlight crossing the slope.](figures/valley-sun.jpg)
 
 [Replay the flight](../../programs/README.md#watch-the-sun-clear-a-ridge-19-km-away)
 on 5158/p3. Along the first bearing, the valley drops to 2,290 m
@@ -1772,7 +1772,8 @@ At 24,000 s the bearing has shifted by 0.91°. The primary at 9.22°
 clears the 5.71° skyline. The disc appears above the ridge in the low
 camera. From above, the 9 × 9 patch around the projected observer at
 (172, 337) brightened from 85 to 197 on a 0–255 scale. The flight
-paired 398 frames with GPU timings. The profile tests geometric
+paired 392 frames with GPU timings. Both low views stayed in flight, above
+Ray’s 30 m threshold for starting on foot. The profile tests geometric
 visibility independently of brightness, which also depends on the air
 and incidence angle. This comparison does not establish shadow range
 for objects absent from memory.

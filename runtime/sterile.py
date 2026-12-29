@@ -1,5 +1,6 @@
 """Check the difference between an explicitly sterile coast and a missing provider."""
 from .exploration import Trip
+from .home import settled_surface
 from .program_capture import recording_display
 
 
@@ -18,9 +19,18 @@ def sterile(app, folder, tmp):
             trip.settle()
             trip.send('survey')
             bare = trip.wait(lambda e: 'survey' in e, 60)['survey']
+            bare = settled_surface(trip, bare)
+            terrain = bare['terrain']
+            page = terrain.get('surfaceStream')
+            # A mineral stream is independent of the biosphere.
+            inorganic = (page is None and not terrain.get('scatter')) or (
+                page and page['support'] == 'ground' and page.get('digest')
+                and page.get('renderResident') and not page['failures']
+                and terrain['scatter']['trees'] == 0
+                and all(g['properties'].get('phase') == 'solid' for g in page.get('groups', [])))
             trip.check('Observe an explicitly sterile liquid coast',
                        bare['system'] == '9354' and bare['body'] == 'p6'
                        and bare['properties']['biosphere']['value'] == 'sterile'
                        and bare['properties']['sea-phase']['value'] == 'liquid'
-                       and not bare['terrain'].get('scatter') and not bare['terrain'].get('surfaceStream')
+                       and inorganic
                        and trip.capture('sterile') > 8, survey=bare)

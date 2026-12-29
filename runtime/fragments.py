@@ -8,6 +8,27 @@ from .program_capture import recording_display
 from .recovery import rendered
 
 
+def light_surface(trip, digest):
+    trip.send('ray drop lamp')
+    trip.wait(lambda e: e.get('entry', {}).get('command') == 'ray drop lamp'
+              and e['entry'].get('done'))
+    # Cold starts can delay the first local object until its shader is ready.
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        time.sleep(.8)
+        trip.send('survey')
+        lit = trip.wait(lambda e: 'survey' in e, 60)['survey']
+        lamps = [b for b in lit['terrain'].get('dynamics', {}).get('bodies', [])
+                 if b['kind'] == 'lamp']
+        if lamps:
+            break
+    else:
+        raise TimeoutError('Ray did not report a lamp on the landed surface')
+    trip.check('Observe the dropped lamp on the same terrain',
+               lit['terrain']['surfaceStream']['digest'] == digest and len(lamps) == 1,
+               lamp=lamps[0])
+
+
 def visit(trip, seed, name, site, support):
     trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
     lat, lon = map(float, site.split(','))
@@ -44,24 +65,7 @@ def visit(trip, seed, name, site, support):
                and layer['small'] > 0 and layer['submitted'] >= layer['small'],
                survey=report)
     with trip.film(support + '-light'):
-        trip.send('ray drop lamp')
-        trip.wait(lambda e: e.get('entry', {}).get('command') == 'ray drop lamp'
-                  and e['entry'].get('done'))
-        # Cold starts can delay the first local object until its shader is ready.
-        deadline = time.monotonic() + 60
-        while time.monotonic() < deadline:
-            time.sleep(.8)
-            trip.send('survey')
-            lit = trip.wait(lambda e: 'survey' in e, 60)['survey']
-            lamps = [b for b in lit['terrain'].get('dynamics', {}).get('bodies', [])
-                     if b['kind'] == 'lamp']
-            if lamps:
-                break
-        else:
-            raise TimeoutError('Ray did not report a lamp on the landed surface')
-        trip.check('Observe the dropped lamp on the same terrain',
-                   lit['terrain']['surfaceStream']['digest'] == rocks['digest'] and len(lamps) == 1,
-                   lamp=lamps[0])
+        light_surface(trip, rocks['digest'])
         trip.capture(support + '-lit')
         trip.send('ray turn 60')
         trip.settle()

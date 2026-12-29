@@ -262,7 +262,7 @@ HOME_ROUTES = {
     'coast-input': ('coast_input', 'input_replay'),
     'coast-orbit': ('coast_orbit', 'excursion'),
 }
-PRIVATE_ROUTES = ('flight-input', 'frame-step', 'fragments', 'sterile', 'recovery')
+PRIVATE_ROUTES = ('flight-input', 'frame-step', 'fragments', 'sterile', 'woodland', 'recovery')
 
 
 def journey(args):

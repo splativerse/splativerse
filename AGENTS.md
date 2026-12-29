@@ -20,6 +20,10 @@ One repository can supply multiple independently selected modules.
   coasts. Use `--walk-regions` for two crossings on foot. Confirm the
   same accepted ID, measurements and digest after independent page
   release, renderer retirement and restart.
+  Check an occupied point with `./splat journey revisit --seed 5158
+  --landing 22.7011208 -151.4149915`. Confirm the nearest record
+  through both landings and restart. Check `./splat journey sterile`
+  independently. Provider candidates may exceed the accepted set.
   Use `python3 -m runtime.region_metrics` to match camera logs from one
   process to its frame timings. See `tests/region_metrics.py`. Inspect the
   film and `python3 -m runtime.coast_compare --journey PATH`. Use

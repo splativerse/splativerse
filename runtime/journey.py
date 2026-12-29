@@ -257,6 +257,7 @@ HOME_ROUTES = {
     'coast': ('coast_walk', 'walk'),
     'coast-cycle': ('coast_clock', 'cycle'),
     'regions': ('surface_regions', 'regions'),
+    'revisit': ('surface_regions', 'revisit'),
     'coast-grass': ('coast_grass', 'grass'),
     'coast-clock': ('coast_clock', 'clock'),
     'coast-input': ('coast_input', 'input_replay'),
@@ -273,11 +274,11 @@ def journey(args):
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
                         help='Hold the first generator call for 1 to 10 seconds in the startup journey')
-    parser.add_argument('--seed', type=int, metavar='SEED', help='Generated system for expedition or a search match for home or regions')
+    parser.add_argument('--seed', type=int, metavar='SEED', help='Generated system for expedition or a search match for home, regions or revisit')
     parser.add_argument('--walk-regions', action='store_true',
                         help='Continue on foot through two boundaries before the regions flight')
     parser.add_argument('--landing', type=float, nargs=2, metavar=('LAT', 'LON'),
-                        help='Visit an extra point on the regions journey before returning')
+                        help='Extra stop for regions or the occupied contact for revisit')
     parser.add_argument('--epoch', type=float, metavar='SECONDS',
                         help='Hold expedition at a physical epoch across both restarts')
     parser.add_argument('--seeds', nargs='+', type=int, metavar='SEED',
@@ -286,13 +287,15 @@ def journey(args):
     opt = parser.parse_args(args)
     if opt.walk_regions and opt.route != "regions":
         parser.error("--walk-regions requires regions")
-    if opt.landing and (opt.route != 'regions' or not -90 <= opt.landing[0] <= 90 or not -180 <= opt.landing[1] <= 180):
-        parser.error("--landing requires regions and valid latitude and longitude in degrees")
+    if opt.route == 'revisit' and not (opt.landing and opt.seed):
+        parser.error("revisit requires --seed and --landing LAT LON")
+    if opt.landing and (opt.route not in ('regions', 'revisit') or not -90 <= opt.landing[0] <= 90 or not -180 <= opt.landing[1] <= 180):
+        parser.error("--landing requires regions or revisit and valid latitude and longitude in degrees")
     if opt.epoch is not None and (opt.route != 'expedition' or not abs(opt.epoch) <= 1e12):
         parser.error("--epoch requires expedition and finite seconds within ±10^12")
-    if opt.seed is not None and ((opt.route not in ('expedition', 'regions', 'home')) or not 0 < opt.seed < 2**53
+    if opt.seed is not None and ((opt.route not in ('expedition', 'regions', 'revisit', 'home')) or not 0 < opt.seed < 2**53
                                  or opt.seed in (190, 278, 1797)):
-        parser.error("--seed requires expedition, regions or home and a generated positive seed below 2^53")
+        parser.error("--seed requires expedition, regions, revisit or home and a generated positive seed below 2^53")
     if opt.seeds is not None:
         if opt.route not in SEARCH_ROUTES:
             parser.error("--seeds requires one of " + ", ".join(SEARCH_ROUTES))
@@ -364,11 +367,13 @@ def journey(args):
         if spec := HOME_ROUTES[opt.route]:
             module, function = spec
             activity = getattr(import_module('.' + module, __package__), function)
-            if opt.route == "regions":
+            if opt.route in ("regions", "revisit"):
                 from functools import partial
-                activity = partial(activity, landing=opt.landing, walk_regions=opt.walk_regions)
+                activity = partial(activity, landing=opt.landing)
+                if opt.route == "regions":
+                    activity = partial(activity, walk_regions=opt.walk_regions)
         with tempfile.TemporaryDirectory() as tmp:
-            return home(APP, folder, tmp, activity, selected_seed=opt.seed, log_frames=opt.route in ("coast-input", "coast-grass", "regions", "coast-cycle"))
+            return home(APP, folder, tmp, activity, selected_seed=opt.seed, log_frames=opt.route in ("coast-input", "coast-grass", "regions", "revisit", "coast-cycle"))
     if opt.route == "startup":
         from .startup import startup
         with tempfile.TemporaryDirectory() as tmp:

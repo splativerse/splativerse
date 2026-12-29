@@ -105,3 +105,56 @@ def regions(trip, env, report, *, landing=None, walk_regions=False):
                and returned['renderRetired'] > initial['renderRetired'],
                first=initial,returned=returned)
     return final
+
+
+def revisit(trip, env, report, *, landing):
+    """Compare a populated contact across a flight away, return and home restart."""
+    datum = report['camera']['address'].split('@')[0]
+    lat, lon = landing
+    target = f'{datum}@{lat:.7f},{lon:.7f},0,0,-89'
+
+    def land(label):
+        arrival = trip.fly('ray fly-to ' + target + ' surface')
+        if arrival['navigation'] == 'flight':
+            trip.send('ray fly')
+        trip.settle()
+        current = settled_surface(trip, survey(trip))
+        pose = current['camera']
+        page = current['terrain']['surfaceStream']
+        trip.check('Inspect ' + label, current['body'] == report['body']
+                   and abs(pose['latitudeDeg'] - lat) < .00001
+                   and abs(math.remainder(pose['longitudeDeg'] - lon, 360)) < .00001
+                   and page.get('nearest', {}).get('id') and page.get('digest')
+                   and page.get('renderResident') and not page['failures']
+                   and trip.capture(label) > 8, survey=current)
+        return current
+
+    with trip.film('revisit'):
+        trip.send('ray lens 44 2 0')
+        before = land('contact')['terrain']['surfaceStream']
+        away = math.remainder(lon + 5, 360)
+        orbit = trip.fly(f'ray fly-to {datum}@{lat/2:.7f},{away:.7f},350000,0,-85')
+        trip.check('Reach orbit over another region', orbit['heightM'] > 340000
+                   and trip.capture('away') > 8, camera=orbit)
+        # Orbit retires the draw set but asks for few fine pages. Land
+        # elsewhere to exercise the independent provider cache too.
+        other = math.remainder(lon - .05, 360)
+        arrival = trip.fly(f'ray fly-to {datum}@{lat:.7f},{other:.7f},0,90,-24 surface')
+        if arrival['navigation'] == 'flight':
+            trip.send('ray fly')
+        trip.settle()
+        stop = settled_surface(trip, survey(trip))
+        region = stop['terrain']['surfaceStream']
+        trip.check('Visit a second surface region', region.get('digest')
+                   and region['home'] != before['home'] and not region['failures'],
+                   survey=stop)
+        result = land('revisited')
+        after = result['terrain']['surfaceStream']
+        trip.check('Regenerate the same contact after orbital travel',
+                   before['generation'] != after['generation']
+                   and before['renderGeneration'] != after['renderGeneration']
+                   and after['released'] > before['released']
+                   and after['renderRetired'] > before['renderRetired']
+                   and all(before[k] == after[k] for k in ('home', 'digest', 'nearest', 'accepted')),
+                   first=before, returned=after)
+    return result

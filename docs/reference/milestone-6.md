@@ -47,7 +47,9 @@ describes the handoff from independent providers to Ray.
   Native growth covers 24 controls and 23 studies. Native material and
   wear evaluation covers 15 controls and 24 studies. Native Lithos geometry
   now covers six resolutions with dimensional and vertex checks on 137
-  specimens. [Native plant meshes](#native-plants-at-close-range) match the reference triangle counts on 87 specimens. World placement remains open.
+  specimens. [Native plant meshes](#native-plants-at-close-range) match
+  the reference triangle counts on 87 specimens. One [flowering form](#flowering-ground-plants)
+  now grows on ordinary generated landscapes.
 - [x] [Use native rock and ice shapes](#native-rock-and-ice-shapes) on
   dry worlds, frozen seas and suitable coasts. Use the same rocky shore
   contact rule for placement and local inspection.
@@ -281,8 +283,66 @@ also shades individual vertices.
 
 The comparison caught green cactus spines. The illustration shows the
 corrected ochre tint. Meadow blooms uses 9,931 triangles for a plant
-46 cm tall. The ordinary population still uses its existing prototypes.
-Ray lighting, optical reduction, movement and placement costs remain open.
+46 cm tall. The first live form below uses a simpler architecture.
+
+### Flowering ground plants
+
+![Three generated roots on 5158/p3 above three candidate sites on 17305/p2. The first site below contains ground fragments.](figures/flowering-sites.jpg)
+
+The CPU survey proposed six sites from terrain samples and generated
+roots. We flew to each one, looked down through a 44 mm lens, read
+`survey` and stepped back. The images are camera captures. Five live
+IDs matched the predicted flowers. At lower left the nearest accepted
+entity was a mineral fragment. That region accepted 6,944 of 18,539
+supplied entities. The CPU terrain samples also approximate the live
+grid. These observations leave the reason for the miss unresolved.
+
+[Life](https://github.com/splativerse/life#streamed-vegetation)
+selects the shape after establishment. A new model key shares the
+original lineage, height and placement. Secondary shoots keep the
+ordinary tuft shape. Six flexible models bring the mixed library to
+60 of 64 slots. Replaying the previous palette preserves physical
+records and soil cover. The model selection changes the render digest.
+The flowering share and height window are illustrative. Seasonal bloom,
+full physiological inputs and organ-based distance reduction remain open.
+
+![At the same root a blade pierced the flower, then cleared it after the stem correction. The third view steps back.](figures/flower-clearance.jpg)
+
+The first render exposed a blade through the pollen. Reserving the
+last four stem sections and limiting blade reach cleared the flower
+without changing triangle count. Across 256 lineage keys at an 80 cm
+reference height the gap measured 7.7–12.8 cm. The largest mesh had
+1,211 triangles. The full study compiler retains its original geometry.
+
+The initial flowering palette and prior palette passed the same 36
+region journey checks. Median GPU time was 7.15 versus 7.26 ms and
+the 95th percentile was 9.81 versus 9.78 ms. One run per version
+cannot establish a speed difference. A 98 ms interval occurred while
+the observer was still before takeoff. The flower pictures above use
+the subsequent stem correction.
+
+### One root through orbit and restart
+
+![Clockwise from upper left, first contact, orbit, first restored view and return to the flower before quitting.](figures/flower-orbit.jpg)
+
+The [revisit journey](../../programs/README.md#revisit-a-surface-entity-through-orbit)
+starts at the generated coast. On 5158/p3 it found a 0.721 m herb at
+22.7011208°, −151.4149915°. Flying to 350 km and back retired Ray's
+draw data while the provider kept generation 251 cached. That first
+experiment proved only the renderer had rebuilt its copy.
+
+The revised journey lands elsewhere before returning. The provider
+generation changed from 252 to 940, the renderer generation from 8,090
+to 18,078. The region digest, all 6,944 accepted placements by count
+and the nearest root record matched on return and after restart. All
+28 checks passed. The camera settled within 2 cm across the three views.
+The 802 recorded frames had 802 telemetry rows. Of 721 distinct surface
+samples, 718 matched frame timings. Median GPU time was 4.79 ms, p95
+8.02 ms, and the longest renderer interval was 143 ms.
+
+The independent `./splat journey sterile` control on 9354/p6 reported
+255 accepted placements on the coast. The nearest was a 12 cm mineral
+chip. The region contained no trees.
 
 ### Native rock and ice shapes
 

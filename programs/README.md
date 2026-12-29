@@ -1131,6 +1131,40 @@ Review the night sky separately from the daylight exposure. The
 the previous view. Use `SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-cycle`
 to compare intermediate lighting samples with default playback.
 
+### Revisit a surface entity through orbit
+
+Choose an occupied point with trees and small ground cover on a body
+matched by the coast search. For example, visit the flowering herb on
+5158/p3 from the application checkout.
+
+```sh
+./splat journey revisit --seed 5158 --landing 22.7011208 -151.4149915
+```
+
+The journey looks down at the requested point, flies to 350 km, lands
+elsewhere to exercise the fine region cache, returns and restarts there.
+The first ascent can retire the draw set while leaving the provider
+page cached. Check both generations, release counters, accepted count,
+digest and nearest record in `checks.jsonl`. Compare `contact.png`,
+`revisited.png` and `return-first.png` with the flight and display films.
+The test checks identity across visits. It accepts whichever supported
+entity was present at first contact.
+
+To inspect the site manually, start `./splat 5158 --with biosphere`,
+open `go p3 orbit` and wait for Ray. Run these commands one at a time,
+waiting for the landing before surveying.
+
+```text
+ray lens 44 2 0
+ray fly-to 1-plates-sea0.5@22.7011208,-151.4149915,0,0,-89 surface
+survey
+```
+
+At this revision the root is `growth-1-3516140522879324627`.
+`terrain.surfaceStream.nearest.properties` gives its lineage,
+`form` (`tuft`), `morphology` (`flowering-herb`) and height in metres.
+A nearby shoot can have the same lineage without the flower.
+
 ### Watch the same coast through sunset
 
 Run `./splat journey coast-clock` with the same builds as the walk.

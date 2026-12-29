@@ -55,6 +55,8 @@ One repository can supply multiple independently selected modules.
   [the finite deposit check](tests/terrain_guide/README.md#check-an-initial-mass-distribution)
   and `python3 tests/deposit_report.py`. Keep declared stock separate from projected cover.
   For guide work follow the [dual GPU comparison](tests/terrain_guide/README.md#replay-across-two-cube-faces).
+  Follow with the [bank comparison](tests/terrain_guide/README.md#check-banks-and-blocks)
+  on the saved GPU outputs. Keep regional proposals separate from live blocks.
   A matched outlet alone does not prove basin membership.
   When changing learned drainage estimates, [check exits and rims](tests/terrain_guide/README.md#check-an-exit-and-its-rim).
   Separate estimated depths from results proven by measured cells.

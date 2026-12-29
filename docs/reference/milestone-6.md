@@ -21,7 +21,7 @@ aliases: []
 | --- | --- |
 | What can I see in Ray? | [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
-| Which experiments stayed offline? | [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
+| Which experiments stayed offline? | [Boulder wear](#what-rounded-the-rock) · [Banks across a seam](#can-the-guide-keep-the-same-boulders) · [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
 | What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
 
 ## Goal
@@ -72,7 +72,7 @@ describes the handoff from independent providers to Ray.
 - [ ] [Evaluate a regional Terrain Diffusion guide](#regional-terrain-diffusion) across a cube seam.
   [First CPU trial](#what-the-first-guide-preserved) deferred live use.
   [Two GPU replays](#can-the-guide-keep-a-basin) now cover opposite
-  face origins and unsupported mineral and ice controls. Direct
+  face origins and unsupported mineral and ice controls. The [bank test](#can-the-guide-keep-the-same-boulders) found changes even at a preserved outlet. Direct
   face-local generation, live cost and root contact remain untested.
 - [x] [Compare one hypothetical downhill exchange](#what-might-move-downhill)
   with existing rooting support at matched crests, hollows and wet controls.
@@ -287,6 +287,28 @@ resident native field took about 1.7–2.4 µs on the test CPU. The
 [recorded walk](#can-a-crossing-keep-both-pages) uses the original
 terrain. The offline candidate failed drainage before any live trial,
 so there is no candidate frame cost or live placement result.
+
+### Can the guide keep the same boulders?
+
+At the crossing, all eight limited draws kept the outlet, the drainage
+path and all contributing cells. Yet 11 of 160 comparisons switched
+between an empty patch and one with blocks. On the second coast, nine
+of 304 switched. Both GPU outputs gave identical placement decisions.
+The two overlapping charts at the crossing agreed at every matched probe.
+
+| Site and guide | Comparisons | Uphill directions changed | Hollow status changed | Different block IDs | Empty status changed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 5158/p3 replacement | 160 | 2 | 53 | 91 | 57 |
+| 5158/p3 ±25 cm | 160 | 0 | 4 | 30 | 11 |
+| 17305/p2 replacement | 304 | 113 | 117 | 212 | 86 |
+| 17305/p2 ±25 cm | 304 | 27 | 20 | 64 | 9 |
+
+The [offline comparison](../../tests/terrain_guide/README.md#check-banks-and-blocks)
+passed saved heights to Bodies with identical mineral stock and proposals.
+It used 20 and 38 dry locations respectively, each sampled eight times.
+The overlapping 128 m patches isolate sensitivity to relief. Live placement
+uses much smaller cells. No observer, root or boulder moved in Ray.
+Keep the original heights for contact and placement.
 
 ### What the first guide preserved
 
@@ -1310,6 +1332,36 @@ fault scarp from a similar impact rim. A future [regional guide](#regional-terra
 should preserve which slopes feed the same hollow, as well as basin
 outlets. Compare the location and extent of these patches across chart
 boundaries before accepting a guide. No learned terrain runs at launch.
+
+### What rounded the rock?
+
+The [native Lithos comparison](https://github.com/splativerse/bodies/blob/main/modules/lithos/README.md#fresh-fracture-and-mechanical-abrasion)
+varies one transport setting on each jointed basalt shape. Each row
+shows the same seed at the same 1.4 m span. These are projections of
+detail level 4 meshes with uniform lighting. Ray still uses fresh
+fractures when the local wear history is missing.
+
+![Three seeds with sharp corners on the left, softened edges in the middle and rounded shapes on the right.](figures/block-abrasion.png)
+
+Across 16 seeds the average 95th percentile turn between adjacent face
+normals fell from 21.26° to 13.29° to 5.56° at this detail. With zero
+liquid, exposure or transport the control retained every fresh vertex.
+The highest setting also makes these examples look more alike.
+
+For future placement, keep the source, carrier and abrasion separate.
+
+* A plausible [talus source](https://irma.nps.gov/DataStore/FileSource/Get/1038936?filename=dino_geology.pdf#page=23)
+  needs an exposed bank and a connected downhill route. Carry the
+  parent material and fracture pattern into a group of angular blocks.
+* A mobile abrasive load can [round edges before the long axis shrinks](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0088657).
+  A wet cell or the age of the planet alone cannot supply this history.
+* A [glacial erratic](https://www.nps.gov/places/acadia-earthcache-stop-two.htm)
+  can carry a different material onto an open slope. Require evidence
+  of past ice transport and release. A frozen sea or atmospheric ice
+  does not supply it.
+
+These are proposed conditions. No current observation reconstructs
+cliff retreat, cumulative abrasion or glacial transport.
 
 ### When a height field fills a shelter
 

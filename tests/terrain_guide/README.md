@@ -627,6 +627,35 @@ clipped to ±250 mm, rounded to signed integer millimetres and suppressed
 within 250 mm of sea level. It needs all original heights. Neither
 version changes a live height. [Decision and comparison](../../docs/reference/milestone-6.md#can-the-guide-keep-a-basin).
 
+## Check banks and blocks
+
+After the two-device comparison above, keep the same device names and
+directory. Build the ordinary Bodies target with the matching Latentverse.
+
+```sh
+cmake --build ../bodies/build --target bodies_substrate
+c++ -std=c++17 -O2 -I../bodies/modules -I../latentverse "$td/banks.cpp" \
+  ../bodies/build/modules/substrate/libbodies_substrate.a \
+  ../bodies/build/latentverse/libgraph.a -o "$w/banks"
+python3 "$td/banks.py" "$w" "$w/banks" first second
+```
+
+For every original dry contributor with four dry neighbours, keep the
+same candidate keys across all draws and aligned chart origins. Each
+row counts changes against native heights across draws and samples.
+Overlap rows compare the two origins directly. The four counts track
+a change to any uphill direction, positive mean rise, accepted ID set
+and empty versus occupied. A zero mean rise falls outside the hollow
+class. The script checks the results across devices by sample and draw.
+
+The C++ probe uses the ordinary placement function with an assumed dry
+mineral and a fixed area for 8.5 nominal 1.2 m disks. An unspent half
+disk and rejected trials stay unresolved. Each 128 m square spans two
+64 m intervals. These squares overlap and test sensitivity independently.
+Do not sum their stocks, infer geology from the water mask or treat the
+counts as a population survey. Compare with the [live survey](../block_field/README.md)
+for the separate 16 m case.
+
 ## Turn the slope before fitting a solver
 
 Run from the application checkout with NumPy and SciPy. Use the normal

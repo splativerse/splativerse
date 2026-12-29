@@ -1,0 +1,53 @@
+#version 450
+
+// One launch per reverse step in denoiser.generate(). The packed matrices
+// group four adjacent output channels. std430 leaves no gap after f.
+layout(local_size_x=8, local_size_y=8) in;
+layout(std430, binding=0) buffer Batch {
+    vec4 a[18*12], b[12], c[48*8], d[8], e[8];
+    float f;
+    float data[]; // 8 input floats per pixel, followed by two scratch planes
+};
+layout(push_constant) uniform Step {
+    int width, src, dst;
+    float ct, st, cd, sd;
+};
+
+int reflectIndex(int p) {
+    if (p < 0) return -p;
+    return p < width ? p : 2*width-2-p;
+}
+
+void main() {
+    ivec3 p = ivec3(gl_GlobalInvocationID);
+    if (p.x >= width || p.y >= width) return;
+    int base = p.z*width*width;
+    int i = base+p.y*width+p.x;
+    if (((p.x | p.y) & 1) == 0) {
+        data[dst+i] = 0.;
+        return;
+    }
+
+    float x[18];
+    for (int j=0; j<7; ++j) x[j] = data[8*i+j];
+    for (int j=0; j<9; ++j) {
+        int k = base+width*reflectIndex(p.y+j/3-1)+reflectIndex(p.x+j%3-1);
+        x[7+j] = src < 0 ? data[8*k+7] : data[src+k];
+    }
+    x[16] = ct;
+    x[17] = st;
+
+    vec4 u[12];
+    for (int j=0; j<12; ++j) {
+        vec4 sum = b[j];
+        for (int k=0; k<18; ++k) sum += x[k]*a[k*12+j];
+        u[j] = tanh(sum);
+    }
+    float velocity = f;
+    for (int j=0; j<8; ++j) {
+        vec4 sum = d[j];
+        for (int k=0; k<48; ++k) sum += u[k/4][k%4]*c[k*8+j];
+        velocity += dot(tanh(sum),e[j]);
+    }
+    data[dst+i] = x[11]*cd - velocity*sd;
+}

@@ -15,7 +15,7 @@ COAST = (5158, 'p3', 22.697889051517, -151.416038245810, 680, 32)
 MOON = (1, 'p5.m1', 0, 0, 30000, 26582)
 
 
-def inspect(world, commands, life, output):
+def inspect(world, commands, life, output, inventory=False):
     seed, body, lat, lon, disk, radius = world
     sequence = ['clock set 36000']
     for command in commands:
@@ -47,6 +47,9 @@ def inspect(world, commands, life, output):
                 for text in ('Declared slope experiment', f'Survey disk · {2*disk} m across',
                              f'Terrain footprint · {2*radius} m across', 'Potential mobility yes'):
                     assert text in html, text
+                if inventory:
+                    for label in ('Mass per slope area 300 kg/m²', 'Bulk density 1200 kg/m³', 'Cohesion 12 Pa'):
+                        assert label in html
                 if output:
                     (output/'site.html').write_text(html)
                     (output/'site.json').write_text(json.dumps(site, indent=2))
@@ -74,6 +77,13 @@ def inspect(world, commands, life, output):
                             assert abs(north) + radius <= disk
                     else:
                         assert fact['value'] is None and fact['none']
+                if inventory:
+                    for k, unit in (('mass-area','kg/m2'), ('bulk-density','kg/m3'), ('cohesion','Pa')):
+                        fact = target['bodies.loose-'+k]
+                        if fact['status'] == 'available':
+                            assert fact['unit'] == unit and fact['resolutionM'] == 2*disk
+                            assert math.isclose(fact['survey']['distanceM'], abs(north), abs_tol=1.e-7)
+                        fields['loose-'+k] = fact
                 rows.append(dict(seed=seed, body=body, northM=north, radiusM=radius, diskRadiusM=disk,
                                  **anchor, seaLevelM=grid['seaLevelM'], fields=fields,
                                  **{k: target['bodies.'+k]['value'] for k in
@@ -136,10 +146,35 @@ def run(output):
             (output/f'{name}.jsonl').write_text(''.join(json.dumps(r, allow_nan=False)+'\n' for r in rows))
 
 
+def inventory_check(output):
+    controls = [*disk_at(COAST), 'mass-area 300 kg/m2', 'bulk-density 1200 kg/m3',
+                'friction 0.04', 'cohesion 12 Pa']
+    coast, packed, exhausted, outside = inspect(COAST, [
+        *controls, 0, 'report', 'bulk-density 1500 kg/m3', 0, 'mass-area 0 kg/m2', 0, 6],
+        True, output, inventory=True)
+    assert check(coast, .25, .04, .04) == check(packed, .20, .04, .04) == 1
+    assert exhausted['fields']['loose-depth']['value'] == 0
+    assert exhausted['fields']['loose-active']['value'] == 0
+    absent(exhausted, 'inapplicable', ['loose-resistance'])
+    absent(outside, 'unsupported', outside['fields'])
+    moon = inspect(MOON, [*disk_at(MOON), 'friction 0', 'mass-area 120 kg/m2', 0,
+                         'bulk-density 600 kg/m3', 'cohesion 1 Pa', 0, 'cohesion 0 Pa', 0],
+                   False, None, inventory=True)
+    partial, held, free = moon
+    absent(partial, 'unknown', ('loose-depth', 'loose-resistance', 'loose-active'))
+    assert check(held, .2, 0, 1/120) == 0 and check(free, .2, 0, 0) == 1
+    if output:
+        (output/'inventory.json').write_text(json.dumps(
+            dict(coast=[coast, packed, exhausted, outside], moon=moon), indent=2, allow_nan=False)+'\n')
+    print('Coast and ice observations distinguish mass, packing and cohesion')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='Create a new directory for site reports and transect data')
-    folder = parser.parse_args().output
+    parser.add_argument('--inventory', action='store_true', help='Supply mass, bulk density and cohesion')
+    args = parser.parse_args()
+    folder = args.output
     if folder:
         folder.mkdir(parents=True)
-    run(folder)
+    (inventory_check if args.inventory else run)(folder)

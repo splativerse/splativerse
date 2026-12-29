@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -269,6 +270,7 @@ def main():
         ],
         check=True,
     )
+    os.environ["SPLATIVERSE_TERRAIN_PROBE"] = str(args.probe.resolve(strict=True))
     charts, translated = load_charts()
     heights, coords = training_charts(args.probe)
     np.savez_compressed(output / "training.npz", height=heights, coords=coords)

@@ -38,6 +38,14 @@ One repository can supply multiple independently selected modules.
   `coast-cycle` for night and clock reversal and `fragments` for rock
   and frozen controls. Never supply special placement flags.
 
+- For region retention, repeat the [rotated walk](programs/README.md#inspect-neighbours-across-a-boundary).
+  Confirm two required pages and two searched on **both** sides even
+  after late prefetches. A correct nearest ID alone can hide an eviction.
+  For slope material changes run both forms of `tests/loose_survey.py`,
+  including `--inventory`. Keep declared stock separate from projected cover.
+  For guide work follow the [dual GPU comparison](tests/terrain_guide/README.md#replay-across-two-cube-faces).
+  A matched outlet alone does not prove basin membership.
+
 - The session dispatcher lives in Navigator. Put reusable sequences in
   programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are
   registered in diagnostics/runner.py. Files in programs/ cannot register

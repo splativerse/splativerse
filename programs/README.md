@@ -662,6 +662,39 @@ Run `python3 tests/loose_survey.py --output output/loose` with a new
 output directory to save the [13 sites and the ice moon comparison](../docs/reference/milestone-6.md#where-can-loose-material-start-to-move).
 The replay isolates the session and checks the same coast with Life omitted.
 
+### Supply a loose material inventory
+
+Start a fresh `./splat 5158 --terminal --with biosphere --no-session`.
+The same slope can support several hypothetical layers. This example
+supplies mass, packing and strength within one survey disk.
+
+```text
+clock set 36000
+state p3.loose-latitude 22.697889051517 degree
+state p3.loose-longitude -151.416038245810 degree
+state p3.loose-radius 680 m
+state p3.loose-mass-area 300 kg/m2
+state p3.loose-bulk-density 1200 kg/m3
+state p3.loose-cohesion 12 Pa
+state p3.loose-friction 0.04
+site p3 22.697889051517 -151.416038245810 within 32 filter 2 landscape
+tool site-report
+state p3.loose-bulk-density 1500 kg/m3
+site p3 22.697889051517 -151.416038245810 within 32 filter 2 landscape
+```
+
+Increasing density at fixed mass reduces the thickness normal to the
+slope from 25 to 20 cm. Resistance stays at 0.04 m/s². To compare a
+different source, start a fresh session. Stating direct depth or
+resistance alongside an inventory leaves the derived fields unsupported.
+The graph keeps mass unknown until a source supplies it. An explicit
+zero rules out movement even if strength is unknown.
+
+Run `python3 tests/loose_survey.py --inventory --output output/inventory`
+to compare the coast with ice, inspect the HTML report and check that
+a footprint beyond the declared disk gets no estimate. [How Bodies
+calculates the two ratios](https://github.com/splativerse/bodies/blob/main/modules/regolith/README.md#start-from-mass-and-strength).
+
 ### Return to a pinned home
 
 Launch `./splat` without a destination. An explicit launch takes priority.
@@ -1287,6 +1320,15 @@ After orbital travel and restart the original group representatives
 must still have the same identities, owners and provider facts. Small
 changes in observer position can change their distances.
 [See the observed result](../docs/reference/milestone-6.md#which-plant-is-closest).
+
+To cross a cube boundary, use either route below. The first is near
+the surveyed shoreline at 135° W. On the second the two grids turn
+by 90°. Check that both pages remain searchable after the crossing.
+
+```sh
+./splat journey revisit --seed 5158 --landing 2.1576240 -134.9999964 --walk-regions
+./splat journey revisit --seed 5158 --landing -39.4213827 -124.7110233 --walk-regions
+```
 
 ### Revisit a surface entity through orbit
 

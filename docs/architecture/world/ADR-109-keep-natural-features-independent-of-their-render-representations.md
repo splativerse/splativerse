@@ -102,6 +102,13 @@ support and the area the evidence covers. The slope calculation consumes
 those observations. It cannot create material, extend a survey across
 a boundary or infer transport from a static threshold.
 
+A provider may [derive the layer from mass](../../../programs/README.md#supply-a-loose-material-inventory).
+Use bulk density with void space to convert mass per slope area to depth
+normal to the plane. Use basal cohesion with the same mass per area to
+compute additional resisting acceleration. Static friction remains
+independent. A projected area or a budgeted list of visible fragments
+cannot establish either the available stock or its strength.
+
 In a training run label each input as a survey, a model result or a
 controlled assumption. Hold out complete regions, then vary a physical
 input or withhold a host. Compare a candidate with the original solver

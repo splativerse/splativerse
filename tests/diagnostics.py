@@ -186,6 +186,14 @@ class Registry(unittest.TestCase):
         self.assertIn("Terrain footprint · 8 m across<br>Excess acceleration 0.35 m/s² · Potential mobility yes", complete)
         self.assertIn("separate starting layer", complete)
         self.assertIn("460 mm", complete)
+        target["bodies.loose-mass-area"] = fact(300, unit="kg/m2", resolutionM=100)
+        target["bodies.loose-bulk-density"] = fact(1200, unit="kg/m3", resolutionM=100)
+        target["bodies.loose-cohesion"] = fact(0, unit="Pa", resolutionM=100)
+        self.assertIn("Mass per slope area 300 kg/m² · Bulk density 1200 kg/m³ · Cohesion 0 Pa", render())
+        target["bodies.loose-bulk-density"]["value"] = 0
+        self.assertIn("Invalid slope mobility density", self.invoke(request)["error"])
+        for name in ("mass-area", "bulk-density", "cohesion"):
+            del target["bodies.loose-" + name]
         target["bodies.loose-friction"]["resolutionM"] = 12
         self.assertIn("Survey disk · 12 m across<br>Friction coefficient 0.04", render())
         for field, key, value in [("loose-friction", "resolutionM", 0), ("loose-depth", "unit", "mm"),

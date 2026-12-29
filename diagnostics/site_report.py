@@ -212,17 +212,23 @@ def slope_mobility(target):
             if (fact.get('unit') != unit or not number(value) or value < 0
                     or not number(span) or span <= 0):
                 raise ValueError('Invalid slope mobility observation.')
+            if key == 'loose-bulk-density' and value == 0:
+                raise ValueError('Invalid slope mobility density.')
             if key == 'loose-active':
                 if value not in (0, 1):
                     raise ValueError('Invalid slope mobility decision.')
                 reading = 'yes' if value else 'no'
             else:
-                reading = f'{value:.4g}' + {'1': '', 'm': ' m', 'm/s2': ' m/s²'}[unit]
+                suffix = {'1': '', 'm': ' m', 'm/s2': ' m/s²', 'Pa': ' Pa',
+                          'kg/m2': ' kg/m²', 'kg/m3': ' kg/m³'}[unit]
+                reading = f'{value:.4g}' + suffix
             readings.setdefault(span, []).append(f'{label} {reading}')
         return readings
 
     controls = groups([('loose-depth', 'Loose depth', 'm'), ('loose-friction', 'Friction coefficient', '1'),
-                       ('loose-resistance', 'Added resistance', 'm/s2')])
+                       ('loose-resistance', 'Added resistance', 'm/s2'),
+                       ('loose-mass-area', 'Mass per slope area', 'kg/m2'),
+                       ('loose-bulk-density', 'Bulk density', 'kg/m3'), ('loose-cohesion', 'Cohesion', 'Pa')])
     result = groups([('slope-excess', 'Excess acceleration', 'm/s2'),
                      ('loose-active', 'Potential mobility', '1')])
     if not controls and not result:

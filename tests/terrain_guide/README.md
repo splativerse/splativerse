@@ -515,3 +515,66 @@ the highest predicted angle and an intercept. Report false blocks
 and false clear directions separately.
 
 [See the horizon comparison](../../docs/reference/milestone-6.md#which-hills-hide-a-low-light).
+
+## Replay across two cube faces
+
+Use the pilot output with `learned.npz` and `route`. The launcher needs
+the landscape providers and the same terrain probe as the pilot. These
+commands assume sibling checkouts. For a different layout pass
+`--probe PATH`. Keep the working directory on the host running the
+launcher. No running Ray window is needed.
+
+```sh
+td=tests/terrain_guide
+g=output/guide
+w=output/crossing
+OPENBLAS_NUM_THREADS=1 python3 "$td/face_guide.py" "$g" "$w"
+c++ -std=c++17 -O2 "$td/replay.cpp" -lvulkan -o "$w/replay"
+glslc -O "$td/replay.comp" -o "$w/replay.spv"
+```
+
+The runner needs Vulkan headers including Vulkan-Hpp and a compute
+device. Use the same SPIR-V and exported inputs on each little-endian
+host. In the directory with those files, run the following twice with
+distinct names, once per device. Each invocation starts a new process.
+Copy both pairs of results back into the original crossing directory.
+
+```sh
+device=first
+./replay replay.spv forward.bin "$device-forward.bin"
+./replay replay.spv reverse.bin "$device-reverse.bin"
+```
+
+From the application checkout run
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 "$td/face_compare.py" "$g" "$w" first second
+```
+
+[Collection](face_guide.py) queries both sides of 135° W on 5158/p3 and
+the independent coast on 17305/p2. Align parent samples by parity across
+the one-step shift. Recompute each origin's heights and scale separately
+on a 73 × 73 grid with at least 20 fine samples of border per side.
+Each origin uses the same noise addresses in the overlap. The two
+additional controls require local support to be unavailable and sea
+level to remain absent at the native map scale.
+
+The v1 binary starts with unsigned 32-bit width and batch count,
+then 2,513 float32 parameters in NumPy row order and eight float32
+values per pixel (seven conditioning channels and masked noise).
+[Compute](replay.comp) returns the normalized residual in float32 after
+16 steps. Feature preparation, base height and rescaling stay on the CPU.
+[Comparison](face_compare.py) requires exact replay after reversing
+site order and agreement within 1 mm of the double precision model.
+The JSON records source and input hashes, per-draw paths, membership
+differences, dry grade, cached offset bytes and times. Use two different
+device names distinct from `native`, `linear`, `cpu` and the derived
+method labels. Reverse order tests repeatability within a device.
+
+Retain coarse parents, the four route anchors at the seam, the first
+and last path samples at the control, water and one inland ring. The
+replacement uses absolute learned heights subject to a 1 mm dry floor.
+The alternative adds only the learned residual relative to interpolation,
+clipped to ±250 mm, rounded to signed integer millimetres and suppressed
+within 250 mm of sea level. It needs all original heights. Neither
+version changes a live height. [Decision and comparison](../../docs/reference/milestone-6.md#can-the-guide-keep-a-basin).

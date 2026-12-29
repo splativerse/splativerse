@@ -269,6 +269,13 @@ private session. The directories remain valid until exit because a
 renderer can still be using an older recipe. In particular, disk usage
 can grow with distinct clock pauses and different hosts.
 
+When the observer crosses a cube edge, determine landing neighbours
+with the same owner transform used by the sampling lattice. Late
+prefetches must not evict a page in this neighbourhood while the
+observer is still there. A page that has never arrived remains missing.
+The [crossing check](../../../programs/README.md#inspect-neighbours-across-a-boundary)
+compares coverage independently of the nearest record.
+
 ## Consequences
 
 Survey and drawing answer different questions. A root that survives

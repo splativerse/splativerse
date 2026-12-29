@@ -62,7 +62,9 @@ describes the handoff from independent providers to Ray.
 - [x] [Trace two coastal catchments](#two-coastal-catchments) and compare local conditions with the regional chart.
 - [ ] [Evaluate a regional Terrain Diffusion guide](#regional-terrain-diffusion) across a cube seam.
   [First CPU trial](#what-the-first-guide-preserved) deferred live use.
-  Independent face projections and non-terrestrial controls remain open.
+  [Two GPU replays](#can-the-guide-keep-a-basin) now cover opposite
+  face origins and unsupported mineral and ice controls. Direct
+  face-local generation, live cost and root contact remain untested.
 - [x] [Compare one hypothetical downhill exchange](#what-might-move-downhill)
   with existing rooting support at matched crests, hollows and wet controls.
 - [ ] Resolve deposition and support at a ridge, hollow and shore on
@@ -180,6 +182,21 @@ This measures sensitivity to shape under an assumed starting layer and
 mobility. Actual deposits, elapsed time and species establishment remain
 unknown. Live placement still uses the original soil model.
 
+### How much can the slope supply?
+
+The [inventory experiment](../../programs/README.md#supply-a-loose-material-inventory)
+holds the measured grade fixed. On the mineral coast, a stated
+300 kg/m² with 12 Pa of basal cohesion gives 0.04 m/s² of extra
+resistance. Raising bulk density from 1,200 to 1,500 kg/m³ reduces
+depth from 25 to 20 cm. Both scenarios give 0.2736 m/s² of excess
+acceleration. Zero stock leaves no material to move.
+
+On 1/p5.m1, try a hypothetical 120 kg/m² of loose ice at 600 kg/m³
+with zero friction. One pascal of cohesion holds the layer. Removing
+cohesion leaves 0.000796 m/s² of excess acceleration. These are static
+thresholds for stated inputs. Generated material inventories and
+transport rates remain unknown.
+
 ### Regional Terrain Diffusion
 
 The [experiment](https://github.com/splativerse/bodies/issues/11) asks
@@ -206,6 +223,61 @@ cold time, storage, warm retrieval and rendering cost. Review matched
 ground and orbital views. A late result must never move a saved observer.
 If the guide cannot reproduce stable heights across backends, evaluate
 persisting it as an authored resource or defer it. Preserve existing saves.
+
+### Can the guide keep a basin?
+
+**Defer live use.** [Replay on two GPUs](../../tests/terrain_guide/README.md#replay-across-two-cube-faces).
+The first example follows a 980 m drainage path across 135° W. The
+other coast has a different sea datum. Eight draws per origin use the
+same 128 m parents as interpolation, with water, one inland ring and
+route anchors held fixed. These are samples of generated terrain.
+
+![From the same starting point the learned route reaches different water cells on both coasts. Restricting offsets preserves both outlets in the first draw.](figures/guide-outlets.png)
+
+| Result across eight draws | 5158/p3 | 17305/p2 |
+| --- | ---: | ---: |
+| Replacement preserved outlet | 4 | 4 |
+| Replacement preserved full path | 0 | 0 |
+| ±25 cm offsets preserved outlet | 8 | 8 |
+| Offsets preserved full path | 8 | 7 |
+| Offsets preserved all contributing cells | 8 | 2 |
+
+Bilinear interpolation alone changed both outlets. Clipping the model
+residual to 25 cm still changes four links across eight draws at the
+second site. Its dry 95th percentile grade rises from 0.1651 to 0.1672.
+The added variation gives little reason to risk changing the basin.
+A height guide would also need agreement at every root and observer.
+
+The two independently sampled charts on either side of the face
+boundary have slightly different coordinates. Across the 22 dry
+members, maximum discrepancy was 0.057 mm on the original terrain,
+6.81 mm after replacement and 1.02 mm with limited offsets. The
+largest change between chart-local normals was respectively 0.00004°,
+0.00422° and 0.00052°. These are overlapping great-circle surveys.
+Each chart uses local east and north. The test does not stitch two
+independently oriented render meshes.
+
+Reversing batch order in a fresh process reproduced every sample
+on each device. Between the RX 7900 XTX and RTX 4060 Ti, the largest
+replacement difference was 0.0094 mm. Three values rounded to
+different integer millimetres. All bounded offsets agreed. Neither
+the ice moon 1/p5.m1 nor the airless mineral world 10/p9 supplied
+a 64 m field. Their respective map pitches were about 1.77 km and
+51.86 km. No model ran on those controls.
+
+| Vulkan wall time | First setup | Repeat setup | First 24-chart batch | Repeat batch |
+| --- | ---: | ---: | ---: | ---: |
+| RX 7900 XTX | 47.4 ms | 10.2 ms | 2.15 ms | 2.17 ms |
+| RTX 4060 Ti | 404.5 ms | 102.9 ms | 2.80 ms | 2.80 ms |
+
+Each setup includes device and pipeline creation. The batches cover
+submission through completion of the reverse steps. Timings exclude
+terrain queries, CPU feature generation, readback to disk and rendering.
+A resident 31 × 31 offset tile needs 1,922 bytes. Adding one to the
+resident native field took about 1.7–2.4 µs on the test CPU. The
+[recorded walk](#can-a-crossing-keep-both-pages) uses the original
+terrain. The offline candidate failed drainage before any live trial,
+so there is no candidate frame cost or live placement result.
 
 ### What the first guide preserved
 
@@ -744,6 +816,29 @@ after leaving for orbit, landing elsewhere, returning and restarting.
 The camera shows a block and a small bloom in the corresponding
 directions. The search measures accepted centres. It cannot identify
 an individual pixel or quantify loose mineral stock.
+
+### Can a crossing keep both pages?
+
+![A walk over the face edge, orbit, first return, settled return and restart on 5158/p3.](figures/rotated-walk.jpg)
+
+[Repeat the two walks](../../programs/README.md#inspect-neighbours-across-a-boundary).
+At 39.4213827° S, 124.7110233° W the observer crossed from face 1
+to face 3. The axes turn by 90°. The old cache protected only neighbours
+on the current face. After a late prefetch, the nearest ID was still
+correct while only one of two required regions remained searchable.
+
+Using the lattice owner transform kept both pages. A separate search
+over 13,888 accepted centres matched all ten group representatives.
+The closest shoot moved from 1.68 to 0.70 nominal chart metres away.
+Both the shoreline and rotated walks passed 36 checks apiece. Across
+the two recordings all 2,187 distinct camera frames matched timing
+events. Each film repeated one frame. On the rotated walk p95 frame
+interval was 17.21 ms and p95 GPU time was 7.58 ms.
+
+The first return frame is brighter than the settled image. Lighting
+during refinement remains open. A separate twilight crossing found the
+correct shoot but failed the image brightness check. Search completeness
+at cube vertices is also open.
 
 ### Native plants at close range
 

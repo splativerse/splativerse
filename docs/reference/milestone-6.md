@@ -13,7 +13,7 @@ aliases: []
 
 [Tracking issue #44](https://github.com/splativerse/splativerse/issues/44) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10) · [Baseline and limitations](milestone-5.md#acceptance-results--28-december-2026)
 
-**Status** · [Regional weather, a living return and standalone geometry](#weather-and-land-on-one-build) verified together on main. Final acceptance remains open. The current opening and saved observers stay in place.
+**Status** · [Independent landing and orbit](#independent-landing-and-orbit) replayed on eight clean main checkouts. The [remaining limits](#release-criteria) include first-arrival detail and cloud streaking. The current opening and saved observers stay in place.
 
 ## Review the evidence
 
@@ -1872,6 +1872,30 @@ visibility independently of brightness, which also depends on the air
 and incidence angle. This comparison does not establish shadow range
 for objects absent from memory.
 
+#### When does light reach the snow?
+
+![Four progressively later views of the same valley above four crops of the receiving slope. Sunlight reaches the centre between columns two and three.](figures/ridge-clock.jpg)
+
+At the same oblique camera, exposure and native terrain heights, the
+centre of the star clears the skyline between the middle two frames.
+The upper row shows the whole valley. Each lower crop starts at
+(30, 270) in an 800 × 600 image. Compare the slope at (172, 337)
+with a spur at (129, 449) that was already lit. Each reading is a
+9 × 9 mean on a 0–255 scale.
+
+| Clock (s) | Star elevation | Skyline | Range to crest | Slope | Exposed spur |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 21,500 | 4.53° | 5.83° | 18.556 km | 105.21 | 195.70 |
+| 22,000 | 5.47° | 5.83° | 18.536 km | 115.96 | 204.43 |
+| 22,250 | 5.94° | 5.82° | 18.506 km | 161.41 | 207.36 |
+| 22,500 | 6.41° | 5.82° | 18.496 km | 178.48 | 209.84 |
+
+The slope brightened by 45.45 levels as the spur changed by 2.93.
+The short survey reported light at all four times. Each longer profile
+used the actual bearing at that time. The four recorded holds paired
+577 frames with GPU timings. These separate holds bracket the crossing.
+They cannot establish how smooth the transition looks at a fast clock.
+
 ### Following a shadow around a bend
 
 ![Three views of the same forest. On the left shadows stop near the observer. On the right shadows follow the outside of the bend.](figures/forest-shade.jpg)
@@ -3432,14 +3456,178 @@ requested sample. Uploading changed pixels waits on the graphics queue.
 This trial covers one mapped globe. Local weather, neighbouring bodies,
 generated optical inputs and continuous interpolation remain separate.
 
+### Independent landing and orbit
+
+We replayed the same flight after rebuilding all eight main checkouts.
+The observer recovered the same patch of vegetation after orbit and
+restart. The recordings also exposed two problems that the settled
+views missed. The first approach lost fine detail for about half a
+second. Changing the clock in orbit flashed the whole planet. The
+exposure fix below addresses the second problem.
+
+![Recorded flight from the shoreline through an initially bare patch, settled vegetation, orbit and the return to the same patch.](figures/land-return.jpg)
+
+#### What came back after orbit?
+
+A census selected a previously unvisited point on 8946/p3 at
+21.0566954°, −27.3623237°. On first arrival the generated page matched
+the census digest `afda72d44f25…` and nearest shoot
+`shoot-1-17394354392535272069`. Of 15,194 supplied placements, 6,944
+were accepted. The same identifiers returned on the fresh build.
+
+Read the film from left to right at 0, 10.72, 12.80, 22.48 and
+40.08 seconds. At 10.72 s the placement digest had arrived, but the
+ground was still blurred. The first camera sample with resident detail
+was at 11.20 s. Pending work reached zero at 12.12 s. The observer
+climbed to 350 km, visited another region and returned. Restart
+restored wind time at 45.228009 s. Mean brightness of the first visible
+frame differed from the settled view by 1.01 levels on a 0–255 scale.
+
+#### The clock jump on a ringed planet
+
+![Frames around the quarter turn on 1224/p5. The second image in the upper row flashes white. The lower row keeps the planet at nearly constant brightness.](figures/ring-exposure.jpg)
+
+The search of 1224 and 10542 selected 1224/p5, an orbit-only body.
+The globe uses a reference radius of 69,482,127 m. It supplies no
+landing surface. The first run passed all 18 orbit checks despite a
+flash between the two recordings. In the full display film, a 56 × 56
+patch on the illuminated side rose 83.61 levels above the later Ray
+reference during a 25,469.179 s clock change.
+
+The upper row shows Ray 9c5b06d8 and the lower row shows
+[Ray 6f4c1ab6](https://github.com/splativerse/ray/commit/6f4c1ab6).
+Each row shows the last hold, first change, five samples later and
+frame 58. The cold start has no saved gain. On replacement the new
+build can reuse gain once with matching ring data, camera and light
+strength, allowing up to about a milliradian of orbital drift in the
+pole and light directions. Adaptive metering continues immediately.
+Peak overshoot fell to 0.39 levels. The unringed 334/p3 control
+measured 0.22. At six display samples per second, shorter flashes can
+go unseen. No exposure fallback changes the physical illumination.
+
+#### Reproduce the review
+
+Use the [programming guide](../../programs/README.md#inspect-a-gas-envelope)
+from the application checkout. Give each journey a new output directory.
+The initial discovery used Ray 9c5b06d8 and application c24a247.
+The clean replay used application 108274e, Ray 6f4c1ab6, Navigator
+a779766, Bodies 8f37c86, Life 7ce673a, Latentverse 25fa836, Structures
+74944ea and Events af2bd72. All runs used isolated settings.
+
+```sh
+./splat journey revisit --seed 8946 --landing 21.0566954 -27.3623237 --output output/landing
+python3 tests/return_light.py output/landing --require-wind
+python3 -m runtime.region_metrics output/landing/orbit.jsonl output/landing/revisit-*.jsonl
+./splat journey envelope --seeds 1224 10542 --output output/ring
+python3 tests/envelope_exposure.py output/ring
+./splat journey deck --output output/deck
+./splat journey reference --output output/reference
+```
+
+The provider survey ran with Life absent, available but unselected,
+and selected, using both the native shoreline and a replacement.
+Each configuration compared 960 common observations at 40 samples.
+All 520 column and envelope records agreed with the terminal.
+The two controlled descents each spent 60 recorded samples inside
+the layer. The largest step was below 0.048 layer widths. Measured
+transmission was 55.16% and 15.89%, against 55.90% and 16.46%
+predicted. Both undersides still show vertical streaks. The supplied
+columns test optical transport. A generated gas envelope alone
+doesn't establish a physical cloud deck at a known pressure.
+
+#### Timing the approach
+
+Here are the 800 × 600 camera samples paired by scene and frame. The
+three times in a column give median, p95 and worst in milliseconds.
+Memory is peak Ray RSS and resident device memory in MiB. Disk is
+allocated MiB for the journey before making review images. Renderer
+intervals don't measure physical display presentation.
+
+| Flight | Paired frames | Renderer interval | GPU | RSS / VRAM | Disk |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 8946/p3 new landing | 1,006 | 14.96 / 17.55 / 44.48 | 4.49 / 8.59 / 14.82 | 4,504 / 5,038 | 52.0 |
+| 5158/p3 flower and adjacent gap | 1,150 | 14.62 / 17.36 / 36.33 | 4.60 / 8.70 / 17.86 | 3,757 / 5,039 | 67.0 |
+| 5158/p3 boundary walk | 893 | 14.75 / 17.24 / 30.27 | 4.89 / 8.49 / 13.66 | 3,823 / 5,039 | 52.9 |
+| First deck | 502 | 16.66 / 17.10 / 21.45 | 0.59 / 1.04 / 1.20 | 253 / 526 combined | 20.9 combined |
+| Second deck | 503 | 16.66 / 17.19 / 20.74 | 0.57 / 1.00 / 1.09 | | |
+| 1224/p5 first hold | 43 | 16.61 / 17.14 / 17.52 | 0.72 / 1.47 / 1.49 | 237 / 525 combined | 11.2 combined |
+| 1224/p5 second hold | 43 | 16.67 / 17.64 / 18.53 | 1.25 / 1.48 / 1.49 | | |
+
+A recording can skip a slow renderer frame. Across all 3,389 handoffs
+bracketed by the 8946/p3 recording, the worst interval was 52.00 ms
+between 2.16 and 2.20 s, with 8.29 ms of GPU work. The flower and
+boundary flights reached 39.65 and 40.91 ms across all handoffs.
+The neighbouring gap remained empty after return. Crossing the page
+boundary retained the same nearest plant and fragment.
+
+The eight journeys, including the regional ice comparison, passed 181
+checks with 4,761 paired camera samples, plus 60 standalone Cornell
+timings. This count includes both orbit controls and the reference
+journey. It excludes the additional ridge, mineral and inland runs.
+
+The first standalone run measured 3.40 ms median and 4.49 ms p95.
+To check the increase over the [3.64 ms reference](milestone-5.md#lighting-and-detail),
+we ran the previous, current, current and previous executables in
+that order on the same device with the same geometry. Their p95
+times were 3.66, 3.69, 3.69 and 3.68 ms respectively. The larger
+difference didn't repeat. No physical display latency was measured.
+[Hosted processor checks](https://github.com/splativerse/ray/actions/runs/52619910943)
+stopped during compilation with exit 143. The clean local build passed
+the distant, canopy survey and forest density tests.
+
+#### Mineral ground at walking height
+
+![At walking height, p5 has pale broken ground and long fragment shadows. The reconstructed moon view is dark and fine grained.](figures/mineral-return.jpg)
+
+We revisited the original p5 coordinates and reconstructed a second
+view from the rounded moon HUD. Both 1869 × 1270 framebuffers showed
+fragment shadows at a 10.4° light elevation. The two sweeps paired
+211 and 229 camera frames. Both completed all recorded checks before
+the capture batch exited with status 143. The stills preserve all
+1,869 columns. The video encoder crops one column.
+
+* **190/p5** · At −7.3377269°, −28.3366886°, heading 85.36° and
+  pitch −30.49°, the walker settled within 2 cm of the reported
+  elevation. The page accepted 1,157 placements. At fixed +0.5 stops,
+  1.54% of green values were below 48. The earlier material-only trial
+  measured 0.09%. The new frame includes long dark shadows from rocks.
+  This count can no longer isolate darkening from ground shading.
+* **190/p4.m1** · At 23.668°, −156.039°, heading 281.1° and an
+  assumed pitch of −73°, the walker settled at −41.0 m, 571.3 m
+  higher than the original HUD reading. The page accepted 1,428
+  placements. This verifies the current moon rendering at the stated
+  coordinates. The original defect on that moon remains unconfirmed.
+
+#### Inland comparison with Milestone 5
+
+The same `./splat journey regions --seed 5158` route began at the
+[previous shoreline](milestone-5.md#performance-and-residency).
+All 33 checks passed. The inland movie paired all 634 distinct
+camera records. Median and p95 intervals were 10.54 and 16.79 ms,
+compared with 9.61 and 16.78 ms for the 565 matched samples in the
+earlier run. GPU median and p95 rose from 6.85 and 11.12 ms to
+6.97 and 12.02 ms. The worst sampled interval was 22.11 ms versus
+148 ms previously. The complete handoff log reveals a 47.70 ms
+interval between 12.72 and 12.76 s. GPU time there was 8.62 ms.
+The earlier recording lacked some timings and the generated
+populations have changed. These samples don't establish a speedup.
+
+The current inland run reached 2,967 MiB RSS, 5,039 MiB resident
+device memory and 53.1 MiB on disk. Memory sampling and device
+accounting differ from the previous release. Including this route,
+the mineral sweeps and four sunrise holds brings the review to 238
+checks and 6,412 matched camera records. Counts exclude independent
+compiler tests, the Cornell timing series and the additional arrival
+movie after the inland leg.
+
 ### Release criteria
 
 Open work includes broader generated mixtures across seeds, ecological
 competition across seams, material supply and wear, weather sources,
 continuity under motion and explicit edit persistence. The terrain
 guide and learned volume fitting stay offline. A closed overhang still
-needs collision and streaming checks. Earlier clean replays cover
-individual routes. The final combined release check remains open.
+needs collision and streaming checks. The combined replay above covers the current
+main revisions. Repeat affected routes after further changes.
 
 Use independent provider and renderer reviews before integration. Keep
 the current opening, prior saves, historical builds and experiments.
@@ -3454,8 +3642,7 @@ field splats at 20 km and 3.64 ms Cornell p95 GPU time. Record changes
 in frame intervals, GPU time, memory, disk use and visual quality.
 A lower count alone cannot establish equivalent detail.
 
-Finish with a previously unvisited landing and an independently chosen
-envelope, both reached from ordinary main builds. Restore the observer,
-repeat the original physical queries, publish the evidence and update
-the linked issues. Keep the [choice of a generated opening](https://github.com/splativerse/splativerse/issues/39)
+Repeat the independent landing and orbit alongside the saved controls
+for future releases. Compare the physical queries before and after
+restart. Keep the [choice of a generated opening](https://github.com/splativerse/splativerse/issues/39)
 for operator review.

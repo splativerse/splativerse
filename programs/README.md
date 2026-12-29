@@ -1895,6 +1895,12 @@ and wait for Ray. The sun appears above the ridge. Repeat the overhead
 `ray goto` to see which slopes now catch direct light. Use `undo` to
 restore the generated cloud cover. [Compare the views and both profiles](../docs/reference/milestone-6.md#a-ridge-beyond-the-local-survey).
 
+For a [closer look at sunrise](../docs/reference/milestone-6.md#when-does-light-reach-the-snow),
+repeat the overhead view at 21,500, 22,000, 22,250 and 22,500 seconds
+before restoring cloud cover. Use `clock set 21500`, then `wait ready`
+and repeat the exposure, lens and overhead address commands. The snow
+on the left brightens between the middle two views.
+
 ### Follow a forest shadow from above
 
 Start `RAY_LOG_LAND=1 ./splat 190 --no-session` with the preserved p12

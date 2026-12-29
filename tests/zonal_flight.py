@@ -154,25 +154,40 @@ def flight(trip, env, log, name, extinction):
     return first, last, moving
 
 
-def track(rows, body):
-    # The two encoders can see different source frames. Interpolate each
-    # moving segment at common journey progress, in units of the host radius.
-    progress = [row['progress'] for row in rows]
-    if progress[0] > .05 or progress[-1] < .95 or min(np.diff(progress)) < 0:
+def track_error(rows, body):
+    # This polar flight stays in one meridian plane. Compare every recorded
+    # pose with the requested trajectory at its own fraction of elapsed time.
+    t = np.array([v['progress'] for v in rows])
+    if (len(t) < 2 or not np.all(np.isfinite(t)) or t[0] < 0 or t[-1] > 1
+            or t[0] > .05 or t[-1] < .95 or np.diff(t).min() < 0 or np.diff(t).max() > .05):
         raise ValueError('Incomplete journey progress in the camera log')
-    position = (np.array([v['position'] for v in rows]) - body['center']) / body['radius']
-    vectors = np.hstack((position, [v['forward'] for v in rows], [v['up'] for v in rows]))
-    return np.array([np.interp(np.linspace(.05, .95, 91), progress, axis) for axis in vectors.T])
+
+    def ease(x):
+        x = np.clip(x, 0., 1.)
+        return x**3 * (10 - 15*x + 6*x*x)
+
+    (start, ahead, up), (end, facing, _) = route(body)
+    delta = end - start
+    # The camera turns into the chord over the first 40%, then toward
+    # the surface over the last 40%. Both rotations are about one axis.
+    cruise = math.atan2(delta @ up, delta @ ahead)
+    finish = math.atan2(facing @ up, facing @ ahead)
+    angle = cruise*ease(t/.4) + (finish-cruise)*ease((t-.6)/.4)
+    c, s = np.cos(angle)[:, None], np.sin(angle)[:, None]
+    position = (np.array([v['position'] for v in rows]) - start - ease(t)[:, None]*delta) / body['radius']
+    forward = np.array([v['forward'] for v in rows]) - (c*ahead + s*up)
+    vertical = np.array([v['up'] for v in rows]) - (c*up - s*ahead)
+    return np.abs(np.hstack((position, forward, vertical))).max(axis=0)
 
 
 def compare(trip, clear, band):
     body = sphere(band[0], 'p2')
     base = dict(body)
     layer = base.pop('sheet')
-    residual = abs(track(clear[2], body) - track(band[2], body))
+    residual = np.maximum(track_error(clear[2], body), track_error(band[2], body))
     trip.check('Match the base map, illumination, held poses and moving cameras',
                base == sphere(clear[0], 'p2') and matching(clear[0], band[0]) and matching(clear[1], band[1])
-               and float(residual.max()) < .002, maxPositionErrorRadii=float(residual[:3].max()),
+               and float(residual.max()) < 1e-6, maxPositionErrorRadii=float(residual[:3].max()),
                maxAxisComponentError=float(residual[3:].max()))
 
     w, h = band[0]['pixels']

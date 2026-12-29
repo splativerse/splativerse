@@ -2738,6 +2738,53 @@ In the prototype's methane freezing study, varying trapped gas from 0 to
 sensitivity check under assumed densities. A recipe name alone cannot
 tell a renderer where the solid belongs.
 
+### A shoreline that remembers a wave
+
+The separate Beach study at `8739b4b` gives us a useful test for Hydros
+and [Sonus](../architecture/world/ADR-110-observe-local-sound.md).
+Watch a bright reflection persist after a retreating wave. The incoming
+edge, the remaining film, the foam and the sand have different lifetimes.
+The study drives those layers from the same wave history. Sand relief
+also participates in lighting. Small marks are stored near the observer
+at several resolutions and placed in terrain coordinates.
+
+```mermaid
+flowchart LR
+    Bed[Local bed and material] --> Arrival[Wave arrival and retreat]
+    Phase[Resolved wave phase] --> Arrival
+    Arrival --> Film[Surface film and foam age]
+    Arrival --> Source[Breaking and draining sound]
+    Film --> Surface[Local shading and reflection]
+    Phase --> Depth[Signed depth at observer]
+    Depth --> Listener[Receiver filtering]
+    Depth --> Lens[Contact and drainage]
+    Rain[Liquid in air] --> Lens
+    Source --> Listener
+```
+
+This is a proposed division of work. Sample the bed and liquid through
+registered providers. Use a bounded local wave calculation to align the
+optical and acoustic responses. A submerged receiver needs the signed
+distance to the moving interface. Rain on a dry camera must leave the
+listener above water. Keep dry, frozen and unresolved cases distinct.
+
+Two offline renders used the study's actual wave field. In a 24 s
+shore run, one crest broke at 8.25 s and reached the waterline at
+12.54 s. The uprush peaked about 1.6 s after arrival and the draining
+sound about 5.6 s after arrival. By then another crest had already
+broken offshore. The study sums power from coastal segments and moves
+each sound toward the positions contributing most. It updates nearby
+segments more often and smooths the transitions. The control update
+median was 0.30 ms and p99 was 1.30 ms, with a 50.7 ms maximum.
+These times exclude the cost of rendering the full mix.
+
+In a separate 2 m dive the level above 1 kHz fell 40.6 dB underwater
+and the 20–200 Hz level rose 4 dB. The measurement includes changing
+surf and bubbles. Treat those values as examples of the audible
+contrast in this study. Recalibrate for each supported medium.
+Ray currently has local liquid contact and windscreen audio. Joined
+surf events, sediment response and listener filtering remain proposed.
+
 ### Repeat the liquid comparison
 
 The [offline study](../../tests/hydros_transfer.mjs) imports the source
@@ -2964,10 +3011,52 @@ remains unmeasured.
 checks with 2,602 distinct frames paired to GPU timings. The separate
 wind replay above covered reversal. The field is costly to rebuild and
 the current wind moves a fixed supply pattern between explicit updates.
-Next, measure reuse within a climate step and changes across a boundary
-in both directions. Verify clock seeks, a cold reload and an input
-change against uncached observations, including refusal reasons.
-Replay the affected controls before adding another weather source.
+
+### Regional pattern reuse
+
+Bodies now shares [verified optical pixels](https://github.com/splativerse/bodies/blob/fd1a6d5/modules/weather/README.md)
+between the sampler and scene exporter. The provider computes the column,
+phase, spacing and reason for an unavailable answer on every request.
+Changing the pressure or season can replace the coarse pattern while
+leaving the finer structure intact. The cache is bounded to 64 regional
+and 16 detail entries. Unreadable or corrupt entries fall back to generation.
+
+For 704/p2 at 80° N and 343,707 s, nine independent sampler processes
+per case gave the following median wall times.
+
+| Original | Cache disabled | Initial write | Reuse |
+| ---: | ---: | ---: | ---: |
+| 108.72 ms | 108.55 ms | 110.09 ms | 39.60 ms |
+
+The six column readings matched the prior run across seek, reversal
+and pressure undo. All 15 checks passed. Reuse saved about 64% on the
+repeated sampler call. A complete scene update still took about 400 ms
+including polling. The visible change across the step averaged 0.943
+RGB levels against 0.945 previously.
+
+The regional flight passed 27 checks and the supplied decks passed 12.
+We now compare each frame with the intended eased path at its recorded
+progress. Interpolating between sparse frames near a turn had reported
+a spurious mismatch. The revised check also caught a deliberate 5 m
+displacement.
+
+| Replay | Distinct frames | GPU p95 (ms) | Frame interval p95 (ms) |
+| --- | ---: | ---: | ---: |
+| Clear, band, regional | 177, 171, 143 | 0.37, 0.53, 0.64 | 33.23, 33.42, 34.78 |
+| Supplied decks p5, p1 | 503, 500 | 0.69, 0.64 | 20.07, 33.25 |
+
+The regional shadow measured 0.5494 against 0.5493 in the earlier
+comparison. The deck shadows measured 0.5516 and 0.1589. The recordings
+retain the light and dark layers, with soft detail close to the deck.
+Intervals on the shared desktop remained above the earlier 17 ms.
+Two abandoned test renderers had raised the first replay to 51–58 ms.
+These results do not isolate a change in presentation cost.
+
+Continuous playback still moves a fixed supply pattern. The next test
+should cross a supply boundary in both directions with the clock running.
+The provider must report when the current layer expires. The observer
+should see a matching pose, light and layer together, or a clear reason
+why the change could not be made.
 
 ### Release criteria
 

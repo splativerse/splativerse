@@ -11,7 +11,7 @@ import time
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
-from zonal_flight import ROOT, SHEET, matching, route, track
+from zonal_flight import ROOT, SHEET, matching, route, track_error
 from regional_ice import NOW, LATER
 from runtime.deck import local, pose, shadow
 from runtime.exploration import Trip
@@ -205,19 +205,19 @@ def flight(trip, env, log, name):
                        and v['exposureMode'] == 'fixed' and v['exposureStops'] == 0
                        and v['focalLengthMm'] == first['focalLengthMm'] for v in views),
                movingFrames=len(moving))
-    return first, last, track(moving, body)
+    return first, last, track_error(moving, body)
 
 
 def compare(trip, flights):
-    first, last, path = flights['clear']
+    first, last, clear_error = flights['clear']
     for name in ('band', 'regional'):
-        a, b, other = flights[name]
+        a, b, other_error = flights[name]
         body = dict(sphere(a, 'p2'))
         body.pop('sheet')
-        error = float(abs(path-other).max())
+        error = float(np.maximum(clear_error, other_error).max())
         trip.check(f'{name} matches the clear map, light, held poses and camera path',
                    body == sphere(first, 'p2') and matching(a, first) and matching(b, last)
-                   and error < .002, maxComponentError=error)
+                   and error < 1e-6, maxComponentError=error)
 
     w, h = first['pixels']
     sheet = Image.new('RGB', (3*w, 2*(h+32)), '#101921')

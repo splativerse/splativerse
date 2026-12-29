@@ -2193,6 +2193,15 @@ the regional flight prerequisites. The test finds the next boundary,
 takes six fixed-exposure views and writes `comparison.png`,
 `changes.json` and `checks.jsonl` alongside the recording.
 
+The sampler and scene exporter can share regional ice pixels across
+processes. Use `SPLATIVERSE_ICE_CACHE=off` to compare a fully regenerated
+answer. With an isolated `XDG_CACHE_HOME`, run the
+[Bodies example](https://github.com/splativerse/bodies/blob/fd1a6d5/modules/weather/README.md)
+with `SPLATIVERSE_ICE_CACHE_TRACE=1` to see each hit or miss on stderr.
+The coarse field depends on all latitude budgets. Fine pixels can survive
+a pressure edit while the spacing changes. Recheck the local refusal
+and wind phase even when both images match.
+
 Start `./splat 704 --terminal --no-session` with fresh settings. In the
 terminal or Navigator Session, select the supported climate latitudes
 and give the experiment a wind and an extinction coefficient.
@@ -2231,6 +2240,9 @@ The test uses a private display and settings. It writes the control,
 band and regional films, their camera logs, a comparison image and
 `checks.jsonl`. Use `--regional-only` to inspect the optical field,
 rewind and shadow without repeating the two control flights.
+Both polar comparisons check each recorded moving pose at its reported
+progress. Look for gaps over 5% of the journey and errors above one
+millionth of the body radius or of a unit camera axis.
 
 ### Render a seasonal ice band
 

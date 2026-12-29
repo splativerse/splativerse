@@ -1653,6 +1653,67 @@ out across water and showed little visible change. The results leave
 open shadow continuity and changes in individual locations as surveyed
 cover gives way to exact placements.
 
+### Following a shadow around a bend
+
+![Three views of the same forest. On the left shadows stop near the observer. On the right shadows follow the outside of the bend.](figures/forest-shade.jpg)
+
+The [flight](../../programs/README.md#follow-a-forest-shadow-from-above)
+uses the historical 190/p12 preview. The old light map stopped at the
+first level of sketched trees. [Ray 0b346dff](https://github.com/splativerse/ray/commit/0b346dff)
+also projects the visible Gaussian crowns and groups of trees through
+page level four. Each splat can contribute to both a picture and a
+light map. This adds no second set of visible instances. Nearby rays,
+the local canopy grid and the low cover range retain their own roles.
+
+The map widens with clearance. The supported radius reached 5.9 km
+and the last shadows faded by about 5 km. At the first 800 × 600 hold,
+18.40% of the pixels in a rectangle around the bend fell below 56/255
+in greyscale, compared with zero before. On return the result was
+18.38%. The rectangle spans x 400–519 and y 150–209 in the uncropped
+frame. It includes the canopy. A nearby clearing stayed within 0.06
+grey levels of the control at the first hold.
+
+All 633 distinct frames in the new recording had timing pairs.
+The p95 interval was 17.03 ms. Median shadow rebuild time on background
+threads went from 158 ms to 282 ms in the first attempt, then 197.5 ms
+with parallel packing and reuse of coarser splats. GPU p95 was 6.34 ms
+before and 10.76 ms after. Desktop load changed during the comparison.
+Repeat under matched load before drawing conclusions about GPU cost.
+
+The generated 17305/p2 route passed all four holds. It retained 12,218
+standing trees at the middle hold and 10,702 nearby, with no refused
+pages. Of 617 distinct frames, 616 had paired timings. Distant groups
+can still change shape and tint at a page transition. Track that
+separately in [Ray #93](https://github.com/splativerse/ray/issues/93).
+
+#### What could a smaller shadow representation preserve?
+
+![One green crown and its shadow merge as the distance between their centres drops below a pixel. At two pixels, a single footprint fills the gap.](figures/shadow-gradient.png)
+
+Two offline experiments explored further reductions. In the first, a
+single Gaussian matches the area, centre and covariance of a synthetic
+plant and shadow. A colour gradient along the projected light matches
+the first moment of the foliage. Two 0.55 pixel standard deviations
+and a half-pixel separation gave relative RGB error of 7.04% with a
+gradient and 8.68% with uniform colour. Error is measured against the
+change from clear ground in linear RGB. At two pixels both errors
+approached 45%. A bright gap needs separate footprints. Test projected
+overlap and depth continuity before combining the two on real slopes.
+
+![Direct and trained leaf shadows at two sun angles. Residuals remain on folded edges.](figures/blade-shadows.png)
+
+The second experiment adjusted a 2,339 parameter ellipse fit on
+12,231 leaf outlines. The training objective rewarded coverage inside
+the blade at fixed area. A held-out Meadow blooms specimen supplied
+151 folded blades and 3,020 triangles. Across six parallel light
+directions at 2048², mean soft intersection over union rose from
+74.35% to 75.43%. A simple geometric fit reached 75.08% and did
+slightly better at all three low angles. Its total blocked area was
+97.81% of the reference, against 97.72% for the adjusted fit. Keep
+geometry as the baseline. A future comparison needs multiple crowns,
+changing light, transmission and overlapping leaves at each reduction.
+Neither experiment runs in the live renderer.
+
 ### Two stands with 384 trees each
 
 ![On 5158/p3 the inland view at left shows forest to the horizon. The hillside at right has large openings between crowns.](figures/canopy-mixtures.jpg)

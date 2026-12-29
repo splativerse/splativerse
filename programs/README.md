@@ -1773,6 +1773,30 @@ ray fly-to 1-plates-sea0.5@22.6955622,-151.4135693,65,90,-21
 ray fly-to 1-plates-sea0.5@22.6955622,-151.4255693,715,90,-24
 ```
 
+### Follow a forest shadow from above
+
+Start `RAY_LOG_LAND=1 ./splat 190 --no-session` with the preserved p12
+preview. Leave the biosphere provider disabled for this historical
+comparison. Once the orbit appears, enter the following commands one
+at a time. Let each flight settle for four seconds.
+
+```text
+set exposure fixed 0.5
+ray goto 1-plates-sea0.11@28.5144256,-57.6773183,844.52,162.18,-38.93
+ray fly-to 1-plates-sea0.11@28.515,-57.675,938.6,169.9,-31
+ray fly-to 1-plates-sea0.11@28.526,-57.675,1450,170,-26
+ray fly-to 1-plates-sea0.11@28.5144256,-57.6773183,844.52,162.18,-38.93
+```
+
+Compare the sunlit clearing to the shadow on the outside of the
+forest bend, then compare the first and last views. For an 800 × 600
+capture, use `ray lens 18.324 6 0` before the first jump to match an
+82.25° horizontal field of view. Check the lens with `whereami` when
+using a different aspect ratio. Ray logs the supported radius and
+number of pages contributing splats each time it builds a light map.
+The map follows existing detail, so the radius changes as pages arrive.
+The farthest stands can still change shape as the camera advances.
+
 ### Compare mineral ground and frozen water
 
 Run `./splat journey fragments` to visit the preserved dry world 190/p5

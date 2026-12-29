@@ -1545,6 +1545,28 @@ At this revision the root is `growth-1-3516140522879324627`.
 `form` (`tuft`), `morphology` (`flowering-herb`) and height in metres.
 A nearby shoot can have the same lineage without the flower.
 
+### Check stem spacing across a boundary
+
+Build Bodies with Life and run this from the Bodies checkout.
+
+```sh
+ctest --test-dir build -R 'region-seams|looks-stream-replay' -V
+```
+
+The two regression pairs each start with a primary contact under
+the legacy rule. The tests require one survivor per pair, a minimum
+10 cm between primary centres and 18 cm across the boundary when
+either plant is a shoot. They also compare canopy IDs at both detail
+levels. The supplied ground is controlled. Use the [recorded
+walk](#inspect-neighbours-across-a-boundary) for a generated site.
+
+When connecting another renderer, pass the same 36 neighbouring
+measurements in `halo` for both exact detail levels. Check
+`surfaceStream.rootContactRevision` in the scene receipt against
+`surface.json`. Missing revisions replay per-cell placement. Leave
+the ring out of sparse surveys where adjacent samples represent
+distant plots. See the [results](../docs/reference/milestone-6.md#stem-spacing-across-page-edges).
+
 ### Check a flower and a nearby gap
 
 Build [Bodies with Life](#discover-and-pin-a-generated-coast) and Ray

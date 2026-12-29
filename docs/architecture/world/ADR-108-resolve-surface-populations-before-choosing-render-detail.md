@@ -264,6 +264,21 @@ evaluating a borrowed root, the provider unfolds the soil samples
 around the root's own face. Planted resources declare this rule with
 `vertexHalo: 1`. Older resources keep the original sampling rule.
 
+A level-zero canopy request and a detailed request supply the same
+border. Bodies unfolds adjacent cells into each stem owner's axes.
+Life compares established primary stems within 10 cm before either
+spread or deposition. Canopy takes priority over ground so omitting
+ground in a canopy request cannot promote a different tree. A stable
+draw from each ID decides within a stratum. Every original candidate
+can exclude a neighbor even if another stem excludes it. This bounds
+the decision to one comparison radius and makes page order irrelevant.
+
+Planted streams declare `rootContactRevision: 1` separately from the
+placement revision. An older stream keeps its original per-cell rule.
+Sparse distant surveys sample separated plots and skip the cross-cell
+test. Ray supplies measurements and selects detail. It has no access to
+the ranking rule.
+
 Explicit inspections use the same three owners. For each accepted
 centre on another face, Ray compares the direct path across the shared
 edge with the path across the third face. It ranks the centre once by
@@ -333,8 +348,9 @@ resolves climate at a coarser scale. A ground pixel is insufficient to
 infer a species, its presence on a neighboring cell or the number of
 individual grains.
 
-A neighboring ring bounds influence and does not resolve every primary
-overlap. Unvisited distant stands still lack the full local distribution.
+On small bodies a single ring can be narrower than the distance a
+shoot or its soil influence reaches. Unvisited distant stands still
+lack the full local distribution.
 The [journey guide](../../../programs/README.md#walk-inland-on-a-generated-coast)
 pairs return and restart observations with film for visual review.
 

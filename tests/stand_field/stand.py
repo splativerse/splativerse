@@ -132,6 +132,10 @@ def compare(seed, body, sea, home, start, flower):
     assert biosphere == ('established' if flower else 'sterile')
     pool = manifest.get('pool')
     assert bool(pool) == bool(flower)
+    if pool:
+        assert manifest['rootContactRevision'] == 1
+    else:
+        assert 'rootContactRevision' not in manifest
     assert manifest['terrainRevision'] == f'1-plates-sea{sea}' and manifest['seconds'] == 0
     assert manifest['blockProfile'] == manifest['reliefStencil'] == 1
     land = measure.landscape(sea, *home)
@@ -185,6 +189,18 @@ def compare(seed, body, sea, home, start, flower):
     if not flower:
         result['sterile'] = inspect(start)
         return result
+    # Test the delivered positions independently of the provider's
+    # competition pass. The nine pages share one chart at unit scale.
+    # Allow for float32 offsets near the end of a 128 m page.
+    primary = points[plants & ~shoots]
+    tree = cKDTree(primary)
+    nearest = float(tree.query(primary, k=2)[0][:, 1].min())
+    assert nearest >= .10 - 2e-5, (seed, nearest)
+    pairs = tree.query_pairs(.5, output_type='ndarray')
+    across = np.any(primary[pairs[:, 0]]//128 != primary[pairs[:, 1]]//128, axis=1)
+    assert across.any(), 'no nearby primary pair spans a page boundary'
+    result['stemSpacing'] = dict(roots=len(primary), minimumNominalM=nearest,
+                                 crossPagePairsWithinHalfMetre=int(across.sum()))
     root = result['flower'] = inspect(start)
     assert root['nearest']['id'] == flower and root['nearest']['properties']['morphology'] == 'flowering-herb'
     # Dry centres on the nominal metre lattice. Search the combined field

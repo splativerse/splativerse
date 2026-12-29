@@ -18,6 +18,15 @@ It checks the host's biosphere, counts roots and shoots against the
 registered population and rejects delivery omissions. A sterile host
 has no living census (`population` is null) and can still supply minerals.
 
+For living sites, `stemSpacing` measures delivered primary centres
+across all nine pages. A spatial index checks the 10 cm minimum with
+20 micrometres of tolerance for the two float32 offsets. Count pairs
+within half a metre that span page boundaries to confirm the sample
+includes close neighbours on opposite sides. These sites use the same
+cube face and a 6,371 km reference radius. Use the provider's
+[seam tests](../../programs/README.md#check-stem-spacing-across-a-boundary)
+for rotated neighbours.
+
 The output keys are the system seeds. Use each site's latitude and
 longitude with the ordinary launcher. Match `home`, `page.digest`,
 `page.supplied` and the group properties to the recorded surface stream.

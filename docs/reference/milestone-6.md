@@ -23,7 +23,7 @@ aliases: []
 | How does wind change a cloud? | [Depth and shadows](#does-redistributing-cloud-detail-through-depth-help) · [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
 | Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
-| What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
+| What survives travel? | [Stem spacing across page edges](#stem-spacing-across-page-edges) · [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
 | Which experiments stayed offline? | [Boulder wear](#what-rounded-the-rock) · [Banks across a seam](#can-the-guide-keep-the-same-boulders) · [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
 | What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
 
@@ -1122,8 +1122,56 @@ A separate provider test surrounded the three corner regions with wet
 ground. At all eight corners on each of two worlds, every shoot citing
 a root on another face had a matching parent. Before the correction,
 three references had no matching root. This covers eligibility of
-borrowed roots. Propagation beyond the sampled ring and competition
-between independent roots remain open.
+borrowed roots. The next check asks whether two independently
+established roots share the same space.
+
+### Stem spacing across page edges
+
+Two stems on opposite sides of a rotated edge were just 1.73 cm
+apart. Each planting cell enforced 10 cm internally. Neither cell
+examined the other one's roots. [Life](https://github.com/splativerse/life/blob/a40866a/README.md)
+now decides which stems survive in the neighboring cells that
+[Bodies](https://github.com/splativerse/bodies/blob/1f63780/sample/README.md#resolve-a-region-of-established-plants)
+supplies. [Ray](https://github.com/splativerse/ray/commit/5dde801a)
+supplies the same border when only the canopy is needed.
+
+In a controlled survey on 17305/p2, 256 same-face pairs and 256
+rotated pairs went from nine primary contacts below 10 cm to zero.
+Each pair had dry ground at 5 m, grade 0.1 and a wet border. Across
+ten pages studied in detail, eight primary roots were removed, five
+at internal cell edges and three at page edges. There were 22 fewer
+original shoots and four new shoots. All 148,799 surviving records
+retained their IDs, parents, positions, sizes and turns. The legacy
+setting reproduced the earlier records byte for byte.
+
+A separate spatial index measured the delivered primary centres on
+nine generated pages at each living site. On 5158/p3 the closest of
+47,745 stems were 10.008 cm apart. On 17305/p2 the closest of 61,047
+were 10.035 cm apart. We counted 16 and 24 pairs respectively within
+half a metre across page edges. Sterile 9354/p6 supplied no living
+population.
+
+![Four recorded views on 5158/p3. A pink flower appears between two stands, fills the view on approach and is absent at a nearby bare spot.](figures/root-contact.jpg)
+
+From left to right, Ray drew the tracked flower as splats at 20 m,
+a mesh at 6 m and a mesh at walking height. The fourth view shows
+the nearby 2.5 m gap. The [independent census and flight](../../programs/README.md#check-a-flower-and-a-nearby-gap)
+agreed on the flower's ID and the empty disk after returning from orbit.
+
+| Recorded journey | Checks passed | Camera samples paired with renderer frames |
+| --- | ---: | ---: |
+| 8946/p3 approach, orbit and restart | 30 | 1,008 of 1,008 |
+| 5158/p3 flower and gap | 35 | 1,181 of 1,181 |
+| 17305/p2 westward walk, flight and restart | 37 | 1,423 of 1,423 |
+
+Detail was resident 80 ms before arrival on 8946/p3, matching the
+earlier recording. The westward walk crossed two region boundaries on
+foot. The films check delivery and continuity. The [provider tests](../../programs/README.md#check-stem-spacing-across-a-boundary)
+measure spacing directly.
+
+The rule covers stem centres. Competition for water, soil and light
+remains open. On a small body, influence can extend beyond the single
+ring of sampled neighbors.
 
 ### Restoring a walk under a cloud
 
@@ -3227,7 +3275,7 @@ against a measured shoreline before considering a new decoder.
 | --- | --- | --- |
 | [Distance](https://github.com/splativerse/splativerse/issues/40) and [arrival](https://github.com/splativerse/splativerse/issues/36) | Generate representative cover before a visit. Merge optically equivalent groups and retain a coherent view during terrain, globe and scene changes. | Approach an unseen coast from orbit, revisit from another direction and compare silhouettes, cloud shadows and light response. Reduce long intervals and distant groups without erasing visible features. |
 | [Clock](https://github.com/splativerse/splativerse/issues/42) and [exposure](https://github.com/splativerse/splativerse/issues/34) | Apply motion consistently through pause and reversal. Adapt to night while respecting manual exposure. | Check the last accepted epoch, stars, cloud drift and foreground through dusk, sunrise and rewind. No stale forward step after confirmed reversal, foreground dropout or limb flashing. |
-| [Living forms](https://github.com/splativerse/life/issues/3) | Bound neighbor influence in physical units and resolve primary overlaps at rotated edges and cube vertices. Review the 52 m display ceiling against transport, anchorage and wind limits. Extend low growth and litter. | Compare mixed stands on two inhabited worlds, a small body and a sterile control. Preserve root IDs and parent links through eviction and reload. |
+| [Living forms](https://github.com/splativerse/life/issues/3) | Check small worlds where a single neighboring ring cannot cover the physical reach of a shoot. Review the 52 m display ceiling against transport, anchorage and wind limits. Extend low growth and litter. | Compare mixed stands on two inhabited worlds, a small body and a sterile control. Preserve root IDs and parent links through eviction and reload. |
 | [Geology](https://github.com/splativerse/bodies/issues/8) and [grain](https://github.com/splativerse/ray/issues/127) | Connect source material to blocks, chips, fines and veneers. Replace assumed flat ice and substitute radius where supported. | Reproduce 190/p5 and p4.m1 at walking height. Match the original lens and resolution, compare lamps and ascent, and repeat with Life absent. |
 | [Inspection](https://github.com/splativerse/splativerse/issues/29) and [persistence](https://github.com/splativerse/splativerse/issues/13) | The [mixed boundary walk](#which-plant-is-closest) checks accepted records and their owners. Store explicit changes separately from regenerated data. Release unused scene files after the last reader exits. | Repeat on a cube face edge in flight. Verify one explicit change and one untouched control. Measure temporary disk use through repeated clock pauses. |
 
@@ -3762,7 +3810,7 @@ under memory pressure is still untested.
 ### Release criteria
 
 Open work includes broader generated mixtures across seeds, ecological
-competition across seams, material supply and wear, weather sources,
+competition for resources, material supply and wear, weather sources,
 continuity under motion and explicit edit persistence. The terrain
 guide and learned volume fitting stay offline. A closed overhang still
 needs collision and streaming checks. The combined replay above covers the current

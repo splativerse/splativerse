@@ -3728,9 +3728,30 @@ residency was 5,049 MiB. This is one paired flight on one machine.
 
 The 5158/p3 flower and its neighbouring gap passed 35 checks through
 orbit and restart. Its first detail was already resident 80 ms before
-arrival on both builds. The 8946/p3 flight passed 30 checks. This
-leaves other landing angles, short approaches and tight memory open.
+arrival on both builds. The 8946/p3 flight passed 30 checks.
 [Reproduce the comparison and inspect the film](../../programs/README.md#when-does-the-ground-come-into-focus).
+
+#### When did the flower enter the frame?
+
+![The camera dives from the treetops into the grass. A pink flower enters the frame in the fourth view.](figures/short-approach.jpg)
+
+Read across frames 60, 67, 69, 71, 73 and 83 of a separate
+[614 m approach on 5158/p3](../../programs/README.md#revisit-a-surface-entity-through-orbit).
+The final page and small detail were ready in frame 69. The flower
+appeared in frame 71. The camera came within 25 cm of the walking pose
+in frame 73, 160 ms after the page was ready.
+
+To check the sudden appearance, project the pink pixels in frame 83
+back through the camera poses. With the petals between 50 cm and the
+reported plant height of 72 cm, even the lowest projected edge sat
+above the picture in frame 70. The camera tilted down another 6° in
+one frame and brought the flower into view. This is an estimate of
+the outline. Only the rendered image shows which petals were visible.
+
+All 30 checks passed. The recording paired 796 distinct frames and
+one repeat with the camera log. The p95 frame interval was 17.08 ms
+and p95 GPU time was 9.56 ms. A short flight to an uncached region
+under memory pressure is still untested.
 
 ### Release criteria
 

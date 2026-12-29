@@ -1777,9 +1777,12 @@ ray fly-to 1-plates-sea0.5@22.6955622,-151.4255693,715,90,-24
 
 Run the [automated flight](../tests/shadow_range.py) in the application
 checkout with the same private display and recording tools as the
-other GPU journeys. Choose a new output directory for each run.
+other GPU journeys. Both terrain routes need Ray's `wind_fetch` probe
+beside the renderer. Building the `ray` target alone skips the probe.
+Choose a new output directory for each run.
 
 ```sh
+cmake --build ../ray/build --target ray wind_fetch
 python3 tests/shadow_range.py --output output/shadows
 RAY_LOCAL_SHADE_ONLY=1 python3 tests/shadow_range.py --leg stand --output output/local
 RAY_SHADE_BUDGET_MIB=1024 python3 tests/shadow_range.py --leg stand --output output/capped
@@ -1856,10 +1859,11 @@ Check the terrain independently at either epoch with
 ### Watch the sun clear a ridge 19 km away
 
 Run the optional flight and compare its images with a terrain profile.
-The second command needs NumPy and Ray's `wind_fetch` target. Use a
-new output folder for each flight.
+Both steps use Ray's `wind_fetch` target. The profile also needs NumPy.
+Use a new output folder for each flight.
 
 ```sh
+cmake --build ../ray/build --target ray wind_fetch
 python3 tests/shadow_range.py --leg valley --output output/valley
 python3 tests/terrain_guide/valley.py output/valley --probe ../ray/build/wind_fetch
 ```

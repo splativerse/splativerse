@@ -72,6 +72,15 @@ def stand(trip, env, log):
                innerRadiusMPages=max(inner, default=None))
 
 
+def primary(site):
+    incidence = site['bodies.slope-incidence']
+    if not incidence.get('primary'):
+        reason = incidence.get('none') or incidence.get('status', 'unknown')
+        raise RuntimeError(f"Missing terrain illumination ({reason}). Check that Ray's wind_fetch "
+                           "target is built beside the renderer and the terrain provider is available.")
+    return incidence['primary']
+
+
 def terrain(trip):
     points = ('-20.72334675768425 -117.75005633152689', '-20.721619735396462 -117.72974890489854')
     for epoch, expected in ((64000, 'lit'), (78000, 'terrain')):
@@ -84,7 +93,7 @@ def terrain(trip):
             sample = event['entry']['details']['site']['sample']
             assert sample['seconds'] == epoch
             rows.append(sample['targets'][0])
-        crest, basin = [r['bodies.slope-incidence']['primary'] for r in rows]
+        crest, basin = [primary(r) for r in rows]
         top, bottom = [r['bodies.site-elevation']['value'] for r in rows]
         trip.check(f'Check the ridge and basin at {epoch} s', crest['visibility'] == 'lit'
                    and basin['visibility'] == expected and abs(top - bottom - 1486.89) < 1,
@@ -136,7 +145,7 @@ def valley(trip, env, log):
             event = trip.wait(lambda e: e.get('entry', {}).get('command') == command and e['entry'].get('done'))
             sample = event['entry']['details']['site']['sample']
             site = sample['targets'][0]
-            sun = site['bodies.slope-incidence']['primary']
+            sun = primary(site)
             trip.check(f'Check the local horizon at {seconds} s',
                        sample['seconds'] == seconds and sun['visibility'] == 'lit'
                        and abs(sun['elevationDeg'] - elevation) < .05

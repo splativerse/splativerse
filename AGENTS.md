@@ -154,6 +154,9 @@ One repository can supply multiple independently selected modules.
   hosts. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.
   Preserve the transparent control, rewind and absent inputs.
+  Run `./splat journey shear` for independent drift. Compare absent,
+  stationary and westward upper winds. Match both phases, sample the
+  original mask at both longitudes and verify the shadow after rewind.
   Run `./splat journey particles` for the mass-conserving comparison.
   Check equal supply, masks and exposure alongside radius and depth.
   Run `./splat journey deck` for the finite band. Compare the recorded

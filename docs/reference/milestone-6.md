@@ -19,6 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
+| How does wind change a cloud? | [Two winds at different heights](#what-changes-when-the-upper-wind-differs) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
 | Which experiments stayed offline? | [Boulder wear](#what-rounded-the-rock) · [Banks across a seam](#can-the-guide-keep-the-same-boulders) · [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
@@ -2193,8 +2194,45 @@ both probes. Extra samples left streaks visible on both worlds.
 These timings cover whole frames during one descent per configuration
 on a Radeon RX 7900 XTX at 800 × 600. The 999, 996 and 1,000 recorded
 frames respectively all matched camera and GPU samples. The vertical
-shares apply across the entire sheet. Testing independent variation
-with height needs a provider that supplies it.
+shares apply across the entire sheet. This comparison held the
+wind fixed across all four heights.
+
+#### What changes when the upper wind differs?
+
+![From left to right, one wind and two winds. The top row shows the ringed giant. The lower row shows the ocean world. Openings shrink as the upper and lower clouds drift apart.](figures/deck-shear.jpg)
+
+The [shear journey](../../programs/README.md#compare-winds-at-two-heights)
+keeps the mask, detail, ice supply, optical fractions, camera and exposure
+fixed within each pair. Both lower layers move east at 150 m/s. On the
+left the upper half follows. On the right the giant's upper half stays
+still in the body frame and the ocean world's moves west. Look for the
+opening over the lower right of the ocean world. Cloud moves across it
+at a different rate from the dark feature below.
+
+| Host and epoch | Upper wind | Mean image change | After rewind | Predicted light through deck | Measured |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 5775/p5 at 14,400 s | 0 m/s | 4.22 | 0.019 | 41.2% | 42.3% |
+| 276/p1 at 1,800 s | 90 m/s west | 11.90 | 0.010 | 54.5% | 54.3% |
+
+Image change is the mean absolute difference per channel on a 0–255
+scale over the central 400 × 300 pixels. The first comparison changes
+the upper wind. The second advances time and returns to the same epoch
+with the upper wind still set. Both graph observations replayed exactly.
+Each movie stayed in one scene. All 258 distinct frames matched timing
+data. Whole-frame GPU p95 was 0.74 ms and 0.69 ms respectively on a
+Radeon RX 7900 XTX at 800 × 600.
+
+We checked the combined depth against two longitude samples of the
+original moving mask, weighting each by its half of the profile.
+For shadows we sampled eight points along the slanted light path and
+integrated each quarter's contribution separately. The measured ratio
+uses the same view below the deck with and without the additional ice.
+
+These observations test a prescribed jump in speed at mid-height.
+The halves still share their original pattern and each moves rigidly.
+No mixing, wind prediction or storm development follows from this test.
+The extra cloud is a layer above the underlying picture. Oblique views
+still show vertical streaks.
 
 #### Does smoothing the detail tile help?
 

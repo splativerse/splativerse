@@ -27,6 +27,7 @@ image. A person and an agent can collect the same evidence.
 | [Inspect a debris belt](#inspect-a-debris-belt) | `./splat journey debris` | Linux with virtual KWin and Xwayland |
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
 | [Watch drifting ice](#watch-a-suspended-ice-layer) | `./splat journey layers` | Virtual KWin, Xwayland and Pillow |
+| [Compare two winds](#compare-winds-at-two-heights) | `./splat journey shear` | Virtual KWin, Xwayland and Pillow |
 | [Compare particle sizes](#compare-particle-sizes) | `./splat journey particles` | Virtual KWin, Xwayland and Pillow |
 | [Fly through a cloud deck](#fly-through-a-cloud-deck) | `./splat journey deck` | Virtual KWin, Xwayland and Pillow |
 | [Follow a rotating body](#follow-a-rotating-body) | `./splat journey attachment` | Linux with virtual KWin and Xwayland |
@@ -2090,6 +2091,40 @@ the same epoch. The phase changes and the source mask stays fixed.
 Zero extinction removes the extra layer. Missing properties leave
 the estimate unknown. The same provider works for `go p1 globe` on
 276 with the [second set of inputs](../runtime/layers.py).
+
+### Compare winds at two heights
+
+Run `./splat journey shear`. The giant and the ocean world use the
+[deck inputs](#fly-through-a-cloud-deck). Each starts with an unknown
+column. The journey supplies a parcel and an eastward wind of 150 m/s.
+It then holds the top half still on the giant and moves it west at
+90 m/s on the ocean world. These are prescribed winds relative to
+the rotating body.
+
+Compare `p5-rigid.png`, `p5-shear.png` and `p5-rewind.png` at 14,400 s.
+The corresponding p1 views use 1,800 s. Open the `-across.png` images
+for a closer view. Each movie advances time continuously in the focus
+frame. In `checks.jsonl`, compare the applied phases with the provider,
+then check the shadow against an independent integration along the
+light path. [See the measured differences](../docs/reference/milestone-6.md#what-changes-when-the-upper-wind-differs).
+
+To try it in the [5775 session](#watch-a-suspended-ice-layer), pause
+the clock, set the epoch and read the first column. Then change only
+the upper wind.
+
+```text
+clock set 14400
+site p5 column 12 52
+state p5.level-upper-east-wind 0 m/s
+site p5 column 12 52
+```
+
+With no upper input the entire sheet follows the lower wind. With
+zero the upper phase stays at zero as time passes. The profile's
+four fractions run from low to high. Each pair shares one wind.
+Check `whereami` for `upperPhaseRad` in the loaded sheet. A thin
+sheet or an older renderer can use only the lower wind. Read the
+adapter's `shearReason` when the requested split cannot be drawn.
 
 ### Compare particle sizes
 

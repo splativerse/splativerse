@@ -186,8 +186,16 @@ Bodies integrates suspended mass and supplies normalized depth fractions.
 Ray accepts fractions for a finite layer independently of its composition
 or the presence of a detail map. Keep the uniform interval alongside the
 profile for older consumers. Inspect the applied geometry and fractions
-before comparing images. Both representations share the same horizontal
-maps, drift and vertical optical depth.
+before comparing images. Both representations share the horizontal
+maps and the same mean optical depth.
+
+For [wind at two heights](../../reference/milestone-6.md#what-changes-when-the-upper-wind-differs),
+Bodies converts the supplied speeds into angular rates in the body
+frame. The scene adapter negotiates `sheet-shear`. With a profile,
+Ray can sample each half at its own phase on both camera and light
+paths. With only one rate, Ray moves the entire mask together. A
+stationary upper layer requires an explicit zero. Preserve this
+distinction through inspection, scene changes and clock reversal.
 
 [Projected fragment area](../../reference/milestone-6.md#how-much-ground-could-fragments-cover)
 precedes occupation and rendering budgets. Record the footprint, grade

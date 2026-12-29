@@ -68,10 +68,14 @@ def transmission(trip, name, body, normal):
         if not matches_span(layer, field) or field['detail']['rgbaSha256'] != layer['detail']['rgbaSha256']:
             raise ValueError('The sampled pattern changed during the light path')
         # Slant distance in each radial quarter, clipped to this probe.
-        path = sum(4*f*max(0., min(a+step, hi)-max(a, lo))
-                   for f, lo, hi in zip(shares, cuts[:-1], cuts[1:], strict=True))
-        depth += field['probe']['resolvedDepth']*path/width
-        samples.append(field['probe'])
+        probe = field['probe']
+        if 'upperPhaseRad' in layer:
+            densities = [probe['lowerResolvedDepth']]*2 + [probe['upperResolvedDepth']]*2
+        else:
+            densities = [probe['resolvedDepth']]*4
+        depth += sum(4*f*d*max(0., min(a+step, hi)-max(a, lo))
+                     for f, d, lo, hi in zip(shares, densities, cuts[:-1], cuts[1:], strict=True))/width
+        samples.append(probe)
     return math.exp(-depth), samples
 
 
@@ -142,11 +146,17 @@ def approach(trip, name, opacity):
                all(sphere(v,name)['sheet'] == layer and v['sceneSerial'] == start['sceneSerial']
                    for v in (within, low)), within=within, below=low)
 
+    shadow(trip, name, body, normal, low)
+    return body
+
+
+def shadow(trip, name, body, normal, low):
+    """Compare slanted transmission to the same surface with the layer disabled."""
     expected, samples = transmission(trip, name, body, normal)
     trip.send(f'state {name}.level-ice-extinction 0 m2/kg')
     trip.ready()
-    control = pose(trip, below, down, up)
-    capture('clear')
+    control = pose(trip, low['position'], low['forward'], low['up'])
+    trip.capture(name+'-clear')
     a, b = centre(trip.folder, name+'-below'), centre(trip.folder, name+'-clear')
     ratio = sum((i/j)**2.2 for i, j in zip(a,b,strict=True))/3 if min(b) > 0 else None
     trip.check('Measure the shadow under the band at fixed exposure',
@@ -159,15 +169,16 @@ def approach(trip, name, opacity):
                and math.dist(control['forward'],low['forward']) < 1e-6
                and min(b) > 5 and max(b) < 223 and min(a) > 5 and abs(ratio-expected) < .06,
                shadow=a, clear=b, expected=expected, measured=ratio, probes=samples, camera=control)
-    return body
+
+
+DECKS = (GIANT, (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .003, 20))
 
 
 def deck(app, folder, tmp):
-    cases = [GIANT, (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .003, 20)]
     with recording_display(folder, tmp) as (env, log, _), (folder/'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
-        for seed, name, place, carrier, amount, opacity in cases:
+        for seed, name, place, carrier, amount, opacity in DECKS:
             with trip.session(env, log, name, '--browse', '--no-session', gui=True, seed=seed):
                 open_control(trip, name, place, carrier, amount)
                 body = approach(trip, name, opacity)

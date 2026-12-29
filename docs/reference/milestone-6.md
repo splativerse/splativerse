@@ -23,7 +23,7 @@ aliases: []
 | How does wind change a cloud? | [Depth and shadows](#does-redistributing-cloud-detail-through-depth-help) · [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
 | Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
-| What survives travel? | [Stem spacing across page edges](#stem-spacing-across-page-edges) · [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
+| What survives travel? | [A frozen sea at its own radius](#a-frozen-sea-at-its-own-radius) · [Stem spacing across page edges](#stem-spacing-across-page-edges) · [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
 | Which experiments stayed offline? | [Boulder wear](#what-rounded-the-rock) · [Banks across a seam](#can-the-guide-keep-the-same-boulders) · [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
 | What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
 
@@ -1587,6 +1587,38 @@ a shore and a sterile site. Inspect the accepted fragment type and scale
 and verify that stones catch light at walking height. Repeat the
 [existing dry and frozen controls](../../programs/README.md#compare-mineral-ground-and-frozen-water)
 before drawing conclusions from the mixed cases.
+
+### A frozen sea at its own radius
+
+On 10/p13 the graph gives a radius of 2,949,804.855 m. Ray now uses
+2,949,805 m for the ice, the gas above it and the observer. The
+[fragment journey](../../programs/README.md#compare-mineral-ground-and-frozen-water)
+checks the camera distance independently at walking height, 800 m
+higher and 5,899,610 m above the ice.
+
+![Ice blocks at walking height, the same blocks lit by a lamp, the whole disc from orbit and the original view on return.](figures/ice-return.jpg)
+
+The flight returned within 0.03 mm of the starting position. All 1,532
+accepted records had the same digest and the first fragment kept its ID.
+Ray retired 16 pages during the trip. The provider released none, so
+we checked regeneration separately by restarting the application.
+The orbit movie matched all 641 frames to camera and GPU samples.
+
+| Visit to 10/p13 at 0°, 0° | Radius in metres | Placement digest prefix |
+| --- | ---: | --- |
+| Previous build and its restored save | 6,371,000 | `99561c3d` |
+| New visit, return from orbit and restart | 2,949,805 | `b11fe216` |
+
+Bodies `b54e6c6` registers the projection when Ray `c284afc8` offers
+`radius-sea-ice`. Each angular page now covers a smaller area in metres.
+Navigator `56e6b7b` can reconstruct the previous projection for a saved
+system. The scene revision and camera still have to match. Moving the
+scene directory changes the include paths and can invalidate that check.
+
+This world still has a level ice surface. The spot on the disc is a
+reflection. The gas column is present and cloud cover is unknown, so
+the scene uses a clear preview. Partial seas, including the living
+coasts, retain their calibrated surface radius.
 
 ### Recorded review on 28 December
 

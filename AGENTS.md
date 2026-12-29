@@ -142,8 +142,10 @@ One repository can supply multiple independently selected modules.
 - For mineral and ice controls use `./splat journey fragments`. Verify
   the no-Life build, lamp observations, grain footprint at 180 mm and
   detail during ascent. Use `./splat review MOVIE --verify` on Ray or
-  Navigator clips with a matching sidecar. Preserve
-  the distinction between the physical and displayed frozen radii.
+  Navigator clips with a matching sidecar. Check the radius against the
+  graph and the camera on 10/p13, then compare the fragment digest before
+  and after orbit. For older saves keep the same scene directory and
+  confirm the original radius and scene revision on restore.
 - For slope changes check the solid, liquid, unknown and unsupported
   cases in Bodies. Run `tests/regolith.py` with the Life build and verify
   that a full `tool site-report` preserves the original observation.

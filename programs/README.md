@@ -2014,6 +2014,18 @@ and the frozen sea 10/p13. This also works with Bodies built with
 `-DLIFE=`. Each visit lands, drops a lamp, turns back to the same
 fragments, looks down with a 180 mm lens and rises 800 m.
 
+On 10/p13 the journey also flies to three times the body's radius from
+its centre, descends to the 800 m viewpoint and returns to walking height.
+Compare `frozen-sea.png` and `frozen-sea-return.png` with the orbit movie.
+The first fragment, placement digest and walking position should agree.
+
+To explore it yourself, start `./splat 10 --no-session`, enter
+`go p13 0 0` and run `whereami`. A new visit uses
+`1-plates-sea1-r2949805`. Restoring an earlier save can yield
+`1-plates-sea1` with the old 6,371,000 m radius. Keep the same scene
+directory when upgrading. Use the address from your running session
+for subsequent flights.
+
 Compare the light, grain and ascent movies with `checks.jsonl`.
 `terrain.surfaceStream.fines` gives the share and nominal diameter
 for the current cell. Compare the 1.5 mm grain diameter with the

@@ -51,6 +51,14 @@ def visit(trip, seed, name, site, support):
     fragment = rocks.get('nearest', {}).get('properties', {})
     layer = terrain.get('scatter', {})
     trip.capture(support)
+    radius = report['properties']['radius']
+    metres = math.floor(radius['value'] * 6371000 + .5)
+    trip.check(f'Use the generated radius on {support}',
+               radius['unit'] == 'earth' and terrain['radiusExplicit']
+               and terrain['referenceRadiusM'] == metres and datum.endswith(f'-r{metres}')
+               and abs(math.hypot(*pose['position']) - pose['heightM'] - metres) < .01
+               and ('gas' not in terrain or terrain['gas']['referenceRadiusM'] == metres),
+               referenceRadiusM=metres, address=pose['address'])
     trip.check(f'Walk on {support} with grounded blocks and chips',
                report['system'] == ('kept-190.jsonl' if seed == '190' else seed) and report['body'] == name
                and abs(pose['latitudeDeg']-lat) < .00001 and abs(pose['longitudeDeg']-lon) < .00001
@@ -110,9 +118,33 @@ def visit(trip, seed, name, site, support):
     detail = raised['terrain']['scatter']
     trip.check('Ascend beyond individual chips without changing the surface source',
                detail['id'] == layer['id'] and not raised['terrain']['surfaceStream']['failures']
+               and raised['terrain']['referenceRadiusM'] == metres
+               and abs(math.hypot(*raised['position']) - raised['heightM'] - metres) < .01
                and abs(raised['focalLengthMm']-pose['focalLengthMm']) < .01
                and detail['small'] < layer['small']
                and abs(raised['heightM'] - high) < 1, camera=raised)
+
+    if support == 'frozen-sea':
+        # Keep the altitude proportional to this world's size and frame the whole disc.
+        orbit_height = 2 * metres
+        with trip.film(support + '-orbit'):
+            orbit = trip.fly(f'ray fly-to {datum}@{site},{orbit_height},85.36,-89')
+            trip.capture(support + '-orbit')
+            trip.check('Frame the frozen world from three radii out',
+                       abs(math.hypot(*orbit['position']) - 3*metres) < 1
+                       and orbit['terrain']['referenceRadiusM'] == metres
+                       and orbit['terrain']['frozenSea'], camera=orbit)
+            trip.fly(f'ray fly-to {datum}@{site},{high:.4f},85.36,-89')
+            trip.send(f'ray goto {datum}@{site},0,85.36,-30.49 surface')
+            trip.settle()
+            trip.send('survey')
+            back = settled_surface(trip, trip.wait(lambda e: 'survey' in e, 60)['survey'])
+            trip.capture(support + '-return')
+        stream = back['terrain']['surfaceStream']
+        trip.check('Recover the same ice blocks after orbit',
+                   standing(back) and math.dist(pose['position'], back['camera']['position']) < .01
+                   and stream['renderResident'] and stream['digest'] == rocks['digest']
+                   and stream['firstId'] == rocks['firstId'], survey=back)
 
 
 def fragments(app, folder, tmp):

@@ -75,14 +75,16 @@ def inspect(trip, camera, guide):
             show('Read the ' + name + ' observation')
             return site
 
-        off = show('Review the atlas', lambda: ui.diagram == 'p12' and '"surface":"p12"' in panes.read_text())
+        on = show('Find daylight on the atlas', lambda: ui.diagram == 'p12' and '"surface":"p12"' in panes.read_text())
+        on.save(trip.folder / 'night.png')
+        trip.send('set night off')
+        off = show('Hide night hatching')
         off.save(trip.folder / 'day.png')
         trip.send('set night on')
-        on = show('Trace the unlit hemisphere')
-        on.save(trip.folder / 'night.png')
+        show('Restore night hatching')
         globe = changed(off, on, (60, 190, 345, 455))
         chart = changed(off, on, (410, 190, 1000, 455))
-        trip.check('Show night hatching on both projections', globe > 100 and chart > 100,
+        trip.check('Show night hatching by default on both projections', globe > 100 and chart > 100,
                    globePixels=globe, mapPixels=chart)
         # Interior picks on the private fixed-size desktop, away from seams.
         site = pick('map', 736, 253)
@@ -124,7 +126,7 @@ def atlas(app, folder, tmp):
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'atlas', '--browse', '--no-session', gui=True):
             trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
-            trip.send('clock set 0\nset atlas-with-others open\nset night off\nat p12\ngo p12 orbit')
+            trip.send('clock set 0\nset atlas-with-others open\nat p12\ngo p12 orbit')
             trip.ready()
             trip.send('ray overlay standpoint off')
             time.sleep(1)

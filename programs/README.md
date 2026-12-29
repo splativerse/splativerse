@@ -765,6 +765,10 @@ site p12 30.6643472 N 20.9606827 E
 tool site-report
 ```
 
+Navigator hatches night by default when lighting data is available.
+Use `set night off` to hide the stripes or `set night on` to restore them.
+This preference persists across launches. Ray's overlay is independent.
+
 Run `./splat journey atlas` from a shell for the recorded version in system
 190. It toggles night hatching, clicks on the flat map and globe, and
 matches both points to the indexed palette supplied to Ray. The first

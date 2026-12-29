@@ -21,9 +21,10 @@ In the Ray window the grave accent key opens the same prompt. Esc closes it.
 
 1. Select p12 in **Spatial** and click **System view**, or enter `at p12` in System. If the map is folded, click the
    narrow strip beside the globe. The map shows both hemispheres.
-2. Open the context menu and choose **Hatch night on map**. Hover over the
-   map to see whether the star is above the local horizon. Try opposite
-   edges of the map. They meet at the same longitude.
+2. Pick a spot outside the night stripes for daylight. Hover to check
+   which stars are above the local horizon. The stripes appear by default
+   when lighting is available. To restore them, right-click the map and
+   check **Hatch night on globe and map**.
 3. Click the map. The globe turns toward the crosshair. Click elsewhere
    on the map to move it or click blank space to clear it. With a point
    selected, enter `cat $selection.latitude`

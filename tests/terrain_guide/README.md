@@ -307,3 +307,50 @@ coefficients affecting cardinal neighbours. Check both endpoints
 against the independent full-grid exchange calculation.
 
 [Read the results](../../docs/reference/milestone-6.md#does-training-on-material-movement-help).
+
+## Choose the next 64 heights
+
+After [training on relief](#train-on-the-effects-of-relief), run these
+commands in the application checkout with unused output names.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+python3 tests/terrain_guide/probes.py output/sixteen.npz output/losses.json \
+    output/points output/charts output/probes.json --timing output/selection.json
+python3 tests/terrain_guide/probe_cost.py ../ray/build/wind_fetch \
+    output/sixteen.npz output/probes.json output/single.json
+python3 tests/terrain_guide/probe_cost.py ../ray/build/wind_fetch \
+    output/sixteen.npz output/probes.json output/group.json --batch
+```
+
+[The selector](probes.py) keeps the height fit frozen. Each chart starts
+with 256 known heights. All four plans add 64 distinct heights. A decision
+uses four neighbours. Adjacent decisions can share a measurement. We
+select complete sets, then count every affected decision, including
+those with only some neighbours newly measured.
+
+- Uniform measures four neighbours around each of 16 fixed centres.
+- Gross ranks by the sum of predicted incoming and outgoing thickness.
+- Cancellation divides this sum by absolute net change with a 1 mm floor.
+- Logistic fits six coefficients and an intercept on 64 charts. Predict
+  a missed active change or reversal from signed net, absolute net, total
+  movement, cancellation fraction, a below-threshold flag and wetness.
+  The JSON records scaling, transforms, loss and fitted coefficients.
+
+Each plan sees only the reconstruction until it fixes all its indices.
+Score the 196 retained interior points per chart against the complete
+survey. A true net magnitude of at least 1 mm counts as active. An
+estimate below that threshold misses an active change. A false flow
+crosses the threshold at a quiet point. The report separates these
+cases from reversals and the RMS error in net thickness.
+
+[The replay](probe_cost.py) queries the 16 held-out charts. It checks
+every selected index and compares each returned height with the archive
+to within 10⁻⁹ m. The default run rotates method order across charts.
+Batch mode combines all 16 charts and measures each method once. Both
+include coordinate generation, process launches and JSON handling.
+Timings end when the heights arrive. Training, final scoring and rendering
+are outside that interval. The separate selection timing in probes.py
+uses already reconstructed charts.
+
+[Read the comparison](../../docs/reference/milestone-6.md#where-should-we-measure-next).

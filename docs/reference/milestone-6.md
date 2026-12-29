@@ -394,6 +394,42 @@ does not justify changing placement. These trials share a plate
 terrain and a hypothetical material budget. They provide no evidence
 for learned erosion on a different planet.
 
+#### Where should we measure next?
+
+We trained a second, much smaller model on 12,544 decisions from the
+same 64 training charts. It estimates where the height fit will miss
+an active change or get its direction wrong. Each method can measure
+64 more heights after seeing the same 256. The image shows the first
+withheld chart. The complete terrain appears only as a backdrop for
+review after selection.
+
+![On a 480 m chart the even grid gets 163 directions right, opposing flows 167 and the trained model 166. The two adaptive plans pick many of the same locations.](figures/terrain-probes.png)
+
+| Measurement plan | Correct of 2,758 withheld | Reversed | Missed | False flows | RMS error in mm | Correct of 1,309 coastal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original 256 | 2,234 | 284 | 240 | 174 | 25.04 | 1,012 |
+| Even spacing | 2,303 | 246 | 209 | 155 | 23.23 | 1,045 |
+| Most movement | 2,309 | 248 | 201 | 160 | 23.56 | 1,059 |
+| Opposing flows | 2,387 | 230 | 141 | 160 | 23.92 | 1,084 |
+| Trained model | 2,395 | 243 | 120 | 162 | 23.91 | 1,082 |
+
+The trained model found more active changes. Sampling where flows
+nearly cancel gave fewer reversals on both sets. Even spacing gave
+the smallest errors in amount and the fewest false flows on both.
+
+We [replayed the plans](../../tests/terrain_guide/README.md#choose-the-next-64-heights)
+with Ray's terrain probe. One chart took a median 619 ms at even spacing,
+966 ms with the model's two requests and 1,291 ms for all 961 heights.
+Grouping the 16 charts let both selective plans fit in five requests
+each. The group took 6.34 s at even spacing, 6.46 s for opposing flows,
+6.42 s with the model and 19.73 s for a full survey. These are local
+CPU tool timings from one run. The first replay overlapped a flight.
+
+Keep the selector offline. It can prioritize investigation, but the
+remaining reversals would still change where material accumulates.
+Both sets use the same terrain family. Actual transport on different
+materials needs independent evidence.
+
 ### What changes with gravity?
 
 Bodies now resolves gravity along and into a surveyed solid surface.

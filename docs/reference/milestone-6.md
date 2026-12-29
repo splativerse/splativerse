@@ -1333,6 +1333,15 @@ should preserve which slopes feed the same hollow, as well as basin
 outlets. Compare the location and extent of these patches across chart
 boundaries before accepting a guide. No learned terrain runs at launch.
 
+### How big can a fragment be?
+
+In a [controlled source study](https://github.com/splativerse/bodies/blob/main/modules/substrate/README.md#how-large-a-block-can-a-source-supply),
+a 9 m feature could release at most 0.9 m in one piece. On a 20 m
+feature the assumed fracture network limited pieces to 1.6 m.
+Growing the source to 200 m then changed no block. The same test
+checked that small debris still appears when no block fits. The
+ordinary live path has no source span or fracture measurements yet.
+
 ### What rounded the rock?
 
 The [native Lithos comparison](https://github.com/splativerse/bodies/blob/main/modules/lithos/README.md#fresh-fracture-and-mechanical-abrasion)

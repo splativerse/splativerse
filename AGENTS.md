@@ -45,6 +45,9 @@ One repository can supply multiple independently selected modules.
   including `--inventory`. Keep declared stock separate from projected cover.
   For guide work follow the [dual GPU comparison](tests/terrain_guide/README.md#replay-across-two-cube-faces).
   A matched outlet alone does not prove basin membership.
+  When changing learned drainage estimates, [check exits and rims](tests/terrain_guide/README.md#check-an-exit-and-its-rim).
+  Separate estimated depths from results proven by measured cells.
+
   Before fitting transfer rates run the [bearing and mass checks](tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver).
   Report sensitivity to boundary placement and pass count separately.
   Use `tests/loose_survey.py --crossings` to check two closed disks.

@@ -355,6 +355,42 @@ uses already reconstructed charts.
 
 [Read the comparison](../../docs/reference/milestone-6.md#where-should-we-measure-next).
 
+## Check an exit and its rim
+
+With the sibling Bodies sampler built, run the independent CPU study
+from the application checkout. It needs NumPy and SciPy. No earlier
+training archive is necessary.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/terrain_guide/spill.py spill.json
+```
+
+[The script](spill.py) queries 31 × 31 dry charts with open edges
+and no sea level. Use `--sample PATH` for another build. It fits
+`wide_fit` on 16 charts each from 55/p2, 6/p4 and 5158/p6. All
+charts of each test system stay together. Revisit 1/p5.m1 and 10/p9
+from the grade study, then 217/p2, 222/p3.m4 and 218/p1. After the
+route trial, reserve 226/p12.m3 and 228/p7 to check the rim rule.
+The seeds are separate, but all samples use dry-v1.
+
+The full grid is the reference and supplies the requested probe values.
+Each guide sees only every second row and column plus the exact centre.
+Find the route whose highest cell is lowest, allowing diagonal steps.
+For the lower bound, allow all missing heights to be arbitrarily low.
+For the upper bound, block every missing cell. While the bounds differ,
+sample a proposed exit that might improve the upper bound. In the rim
+variant, when the estimate predicts no improvement, sample the boundary
+of the centre component below the best known exit, lowest estimate first.
+Stop when both bounds agree or 64 extra probes have been used.
+
+Each chart records the predicted rise, both bounds and the extra probes
+as zero-based indices from the southwest corner, east first. A null upper
+bound means no measured path to the edge. A zero lower bound alone leaves
+the possibility of a hollow. The test checks the full answer against
+`bodies.spill-depth`, verifies every interval covers it, and independently
+tests connectivity at and just below each claimed exact result using only
+the measured cells. See the [illustrated comparison](../../docs/reference/milestone-6.md#can-a-sparse-survey-prove-the-way-out).
+
 ## Transfer a sampling rule to other worlds
 
 Run this after the [16 m trial](#train-on-the-effects-of-relief).

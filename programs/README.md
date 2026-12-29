@@ -502,6 +502,23 @@ On a rocky coast with liquid water, a centre above sea level can show
 solid mineral support even when wet neighbours rule out placing a block.
 At or below sea level the estimate describes the liquid interface.
 
+### Check a hollow on an icy moon
+
+Start `./splat 222 --terminal --no-session`. Use a wide survey because
+this moon supplies terrain heights about 4.49 km apart.
+
+```text
+clock set 36000
+site p3.m4 -60 135 within 67280 filter 2 landscape
+tool site-report
+```
+
+The report puts the centre 108 m below its spill height. Any route to the edge of
+the sampled square has to reach that height (`bodies.spill-depth` in the data).
+That describes a hollow even without evidence of liquid. A [sparse
+reconstruction](../docs/reference/milestone-6.md#can-a-sparse-survey-prove-the-way-out)
+missed the rim until we checked additional heights.
+
 ### Find the shore from the water
 
 Start `./splat 5158`. Sample just offshore, then compare the open sea.

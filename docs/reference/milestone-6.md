@@ -523,6 +523,45 @@ classification. The experiment assigns neither a sediment budget nor
 a strength to any of these surfaces. Keep direct measurements for
 placement and contact.
 
+#### Can a sparse survey prove the way out?
+
+On the icy moon 222/p3.m4, both estimates showed a route to the edge
+without climbing above the starting elevation. They missed a rim.
+Measuring 24 more heights along the trained route and around the hollow
+established a rise of 108.04 m. The [ordinary survey](../../programs/README.md#check-a-hollow-on-an-icy-moon)
+gets the same answer using all 961 heights.
+
+![The estimated path crosses a low point. A measured barrier around the centre raises the required elevation by 108 m.](figures/terrain-spill.png)
+
+We [fit 13 interpolation weights](../../tests/terrain_guide/README.md#check-an-exit-and-its-rim)
+on 48 charts from three worlds. At 112 sites on seven other worlds
+we supplied 256 regularly spaced heights plus the centre. The table
+compares mean absolute error in the estimated rise **before** any extra
+probes. The two right columns count exact results **after** up to 64
+additional probes with the trained guide.
+
+| Survey set | Cubic | Trained | Check routes | Check routes and rims |
+| --- | ---: | ---: | ---: | ---: |
+| Two previously studied worlds | 2.82 m | 3.16 m | 22/32 | 27/32 |
+| Three new worlds | 6.44 m | 5.11 m | 40/48 | 47/48 |
+| Two more worlds reserved for the rim check | 3.66 m | 2.84 m | 27/32 | 30/32 |
+| All sites | 4.61 m | 3.91 m | 89/112 | 104/112 |
+
+One measured path puts an upper bound on the rise. A surrounding barrier
+puts a lower bound on it. An exact answer requires the bounds to agree
+even if every unmeasured height changes. Route checks alone proved
+zero of the 22 positive rises. Checking the rim proved 15. Both methods
+left seven positive cases and one level exit unresolved at the budget.
+The cubic guide reached the same counts using 2,249 extra measurements
+in total, compared with 2,268 for the learned guide.
+
+Keep training offline. A lower average error has yet to save probes
+over cubic interpolation with the same checks. This experiment counts
+height queries by replaying complete maps. It measures neither runtime
+savings nor actual fluid flow. All worlds use the same dry terrain
+generator, including two with unknown interface material. The geometry
+can identify a hollow even where the graph cannot say what fills it.
+
 ### What changes with gravity?
 
 Bodies now resolves gravity along and into a surveyed solid surface.

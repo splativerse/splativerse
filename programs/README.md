@@ -1478,6 +1478,14 @@ digest and nearest record in `checks.jsonl`. Compare `contact.png`,
 The test checks identity across visits. It accepts whichever supported
 entity was present at first contact.
 
+The [regional population](https://github.com/splativerse/bodies/blob/main/sample/README.md#resolve-a-region-of-established-plants)
+includes every established local primary and shoot before delivery.
+When inspecting detailed worker replies, compare `facts.population.count`
+with the plant rows plus `omitted`. The other page's parent can appear
+as a reference. It does not count as another resident. Ray's `accepted`
+count can include stones and excludes rejected contacts. A coarse canopy
+estimate has no population count.
+
 When Ray prepares grouped meshes, look for `opticalPieces` in the
 survey camera and in the restart checks. `groups` counts prepared
 parts and `triangles` counts the faces they cover, once per mesh.

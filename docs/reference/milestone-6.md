@@ -1202,6 +1202,38 @@ The independent `./splat journey sterile` control on 9354/p6 reported
 255 accepted placements on the coast. The nearest was a 12 cm mineral
 chip. The region contained no trees.
 
+#### What can the renderer forget?
+
+Full living pages now expose a scoped `life.population` before delivery.
+The worker can omit a shoot from a crowded page without changing the
+population used for ground contact or the exclusion of stones. A shoot
+across a page boundary names its parent and the owning region.
+
+| Terrain on 5158/p3 | Local roots and shoots in 25 pages | External parent references |
+| --- | ---: | ---: |
+| Inland | 394,867 | 904 |
+| Hillside | 421,151 | 1,033 |
+| Coast | 156,565 | 450 |
+
+The final column sums distinct remote parents per receiving page.
+Across these 75 pages and 25 sterile controls, the worker replies
+matched the earlier build after excluding the added census summary.
+None of these windows exceeded the delivery limit. The separate
+delivery test exercises that case. The sterile control had no census.
+An established world with a fully flooded page reported zero instead.
+
+On the flowering herb route, the worker released the original page and
+Ray retired the draw data. The plant ID `growth-1-3516140522879324627`,
+its traits, region digest and accepted count of 6,944 matched the
+earlier build on landing, return and restart. After consolidating the
+regional observations into one registry, we also crossed a rotated
+edge at −39.4213827°, −124.7110233°. A plant and a fragment could each
+be inspected from both sides. The original group returned after orbit
+and restart. All 36 checks passed and all 1,105 distinct frames matched
+timing data. These journeys check unchanged populations.
+[Intentional changes](../architecture/world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md#leave-room-for-intentional-placements)
+remain a future application of the identity contract.
+
 #### Optical groups across a restart
 
 Life can partition a bent leaf or petal into up to three coherent

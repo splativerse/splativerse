@@ -81,7 +81,11 @@ identity before discarding a changed sample. Persistent edits to these
 populations remain future work.
 
 Life registers `life.population` for the exact surveyed patch and time.
-A shoot retains its parent's ID even if the renderer omits the parent.
+Full streamed regions use the same scoped observation. A shoot retains
+its parent's ID even if the renderer omits the parent. When the parent
+lives across an edge, the receiving page holds a reference to the
+owner. It does not count the parent a second time. A coarse canopy
+estimate supplies no individual census.
 Blades and seed heads are geometry within a shared prototype. Bodies
 writes the requested geometry and the per-instance pose and scale.
 The renderer receives no lineage rules. The same separation can apply to
@@ -92,6 +96,27 @@ A self-contained authored scene can retain its entire placement list.
 A generated world supplies pages on demand. Provider page release and
 renderer eviction are independent. Either layer can still have the
 answer when the other needs to resolve it again.
+
+### Leave room for intentional placements
+
+Preserve enough information to reconstruct the occupants of a bounded
+region independently of a camera. A distant aggregate can stand in for
+a stand of trees. It cannot answer whether one particular tree exists.
+Keep the owning frame, generation inputs, stable local IDs and any
+cross-boundary parent links available through the provider. An omitted
+draw, an unloaded region and a confirmed empty region mean different
+things.
+
+For example, a future author could clear a small area and place a
+structure there. The provider could regenerate the original occupants
+and check the affected identities before applying the change. Only
+the author's decision and the new attachment would need durable storage.
+After a revision, an unresolved identity would need review before the
+operation could affect a different occupant.
+
+This is a constraint on optimization. It reserves no new graph type,
+search syntax, edit format or renderer operation. Providers can still
+discard every unmodified page.
 
 ### Tile capacity
 

@@ -15,6 +15,7 @@ image. A person and an agent can collect the same evidence.
 | [Walk, rewind, fly and return](#walk-rewind-fly-and-return) | `./splat journey coast-orbit` | Life-enabled build with private displays |
 | [Compare three coasts](#compare-three-coasts-without-a-display) | `python3 -m runtime.coast_compare` | Matching provider and terrain probe |
 | [Trace a potential drainage route](#trace-a-potential-drainage-route) | `site … within 960 filter 2 landscape` then `tool site-report` | Bodies landscape and Ray batched footprints |
+| [Compare a crest with a hollow](#compare-a-crest-with-a-hollow) | `site … within 32 filter 2 landscape` then `tool site-report` | Bodies loose layer experiment |
 | [Find the shore from the water](#find-the-shore-from-the-water) | `site … within 240 filter 2 landscape` then `tool site-report` | Bodies liquid survey and Ray batched footprints |
 | [Replay orbit and flight](#measure-input-at-different-clock-rates) | `./splat journey flight-input` | Private display with XTest |
 | [Replay camera input](#measure-input-at-different-clock-rates) | `./splat journey coast-input` | Same setup as the walk, with frame timing |
@@ -528,6 +529,32 @@ From the application checkout, `python3 tests/landscape.py` checks land,
 shallow and open water, both report types and exact recovery on clock
 rewind in a temporary session. It requires `wind_fetch` beside your Ray
 executable.
+
+### Compare a crest with a hollow
+
+Start `./splat 17305 --terminal --with biosphere --no-session`. Compare two
+places at nearly the same elevation and slope. The last point is underwater.
+
+```text
+clock set 36000
+site p2 39.283839900789 -70.953190735745 within 32 filter 2 landscape
+tool site-report
+site p2 39.286089954446 -70.945569555398 within 32 filter 2 landscape
+tool site-report
+site p2 39.272800402517 -70.9218431 within 32 filter 2 landscape
+tool site-report
+```
+
+Look for **Loose layer experiment**. Under the same assumptions the
+hollow gains 37.87 mm and the crest loses 39.01 mm. The final point can
+receive material but has no land rooting estimate. The live
+`bodies.soil-rooting` model still assumes uniform depth. Use
+`bodies.regolith-rooting` to inspect the alternative. Leave off
+`--with biosphere` to examine the exchange independently.
+
+Keep the radius fixed when comparing sites. The four neighbours move
+when you change it. [See the two-world comparison](../docs/reference/milestone-6.md#what-might-move-downhill)
+or run `python3 tests/regolith.py` with Life built and `wind_fetch` beside Ray.
 
 ### Return to a pinned home
 

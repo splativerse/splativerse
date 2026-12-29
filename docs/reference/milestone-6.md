@@ -47,7 +47,7 @@ describes the handoff from independent providers to Ray.
   Native growth covers 24 controls and 23 studies. Native material and
   wear evaluation covers 15 controls and 24 studies. Native Lithos geometry
   now covers six resolutions with dimensional and vertex checks on 137
-  specimens. The new plant growth library still awaits world placement.
+  specimens. [Native plant meshes](#native-plants-at-close-range) match the reference triangle counts on 87 specimens. World placement remains open.
 - [x] [Use native rock and ice shapes](#native-rock-and-ice-shapes) on
   dry worlds, frozen seas and suitable coasts. Use the same rocky shore
   contact rule for placement and local inspection.
@@ -61,6 +61,8 @@ describes the handoff from independent providers to Ray.
 - [ ] [Evaluate a regional Terrain Diffusion guide](#regional-terrain-diffusion) across a cube seam.
   [First CPU trial](#what-the-first-guide-preserved) deferred live use.
   Independent face projections and non-terrestrial controls remain open.
+- [x] [Compare one hypothetical downhill exchange](#what-might-move-downhill)
+  with existing rooting support at matched crests, hollows and wet controls.
 - [ ] Resolve deposition and support at a ridge, hollow and shore on
   contrasting worlds. Compare evidence across seams.
   Retain unknown values outside the supported physical ranges.
@@ -118,6 +120,41 @@ routes still has full rooting support under the assumed soil column.
 These are potential drainage paths. Actual runoff, local sediment and
 established plants need separate evidence. The coasts differ in location
 and sea level, so this comparison cannot isolate the effect of seed alone.
+
+### What might move downhill?
+
+![Two matched dry pairs and two submerged controls. The 17305 crest loses about ten times as much material as the 5158 crest.](figures/loose-layer.png)
+
+The four dry sites all have 100% rooting support in the current soil
+model. Within each pair the heights differ by less than 0.3 m and the
+grades by less than 0.00005. At a radius of 32 m, each crest stands
+above all four cardinal neighbours and each hollow lies below all four.
+Neither hollow shows a closed depression at its centre.
+
+[Run the experiment](../../programs/README.md#compare-a-crest-with-a-hollow).
+The [provider](https://github.com/splativerse/bodies/tree/main/modules/regolith)
+starts with 500 mm of loose material on land. It moves some downslope
+once. Water can receive material. The 5158 and 17305 crests now have
+potential rooting support of 99.23% and 92.20%. Additional depth
+leaves the hollows at the 100% ceiling. Each site is a separate survey.
+
+The [launcher check](../../tests/regolith.py) reverses the order with
+Life removed. All four fields agree. An additional 8 m survey at
+5158/p3 (2.156873156033°, −135.000287987272°) reached the 125 mm limit
+on every edge. It gained and lost 250 mm in the same step. Net change
+alone would have hidden that.
+
+A second test on a sharper peak at 5158/p3 (2.151630100181°,
+−134.994618263594°) held the filter at 2 m. At radii of 8, 16, 32, 64
+and 128 m, potential rooting changed from 31.01% through 64.70%, 90.20%
+and 94.80% to 95.47%. On the nearby slope the sign of the exchange
+reversed between 32 and 64 m. A future placement model must set the
+transport distance in physical units independently of camera detail,
+tile spacing and inspection radius.
+
+This measures sensitivity to shape under an assumed starting layer and
+mobility. Actual deposits, elapsed time and species establishment remain
+unknown. Live placement still uses the original soil model.
 
 ### Regional Terrain Diffusion
 
@@ -186,6 +223,31 @@ The drainage check used the entire fine reference surface and took about
 replace the cost of computing that surface. Test a fixed regional frame
 with independent face projections before relying on overlapping requests.
 Check feature placement, anchors and dry or icy worlds independently.
+
+### Native plants at close range
+
+![Native full meshes above the four original plant studies. Each column uses matching views and illumination.](figures/plantae-native.png)
+
+The [Life compiler](https://github.com/splativerse/life/tree/main/plantae#compile-close-geometry)
+builds a mesh in local metres from an existing growth snapshot. Each
+organ keeps its attachment and range of triangles. A leaf that drops in
+winter keeps an empty range. These identities let a later distance model
+group whole shoots without rediscovering their structure from triangles.
+
+The reference check matched triangle counts by group for 87 specimens.
+We compared three views per plant at seed 1729 using the same CPU
+rasterizer, camera, two-sided surfaces and lighting for each pair.
+For each view we divided the shared silhouette area by the area covered
+by either mesh at 1,152 × 1,152. The four three-view means range from
+99.93% to 100%. Colour differs more. Mean absolute sRGB channel error
+over shared pixels ranges from 0.024 to 0.037 on a zero-to-one scale.
+The native palette groups tints by tissue and brightness. The study
+also shades individual vertices.
+
+The comparison caught green cactus spines. The illustration shows the
+corrected ochre tint. Meadow blooms uses 9,931 triangles for a plant
+46 cm tall. The ordinary population still uses its existing prototypes.
+Ray lighting, optical reduction, movement and placement costs remain open.
 
 ### Native rock and ice shapes
 

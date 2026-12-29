@@ -14,6 +14,8 @@ One repository can supply multiple independently selected modules.
   retain unknown substrate evidence and verify the original sample on rewind.
   Compare the sheltered and open liquid sites. Pair every directional
   distance with its edge flag before interpreting it as a shore.
+  Run `python3 tests/regolith.py` for the paired relief check. Keep
+  experimental support separate from live placement and replay.
 - Use `./splat journey regions` and `--seed 5158` to compare two generated
   coasts. Use `--walk-regions` for two crossings on foot. Confirm the
   same accepted ID, measurements and digest after independent page

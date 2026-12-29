@@ -127,6 +127,23 @@ class Registry(unittest.TestCase):
         self.assertIn("M50,30L50,50M50,10L50,30", html)
         self.assertIn("M50,50L50,70L50,90", html)
         self.assertIn("2 upstream samples", html)
+        self.assertNotIn("Loose layer experiment", html)
+        target["bodies.regolith-depth"] = fact(.46, unit="m", validity="test <limit>")
+        target["bodies.regolith-in"] = fact(0, unit="m")
+        target["bodies.regolith-out"] = fact(.04, unit="m")
+        target["bodies.regolith-rooting"] = fact(.92, unit="1")
+        trial = render()
+        self.assertIn("460.00 mm", trial)
+        self.assertIn("Potential rootable fraction 92.00%", trial)
+        self.assertIn("test &lt;limit&gt;", trial)
+        target["bodies.regolith-rooting"]["value"] = True
+        self.assertIn("Invalid potential rooting", self.invoke(request)["error"])
+        del target["bodies.regolith-rooting"]
+        self.assertNotIn("Potential rootable", render())
+        target["bodies.regolith-in"]["unit"] = "mm"
+        self.assertIn("Invalid loose layer", self.invoke(request)["error"])
+        for key in ("depth", "in", "out"):
+            del target["bodies.regolith-" + key]
         self.assertIn("E +0 m · N +2 m · Ground 3 m · Contributing area 8 m²", html)
         self.assertIn("catchment touches the edge", html)
         self.assertIn("to sea level", html)

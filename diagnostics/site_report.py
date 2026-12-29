@@ -160,6 +160,27 @@ def shelf_chart(target, side, spacing, tiles, notes):
                  'of water in the survey. Narrow features between samples can be missed.</p>')
 
 
+def loose_layer(target):
+    depth = available(target, 'regolith-depth')
+    if not depth:
+        return ''
+    incoming = available(target, 'regolith-in')
+    outgoing = available(target, 'regolith-out')
+    roots = available(target, 'regolith-rooting')
+    for field in (depth, incoming, outgoing):
+        if field.get('unit') != 'm' or not number(field.get('value')) or field['value'] < 0:
+            raise ValueError('Invalid loose layer thickness.')
+    text = (f'<h3>Loose layer experiment</h3><p>{incoming["value"]*1000:.2f} mm in, '
+            f'{outgoing["value"]*1000:.2f} mm out. Thickness after one step '
+            f'{depth["value"]*1000:.2f} mm.</p>')
+    if roots:
+        value = roots.get('value')
+        if roots.get('unit') != '1' or not number(value) or not 0 <= value <= 1:
+            raise ValueError('Invalid potential rooting fraction.')
+        text += f'<p>Potential rootable fraction {value:.2%}.</p>'
+    return text + f'<p>{cell(depth.get("validity", "Hypothetical exchange only."))}</p>'
+
+
 def landscape(target):
     survey = available(target, 'landscape-spacing')
     grid, spacing = survey.get('grid'), survey.get('value')
@@ -207,6 +228,7 @@ def landscape(target):
     if isinstance(material, str) and isinstance(phase, str):
         notes.append(f'<p>Estimated surface at the centre · {cell(phase)} {cell(material)}</p>')
     shelf_chart(target, side, spacing, tiles, notes)
+    notes.append(loose_layer(target))
     if route is not None:
         def point(i):
             return f'{20*(i % side)+10},{size-20*(i//side)-10}'

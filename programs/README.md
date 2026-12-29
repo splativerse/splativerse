@@ -695,6 +695,11 @@ to compare the coast with ice, inspect the HTML report and check that
 a footprint beyond the declared disk gets no estimate. [How Bodies
 calculates the two ratios](https://github.com/splativerse/bodies/blob/main/modules/regolith/README.md#start-from-mass-and-strength).
 
+Use `python3 tests/terrain_guide/survey_flux.py output/inventory/inventory.json`
+to rotate the sampled slopes through 360 bearings. [Compare the two
+transfer rules](../tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver).
+This offline check leaves the surface and observer unchanged.
+
 ### Return to a pinned home
 
 Launch `./splat` without a destination. An explicit launch takes priority.

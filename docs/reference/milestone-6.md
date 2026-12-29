@@ -555,6 +555,42 @@ Keep direct terrain samples for decisions about individual contacts.
 A future model needs examples where the actual material response is
 known independently of the relief.
 
+### Does turning a slope change when material starts to slide?
+
+![On a 6.56% slope the old calculation stalls around diagonal bearings. The revised one follows the graph at all 360 bearings.](figures/slope-bearing.png)
+
+A quarter turn hid an error in the earlier dry solver. It applied the
+friction threshold to each component of a slope separately. The
+[rotation check](../../tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver)
+uses a tangent plane with the grade and reference gravity observed at
+5158/p3. Raising the declared friction coefficient from 0.04 to 0.05
+left 0.1512 m/s² of excess acceleration. The old rule predicted no
+motion at 76 of 360 bearings. Both revised rules matched graph onset
+in all 1,800 rotations across five supported scenarios on the coast and
+ice moon. These are controlled tests of a shared equation. Real stock,
+strength and transport rates still need independent evidence.
+
+A second bias appeared when the donor ran out. Splitting the available
+mass between two perpendicular faces reduced the diagonal vector to
+71% of its axial magnitude. Allowing each face to request a fraction
+of current mass removed this bias in the thin, uniform plane test.
+
+| Numerical rule | Largest change on shifting the chart | Same footprint | Largest change from 192 to 384 passes |
+| --- | ---: | ---: | ---: |
+| Fixed volume, original budget | 243.85 mm | 1.511 mm | 104.71 mm |
+| Fixed volume, adjusted budget | 6.96 mm | 0.571 mm | 30.84 mm |
+| Fraction of current mass | 1.35 mm | 0.006 mm | 5.22 mm |
+
+The first two columns compare the same 22 basin cells after 384 passes
+on two charts across 135° W. Cropping both to their shared footprint
+aligns the closed boundaries. The last column includes all cells and
+the second coast. The adjusted budget matches the fractional rule's
+initial mass scale for a level column. No duration or equivalent
+amount of transport has been established. Despite conserving mass to
+within 6 × 10⁻¹⁶ relative error at 384 passes, the rules disagree on
+where material settles. **Defer training** until neighbouring regions
+share boundary fluxes and the result is stable as steps shrink.
+
 ### Can we learn a shorter solver?
 
 ![The same 1.92 km hillside loses material in different places at two gravities. The fitted solver misses some deposits along the lower edge.](figures/terrain-relax.png)
@@ -1600,6 +1636,34 @@ and has no measured vertical source. A future provider should declare
 the profile so an independent graph query can predict the same shadow.
 Evaluate any learned representation against oblique light paths,
 openings and moving views as well as total column depth.
+
+#### Does smoothing the detail tile help?
+
+![Main on the left and filtered on the right, looking across 5775/p5 and up through 276/p1. The openings move and widen.](figures/deck-filter.jpg)
+
+An offline provider trial smoothed the raw 512 × 512 wisp field with
+three wrapped 9 × 9 box filters before assigning opacity by rank.
+Every byte value retained its original frequency on each world.
+The local arrangement changed. Across eight oblique views, vertical
+contrast fell 57–66% while horizontal contrast rose 22–76%. Overhead
+detail fell 59% on the giant and 75% on the ocean world. The giant's
+measured transmission shifted from 57.66% to 54.92%.
+
+All 997 distinct recorded samples matched GPU timings. Whole-frame
+GPU p95 was 0.55 and 0.53 ms at 800 × 600 on the Radeon, close to the
+original. Keep this filter offline. It removes useful detail and still
+extends the same pattern vertically through the layer.
+
+To compare two completed runs of `./splat journey deck`, run
+`python3 tests/deck_contrast.py BASELINE CANDIDATE` with NumPy,
+Pillow and SciPy. [The diagnostic](../../tests/deck_contrast.py)
+checks the seven fixed camera holds on each world and reports changes
+to the detail hash. The figures above use the RMS difference between
+a 41-pixel vertical average and its neighbours 12 pixels either side.
+Transpose the image to test horizontal bands. Detail is the RMS
+difference between Gaussian smoothings at 1.5 and 6 pixels. Changes
+in large edges also affect these scores. Inspect the openings and
+motion in the films before drawing conclusions about quality.
 
 #### What can a visitor inspect?
 

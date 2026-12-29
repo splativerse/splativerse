@@ -45,6 +45,8 @@ One repository can supply multiple independently selected modules.
   including `--inventory`. Keep declared stock separate from projected cover.
   For guide work follow the [dual GPU comparison](tests/terrain_guide/README.md#replay-across-two-cube-faces).
   A matched outlet alone does not prove basin membership.
+  Before fitting transfer rates run the [bearing and mass checks](tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver).
+  Report sensitivity to boundary placement and pass count separately.
 
 - The session dispatcher lives in Navigator. Put reusable sequences in
   programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are
@@ -122,6 +124,9 @@ One repository can supply multiple independently selected modules.
   boundary crossings and the fixed-exposure shadow against directional
   `site BODY column LAT LON` probes on both worlds. Preserve the thin
   layer when only one pressure sample carries ice.
+  For a change to the detail tile, use `python3 tests/deck_contrast.py
+  BASELINE CANDIDATE` on two complete deck journeys. Compare vertical
+  and horizontal contrast and inspect the overhead detail and motion.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

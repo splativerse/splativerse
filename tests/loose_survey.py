@@ -62,7 +62,10 @@ def inspect(world, commands, life, output, inventory=False):
                 target = sample['targets'][0]
                 # Verify disk distance independently along this meridian.
                 anchor = sample['anchor']
-                grid = target['bodies.landscape-spacing']['grid']
+                spacing = target['bodies.landscape-spacing']
+                if 'grid' not in spacing:
+                    raise RuntimeError(f"Missing terrain grid. Check Ray's wind_fetch probe. {spacing}")
+                grid = spacing['grid']
                 north = grid['referenceRadiusM'] * math.radians(anchor['latitudeDeg'] - lat)
                 assert math.isclose(anchor['longitudeDeg'], lon, abs_tol=1.e-10)
                 fields = {k: target['bodies.'+k] for k in FIELDS}
@@ -149,10 +152,12 @@ def run(output):
 def inventory_check(output):
     controls = [*disk_at(COAST), 'mass-area 300 kg/m2', 'bulk-density 1200 kg/m3',
                 'friction 0.04', 'cohesion 12 Pa']
-    coast, packed, exhausted, outside = inspect(COAST, [
-        *controls, 0, 'report', 'bulk-density 1500 kg/m3', 0, 'mass-area 0 kg/m2', 0, 6],
+    coast, packed, oblique, exhausted, outside = inspect(COAST, [
+        *controls, 0, 'report', 'bulk-density 1500 kg/m3', 0,
+        'friction 0.05', 0, 'mass-area 0 kg/m2', 0, 6],
         True, output, inventory=True)
     assert check(coast, .25, .04, .04) == check(packed, .20, .04, .04) == 1
+    assert check(oblique, .20, .05, .04) == 1
     assert exhausted['fields']['loose-depth']['value'] == 0
     assert exhausted['fields']['loose-active']['value'] == 0
     absent(exhausted, 'inapplicable', ['loose-resistance'])
@@ -165,7 +170,7 @@ def inventory_check(output):
     assert check(held, .2, 0, 1/120) == 0 and check(free, .2, 0, 0) == 1
     if output:
         (output/'inventory.json').write_text(json.dumps(
-            dict(coast=[coast, packed, exhausted, outside], moon=moon), indent=2, allow_nan=False)+'\n')
+            dict(coast=[coast, packed, exhausted, outside, oblique], moon=moon), indent=2, allow_nan=False)+'\n')
     print('Coast and ice observations distinguish mass, packing and cohesion')
 
 

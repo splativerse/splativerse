@@ -578,3 +578,59 @@ The alternative adds only the learned residual relative to interpolation,
 clipped to ±250 mm, rounded to signed integer millimetres and suppressed
 within 250 mm of sea level. It needs all original heights. Neither
 version changes a live height. [Decision and comparison](../../docs/reference/milestone-6.md#can-the-guide-keep-a-basin).
+
+## Turn the slope before fitting a solver
+
+Run from the application checkout with NumPy and SciPy. Use the normal
+launcher with the terrain probe for the inventory. For the optional
+coastal check, pass the directory containing the three `.npz` files
+from [the face replay](#replay-across-two-cube-faces). No GPU inference
+is needed here.
+
+```sh
+python3 tests/loose_survey.py --inventory --output output/inventory
+python3 tests/terrain_guide/survey_flux.py output/inventory/inventory.json
+python3 tests/terrain_guide/flux_checks.py
+python3 tests/terrain_guide/flux_checks.py --origins output/crossing --gravity 12.2659
+```
+
+[Survey replay](survey_flux.py) takes the observed grade and gravity,
+extends them on an ideal plane and turns it in one-degree steps. The
+arbitrary 64 m grid matches the [earlier solver](relax.py). Its cells
+are synthetic, including for the moon, where the original footprint
+is much larger. Each plane uses the stated packing, friction, inventory
+and cohesion. Empty, unsupported and unknown inputs stay separate.
+Compare the central transport vector with the graph's excess acceleration
+after dividing out the numerical rate and mass scale. Check the vector
+before supply runs out. Interior net deposition on a uniform plane is
+zero even during transport.
+
+[The new trial](slope_flux.py) assigns each face a gradient from its
+height difference and the mean transverse slope on its two sides.
+On slope magnitude `s`, with friction coefficient `μ`, cohesion `c`,
+current mass per slope area `σ` and reference gravity `g`, compute
+`max(0, (s − μ) / sqrt(1 + s²) − c / (σ g))`. Project this value
+onto the face normal. An empty cell exports nothing. Multiply by a
+dimensionless numerical rate and either of two mass scales.
+
+- **Fixed volume** uses the mass of a cube of material one grid interval
+  wide. Cap all exports together at the donor's starting mass.
+- **Fractional** uses the donor's actual mass. Each face can request at
+  most one quarter per pass. This bound works even at a four-way peak.
+
+Apply every signed transfer to both sides. Recompute top elevations
+from volume per projected area, slope areas and effective resistance
+each pass. Arriving material takes the packing and strength of the
+receiving site. A wall blocks each edge adjoining an excluded cell.
+
+[Controls](flux_checks.py) include thin stock, exhaustion, one-pass
+delay before re-export, a closed gap, quarter turns and a basin balance
+reconstructed from signed face transfers. The three coastal charts use
+identical hypothetical inputs of 300 kg/m², 1200 kg/m³, friction 0.04,
+cohesion 12 Pa and the supplied gravity. This isolates the effect of
+terrain. The mask stays fixed at the initially dry cells. The numerical
+budgets are 0.96 for the original volume trial, 24 for the fractional
+trial, and 0.09375 for a second volume trial. The last two share the
+same initial mass scale times budget for a level column. Their response
+on slopes and after depletion differs. No budget represents elapsed
+time. [See the measurements and limitations](../../docs/reference/milestone-6.md#does-turning-a-slope-change-when-material-starts-to-slide).

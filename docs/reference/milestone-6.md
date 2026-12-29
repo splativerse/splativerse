@@ -3009,6 +3009,7 @@ cmake -S bodies -B bodies/bare -DCMAKE_BUILD_TYPE=Release -DLIFE=
 cmake --build bodies/bare --target sample
 cd splativerse
 python3 tests/provider_survey.py ../bodies/bare ../bodies/build
+python3 tests/provider_survey.py ../bodies/bare ../bodies/build --probe ../ray/build/wind_fetch
 ./splat journey reference
 ./splat journey deck
 ```
@@ -3022,6 +3023,22 @@ selected. That includes 33 available, 155 inapplicable, 94 unsupported,
 57 unknown and 21 missing results. With the terrain probe enabled in a
 separate test, the same two coastal drainage grids, horizons and outlets
 survived switching Life on.
+
+**Frame and epoch comparison.** The second survey requires Ray's
+`wind_fetch` executable. It compares the origin of a scene anchored
+at zero height with the same location in body coordinates. It obtains
+each reference radius from the frame transform. On 5158/p3 the point
+is the established landing at 22.7011208° N, 151.4149915° W. The other
+hosts use their zero meridian at the equator. The test samples both
+a point and an 8 m footprint at 0 and 36,000 seconds.
+
+All 720 observations agreed between frames in each of the three Life
+configurations. The test compares full records, including reasons for
+missing results. It requires evidence of measured elevation on 5158/p3
+so two broken probes cannot satisfy the check. The deep envelope on
+278/p7 still returned inapplicable for ground material. Coordinates
+on a reference sphere do not establish that a surface exists. This
+test checks agreement at each epoch. Values can evolve between epochs.
 
 **Rendered controls.** At 800 × 600 on the Radeon RX 7900 XTX,
 standalone Cornell retained the red wall, reflected green wall, small

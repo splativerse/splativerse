@@ -8,7 +8,9 @@ One repository can supply multiple independently selected modules.
 - Alternate one focused change with a [shared main review](docs/reference/milestone-6.md#shared-main-checkpoint).
   Record sibling revisions and compare with the previous control. Recheck
   affected routes after any fix. Preserve the independent final routes.
-  Use `tests/provider_survey.py` with two separate Bodies builds. Keep
+  Use `tests/provider_survey.py` with two separate Bodies builds.
+  Repeat with `--probe ../ray/build/wind_fetch` for scene and body
+  coordinates at two epochs. Check a measured landing and a refusal. Keep
   omitted, unselected and sterile distinct. For the [paired landings](programs/README.md#check-a-flower-and-a-nearby-gap),
   compare the worker census to the accepted page and submitted detail
   with `tests/stand_field/compare.py`. Build `wind_fetch` beside Ray for

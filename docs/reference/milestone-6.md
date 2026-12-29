@@ -57,6 +57,8 @@ describes the handoff from independent providers to Ray.
   Rewinding the clock restores the original sample.
 - [x] [Survey a shelf and open water](../../programs/README.md#find-the-shore-from-the-water).
   Preserve lower bounds, exposed material uncertainty and zero-depth contact.
+- [x] [Trace two coastal catchments](#two-coastal-catchments) and compare local conditions with the regional chart.
+- [ ] [Evaluate a regional Terrain Diffusion guide](#regional-terrain-diffusion) across a cube seam.
 - [ ] Resolve deposition and support at a ridge, hollow and shore on
   contrasting worlds. Compare evidence across seams.
   Retain unknown values outside the supported physical ranges.
@@ -87,6 +89,60 @@ ground, loose fragments and fines together. Then repeat on a different
 material. A similar pattern in mineral and ice terrain can be valid.
 Require independent evidence for rounding, bedding or transport before
 claiming a cause. A change in tint alone cannot pass this review.
+
+### Two coastal catchments
+
+![The two catchments at the same scale. Each black route ends at a white point just below sea level.](figures/coastal-catchments.png)
+
+Build [with Life](../../programs/README.md#discover-and-pin-a-generated-coast)
+and `wind_fetch`. Run `python3 tests/catchments.py` from the application
+checkout. Add `--output PATH` to keep the charts, samples and `profiles.csv`
+in a new folder. This uses isolated terminal sessions at 36,000 seconds.
+The [test](../../tests/catchments.py) follows the longest path in the
+largest coastal catchment at least two cells inside each chart. It checks
+the same terrain with Life off and resamples each stop within 8 m.
+
+| Observation | 5158/p3 | 17305/p2 |
+| --- | ---: | ---: |
+| Path length | 693 m | 810 m |
+| Contributing land area | 176,128 m² | 163,840 m² |
+| Modelled soil moisture along dry path | 86–93% | 12–83% |
+| Projected canopy fraction | 31–78% | 8–51% |
+| Depth at first submerged sample | 0.822 m | 0.628 m |
+
+Both charts and all 23 site records matched on a fresh build. The
+second route has a wider moisture range while every dry stop on both
+routes still has full rooting support under the assumed soil column.
+These are potential drainage paths. Actual runoff, local sediment and
+established plants need separate evidence. The coasts differ in location
+and sea level, so this comparison cannot isolate the effect of seed alone.
+
+### Regional Terrain Diffusion
+
+The [experiment](https://github.com/splativerse/bodies/issues/11) asks
+whether a seeded regional guide improves relief while preserving drainage,
+shorelines and contact. [Terrain Diffusion](https://github.com/xandergos/terrain-diffusion)
+is a research reference. The application has no inference dependency.
+
+```text
+Bodies geology, sea level and protected anchors
+                 ↓
+      Versioned regional guide
+                 ↓
+      Deterministic subdivision
+                 ↓
+   Survey · placement · contact · Ray
+```
+
+Compare the same basin crossing two cube faces with and without the
+guide. Hold the broad geology fixed. Request overlapping regions in both
+orders and repeat after eviction and restart. Compare reconstructed parent
+heights, seam slopes, outlets, coast connectivity and root contact. Keep
+an airless or icy control to check for terrestrial assumptions. Measure
+cold time, storage, warm retrieval and rendering cost. Review matched
+ground and orbital views. A late result must never move a saved observer.
+If the guide cannot reproduce stable heights across backends, evaluate
+persisting it as an authored resource or defer it. Preserve existing saves.
 
 ### Native rock and ice shapes
 

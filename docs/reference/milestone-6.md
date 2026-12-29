@@ -226,6 +226,15 @@ replace the cost of computing that surface. Test a fixed regional frame
 with independent face projections before relying on overlapping requests.
 Check feature placement, anchors and dry or icy worlds independently.
 
+An independent scale check moved nine chart centres 64 m east. Reusing
+the same neighbours 32 m from the original site reproduced the direct
+net transfer within 0.00078 mm. Using the current grid step as the
+exchange distance instead changed the estimate by as much as 127.46 mm.
+At one steep site the original estimate was a 3.77 mm loss. Interpolating
+from a 128 m chart predicted a 4.78 mm gain. Keep physical sampling
+distance independent of display detail. The 32 m distance was an
+experimental control and still needs calibration.
+
 ### Learning from loose material
 
 **Keep the physical calculation as the baseline.** A network trained on
@@ -777,7 +786,9 @@ Use an envelope observation to decide whether a new shape is needed.
 ![334/p3 at zero and 87,879.176 seconds. The visible bands are faint at both times.](figures/gas-orbit.jpg)
 
 The [orbit check](../../programs/README.md#inspect-a-gas-envelope)
-passed all 12 checks at 334/p3. At both epochs Ray received the same
+passed all 14 checks at 334/p3, including a comparison of the live
+`site p3 column` reply and the independent provider sample at both epochs.
+Ray received the same
 decoded map with a different orientation. Both samples report unknown
 column pressure, radius, gravity and mass. The visible radius in this
 image is a proxy. There is no measurement of the height of a cloud deck.
@@ -787,8 +798,12 @@ allows a stated pressure and radius together. A scenario on 278/p7
 with 100,000 Pa at 64,000 km from the centre yields 284.73 m/s²
 and 351.21 kg/m² above that level. Halving the pressure halves
 the column mass. The estimate assumes a thin hydrostatic layer
-at constant gravity. Temperature, composition and motion still need
-independent support.
+at constant gravity. A [bounded scenario](../../programs/README.md#inspect-a-gas-envelope)
+also supplied 240 to 250 K and a water vapour mole fraction between
+0 and 0.002. The graph returned 0 to 200 Pa partial pressure at that
+level, then 0 to 100 Pa with half the reference pressure. The original
+intervals survived a saved catalogue replay. Other gases, motion,
+saturation and vertical temperature gradients remain unresolved.
 
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.

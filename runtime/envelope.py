@@ -38,6 +38,15 @@ def measure(trip, tools, raw, body, label, seconds):
                        and fields['bodies.' + k].get('unit', '') == body[k].get('unit', '') for k in keys),
                sample=sample)
     trip.ready()
+    # Inspect the browsed catalogue independently of the displayed map.
+    trip.send(f'site {name} column')
+    event = trip.wait(lambda e: 'column' in e.get('entry', {}).get('details', {}))
+    column = event['entry']['details']['column']
+    expected_column = {k: v for k, v in fields.items() if k.startswith('bodies.column-')}
+    trip.check('Match atmospheric reference in the session at ' + label,
+               column['frame'] == name and column['seconds'] == seconds
+               and 'bodies.column-pressure' in expected_column
+               and column['fields'] == expected_column, column=column)
     time.sleep(1)
     frame = rendered(trip)
     scene = frame['distant']

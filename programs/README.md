@@ -1484,6 +1484,7 @@ yourself, launch `./splat 334` and enter the following commands.
 ```text
 at p3
 values p3 envelope-jet-spacing
+site p3 column
 clock set 0
 go p3 orbit
 wait ready
@@ -1504,6 +1505,34 @@ In `checks.jsonl`, inspect the two reference samples under
 atmospheric level. On 334/p3 these stay unknown at both times.
 [Supplying a pressure reference](https://github.com/splativerse/bodies/blob/main/sample/README.md#atmospheric-pressure-reference)
 allows a column estimate without enabling a landing.
+
+To try a bounded scenario, start a separate `./splat 278 --terminal --no-session`.
+These edits are inputs for an experiment. They are not observations of
+the generated planet.
+
+```text
+site p7 column
+state p7.level-pressure 100000 Pa
+state p7.level-radius 64000000 m
+site p7 column
+state p7.level-temperature-min 240 K
+state p7.level-temperature-max 250 K
+state p7.level-water-fraction-min 0
+state p7.level-water-fraction-max 0.002
+site p7 column
+```
+
+The first result is unknown. Once pressure and radius are both present,
+the estimate is 351.21 kg/m² above the reference. The last query adds
+a temperature range and 0 to 200 Pa water vapour partial pressure.
+A zero lower bound is meaningful. Omit either endpoint to leave that
+range unknown. No condensation or wind follows from these values alone.
+
+With `--json`, read `entry.details.column.fields`. The enclosing
+`column` records the host, frame, time, reality and catalogue revision.
+This is a spherical reference. It does not replace the last selected
+ground site or move the observer. A geographic query such as
+`site p7 0 0` still requires ground.
 
 The visible layer is at the model's bulk radius. Its pressure and local
 weather remain unknown. The estimated band spacing uses an assumed

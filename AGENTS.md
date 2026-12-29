@@ -72,6 +72,9 @@ One repository can supply multiple independently selected modules.
   detail during ascent. Use `./splat review MOVIE --verify` on Ray or
   Navigator clips with a matching sidecar. Preserve
   the distinction between the physical and displayed frozen radii.
+- For atmospheric references compare `site BODY column` with the
+  independent provider samples in `./splat journey envelope`. Keep
+  unknown bounds distinct from zero and groundless hosts orbit-only.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

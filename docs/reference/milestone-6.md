@@ -2152,6 +2152,31 @@ Continuous seasonal replacement remains open. Seven warm sampler
 launches took a median 122.83 ms including serialization with a prepared
 catalogue. Recomputing that work every frame would be too expensive.
 
+#### Crossing a climate step
+
+On 704/p2 the graph changed from step 9 to 10 (zero based) between
+343,707 and 343,708 seconds. The [boundary replay](../../tests/season_step.py)
+held the camera in space and the column at 80° N, 47.28° W on the
+rotating body. Local ice fell from 0.33060 to 0.31476 kg/m². The coarse
+mask changed while fine detail and the underlying globe stayed the same.
+Wind advanced 0.000006406 radians in each forward second and reversed on
+rewind. The equator remained unsupported.
+
+| Comparison of 800 × 600 holds | Mean absolute RGB change on a 0–255 scale |
+| --- | ---: |
+| Previous second within the same step | 0.015 |
+| Forward across the boundary | 0.945 |
+| Backward across the boundary | 0.935 |
+| Original against rewind at the same second | 0.010 |
+| Change pressure to 0.45 bar | 23.009 |
+
+The difference is subtle in the holds. Changing pressure also changes
+the base picture, so that row cannot isolate ice. Undo restored the
+original graph observations. All 15 checks passed. These are explicit
+scene updates. They establish a baseline for testing continuity and
+reuse during playback. The 122.83 ms launch cost above measures a
+different operation from the full command and scene replacement.
+
 #### Can one climate zone supply a visible layer?
 
 ![Three views over the pole of 704/p2. A smooth ring becomes a broken band with squared edges, then a softer arc with openings.](figures/zonal-ice.jpg)

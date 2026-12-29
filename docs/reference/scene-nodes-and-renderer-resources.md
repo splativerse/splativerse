@@ -81,6 +81,13 @@ cmake --build navigator/build
 ./splativerse/splat 190
 ```
 
+For [the living coast](../tutorials/sky-and-coast.md), clone
+[Life](https://github.com/splativerse/life) beside Bodies. From the common
+parent, replace the Bodies configure line with
+`cmake -S bodies -B bodies/build -DLIFE="$PWD/life"`. Finish the builds
+in the order shown and select `--with biosphere` on launch. The weather
+example works without Life.
+
 For a different Ray location, set `RAY` to its executable and `SCENES` to its scenes directory for `splat`. Pass `--ray FILE` to `play`. See the [crossing build](../tutorials/meadow-to-moon.md#build-the-siblings) for the current compatible set. The earlier standalone interface used [Latentverse](https://github.com/splativerse/latentverse/commit/f97be30), [Bodies](https://github.com/splativerse/bodies/commit/1e9d12c), [Ray](https://github.com/splativerse/ray/commit/61138cc) and [Navigator](https://github.com/splativerse/navigator/commit/21ea8ad).
 
 ## Interactive startup

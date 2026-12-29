@@ -28,3 +28,5 @@ _Contracts shared by graph modules, the application and the renderer_
 | [ADR-107](./world/ADR-107-resolve-the-session-at-a-paused-epoch.md) | Resolve the session at a paused epoch | accepted |
 | [ADR-108](./world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) | Resolve surface populations before choosing render detail | accepted |
 | [ADR-109](./world/ADR-109-keep-natural-features-independent-of-their-render-representations.md) | Keep natural features independent of their render representations | proposed |
+| [ADR-110](./world/ADR-110-observe-local-sound.md) | Observe local sound | proposed |
+| [ADR-111](./world/ADR-111-offer-optional-observer-optics.md) | Offer optional observer optics | proposed |

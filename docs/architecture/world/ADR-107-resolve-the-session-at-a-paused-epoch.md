@@ -84,6 +84,11 @@ can attach to that snapshot.
 
 ### Images between confirmed observations
 
+For interactive playback, the session uses a 148 ms blend unless a
+saved setting or the environment overrides it. Zero selects endpoints
+only. [Clock blend](../../../programs/README.md#adjust-the-observer)
+and pointer easing have independent controls.
+
 For a surface scene, the renderer can interpolate within a supplied
 interval. It keeps both endpoint samples fixed. It evaluates light
 directions, sky orientation, finite positions, orbit guides and water

@@ -6,6 +6,7 @@ image. A person and an agent can collect the same evidence.
 
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
+| [Explore a seasonal sky and a living coast](../docs/tutorials/sky-and-coast.md) | `./splat 704 --no-session` | Add Life for the separate 5158 landing |
 | [Replay the physical comparisons](#replay-the-physical-comparisons) | Run the route list from a clean build | Linux with the private displays |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Discover and pin a generated coast](#discover-and-pin-a-generated-coast) | `./splat journey home` | Private display with Life enabled in Bodies |
@@ -1046,8 +1047,8 @@ clock play
 ```
 
 Use `clock` to read the last completed observation. The rate is
-simulation seconds per real second, greater than zero and at most one
-million. The session samples up to four times a second. Use a smaller
+simulation seconds per real second. Choose a nonzero value from
+−1,000,000 to 1,000,000. A negative value runs the clock backward. The session samples up to four times a second. Use a smaller
 rate when a fast orbit appears to jump.
 
 Enter `clock pause` to commit the current instant before travelling,
@@ -1084,7 +1085,11 @@ Start `./splat 190 --browse`. Use a single light and a ground frame.
 ```text
 clock set 0
 go p12 orbit
-wait ready
+```
+
+Wait for Ray to open. In a command file use `wait ready` here.
+
+```text
 clock speed 3600
 clock play
 ```
@@ -1095,8 +1100,8 @@ to read the latest confirmed instant. The body frame and camera stay
 in place. Ray updates the loaded directional lights and any
 anchored sea phases. See [Compare two stars](#compare-two-stars) for
 the two-source case.
-Distant objects, thermal inputs and other scene data remain at their
-original instant during the preview.
+Supported distant spheres move during playback. A new thermal solution
+and regional ice distribution require a full scene update.
 
 Enter `clock pause` and wait for the scene to finish loading before you
 measure the environment, travel or quit. The session rebuilds the full
@@ -1582,12 +1587,12 @@ lighting sample. A completed update establishes which sky Ray submitted.
 The display movie alone cannot measure physical presentation or how
 long the terrain shadow map took to catch up.
 
-To compare short render intervals with endpoint-only playback, run
-`RAY_LOG_FRAMES=1 SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-clock`.
+To record default blending, run `RAY_LOG_FRAMES=1 ./splat journey coast-clock`.
+For an endpoint-only comparison, add `SPLATIVERSE_CLOCK_BLEND_MS=0` to the environment.
 Inspect `to.applied.epochSegment` on motion events in `orbit.jsonl`.
 It gives the start time, number of intermediate frames and largest
 step in simulated seconds. Large arcs, the first sample, moving local
-hulls and older renderers can skip interpolation. The default is off.
+hulls and older renderers can skip interpolation. Default blending lasts 148 ms.
 The [clock contract](../docs/architecture/world/ADR-107-resolve-the-session-at-a-paused-epoch.md#images-between-confirmed-observations)
 explains how a camera survives interruption.
 
@@ -1599,7 +1604,64 @@ estimate uses the centre of the lens. It excludes camera motion, lens
 distortion off axis and compositor delay. Use `--stall-ms` and
 `--pixel-limit` to change the reporting thresholds.
 
+### Adjust the observer
+
+Open **Optics & Light** in Navigator or use the same saved controls from
+the terminal, Ray palette or a program. A camera change leaves weather,
+lighting and the position of the observer alone.
+
+| Try this | What changes |
+| --- | --- |
+| `set optics eye` | Soft glare follows visible light from the primary star. |
+| `set optics lens` | Adds rays and internal reflections. `set optics clear` restores the original view. |
+| `set wet-lens on` | Liquid contact can leave beads on the view, even with Clear. |
+| `set windscreen on` | Air motion and liquid encounters drive stereo wind and impacts on audio builds. |
+| `set pointer-ease 6` | Ease pointer input over 6 ms. |
+| `set clock-blend 148` | Blend short compatible sky updates for up to 148 ms during playback. |
+
+![Clear, Eye and Lens on the same camera, from left to right](../docs/tutorials/figures/star-optics.jpg)
+
+To try this view, launch `./splat 190 --no-session` in a fresh profile.
+Use the authored opening time. Enter `go p12 orbit` and wait for the view,
+then enter these commands.
+
+```text
+set exposure fixed -1
+ray lens 24 2 0
+ray goto 1-plates-sea0.11@26.3638700,-72.4284593,13000.00,46.30,6.00
+set optics lens
+whereami
+```
+
+Compare `optics.requestedProfile` with `optics.profile`. The first
+implementation supports landscape views at zero aperture on the primary
+disc path. Other views fall back to Clear. The Eye option is independent
+of the eye spectral mapping. Clear, dry and silent are the initial choices.
+Switch the two independent effects off with `set wet-lens off` and
+`set windscreen off`. For sound, check `windscreen.supported`, relative
+air speed and liquid contact. Audio plays locally and movies remain silent.
+
+Set either motion value to zero to disable it. Use `set clock-blend none`
+to return to the environment setting or the 148 ms default. A saved
+interval (0–200 ms) takes precedence. For a timed view, enter `clock set 0`,
+wait for the scene, then use `clock speed 120` and `clock play`.
+Use `clock pause` to return to a resolved scene.
+
 ### Measure input at different clock rates
+
+Mouse look and right-drag orbit combine pointer events once per frame.
+Ray applies the full turn by default. Try `set pointer-ease 6` live.
+Use `set pointer-ease none` to follow Ray's local preference again.
+
+Use 0 to disable it or 1–20 ms for the decay time. Ray carries at most
+half a new turn into one more frame. A reversal or release settles the
+remainder. The setting leaves keyboard movement alone.
+
+On foot, the camera interpolates between 120 Hz physics steps. Flight
+integrates movement over elapsed time each frame. In superhero mode,
+changes in speed and direction ease with time constants of 140 ms on foot
+and 350 ms in flight. The separate `SPLATIVERSE_CLOCK_BLEND_MS` setting
+above affects previews of the moving system.
 
 Use `./splat journey flight-input` to compare a 96-pixel right drag and
 its reversal at 40 and 240 Hz, followed by forward and backward flight.
@@ -2124,6 +2186,12 @@ the ocean world's mass to 28 g/mol to verify a response. See the
 [measured differences](../docs/reference/milestone-6.md#where-does-the-dry-gas-mass-come-from).
 
 ### Render regional ice
+
+For [the one-second comparison](../docs/reference/milestone-6.md#crossing-a-climate-step),
+run `python3 tests/season_step.py` in the application checkout with
+the regional flight prerequisites. The test finds the next boundary,
+takes six fixed-exposure views and writes `comparison.png`,
+`changes.json` and `checks.jsonl` alongside the recording.
 
 Start `./splat 704 --terminal --no-session` with fresh settings. In the
 terminal or Navigator Session, select the supported climate latitudes

@@ -33,8 +33,8 @@ Group related implementations under a repository's `modules/<name>/` where usefu
 | --- | --- |
 | [Splativerse](https://github.com/splativerse/splativerse) | `splat`, session runtime, module profiles, trusted resources, authored worlds and shared decisions |
 | [Latentverse](https://github.com/splativerse/latentverse) | Generic graph evaluation, schema export and registration. Shared scene, frame and place vocabulary. |
-| [Bodies](https://github.com/splativerse/bodies) | Space, galaxies, systems, stars, planets, debris and history in the atlas. Surface providers and adapters, with atmosphere and liquids to follow. |
-| [Life](https://github.com/splativerse/life) | Planned modules for what lives where, beginning with the trees, shrubs and grass currently produced in Ray |
+| [Bodies](https://github.com/splativerse/bodies) | Space, galaxies, systems, stars, planets, debris and history in the atlas. Surface, atmosphere, liquid and mineral providers, with placement and scene adapters. |
+| [Life](https://github.com/splativerse/life) | Optional native plant lineages, growth forms, placement evidence and optical detail. See the [flowering stand](../../programs/README.md#check-a-flower-and-a-nearby-gap). |
 | [Structures](https://github.com/splativerse/structures) | Planned modules for built entities, from stromatolites to orbital habitats. Authored assets and generative rules can have separate requirements. |
 | [Events](https://github.com/splativerse/events) | Planned modules for occurrences and consequences over simulation time |
 | [Ray](https://github.com/splativerse/ray) | Local rendering and simulation, including geometry, materials, lighting, dynamics, splats and shaders |
@@ -50,7 +50,12 @@ These examples illustrate selection. The [Bodies atlas](https://github.com/splat
 
 ## A. Converge on main
 
-Land graph registration and Ray's local surface gravity first. Follow with the Bodies providers, Navigator against those providers, then the application launcher and resources. Record compatible revisions and a repeatable build. Keep the previous launcher available until the integrated build has had visual review.
+Start with the [combined main checkpoint](milestone-6.md#weather-and-land-on-one-build).
+Use the [seasonal sky and coast guide](../tutorials/sky-and-coast.md)
+to inspect two worlds. The [observer controls](../../programs/README.md#adjust-the-observer)
+add optional [local sound](../architecture/world/ADR-110-observe-local-sound.md)
+and [optical effects](../architecture/world/ADR-111-offer-optional-observer-optics.md).
+The wider provider contracts in those proposals remain open.
 
 The [meadow to moon route](../tutorials/meadow-to-moon.md) exercises the integrated session. Keep the standalone optical scene, system 190, its coast and a live observer capture in the comparison. Account for generated planet assets and local program files.
 

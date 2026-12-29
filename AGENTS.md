@@ -156,6 +156,9 @@ One repository can supply multiple independently selected modules.
   Run `python3 tests/regional_ice.py` for all 19 latitudes, independent
   point checks, rewind, restart and the supplied dry parcel. Preserve the
   probe direction and clock when changing how Navigator requests the field.
+  Run `python3 tests/season_step.py` for the seasonal boundary. Match
+  the fixed camera and body-relative probe separately. Compare the mask,
+  wind, light and unsupported equatorial point on rewind and pressure undo.
   For regional optics, use `python3 tests/region_flight.py` with matching
   sampler, Looks, Navigator and Ray. Inspect the polar and sunward views
   for contour steps and spokes, even when local depth and shadows pass.

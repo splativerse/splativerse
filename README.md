@@ -11,6 +11,12 @@ to build the five projects and fly the route yourself. On Linux,
 `./splat journey exploration` records the walk, Navigator visit, interrupted
 crossing, restart, moon landing and field report on private displays.
 
+## Compare two worlds
+
+[Explore a seasonal sky and a living coast](docs/tutorials/sky-and-coast.md).
+Compare ice above the pole and equator on 704/p2. With Life enabled,
+return to a flowering plant beside a bare patch on 5158/p3.
+
 ## Explore an unfamiliar system
 
 Try `./splat 2612097`. Select a planet with an orbit under **Travel in Ray**
@@ -31,11 +37,16 @@ review](programs/README.md) for waits, cleanup and selecting video segments.
 
 ## Start an interactive system
 
-Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/c18dec5/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
+Use the sibling checkouts in the [build instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries), including Bodies for this mode. Build [Navigator](https://github.com/splativerse/navigator/blob/main/line/README.md) and Bodies with their default CMake targets. From the application checkout, start the kept system 190 with a terminal and Navigator window.
 
 ```sh
 ./splat 190
 ```
+
+With no arguments, `./splat` uses your pinned opening if available.
+Otherwise it selects 190. A valid saved camera can resume in the chosen
+system. An explicit seed bypasses the pin. Add `--no-session` to skip
+normal camera restore and saving.
 
 The terminal accepts `help` while Navigator draws the system. A moving
 trace on the torus indicates that the diagram is still being prepared.
@@ -154,7 +165,7 @@ Run `./play --schema` to see the vocabulary assembled for local playback. [Compa
 
 ## Integration plan
 
-The [integration roadmap](docs/reference/integration-roadmap.md) maps repositories to capabilities, shows gallery, meadow and settlement profiles, and defines the journey that will exercise the first integrated build. Each repository can supply several modules. A session selects the capabilities it needs.
+The [integration roadmap](docs/reference/integration-roadmap.md) maps repositories to capabilities, shows gallery, meadow and settlement profiles, and links the journeys that exercise the integrated build. Each repository can supply several modules. A session selects the capabilities it needs.
 
 ## References
 

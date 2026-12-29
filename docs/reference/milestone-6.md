@@ -59,6 +59,8 @@ describes the handoff from independent providers to Ray.
   Preserve lower bounds, exposed material uncertainty and zero-depth contact.
 - [x] [Trace two coastal catchments](#two-coastal-catchments) and compare local conditions with the regional chart.
 - [ ] [Evaluate a regional Terrain Diffusion guide](#regional-terrain-diffusion) across a cube seam.
+  [First CPU trial](#what-the-first-guide-preserved) deferred live use.
+  Independent face projections and non-terrestrial controls remain open.
 - [ ] Resolve deposition and support at a ridge, hollow and shore on
   contrasting worlds. Compare evidence across seams.
   Retain unknown values outside the supported physical ranges.
@@ -143,6 +145,47 @@ cold time, storage, warm retrieval and rendering cost. Review matched
 ground and orbital views. A late result must never move a saved observer.
 If the guide cannot reproduce stable heights across backends, evaluate
 persisting it as an authored resource or defer it. Preserve existing saves.
+
+### What the first guide preserved
+
+**Keep deterministic terrain in charge of heights and contact.** A
+small denoiser trained on generated terrain reproduced some local slope
+variation. It often moved the outlet of a drainage path even with the
+shoreline locked. The [offline pilot](../../tests/terrain_guide/README.md)
+uses its own model. The published Terrain Diffusion checkpoints remain
+untested.
+
+![The reference path reaches water. The learned variant exits the chart on land. Rechecking the original drainage links brings the path back.](figures/guide-drainage.png)
+
+Choose one starting cell per catchment. Reuse the same 32 random seeds
+across the two coasts and a third route crossing 135° W. The table counts
+where each path ends. The final column counts exact matches along the way.
+
+| Candidate | Original water cell | Other water cell | Left the chart on land | Exact path |
+| --- | ---: | ---: | ---: | ---: |
+| Random detail matched in amplitude before shoreline limits | 50 | 21 | 25 | 0 |
+| Learned detail | 48 | 20 | 28 | 3 |
+| Learned detail checked against every original drainage link | 96 | 0 | 0 | 96 |
+
+Linear interpolation alone changed all three paths. On the 980 m seam
+route, moving the survey centre one cell east and south preserved all
+22 original drainage links. Height differences at those sites peaked at
+0.057 mm. Rebuilding the learned guide relative to each new centre
+produced a median maximum difference of 16.1 m across 32 draws.
+
+In a separate test, two overlapping requests used a fixed tangent grid,
+shared normalization and spatially indexed noise. The worst height
+difference across eight draws fell from 6.67 m with no margin to
+1.71 μm with six extra samples on each side. With a 20-sample margin
+it was zero on this CPU. Median evaluation time rose from 2.6 to
+4.5 to 10.8 ms per window. These timings exclude terrain queries,
+noise generation, drainage checks and drawing.
+
+The drainage check used the entire fine reference surface and took about
+7 ms more per chart including data transfer to the CPU solver. It cannot
+replace the cost of computing that surface. Test a fixed regional frame
+with independent face projections before relying on overlapping requests.
+Check feature placement, anchors and dry or icy worlds independently.
 
 ### Native rock and ice shapes
 

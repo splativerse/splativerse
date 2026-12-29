@@ -91,6 +91,9 @@ One repository can supply multiple independently selected modules.
   state edits. Run `python3 tests/epoch_ice.py` for the separate
   orbital replay. Keep the original annual trial independent of time. Check
   rejected parcels, water conservation and unknown optical depth.
+  Check a selected source latitude with `python3 tests/zonal_ice.py`.
+  Use `python3 tests/zonal_flight.py` for paired orbital movies. Compare
+  the loaded sheet and local probe at both times and after rewind.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
   hosts. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.

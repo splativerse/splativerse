@@ -1667,6 +1667,44 @@ an orbit and omits surface travel. Ray receives a textured sphere.
 first. Multiply a radius by `distant.metresPerUnit` only when the
 scene supplies that scale. A loaded sphere can be outside the frame.
 
+### Render a seasonal ice band
+
+Start `./splat 704 --terminal --no-session` with a fresh settings directory.
+Select the 80° north climate zone on p2. The trial estimates how much
+ice a rising parcel could retain. You supply the equatorial drift speed
+and extinction per kilogram.
+
+```text
+clock set 0
+state p2.level-ice-latitude 80 degree
+state p2.level-east-wind 25 m/s
+state p2.level-ice-extinction 2 m2/kg
+site p2 column 80 0
+site p2 column 0 0
+at p2
+go p2 globe
+```
+
+Look over the north pole. Both probes share the same source and peak depth.
+The equator is outside the band. Its local optical depth is zero even
+though its own ascent trial is unsupported. Try `clock set 12957624`
+to resample half a year later, then `clock set 0` to rewind. While the
+clock runs, Ray moves the current pattern. The seasonal mass updates when
+the scene resolves at a paused time. The layer applies to the globe view.
+Local terrain clouds have a separate source.
+
+Choose one latitude in 10° steps. Omit the explicit parcel inputs described
+below. A missing wind leaves a positive, absorbing stock unresolved.
+An explicit zero wind holds the pattern still. Zero extinction gives
+the base globe. No layer appears on an unsupported seasonal step.
+
+Run `python3 tests/zonal_ice.py` to check both directions and the rejected
+case. With a graphics device and recording tools, run
+`python3 tests/zonal_flight.py` for the [paired orbital comparison](../docs/reference/milestone-6.md#can-one-climate-zone-supply-a-visible-layer).
+The test aims the camera at the pole, travels toward the sunlit side of
+the band and holds there. The output includes a clear control, an ice
+movie, frame logs and `comparison.png`.
+
 ### Watch a suspended ice layer
 
 Run `./splat journey layers` with a graphics device, recording support

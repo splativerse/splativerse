@@ -1191,6 +1191,42 @@ against exported orbital vectors, solar declination against the sampled
 star direction and recovery after rewind. These are coarse sea-level
 ascent trials. The visual cloud layers still require supplied optical data.
 
+#### Can one climate zone supply a visible layer?
+
+![Three views over the pole of 704/p2. A smooth ring becomes a broken band with squared edges, then a softer arc with openings.](figures/zonal-ice.jpg)
+
+These are three Ray renders of the same 80° north parcel at clock zero.
+The first mask traced the limits of the latitude zone. In the middle,
+a wandering ridge opened gaps but only 14 rows sampled the band. On
+the right, about 57 rows span the same 10°. Some radial streaks and the
+artificial latitude limits remain visible.
+
+The planetary climate supplies retained mass, height and spread. Choose
+the zone, wind and extinction explicitly. The graph keeps this source
+fixed while the observer probes different locations. Ray consumes the
+same optical layer as a supplied gas column. The coarse mask conserves
+the requested mean depth after quantisation and filtering across all 19
+[test zones](https://github.com/splativerse/bodies/blob/main/modules/weather/sheet_test.cpp).
+
+| 704/p2 at 80° N | Retained kg/m² | Mean depth over the zone | Peak depth |
+| --- | ---: | ---: | ---: |
+| Step 10, clock zero | 0.33060 | 0.66119 | 7.236 |
+| Step 22, 12,957,624 seconds | 0.07833 | 0.15665 | 1.714 |
+| Return to step 10 | 0.33060 | 0.66119 | 7.236 |
+
+[Replay the comparison](../../programs/README.md#render-a-seasonal-ice-band).
+With extinction of 2 m²/kg and east wind of 25 m/s, [the flight](../../tests/zonal_flight.py)
+compared the same globe, lighting and fixed camera exposure against zero
+extinction. The mean absolute difference per channel on a 0–255 scale was
+56.65 over 76–84° north and 0.015 over 69–72° on the lit half of the
+polar image. Probes at 70° and 88° read zero. The [clock test](../../tests/zonal_ice.py)
+keeps the unsupported 70° north step on 276/p1 unavailable.
+
+This tests the path from a climate estimate to orbital optics. The
+horizontal pattern is illustrative. We still need evidence for uplift,
+particle size, coverage and loss. The source updates on paused resolution.
+There is no continuous seasonal evolution or handoff to terrain clouds.
+
 #### What changes when ice stays in the column?
 
 Run [the layers journey](../../programs/README.md#watch-a-suspended-ice-layer).

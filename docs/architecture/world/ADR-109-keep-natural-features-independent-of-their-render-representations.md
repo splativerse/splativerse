@@ -126,6 +126,12 @@ found a simple threshold rule as effective as the fitted selector.
 Both stay offline. The [seasonal column](../../reference/milestone-6.md#when-does-the-model-predict-the-most-ice)
 exposes the orbital trial separately so the annual baseline remains reproducible.
 
+The [seasonal sheet](../../reference/milestone-6.md#can-one-climate-zone-supply-a-visible-layer)
+keeps the source latitude on the host. A local query samples the resulting
+field without moving its source. A failed local ascent and zero depth
+outside an active band can coexist. Preserve both observations. Explicit
+optical controls remain separate from climate estimates.
+
 The optical transition under moving light and the cloud representation
 still need end-to-end measurements. Laboratory references can evolve
 independently. A runtime never needs an external prototype checkout.

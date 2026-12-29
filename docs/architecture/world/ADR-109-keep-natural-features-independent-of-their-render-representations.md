@@ -197,6 +197,16 @@ paths. With only one rate, Ray moves the entire mask together. A
 stationary upper layer requires an explicit zero. Preserve this
 distinction through inspection, scene changes and clock reversal.
 
+The [ascent comparison](../../reference/milestone-6.md#how-fast-does-the-upper-layer-fall-behind)
+adds a second way to supply that motion. Bodies can estimate the upper
+rate from a stated fraction of torque-free ascent, the lower wind,
+the host spin and two profile radii. Preserve the inputs and the
+number of profiles with the observation. Reject competing explanations
+for the upper rate. Navigator labels the estimate. Ray still consumes
+just the angular rates, profile and maps. The browser
+[studies](https://github.com/splativerse/studies) remain independent
+references for evaluating the native implementations.
+
 [Projected fragment area](../../reference/milestone-6.md#how-much-ground-could-fragments-cover)
 precedes occupation and rendering budgets. Record the footprint, grade
 source and exclusions. An area and a count of visible stones cannot

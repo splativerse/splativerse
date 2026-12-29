@@ -19,11 +19,43 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
-| How does wind change a cloud? | [Two winds at different heights](#what-changes-when-the-upper-wind-differs) |
+| How does wind change a cloud? | [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
+| Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
 | Which experiments stayed offline? | [Boulder wear](#what-rounded-the-rock) · [Banks across a seam](#can-the-guide-keep-the-same-boulders) · [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
 | What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
+
+### Replay the four studies
+
+The [interactive studies](https://splativerse.github.io/studies/) let
+you vary one input while keeping a seed fixed. The checks below used
+[Studies 5c60a43](https://github.com/splativerse/studies/tree/5c60a432d6cf5dd9823599e06a3f9946393c3cb4).
+Each study is optional. Ordinary exploration uses the native providers.
+
+| Study | What we reproduced from the published sources |
+| --- | --- |
+| [Plantae](https://splativerse.github.io/studies/plantae/dist/plantae.html) | Life's reference capture matched 87 specimens, 26 arrays, 12 stands and 15 litter cases byte for byte. |
+| [Lithos](https://splativerse.github.io/studies/lithos/dist/lithos.html) | The Bodies capture matched 137 specimens, 64 wear cases, three deposits and 28 arrays byte for byte. |
+| [Atmos](https://splativerse.github.io/studies/atmos/dist/atmos.html) | The 2,755 kernels in `lift-35` gave 5.31 percentage points of mean absolute error for distributed lamps. The [finite ray check](#how-far-should-a-cloud-splat-reach) also ran on the 10,830-kernel packet. |
+| [Hydros](https://splativerse.github.io/studies/hydros/dist/hydros.html) | Across 18 cases, none of the three kernel budgets beat the direct grid for height, slope or change. See the [liquid comparison](#repeat-the-liquid-comparison). |
+
+These checks reproduce reference inputs and experiments. They do
+not establish visual parity with the browser. From the parent of the
+participating checkouts, use Node.js 26 with npm and Python with
+NumPy and SciPy. Use a fresh directory for the study checkout.
+
+```sh
+git clone https://github.com/splativerse/studies.git studies-m6
+git -C studies-m6 checkout --detach 5c60a432d6cf5dd9823599e06a3f9946393c3cb4
+(cd studies-m6/plantae && npm ci --ignore-scripts)
+(cd studies-m6/lithos && npm ci --ignore-scripts)
+node life/plantae/capture.mjs studies-m6/plantae --check
+node bodies/modules/lithos/capture.mjs studies-m6/lithos --check
+python3 splativerse/tests/atmos_chords.py studies-m6/atmos/examples/lift-35.zip
+python3 splativerse/tests/atmos_transmission.py studies-m6/atmos/examples/convective-complex.zip
+node splativerse/tests/hydros_transfer.mjs studies-m6/hydros
+```
 
 ## Goal
 
@@ -2184,8 +2216,9 @@ intervals. The first interval starts at the last clear sample before
 the first occupied level, or at the bottom for an icy start. The
 last interval ends at the highest sample. Each carries a fraction
 of the vertical optical depth, from the ice mass integrated against
-pressure drop. The layer must clear the bulk sphere. The seasonal
-case on 704/p2 reaches the surface and retains the uniform fallback.
+pressure drop. The layer must clear the bulk sphere. Where a clear base
+is followed immediately by ice, [solve for saturation inside the first
+step](#how-fast-does-the-upper-layer-fall-behind).
 
 Ray receives the interval and fractions through `sheet-profile`.
 For each segment of a ray to the eye or light, it intersects the
@@ -2265,6 +2298,44 @@ The halves still share their original pattern and each moves rigidly.
 No mixing, wind prediction or storm development follows from this test.
 The extra cloud is a layer above the underlying picture. Oblique views
 still show vertical streaks.
+
+#### How fast does the upper layer fall behind?
+
+![Central crops from 5775/p5 above and 276/p1 below. The absolute difference maps highlight changes along the edges of openings.](figures/ice-slip.jpg)
+
+In the [ascent journey](../../programs/README.md#let-a-parcel-rise),
+keep the lower wind at 150 m/s east and let the parcel rise at fixed
+latitude without external torque. Its distance to the spin axis
+increases, so the top half lags behind. Both worlds reach about one
+degree of separation, but the smaller world gets there ten times faster.
+The difference maps show the central 400 × 300 pixels. Yellow marks a
+mean absolute change of at least 24 levels per channel on a 0–255 scale.
+
+| World | Elapsed time | Lag per day | Mean change | After rewind | Predicted transmission | Measured |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5775/p5 | 70 days | 0.0145° | 2.25 | 0.029 | 81.3% | 80.9% |
+| 276/p1 | 7 days | 0.1443° | 5.59 | 0.081 | 91.5% | 90.7% |
+
+The two movies matched 258 distinct frames to timing data. During
+playback each world kept a single scene. The [comparison tool](../../tests/wind_comparison.py)
+checks the images against the journey measurements. The [provider](https://github.com/splativerse/bodies/blob/main/sample/README.md#upper-drift-from-ascent)
+estimates a limiting case. Both halves share a pattern and the assumed
+wind persists for the entire interval. The model supplies neither a
+storm lifetime nor an independent measurement of mixing.
+
+On **704/p2 at 80° north**, the air starts clear and the first ice
+sample is 988 m up. Starting its ramp at the ground had excluded
+the profile. The dry ascent reaches saturation at 385 m at epoch
+zero. Keeping the first interval's ice mass and moving the start
+of the ramp to this crossing gives a profile in all 24 seasonal steps.
+An already icy surface has no such bracket.
+
+The [terminal replay](../../tests/ice_slip.py) averages the two
+representative radii across those steps. With half slip the upper
+phase advanced 0.000006320 rad in one second across a seasonal boundary
+after 100 orbits. Rewind restored the entire field. The separate
+[rigid control](../../tests/zonal_flight.py) matched 358 frames. No
+pixel exceeded the 16-level change threshold at that boundary.
 
 #### Does smoothing the detail tile help?
 

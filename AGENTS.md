@@ -157,6 +157,9 @@ One repository can supply multiple independently selected modules.
   Run `./splat journey shear` for independent drift. Compare absent,
   stationary and westward upper winds. Match both phases, sample the
   original mask at both longitudes and verify the shadow after rewind.
+  For ascent, run `./splat journey slip` and `python3 tests/ice_slip.py`.
+  Check the two radii against the full year's profiles, the phase across
+  an orbital boundary and the refusal of competing wind inputs.
   Run `./splat journey particles` for the mass-conserving comparison.
   Check equal supply, masks and exposure alongside radius and depth.
   Run `./splat journey deck` for the finite band. Compare the recorded

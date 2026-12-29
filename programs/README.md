@@ -28,6 +28,7 @@ image. A person and an agent can collect the same evidence.
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
 | [Watch drifting ice](#watch-a-suspended-ice-layer) | `./splat journey layers` | Virtual KWin, Xwayland and Pillow |
 | [Compare two winds](#compare-winds-at-two-heights) | `./splat journey shear` | Virtual KWin, Xwayland and Pillow |
+| [Estimate the upper wind from ascent](#let-a-parcel-rise) | `./splat journey slip` | Virtual KWin, Xwayland and Pillow |
 | [Compare particle sizes](#compare-particle-sizes) | `./splat journey particles` | Virtual KWin, Xwayland and Pillow |
 | [Fly through a cloud deck](#fly-through-a-cloud-deck) | `./splat journey deck` | Virtual KWin, Xwayland and Pillow |
 | [Follow a rotating body](#follow-a-rotating-body) | `./splat journey attachment` | Linux with virtual KWin and Xwayland |
@@ -2133,6 +2134,38 @@ four fractions run from low to high. Each pair shares one wind.
 Check `whereami` for `upperPhaseRad` in the loaded sheet. A thin
 sheet or an older renderer can use only the lower wind. Read the
 adapter's `shearReason` when the requested split cannot be drawn.
+
+### Let a parcel rise
+
+Run `./splat journey slip` to compare the same two planets using
+the [ascent model](../docs/reference/milestone-6.md#how-fast-does-the-upper-layer-fall-behind).
+The lower wind stays at 150 m/s. The comparison gives the faster
+changing world seven days and the other seventy days. Open the
+two `ice-*.mp4` recordings to watch the subsequent motion. To plot
+the central crops and their absolute difference, run
+`python3 tests/wind_comparison.py JOURNEY_DIRECTORY comparison.jpg`
+from the application checkout with Pillow, NumPy and Matplotlib.
+
+To try a seasonal source, start a fresh `./splat 704` session. Use
+the first reading as a control, then change only the slip fraction.
+
+```text
+clock set 0
+state p2.level-ice-latitude 80 degree
+state p2.level-ice-extinction 2 m2/kg
+state p2.level-east-wind 25 m/s
+site p2 column 80 0
+state p2.level-ice-slip 1
+site p2 column 80 0
+go p2 globe
+```
+
+Look for **modelled upper wind** and the number of contributing
+profiles. Zero slip couples the two halves. One lets the rising parcel
+keep its axial angular momentum. Values between zero and one interpolate.
+Use either a slip fraction or a stated upper speed. Supplying both
+gives a reason for refusal in the column report. A positive sheet
+needs a resolved profile for this estimate.
 
 ### Compare particle sizes
 

@@ -25,7 +25,8 @@ def pair(rigid, shifted, mixed):
     lower = sum(rigid['profile']['fractions'][:2])
     expected = {}
     for key in ('opticalDepth', 'resolvedDepth'):
-        a, b = rigid['probe'][key], shifted['probe'][key]
+        a = rigid['probe'][key]
+        b = shifted['probe']['lower'+key[0].upper()+key[1:]]
         expected[key] = lower*a + (1-lower)*b
         for prefix, value in [('lower', a), ('upper', b)]:
             expected[prefix+key[0].upper()+key[1:]] = value
@@ -87,13 +88,28 @@ def exercise(trip, name, opacity, upper_speed, seconds, speed):
         return camera, field
 
     control, rigid = hold('rigid')
-    rate = rigid['driftRadPerSec'] * upper_speed / 150
-    delta = math.degrees(rigid['phaseRad'] - rate*seconds)
-    shifted = sample(math.remainder(lon+delta, 360))
-    trip.send(f'state {name}.level-upper-east-wind {upper_speed} m/s')
+    modelled = upper_speed is None
+    change = 'ice-slip 1' if modelled else f'upper-east-wind {upper_speed} m/s'
+    trip.send(f'state {name}.level-{change}')
     trip.ready()
     camera, mixed = hold('shear')
     layer = sphere(camera, name)['sheet']
+    if modelled:
+        evidence = mixed['momentum']
+        spin = evidence['spinRadPerSec']
+        centre, quarter = rigid['profile']['radiusRatio'], rigid['profile']['thicknessRatio']/4
+        ratio = (centre-quarter)/(centre+quarter)
+        rate = (spin+rigid['driftRadPerSec'])*ratio**2-spin
+        trip.check(name+' conserves axial angular momentum between the two heights',
+                   evidence['slip'] == evidence['profiles'] == 1
+                   and math.isclose(evidence['lowerRadiusM']/evidence['upperRadiusM'], ratio)
+                   and math.isclose(mixed['upperDriftRadPerSec'], rate, rel_tol=1e-12)
+                   and rate < rigid['driftRadPerSec'], evidence=evidence, expectedRate=rate)
+    else:
+        rate = rigid['driftRadPerSec'] * upper_speed / 150
+    # Probe the unchanged lower half at the matching longitude.
+    delta = math.degrees(rigid['phaseRad'] - rate*seconds)
+    shifted = sample(math.remainder(lon+delta, 360))
     changed = difference(trip.folder, name+'-rigid', name+'-shear')
     trip.check(name+' separates upper motion from a missing upper wind',
                aligned(control, camera) and 'upperPhaseRad' not in rigid
@@ -105,7 +121,7 @@ def exercise(trip, name, opacity, upper_speed, seconds, speed):
                        and math.isclose(f['upperPhaseRad'], math.remainder(seconds*rate, math.tau))
                        for f in (mixed, layer))
                and pair(rigid, shifted, mixed) and changed > 1,
-               shifted=shifted, meanAbsoluteDifference=changed, upperWindMps=upper_speed)
+               shifted=shifted, meanAbsoluteDifference=changed, input=change)
 
     steps = []
     with trip.film('ice-'+name):
@@ -132,10 +148,14 @@ def exercise(trip, name, opacity, upper_speed, seconds, speed):
 
 def shear(app, folder, tmp):
     # Giant has a calm upper half. The smaller world's upper half moves westward.
+    return compare_winds(app, folder, tmp, [(0, 14400, 3600), (-90, 1800, 480)])
+
+
+def compare_winds(app, folder, tmp, winds):
     with recording_display(folder, tmp) as (env, log, _), (folder/'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
-        for case, wind in zip(DECKS, [(0, 14400, 3600), (-90, 1800, 480)], strict=True):
+        for case, wind in zip(DECKS, winds, strict=True):
             seed, name, place, carrier, amount, opacity = case
             with trip.session(env, log, name, '--browse', '--no-session', gui=True, seed=seed):
                 open_control(trip, name, place, carrier, amount, exposure=-2.5)

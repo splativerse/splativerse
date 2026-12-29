@@ -34,6 +34,9 @@ One repository can supply multiple independently selected modules.
   For changes near cube corners run `./splat journey revisit --walk-regions
   --seed 17305 --landing 35.2643357 45.0000031`. Check all three regions
   and compare the third face's tuft before and after crossing.
+  For restart lighting set `RAY_LOG_FRAMES=1` and run
+  `python3 tests/return_light.py OUTPUT --max-change 10` on this trip.
+  On other weather sites measure first without a brightness threshold.
   Use `python3 -m runtime.region_metrics` to match camera logs from one
   process to its frame timings. Prefer that session's structured events
   (`orbit.jsonl`). See `tests/region_metrics.py`. Inspect the

@@ -1426,6 +1426,20 @@ from face 0 to 4. A tuft on face 2 stays in range on both sides. The
 shortest route to a placement may cross two edges even when its home
 shares an edge with the camera region.
 
+To check lighting at the same corner, record the frame log and compare
+the first available capture after restart with the settled view.
+
+```sh
+RAY_LOG_FRAMES=1 ./splat journey revisit --seed 17305 --landing 35.2643357 45.0000031 --walk-regions --output ../corner
+python3 tests/return_light.py ../corner --max-change 10
+```
+
+The test requires the local weather map at reveal. It measures the
+change in mean 8-bit luma over the middle half of the image. The
+10-level tolerance applies to this daylight regression. Omit
+`--max-change` to measure another weather site without assuming the
+same lighting. [See the fixed exposure controls](../docs/reference/milestone-6.md#restoring-a-walk-under-a-cloud).
+
 ### Revisit a surface entity through orbit
 
 Choose an occupied point with trees and small ground cover on a body

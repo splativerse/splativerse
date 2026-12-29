@@ -1013,6 +1013,8 @@ correct shoot but failed the image brightness check.
 
 ### Walking past a cube corner
 
+![Chart positions at first contact and distances before and after a step across the seam.](figures/vertex-walk.png)
+
 On 17305/p2 a westward step takes the camera from face 0 onto face 4.
 The nearest shoot belongs to face 4 even before the step. A block on
 face 0 and a tuft on face 2 remain in both reports. All three regions
@@ -1035,6 +1037,32 @@ a root on another face had a matching parent. Before the correction,
 three references had no matching root. This covers eligibility of
 borrowed roots. Propagation beyond the sampled ring and competition
 between independent roots remain open.
+
+### Restoring a walk under a cloud
+
+The camera and sun agreed after restart, yet the ground on 17305/p2
+briefly looked sunlit. With the lens held at fixed exposure, the middle
+half of the first capture averaged 193.9 on an 8-bit luma scale. About
+4.7 seconds later it averaged 144.3. Holding the first cloud shadow map
+kept the ground bright. Holding the hill, canopy or vegetation shadow
+map separately still produced the drop.
+
+![Fixed exposure at the cube corner before and after the weather correction.](figures/walk-light.jpg)
+
+A snap moved the ground origin while weather selection still used the
+departure frame. Ray now moves the sky to the destination at the
+current wind time. During a saved walk it also prioritizes cloud tiles
+along the light path and checks that their shadow map has reached the
+draw commands. Either change alone left a large brightness jump in the
+fixed control. Together they brought the readings to 145.1 and 144.5.
+The existing 1.5 second loading limit still applies.
+
+The same observer with automatic exposure measured 145.3 and 144.3.
+On 5158/p3, a separate five-sample replay still darkened gradually from
+121.9 to 103.0 as wind time advanced and ground detail filled in.
+These are framebuffer samples. They do not measure physical display
+brightness or isolate how much of the remaining drift comes from
+weather, exposure or local refinement.
 
 ### Native plants at close range
 

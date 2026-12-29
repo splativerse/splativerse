@@ -224,7 +224,11 @@ One repository can supply multiple independently selected modules.
   shadow and the centre probe. For matching maps, compare the upper
   underside patch with `python3 tests/deck_columns.py BASELINE CANDIDATE`
   and repeat with `--film`. Inspect the opening and retained texture before
-  treating lower contrast as a gain. A diagnostic run after a failed shadow
+  treating lower contrast as a gain. Check peak alignment and shift
+  for tilted bars. On single-phase decks compare the recorded underside
+  with `python3 tests/deck_source.py DECK_DIRECTORY` using the same provider
+  sources. Check the light probes separately from the image correlation.
+  A diagnostic run after a failed shadow
   check cannot count toward acceptance. Replay `./splat journey flow`
   to check motion and rewind before changing the next input.
 - For site changes compare the point and footprint examples in the

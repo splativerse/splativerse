@@ -3153,6 +3153,62 @@ compatibility only. The streaks persist, and the extra work changed
 the openings. A future vertical field needs a shared provider query
 for oblique light paths before it can replace the current model.
 
+#### Can a bend hide a cloud column?
+
+![Looking up through the same opening. Each row shows the original, a uniform bend and a bend with variable direction. The dark bars on the lower left tilt in the middle image.](figures/deck-bend.jpg)
+
+**Keep both bends offline.** The upper row shows 5775/p5 and the lower
+row 276/p1. On the ocean world the middle image looks less vertical,
+but the same dark bars run diagonally through the opening.
+
+We separated two uses of the fine map in Ray's distant pass. Removing
+detail only from sunlight reaching the scattering points left 97% and
+94% of the matching detail in the upper patch. Removing it only along
+the camera path left less than 1% on both hosts and erased the overhead
+openings. The surface shadow still used the full map in both controls.
+
+The [source diagnostic](../../programs/README.md#compare-cloud-openings-and-shadows)
+regenerated the exact uncompressed provider tiles. It integrated opacity
+through each quarter of the supplied layer, holding the coarse envelope
+at the overhead probe value. Correlation of the resulting stripe pattern
+with the image was **0.901 / 0.684**. Putting the same tile on a thin
+sphere at the mean altitude reduced this to **0.447 / 0.161**. Repeating
+the same gaps throughout a thick layer explains much of the pattern
+before lighting or compression. These are two poses at zero wind phase.
+
+| Upper patch or full view | Original | Uniform bend | Variable bend |
+| --- | ---: | ---: | ---: |
+| Vertical excess, still | .889 / .691 | .543 / .404 | .375 / .617 |
+| Vertical excess, film | .857 / .688 | .520 / .416 | .352 / .613 |
+| Peak agreement across tilts, still | .835 / .451 | .738 / .401 | .646 / .451 |
+| Best horizontal shift over 48 rows, pixels | +1 / +2 | −7 / −9 | −7 / +4 |
+| Overhead opening overlap | 100% / 100% | 91% / 89% | 87% / 84% |
+| Ground transmission RMS change, percentage points | 0 / 0 | .89 / .49 | .74 / .40 |
+| Whole frame GPU p95 at 800 × 600, ms | .615 / .600 | .617 / .616 | .831 / 1.005 |
+
+Each pair gives the giant first. The comparison used Ray `c284afc8`,
+Bodies `b54e6c6` and application `44f0832` with only the distant shader
+recompiled for each trial. The two controls and two bends passed 48
+checks with 3,996 matched camera samples. A separate motion and rewind
+run on the uniform variant passed 26 checks with 263 samples. Its coupled
+flow bypasses the bend, so it only checks compatibility.
+
+For fractional height `z`, the uniform trial offsets the horizontal tile
+coordinate by `k × pitch × (4z(1−z) − mean)`. Here `k = 0.08`,
+`pitch = repeats × thickness / (2π × layer radius)` and the mean is
+the dot product of the four optical fractions with `[5,11,11,5]/12`.
+The texture footprint includes the derivative along the ray. This
+centres the displacement while allowing opacity to change. The eight
+light probes predicted 57.38% / 16.40% transmission for this bend.
+Ray measured 56.44% / 15.95%. The variable trial used `k = 0.12`
+multiplied by twice the fine map value at an offset of (0.37, 0.71)
+tile periods minus one. It added a lookup and left peak agreement
+on the ocean world unchanged.
+
+Further work needs a provider that describes where clouds start and
+end within a column. Check that the same field predicts openings,
+oblique shadows and motion before switching the renderer.
+
 #### What can a visitor inspect?
 
 The first eligibility question is whether a provider can supply an

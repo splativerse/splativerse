@@ -2863,6 +2863,35 @@ column and horizontal band RMS, the gain in matching detail and the
 Blank values indicate too little contrast to normalise. This score has
 no universal pass threshold.
 
+`Peak` follows tilted stripes too. It measures the strongest agreement
+between strips 48 rows apart after shifting the lower strip by up to
+24 pixels either way. `ShiftPx` gives that offset in the rectified image.
+Positive values mean the lower feature lies to the right. A fall in
+`Excess` with little change in `Peak` can mean the bars simply tilted.
+
+To check whether the source already contains the pattern, run this
+from the application checkout with a C++20 compiler and sibling
+Bodies and Latentverse sources.
+
+```sh
+python3 tests/deck_source.py output/base-deck --curvature 0 .08
+```
+
+Use `--bodies` and `--latentverse` for other source directories. The
+diagnostic rebuilds a temporary tile reader and verifies both tile hashes.
+For each world compare the `thin` and `profile` JSON records against the
+same underside still. The first concentrates the column at its mean
+height. The second integrates it through the pressure quarters at
+`--steps 16` samples each. Zero curvature reproduces the original
+alignment. Other values test a hypothetical bend offline.
+
+Compare `opacityPeak` and `pngPeak` together with `correlation` between
+the two patterns. The image calculation holds coarse depth fixed and
+omits lighting and display effects. The independent shadow calculation
+uses all eight logged light probes. Compare `predictedTransmission` with
+`recordedTransmission` from the actual run. See the
+[matched views and assumptions](../docs/reference/milestone-6.md#can-a-bend-hide-a-cloud-column).
+
 If the candidate stopped at the second world's transmission discrepancy
 after recording both descents, append `--diagnose-shadow` to the
 contrast or opening command to inspect

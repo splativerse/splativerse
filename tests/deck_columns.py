@@ -63,10 +63,29 @@ def project(image, camera, top, bottom):
     return map_coordinates(image, np.broadcast_arrays(row, col), order=1)
 
 
+def vertical_detail(patch):
+    return (gaussian_filter(patch, (4, 2)) - gaussian_filter(patch, (4, 9)))[8:-8]
+
+
+def alignment(field):
+    """Search for a tilted stripe after rectifying the local vertical."""
+    a = field[:-48, 48:-48]
+    best = (None, None)
+    # Prefer the smallest displacement when several scores are identical.
+    for shift in sorted(range(-24, 25), key=abs):
+        b = field[48:, 48+shift:48+shift+a.shape[1]]
+        energy = np.mean(a*a) + np.mean(b*b)
+        if energy > 2.e-12:
+            score = 2*np.mean(a*b)/energy
+            if best[0] is None or score > best[0]:
+                best = score, shift
+    return best
+
+
 def measure(patch):
     # Compare structure 48 rows apart, directly along a column and
     # displaced by 24 pixels to each side. Keep absolute contrast too.
-    field = (gaussian_filter(patch, (4, 2)) - gaussian_filter(patch, (4, 9)))[8:-8]
+    field = vertical_detail(patch)
     a = field[:-48, 36:-36]
     b = field[48:, 36:-36]
     energy = (np.mean(a*a) + np.mean(b*b)) / 2
@@ -74,7 +93,7 @@ def measure(patch):
     excess = np.mean(a * (b - neighbours)) / energy if energy > 1.e-12 else None
     bands = (gaussian_filter(patch, (2, 4)) - gaussian_filter(patch, (9, 4)))[8:-8]
     detail = (gaussian_filter(patch, 2) - gaussian_filter(patch, 9))[8:-8]
-    return (excess, np.sqrt(energy), rms(bands)), detail
+    return (excess, np.sqrt(energy), rms(bands), *alignment(field)), detail
 
 
 def observations(folder, world, film):
@@ -114,11 +133,13 @@ def main():
             new, after, current = test[region]
             energy = np.mean(reference**2)
             gain = np.mean(reference * current) / energy if energy > 1.e-12 else None
-            values = [v for pair in zip(before, after) for v in pair] + [gain]
+            values = [v for pair in zip(before[:3], after[:3]) for v in pair] + [gain]
+            values.extend(v for pair in zip(before[3:], after[3:]) for v in pair)
             rows.append([world, region, old, new, *('' if v is None else round(v, 5) for v in values)])
     writer = csv.writer(sys.stdout, lineterminator='\n')
     writer.writerow(['body', 'patch', 'baseFrame', 'testFrame', 'baseExcess', 'testExcess',
-                     'baseColumnRMS', 'testColumnRMS', 'baseBandRMS', 'testBandRMS', 'detailGain'])
+                     'baseColumnRMS', 'testColumnRMS', 'baseBandRMS', 'testBandRMS', 'detailGain',
+                     'basePeak', 'testPeak', 'baseShiftPx', 'testShiftPx'])
     writer.writerows(rows)
 
 

@@ -15,6 +15,15 @@ aliases: []
 
 **Status** · Active review. The current opening and saved observers stay in place.
 
+## Review the evidence
+
+| Question | Findings |
+| --- | --- |
+| What can I see in Ray? | [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
+| What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
+| Which experiments stayed offline? | [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
+| What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
+
 ## Goal
 
 Follow a place from the ground to orbit and back without losing recognizable
@@ -1870,6 +1879,39 @@ frames matched GPU timings on one AMD system.
 Both cases use stated inputs including a 150 m/s equatorial flow.
 The bright caps still obscure detail. The pattern rotates rigidly over
 the existing maps. These trials do not establish natural cloud abundance.
+
+#### Does particle size change the view?
+
+[Run the particle journey](../../programs/README.md#compare-particle-sizes).
+Each row starts with the existing picture and no extra suspended ice.
+The next two images retain half the supplied ice and divide it among
+one million and eight million particles per square metre respectively.
+
+![Three views apiece of a ringed giant above and an ocean world below. A bright belt appears and thickens, covering more of the ocean in the last view.](figures/ice-particles.jpg)
+
+| Host | Ice before loss, kg/m² | Radius, µm | Mean vertical optical depth | Mean channel change from subdivision |
+| --- | ---: | ---: | ---: | ---: |
+| 5775/p5 | 0.07468 | 213.4 → 106.7 | 0.286 → 0.572 | 8.25 |
+| 276/p1 | 0.01313 | 119.6 → 59.8 | 0.090 → 0.180 | 18.13 |
+
+Halving the radius doubled optical depth with the same map, lighting
+and exposure. On the giant much of the bright cap already hid the
+underlying surface detail. The ocean world showed the larger difference.
+Its water fractions here were 0.003–0.006, higher than in the preceding
+prescribed-extinction trial. Compare within each row.
+
+We measured mean absolute channel changes on a 0–255 scale in the
+central 300 × 300 pixels. After advancing one day and rewinding, the
+differences from the matching smaller-particle images were 0.17 and
+0.18. Both 25 fps clips matched 117 distinct Ray frames each. GPU time
+at the 95th percentile was 0.64 and 0.61 ms on this AMD system at
+800 × 600. These measurements cover the globe views only.
+
+The [Bodies model](https://github.com/splativerse/bodies/blob/main/sample/README.md#suspended-ice-and-optical-depth)
+assumes equal water ice spheres and geometric extinction. Retention and
+particle counts are explicit experimental inputs. The test demonstrates
+the optical response. Predicting those inputs and connecting this field
+to the local terrain cloud path remain open.
 
 #### Can the observer pass through the ice?
 

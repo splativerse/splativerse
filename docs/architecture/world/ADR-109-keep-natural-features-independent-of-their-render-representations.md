@@ -146,6 +146,14 @@ field without moving its source. A failed local ascent and zero depth
 outside an active band can coexist. Preserve both observations. Explicit
 optical controls remain separate from climate estimates.
 
+The [particle comparison](../../reference/milestone-6.md#does-particle-size-change-the-view)
+keeps three registered observations separate. Supply describes one
+selected parcel before loss. Optics reports the remaining mass and
+reference mean depth. The sheet distributes that depth in the rotating
+frame. An unknown wind can block the sheet while leaving the first two
+observations available. Navigator displays these distinctions. Ray only
+needs the resulting optical field.
+
 A [seasonal boundary](../../reference/milestone-6.md#does-changing-the-season-move-the-cloud-pattern)
 can change optical depth and altitude. Compute angular displacement in
 a stable reference frame. Using the current radius for the entire time

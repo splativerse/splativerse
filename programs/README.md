@@ -27,6 +27,7 @@ image. A person and an agent can collect the same evidence.
 | [Inspect a debris belt](#inspect-a-debris-belt) | `./splat journey debris` | Linux with virtual KWin and Xwayland |
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
 | [Watch drifting ice](#watch-a-suspended-ice-layer) | `./splat journey layers` | Virtual KWin, Xwayland and Pillow |
+| [Compare particle sizes](#compare-particle-sizes) | `./splat journey particles` | Virtual KWin, Xwayland and Pillow |
 | [Fly through a cloud deck](#fly-through-a-cloud-deck) | `./splat journey deck` | Virtual KWin, Xwayland and Pillow |
 | [Follow a rotating body](#follow-a-rotating-body) | `./splat journey attachment` | Linux with virtual KWin and Xwayland |
 | [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
@@ -2067,6 +2068,40 @@ the same epoch. The phase changes and the source mask stays fixed.
 Zero extinction removes the extra layer. Missing properties leave
 the estimate unknown. The same provider works for `go p1 globe` on
 276 with the [second set of inputs](../runtime/layers.py).
+
+### Compare particle sizes
+
+Run `./splat journey particles` for a [fixed-camera comparison](../docs/reference/milestone-6.md#does-particle-size-change-the-view)
+on 5775/p5 and 276/p1. Compare each world's `-clear.png`, `-coarse.png`
+and `-before.png` in that order. The last view starts the clock replay.
+The ocean world's water fractions are 0.003 and 0.006 in this journey.
+
+To try it in a fresh session, start with the 5775 ascent above, keep
+its positive water fractions and leave `level-ice-extinction` unset.
+Retain half the available mass, then increase the particle count eightfold.
+
+```text
+clock set 0
+state p5.level-east-wind 150 m/s
+state p5.level-ice-retained 0.5
+state p5.level-ice-particles 1000000 1/m2
+site p5 column
+go p5 orbit
+```
+
+After the first view appears, enter
+
+```text
+state p5.level-ice-particles 8000000 1/m2
+site p5 column
+```
+
+Compare **Modelled ice supply**, **Reference vertical optical depth**
+and **Ice sheet peak optical depth**. The supply stays fixed. In the
+equal-sphere approximation the radius halves and both depths double.
+The reported peak belongs to the coarse map. A local probe can be clear
+even when the mean is positive. Missing retention or particle count
+leaves positive supply unresolved. A zero fraction alone removes all ice.
 
 ### Fly through a cloud deck
 

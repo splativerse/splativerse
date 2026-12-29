@@ -127,7 +127,7 @@ def valley(trip, env, log):
         trip.send('state p3.cloud 0')
         trip.wait(lambda e: e.get('changed') == 'stated' and e['to'].get('p3.cloud') == '0')
         wide = '1-plates-sea0.5@0.8393631,-138.4440155,11769.51,42.845,-17.944'
-        near = '1-plates-sea0.5@1.0472127,-138.3657052,2840.80,132.847,2.5'
+        near = '1-plates-sea0.5@1.0472127,-138.3657052,2850.80,132.847,2.5'
 
         def survey(seconds, elevation):
             command = 'site p3 1.0472127399 -138.3657052496 within 2880 filter 2 landscape'
@@ -168,6 +168,8 @@ def valley(trip, env, log):
         trip.check('Watch the primary clear the distant ridge',
                    low['epochSeconds'] == floor['epochSeconds'] == 20000
                    and higher['epochSeconds'] == lit['epochSeconds'] == 24000
+                   and floor["navigation"] == higher["navigation"] == "flight"
+                   and abs(floor["heightM"] - higher["heightM"]) < .5
                    and peaks[0] < 150 and peaks[1] > 190 and slope[1] - slope[0] > 60,
                    discPeak=peaks, slopeMean=slope)
 

@@ -1863,8 +1863,8 @@ ray goto 1-plates-sea0.5@0.8393631,-138.4440155,11769.51,42.845,-17.944
 ```
 
 Look across the valley, then descend with
-`ray fly-to 1-plates-sea0.5@1.0472127,-138.3657052,2840.80,132.847,2.5`.
-The camera is about three metres above the snow. Run `clock set 24000`
+`ray fly-to 1-plates-sea0.5@1.0472127,-138.3657052,2850.80,132.847,2.5`.
+The camera is about thirteen metres above the snow. Run `clock set 24000`
 and wait for Ray. The sun appears above the ridge. Repeat the overhead
 `ray goto` to see which slopes now catch direct light. Use `undo` to
 restore the generated cloud cover. [Compare the views and both profiles](../docs/reference/milestone-6.md#a-ridge-beyond-the-local-survey).

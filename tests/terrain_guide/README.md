@@ -263,3 +263,47 @@ The perimeter is closed. The mass check uses a uniform 1,600 kg/m³.
 Ten broad control charts lack evidence for this exchange. Preserve
 their unknown or unsupported results. None of these estimates drive
 live terrain or placement.
+
+## Train on the effects of relief
+
+Run [objectives.py](objectives.py) after the regional pilot and the
+[exchange comparison](#check-changes-at-preserved-heights). This uses
+the same 13 interpolation coefficients for every training objective.
+The natural spline has no fitted parameters.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/terrain_guide/objectives.py \
+    output/guide output/points output/charts output/losses.json \
+    --sites output/sixteen.npz --capture ../ray/build/wind_fetch
+```
+
+Omit `--capture` to reuse the 16 m archive and give a new output name.
+The five broad controls still use the sibling Bodies sampler. Specify
+`--sample PATH` to select a different executable.
+
+- `dry` and `coast` use the same 63 dry 64 m training charts as the
+  holdout trial. Score 12 transport steps on 15 withheld dry charts and
+  one capped exchange on the nine coastal charts at 16 m. Compare wet
+  classification, RMS error, reversals and missed changes separately.
+- `broad` fits separately on four worlds, then checks elevation, grade
+  and curvature on the fifth. The loss uses grid differences. Convert
+  those differences to physical units at each test world's spacing.
+  There is no transport assumption on these worlds.
+- `matched` samples the original 80 centres again at 16 m spacing. Fit
+  on the first 64, including any wet cells. Evaluate the last 16 and
+  the nine coastal charts without further updates. The two tests use
+  the same underlying plate terrain. They measure geographic transfer
+  within that terrain.
+
+The first three fits minimise squared error in elevation alone, then
+add central differences and finally the five-point Laplacian. These
+last two terms use only retained interior locations. Each term is
+normalised by its error with all coefficients set to zero. The direct
+fit uses height, central differences, net exchange and the inverse
+hyperbolic sine of net exchange in millimetres. The last term preserves
+the sign while reducing the influence of very large transfers. A
+least-squares solver starts from the height fit and changes the eight
+coefficients affecting cardinal neighbours. Check both endpoints
+against the independent full-grid exchange calculation.
+
+[Read the results](../../docs/reference/milestone-6.md#does-training-on-material-movement-help).

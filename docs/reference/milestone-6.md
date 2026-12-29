@@ -354,6 +354,24 @@ learned guide must preserve the direction of transfer as well as height
 and total mass. These trials establish neither sediment supply nor
 erosion rates on the surveyed worlds.
 
+#### Does training on material movement help?
+
+We [trained the same 13 coefficients](../../tests/terrain_guide/README.md#train-on-the-effects-of-relief)
+on 64 charts at 16 m spacing. This time the loss included the amount
+and sign of material exchanged between neighbours. Every model still
+kept the measured elevations. We scored the actual exchange rule at
+those fixed points, with the same wet mask rule and limited supply.
+
+![On withheld charts, training directly on exchange predicts 2,230 directions correctly versus 2,234 with height alone. On the coasts the respective counts are 1,013 and 1,012.](figures/terrain-training.png)
+
+The direct fit cut coastal reversals from 199 to 191. The number of
+estimates below 1 mm rose from 98 to 105. Among
+2,758 active points on the 16 withheld charts it got four fewer
+directions right than height alone. The lower RMS error on both sets
+does not justify changing placement. These trials share a plate
+terrain and a hypothetical material budget. They provide no evidence
+for learned erosion on a different planet.
+
 ### What changes with gravity?
 
 Bodies now resolves gravity along and into a surveyed solid surface.

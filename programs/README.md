@@ -2119,6 +2119,47 @@ estimates and the unsupported mixture on 5775/p5. The test changes
 the ocean world's mass to 28 g/mol to verify a response. See the
 [measured differences](../docs/reference/milestone-6.md#where-does-the-dry-gas-mass-come-from).
 
+### Render regional ice
+
+Start `./splat 704 --terminal --no-session` with fresh settings. In the
+terminal or Navigator Session, select the supported climate latitudes
+and give the experiment a wind and an extinction coefficient.
+
+```text
+clock set 36000
+state p2.level-ice-source regional
+state p2.level-east-wind 25 m/s
+state p2.level-ice-extinction 0.25 m2/kg
+site p2 column zones
+site p2 column 80 0
+site p2 column 0 0
+at p2
+go p2 globe
+```
+
+The first query reports the 19 trials. The northern probe is supported.
+At the equator the renderer omits an unsupported source. Look for
+`supplyStatus` and `none` in the sheet probe to distinguish it from a
+physically dry parcel. With a globe open, try the following sequence.
+
+```text
+clock set 12957624
+clock set 36000
+state p2.level-ice-extinction 0 m2/kg
+```
+
+Pause after each command to inspect the result. The mass distribution
+changes, returns on rewind, then becomes transparent. The last change
+keeps the water inventory. Use a fresh session for a [single source
+band](#render-a-seasonal-ice-band). Mixing the two sources is unsupported.
+
+Run `python3 tests/region_flight.py` from the application checkout for
+the [recorded comparison](../docs/reference/milestone-6.md#regional-clouds-in-ray).
+The test uses a private display and settings. It writes the control,
+band and regional films, their camera logs, a comparison image and
+`checks.jsonl`. Use `--regional-only` to inspect the optical field,
+rewind and shadow without repeating the two control flights.
+
 ### Render a seasonal ice band
 
 Start `./splat 704 --terminal --no-session` with a fresh settings directory.

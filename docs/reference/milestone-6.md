@@ -19,7 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
-| Where does the ice come from? | [Dry gas and ascent](#where-does-the-dry-gas-mass-come-from) · [Regional support](#which-latitudes-can-supply-ice-now) |
+| Where does the ice come from? | [Dry gas and ascent](#where-does-the-dry-gas-mass-come-from) · [Regional support](#which-latitudes-can-supply-ice-now) · [Rendered comparison](#regional-clouds-in-ray) |
 | How does wind change a cloud? | [Depth and shadows](#does-redistributing-cloud-detail-through-depth-help) · [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
 | Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
@@ -2057,7 +2057,8 @@ source. No survey activated an optical layer.
 Run `site p2 column zones` in system 704. This [regional query](https://github.com/splativerse/bodies/blob/51417e4/sample/README.md#all-climate-latitudes-at-one-time)
 uses one climate solution for all 19 latitudes. The planet and simulation
 clock determine the result. The observer can move without selecting a
-new source. Only this command requests the extra field in Navigator.
+new source. The zones command requests the field explicitly. A body that selects
+regional ice also requests it when resolving the optical layer.
 
 The same 12 latitudes support estimates at both times. The peak shifts
 from 10.90 kg/m² at 40° N to 11.75 kg/m² at 40° S. Reading just the count
@@ -2084,6 +2085,72 @@ These are local medians of seven runs after warmup with a prepared
 world. Each query starts a sampler process and serializes the full
 reply. Use the field on demand. A renderer would need to reuse supply
 within a climate step and update sky orientation separately.
+
+#### Regional clouds in Ray
+
+![Ray views over the pole and toward the light on 704/p2. The transparent control is at left, a narrow ring at 80° north in the middle, and the broader regional layer at right.](figures/regional-layer.jpg)
+
+The [three flights](../../programs/README.md#render-regional-ice)
+follow the same camera path on 704/p2 at 36,000 s. The first keeps
+the ice but sets its extinction to zero. The middle takes one trial
+at 80° N. The right uses all supported latitudes. Both visible layers
+use 0.25 m²/kg and all three use a stated east wind of 25 m/s.
+Across 69–72° N the narrow band changed the mean absolute channel value
+by 0.003 out of 255 relative to the control. The regional layer changed
+it by 55.52. The equator still reports why the source is unsupported.
+
+Each trial represents the area to halfway between its neighbours,
+clipped at each pole. The area depends on the difference of the sines
+of the latitude limits. In this model, area measures where we can
+estimate a supply. It says nothing about the fraction of sky obscured.
+
+| World at 36,000 s | Supported trials out of 19 | Supported area | Mean ice on that area, kg/m² |
+| --- | ---: | ---: | ---: |
+| 276/p1 | 4 | 24.18% | 0.05646 |
+| 528/p15 | 7 | 49.67% | 0.00400 |
+| 663/p9 | 6 | 10.75% | 0.12514 |
+| 704/p2 | 12 | 42.64% | 3.71282 |
+
+[Bodies](https://github.com/splativerse/bodies/blob/958475f/modules/weather/regional.h)
+distributes the budget over a continuous pattern. An unsupported or
+dry neighbour receives no mass. Navigator [reports the local
+status](https://github.com/splativerse/navigator/blob/7248ba7/line/README.md).
+Ray receives one optical layer. Its height and thickness approximate
+the distribution of ice across the supported area. Local variations
+in height are lost. Filtering can soften an edge at a distance.
+
+![The same sunward view at three encoding stages. Radial streaks at left, stepped boundaries in the middle and a smooth field at right.](figures/regional-precision.jpg)
+
+The first 8-bit encoding carried rounding error across each row.
+It produced spokes. Changing how we rounded the same field exposed
+contours. Both passed the numerical flight checks. The third view uses
+[16-bit scalar depth](https://github.com/splativerse/ray/blob/ce80cb0e/docs/scene-format.md)
+through filtering. A 1024 × 512 map with mip levels occupies about
+1.33 MiB at this precision, compared with 0.33 MiB in BC4. The other
+layers retain their original encoding. A reader without the required
+capability omits the new layer and reports the limitation.
+
+The [flight check](../../tests/region_flight.py) compared the coarse
+map against a graph probe at 80° N. Below the layer at 60° N,
+measured light transmission was 54.94% against 55.84% predicted.
+At 12,957,624 s mean ice rose to 3.97227 kg/m² and the centroid moved
+from 5,178 m to 5,220 m. Rewind restored the map, phase and reading.
+The held image differed by a mean absolute 0.031 per 8-bit channel.
+
+| Flight at 800 × 600 | Paired frames | GPU median / p95, ms | Recorded interval p95 / max, ms |
+| --- | ---: | ---: | ---: |
+| Transparent | 179 | 0.286 / 0.295 | 16.80 / 17.06 |
+| One band | 179 | 0.433 / 0.448 | 16.84 / 17.15 |
+| Regional | 180 | 0.435 / 0.451 | 16.88 / 23.03 |
+
+These are fixed-exposure recordings on one Radeon RX 7900 XTX.
+The intervals exclude physical presentation. The 27 checks covered
+the globe view. The model still assumes moist low land. It requires
+explicit selection, wind and extinction. Updating the clock by command
+rebuilds the field. During playback wind moves the loaded pattern.
+Continuous seasonal replacement remains open. Seven warm sampler
+launches took a median 122.83 ms including serialization with a prepared
+catalogue. Recomputing that work every frame would be too expensive.
 
 #### Can one climate zone supply a visible layer?
 
@@ -2813,17 +2880,20 @@ a quarter turn around 704/p2 and inspected the regional field from
 both views. The field was identical. Position, orientation, lens and
 scene serial held during each inspection. The existing deck and flow
 journeys passed 38 checks with 1,258 distinct frames paired to GPU
-timings. Oblique streaks remain on both descents. The new field is
-available for inspection only.
+timings. Oblique streaks remain on both descents.
 
-**Next integration cycle.** Use the same supported rows to drive an
-opt-in regional layer with stated wind and extinction. Account for the
-area of each latitude band. Preserve the water budget and leave
-unsupported neighbours unresolved. Compare a clear control, a single
-band and a regional layer at fixed exposure, then advance and reverse
-time. Verify the graph, local probes, Ray and shadows agree. Retain
-the independent supplied gas column and replay both existing routes
-before changing another weather input.
+**Regional optics.** The [opt-in comparison](#regional-clouds-in-ray)
+passed 27 checks. The existing deck and flow routes passed 38 more
+with 1,259 paired frames. Both older descents still show oblique
+streaks. Those are separate from the rounding artifacts above.
+
+**Next integration cycle.** [Checkpoint #48](https://github.com/splativerse/splativerse/issues/48)
+brings the new weather path together with a known living landing,
+the independent gas deck and standalone geometry on clean main
+checkouts. Compare the recorded paths to #46. Resolve regressions
+before extending the providers. Then measure reuse within a climate
+step and continuity across the boundary in both directions. Keep the
+final independent routes in reserve.
 
 ### Release criteria
 

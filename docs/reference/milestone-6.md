@@ -63,6 +63,29 @@ describes the handoff from independent providers to Ray.
   dense stands, exposed material and genuine gaps. Check stable IDs and
   shadows across refinement, eviction and restart.
 
+### Reading a landscape at several scales
+
+Look for the relationship between the foreground and the land behind it.
+The same silhouette can belong to a pebble or a mountain. Use the camera
+log and measured distances for scale. These visual references suggest
+tests of the generator. They supply no material, atmosphere or life data.
+
+| Reference | What to look for | Test in a generated region |
+| --- | --- | --- |
+| Comet | Broken edges make smaller silhouettes against larger faces. | Move sideways past a ledge. Check occlusion and the irregular outline against the sky. |
+| Pluto | Long shadows describe ridges well into the distance. | Hold the light low during ascent. Check that ridge direction and shadow direction remain legible as fine detail merges. |
+| Basin and Range | Inclined bands cross several faces above a low plain. | Trace a band across a tile edge. Disable Life and check that the underlying land stays the same. |
+| Titan | Rounded pieces in groups alternate with open stretches. | Compare spacing and the size of empty patches along the ground. Keep the gaps during refinement. |
+| Mars | Flat ledges break into plates beside pockets of fine material. | Compare exposure, fragment orientation and fine cover on both sides of a ledge. |
+| Venus | Overlapping angular pieces form a rough surface. | Check silhouettes and contact shadows where fragments meet, including under diffuse light. |
+
+Start with a pair of sites on the same substrate. Hold seed, light and
+camera scale fixed. Vary only measured slope and account for exposed
+ground, loose fragments and fines together. Then repeat on a different
+material. A similar pattern in mineral and ice terrain can be valid.
+Require independent evidence for rounding, bedding or transport before
+claiming a cause. A change in tint alone cannot pass this review.
+
 ### Native rock and ice shapes
 
 Both frames look at the same 179 blocks and 1,152 chips on 190/p5.
@@ -81,12 +104,29 @@ frames with surface data in the new run, 606 matched renderer timings.
 The 95th percentile GPU time ranged from 2.13 to 5.08 ms across those
 clips. These are single-run observations at 800 × 600.
 
-On ascent the dark marks disappear abruptly in both versions. The matched
-frames show a shift from meshes to small splats, with no recorded field
-splats. Continuous distant coverage remains open. The frozen surface
-still uses a substitute display radius. The planted coast walk restored
-the same placement after restart. The sterile control showed stones
-without vegetation.
+Both versions lost shadow detail abruptly on ascent. Ray then retained
+the primary fragments in its first coarse pages and refreshed the shadow
+map when the initial empty footprint filled in. The map now treats
+horizontal coverage and distance to the eye separately.
+
+![Mineral ground with faint marks at left and directional shadows at right](figures/fragments-shadow-handoff.png)
+
+Both crops show 190/p5 at about 327 m above the initial camera, with
+Bodies `99d6f70`. Left is Ray `4b6a8f38`, right is `453f351`. At
+400 m, a direct arrival from orbit and a return from below differed by
+0.56 mean absolute gray levels out of 255 in the central crop. Landing
+after a 1.09 km crossing recovered the original placement. During the
+crossing the camera pitched from −89° to −24° and some oblique views
+still lost detail. Ice shadows also softened earlier in the revised film.
+See [Ray #132](https://github.com/splativerse/ray/issues/132).
+
+Bodies `9e3efa0` then used the measured local grade for new dry mineral
+and ice resources. On that same p5 patch the count changed from 179 to
+176 blocks and the fine share from 21.2% to 20.0%. The frozen sea kept
+its resource and placement digest. It still uses a substitute display
+radius. The combined fragment journey passed ten checks. Of 627 distinct
+recorded frames, 625 matched renderer timings. Neither this grade estimate
+nor the images establish where loose material travelled.
 
 ## Operator review
 
@@ -398,6 +438,50 @@ explicit. At a fixed seed, perturb the temperature profile, abundance
 and wind shear separately. Record which layer appears, shifts, vanishes
 or changes motion and why. Include a dry clear control and an unsupported
 composition. Avoid hardcoding one band texture or color for each class.
+
+## Liquid reference · Hydros
+
+Hydros `5bbec3d` is an independent prototype. The first useful transfer
+candidate is its separation of wave transport, phase and optical detail.
+A liquid provider could consume supported gravity, local depth, wind,
+pressure, material state and a dated precipitation event. Record delivered
+mass once. Keep impact power, thermal exposure and wave time distinct.
+Retain unavailable observations when a boundary condition is missing.
+The prototype uses an imposed gas column and a one-direction shelf.
+It cannot stand in for a global ocean circulation model.
+
+In the prototype's methane freezing study, varying trapped gas from 0 to
+15% switches the solid from bed deposit to floating cover. This is a
+sensitivity check under assumed densities. A recipe name alone cannot
+tell a renderer where the solid belongs.
+
+### Repeat the liquid comparison
+
+The [offline study](../../tests/hydros_transfer.mjs) imports the source
+of a trusted local Hydros checkout. Node and the prototype are optional
+research tools. The launcher uses neither.
+
+```sh
+node tests/hydros_transfer.mjs "$HYDROS_ROOT"
+node tests/hydros_transfer.mjs "$HYDROS_ROOT" --json
+```
+
+Compare a 160-cell source against a directly sampled 64-cell grid and
+Gaussian tangent fits decoded onto the same 64-cell grid. Cell counts
+refer to each edge. Use seeds 1729, 101 and 509. Take the shelf, wind,
+packet, freezing lake and two methane cases at 1, 12, 18, 1, 1 and 1 s
+respectively. Measure height and slope error 0.1 s later and the error
+in height change over that interval. Also check rewind, wave and heat
+balances and the supplied water and methane precipitation fixtures.
+
+Direct sampling had lower RMS error in all 18 cases on each metric at
+384, 1,024 and 2,304 kernels. On the shelf at seed 1729, height RMS
+was 2.44 cm direct and 5.93 cm at 2,304 kernels. The two paths have
+different storage and generation costs. This comparison measures neither
+GPU cost nor Ray's reflection quality. The fit reconstructs a height
+field before drawing a mesh. Keep Ray's current resolved waves and
+unresolved slope variance as the optical control. Evaluate transport
+against a measured shoreline before considering a new decoder.
 
 ## Parallel work after the contracts agree
 

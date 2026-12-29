@@ -1172,6 +1172,13 @@ The scene receipt's `fragmentShape` field identifies the Lithos form and
 its assumptions. On a repeat visit compare the first accepted ID, nearest
 dimensions and `terrain.surfaceStream.digest`. Changing the meshes should
 change `terrain.scatter.id` while keeping the placement records stable.
+Check the scene receipt for `surfaceStream.dryGrade` before comparing
+placements across builds. Revision 1 uses the measured slope of each dry
+cell. That can change the placement digest. Legacy resources use the
+broad relief estimate. During ascent, compare the film with the camera
+log. The first coarse page can show blocks and shadows after the small
+instance count reaches zero. A direct arrival there can omit the detailed
+digest. Land before comparing individual IDs.
 See the [matched frames](../docs/reference/milestone-6.md#native-rock-and-ice-shapes).
 The frozen ocean still uses a substitute Earth-sized display sphere.
 The separate command `./splat journey sterile` visits 9354/p6, requests the biological profile and checks

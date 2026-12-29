@@ -253,7 +253,10 @@ One repository can supply multiple independently selected modules.
   or exposure jump. Check the save after restarting.
 - For terrain and scatter shadows run `python3 tests/shadow_range.py
   --output output/shadows` with a fresh folder. Compare the same
-  `--leg stand` with `RAY_LOCAL_SHADE_ONLY=1`. Keep the natural ridge
+  `--leg stand` with `RAY_LOCAL_SHADE_ONLY=1` and separately with
+  `RAY_SHADE_BUDGET_MIB=1024`. Check the startup decision in the JSONL
+  event stream and verify live pages in the inner grid. Run
+  `python3 tests/film_timing.py` for a delayed final frame. Keep the natural ridge
   at the generated height and check both survey visibility and the
   rendered return. Preserve standalone Cornell and the fragments journey.
 - For epoch changes use `./splat journey epoch`. Compare graph offsets

@@ -1,5 +1,6 @@
 """A recorded trip across two real sessions, with one private observer profile."""
 from contextlib import contextmanager
+from collections import defaultdict, deque
 import json
 import math
 import shutil
@@ -8,6 +9,7 @@ import subprocess as sp
 import time
 
 from .program_capture import child, recording_display
+from .clock_metrics import _frame
 from .virtual_ui import desktop, recording
 from .region_metrics import measure_session
 
@@ -28,6 +30,7 @@ class Trip:
     @contextmanager
     def session(self, env, log, leg, *args, gui=False, seed='190', expected_refusal=None):
         events = self.folder / (leg + '.jsonl')
+        self.log_frames = bool(env.get('RAY_LOG_FRAMES'))
         self.control = self.tmp + '/control-' + leg
         self.watch = self.tmp + '/watch-' + leg
         windows = [] if gui else ['--terminal']
@@ -98,8 +101,42 @@ class Trip:
         time.sleep(.8)
         yield
         time.sleep(.8)
+        start = self.events.tell()
         self.send('ray record stop')
-        self.wait(lambda e: e.get('said', '').startswith('Saved '), 30)
+        receipt = self.wait(lambda e: e.get('said', '').startswith('Saved '), 30)
+        if self.log_frames:
+            for clip in self.folder.glob(name + '-*.jsonl'):
+                if receipt['said'].endswith(clip.name):
+                    self.finish_timing(clip, start)
+                    break
+
+    def finish_timing(self, clip, start):
+        """Let delayed GPU queries arrive before quitting or replacing the scene."""
+        with clip.open() as stream:
+            last = deque((row for row in stream if row.strip()), maxlen=1)
+        if not last:
+            return
+        view = json.loads(last[0])
+        scene, number = view.get('sceneSerial'), view.get('lastRecordedFrame')
+        if scene is None or number is None:
+            return
+        frames = defaultdict(lambda: defaultdict(dict))
+        # Read independently so a later command can still see its own events.
+        # A missing query must still fail the journey's exact frame comparison.
+        deadline = time.monotonic() + 2
+        with Path(self.events.name).open('rb') as events:
+            events.seek(start)
+            while time.monotonic() < deadline and self.proc.poll() is None:
+                pos = events.tell()
+                line = events.readline()
+                if not line.endswith(b'\n'):
+                    events.seek(pos)
+                    time.sleep(.02)
+                    continue
+                text = json.loads(line).get('ray')
+                if isinstance(text, str) and text.startswith('frame ') and _frame(frames, text):
+                    if 'gpuMs' in frames[scene][number]:
+                        return
 
     def fly(self, command):
         self.send(command)

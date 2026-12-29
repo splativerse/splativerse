@@ -1689,6 +1689,42 @@ In the 60, 100 and 150 km comparison, frame interval p95 was 17.35 ms
 before and 17.31 ms after. Farther terrain remains approximate. Local
 solid geometry keeps its own shadow rays.
 
+### Shadows from placed objects
+
+A mesh and an analytic box stand on the same airless plain. Red light
+comes from the left, blue from the right. Where a box blocks the red
+sun, the ground shows blue. Each camera is 2.4 km from its target.
+The upper row of objects uses a mesh. The lower row uses a solid.
+
+| Sun | Before | With [Ray ffe98f5a](https://github.com/splativerse/ray/commit/ffe98f5a) |
+| --- | --- | --- |
+| 31° | ![Missing blue strip behind the upper mesh](figures/cast-far-before.png) | ![Both blue strips visible](figures/cast-far.png) |
+| 79° | ![Both blue strips absent](figures/cast-high-before.png) | ![Short blue shadows touching both objects](figures/cast-high.png) |
+
+At low sun the distant ray skipped the mesh. At high sun the hill map
+reported clear terrain and both tests stopped early. Ray now checks
+scene geometry separately from the scatter already represented by the
+light map. In the low view, the median red channel behind the mesh fell
+from 116 to 2 on an 8-bit scale. Blue stayed at 133. In a fourth view,
+a lower roof received that mesh shadow across part of its top. Red was
+1 in shade and 130 on the exposed end. [Run the checks](../../programs/README.md#measure-distant-shadows).
+
+The forest and ridge flights matched 1,281 distinct camera frames to
+GPU timings. The basin returned within 0.02 luminance levels of the
+first hold. The two clocks and generated elevations are unchanged.
+A separate run capped Ray's estimate at 1,024 MiB. It retained a
+5,900 m local grid with 214 contributing pages at maximum range and
+skipped both outer buffers. All 626 distinct frames in that run matched
+GPU timings. Earlier, one run ended one GPU result short. The recording
+helper now allows up to two seconds for the last measurement before
+leaving the scene. Missing results still fail the comparison.
+
+These are controlled checks on a Radeon RX 7900 XTX. The cap exercises
+the allocation decision. Actual driver exhaustion, moving occluders
+and long-range coverage of unresident objects remain unverified.
+A central ray approximates scene shadows on distant splats and during
+the transition between the near shadow rays and the light map.
+
 ### A ridge above the snow basin
 
 ![The same ridge on 5158/p3. At left the low sun lights the crest and leaves the snow basin blue. At right a higher sun reaches the basin.](figures/ridge-pair.jpg)

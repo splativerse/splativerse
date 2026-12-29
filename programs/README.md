@@ -1782,12 +1782,26 @@ other GPU journeys. Choose a new output directory for each run.
 ```sh
 python3 tests/shadow_range.py --output output/shadows
 RAY_LOCAL_SHADE_ONLY=1 python3 tests/shadow_range.py --leg stand --output output/local
+RAY_SHADE_BUDGET_MIB=1024 python3 tests/shadow_range.py --leg stand --output output/capped
 ```
 
 The first flight climbs from 845 m to 5,200 m on 190/p12. Compare the
 `horizon.png` views and then check the return to the bend in both films.
 The second leg checks the two terrain sites on 5158/p3 before flying
 over the ridge. Use `--leg ridge` to run that leg alone.
+
+Run the two controls separately. The first disables the outer map.
+The second caps only the budget used to decide whether the expanded
+maps fit. Check `admission` for the reserve and the decision, and
+`innerRadiusMPages` for actual local coverage. The cap leaves the
+physical device and other allocations alone. A missing driver budget
+also selects local coverage.
+
+For a mesh and an analytic solid, run
+`python3 tests/distant_cast.py output/casters` from the Ray checkout
+on a Vulkan display with Pillow installed. Look for a blue strip east
+of each object where it blocks the red sun. The higher sun shortens
+both strips. [Compare the pictures](../docs/reference/milestone-6.md#shadows-from-placed-objects).
 
 In `checks.jsonl`, compare frame interval and GPU time for distinct
 recorded frames. Each `workerMsRadiusMPages` triple reports background

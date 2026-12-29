@@ -1,5 +1,6 @@
 """Measure a stand from above and a natural ridge under two sun angles."""
 import argparse
+import json
 from pathlib import Path
 import re
 import sys
@@ -43,14 +44,32 @@ def stand(trip, env, log):
             hold(trip, 'out', site + '2950,140,-17', fly=True)
             hold(trip, 'horizon', site + '5200,140,-19', fly=True)
             hold(trip, 'back', start, fly=True)
-    with (trip.folder / 'stand.log').open() as output:
-        maps = [m.groups() for line in output
-                if (m := re.match(r'land maps .*horizon (\d+) ms, (\d+) m, (\d+) pages', line))]
+    maps, decisions, inner = [], [], []
+    # The event stream retains allocation messages emitted before Ray
+    # announces the first frame. The terminal only prints later updates.
+    with (trip.folder / 'stand.jsonl').open() as output:
+        for event in output:
+            line = json.loads(event).get('ray', '')
+            if not isinstance(line, str):
+                continue
+            if m := re.match(r'land maps .*horizon (\d+) ms, (\d+) m, (\d+) pages', line):
+                maps.append(m.groups())
+            if m := re.search(r'shadow radius (\d+) m, (\d+) pages', line):
+                inner.append(tuple(map(int, m.groups())))
+            if line.startswith('land shadow budget '):
+                decisions.append(line.strip())
     used = [(int(ms), int(radius), int(pages)) for ms, radius, pages in maps if int(radius)]
     local = 'RAY_LOCAL_SHADE_ONLY' in env
+    if env.get('RAY_SHADE_BUDGET_MIB') == '1024' and not local:
+        trip.check('Reserve memory before allocating the outer map',
+                   bool(decisions) and all(d.endswith('local only') for d in decisions),
+                   decisions=decisions)
+        local = True
     trip.check('Check the selected light grids and their page support',
-               bool(maps) and (not used if local else any(r > 6000 and n for _, r, n in used)),
-               localOnly=local, workerMsRadiusMPages=used)
+               bool(maps) and any(r > 1000 and n for r, n in inner)
+               and (not used if local else any(r > 6000 and n for _, r, n in used)),
+               localOnly=local, workerMsRadiusMPages=used, admission=decisions,
+               innerRadiusMPages=max(inner, default=None))
 
 
 def terrain(trip):

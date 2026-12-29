@@ -1431,14 +1431,22 @@ the first available capture after restart with the settled view.
 
 ```sh
 RAY_LOG_FRAMES=1 ./splat journey revisit --seed 17305 --landing 35.2643357 45.0000031 --walk-regions --output ../corner
-python3 tests/return_light.py ../corner --max-change 10
+python3 tests/return_light.py ../corner --require-wind
 ```
 
 The test requires the local weather map at reveal. It measures the
-change in mean 8-bit luma over the middle half of the image. The
-10-level tolerance applies to this daylight regression. Omit
-`--max-change` to measure another weather site without assuming the
-same lighting. [See the fixed exposure controls](../docs/reference/milestone-6.md#restoring-a-walk-under-a-cloud).
+change in mean 8-bit luma over the middle half of the image. With
+`--require-wind` it also checks the saved `camera.windTimeSeconds`
+against `wind-us` on the first visible submission and verifies that
+wind advances again. Omit that flag for recordings made before Ray
+saved wind time. Use `--max-change 10` only for a controlled daylight
+comparison. A moving shadow can change brightness at a stationary camera.
+[See the fixed exposure controls](../docs/reference/milestone-6.md#restoring-a-walk-under-a-cloud).
+
+On windy worlds with movable terrain, `whereami` reports the live
+`windTimeSeconds`. This clock keeps running while astronomical time
+is paused. Check `terrain.waveClock` before comparing water movement.
+Anchored waves can follow the track or astronomical epoch instead.
 
 ### Revisit a surface entity through orbit
 

@@ -1060,9 +1060,26 @@ The existing 1.5 second loading limit still applies.
 The same observer with automatic exposure measured 145.3 and 144.3.
 On 5158/p3, a separate five-sample replay still darkened gradually from
 121.9 to 103.0 as wind time advanced and ground detail filled in.
-These are framebuffer samples. They do not measure physical display
-brightness or isolate how much of the remaining drift comes from
-weather, exposure or local refinement.
+
+![Wind held and moving at fixed exposure on the same patch of grass](figures/wind-clock.jpg)
+
+At the same 5158/p3 landing, fixed exposure and seven samples over
+about seven seconds showed a 27.3-level fall. An isolated build that
+held just the wind clock at zero still refined the terrain and shadow
+maps. That run fell 4.1 levels. Starting ten seconds into the wind
+produced a darker first view in both cases. The comparison isolates a
+large wind-dependent change at this site. Several effects use the wind
+clock, so the comparison cannot assign every level to cloud shadows.
+These measurements describe framebuffer captures.
+
+Ray now carries elapsed wind time in the saved camera for windy worlds
+with movable terrain. It applies that phase before rebuilding the sky at
+the destination. This preserves phase through a saved walk and a reload
+using the same observer. An explicit trip that opens a new scene without
+a saved view starts its own wind. Older saves leave the scene wind alone.
+The [return check](../../programs/README.md#inspect-neighbours-across-a-boundary)
+compares the first visible submission with the checkpoint, independently
+of the time taken by the first camera query.
 
 ### Native plants at close range
 

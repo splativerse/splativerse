@@ -634,3 +634,37 @@ trial, and 0.09375 for a second volume trial. The last two share the
 same initial mass scale times budget for a level column. Their response
 on slopes and after depletion differs. No budget represents elapsed
 time. [See the measurements and limitations](../../docs/reference/milestone-6.md#does-turning-a-slope-change-when-material-starts-to-slide).
+
+## Repeat a survey in tiles
+
+Collect the [inventory and shifted surveys](../../programs/README.md#supply-a-loose-material-inventory)
+once. Run the comparison on the recorded JSON.
+
+```sh
+python3 tests/terrain_guide/partition.py output/inventory/site.json output/crossing-sites
+```
+
+[Partition](partition.py) first checks the native one-pass result against
+the array solver. It holds the original dry mask and bed fixed. After
+each pass, the material above the bed determines the new top elevation.
+The comparison uses a total numerical budget of four and no clock.
+
+Each tile reads a copy of its neighbours' state from the same generation.
+The run advances that extended area privately, then writes only the tile's
+own squares. For the 16-pass run, compare the whole array to an undivided
+calculation after reversing tile order and changing tile size. The gradient
+of an adjacent donor can depend on the next square beyond it. Allow two
+rows on each side for each pass between exchanges. The controls include
+closed tiles, insufficient margins and stale margins.
+
+- `change` compares the 16-pass undivided result to the initial inventory.
+- `tiles` compares seven-square tiles to that undivided result. For example,
+  `4 cells every 2` reads four additional rows every two passes.
+- `steps` compares undivided calculations with the 1,024-pass reference.
+- `sumKg` is signed mass drift. `absoluteKg` sums absolute errors across
+  all squares. `worstKg` and `heightMm` report maximum absolute differences
+  in mass and vertical thickness respectively.
+
+[Interpret the results](../../docs/reference/milestone-6.md#can-tiles-advance-independently).
+Each survey defines its own closed surface. We never transfer material
+between shifted survey origins in this comparison.

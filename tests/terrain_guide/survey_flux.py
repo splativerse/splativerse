@@ -67,8 +67,8 @@ def compare(path):
     return report
 
 
-def check_grid(path):
-    """Use an independent array calculation to check every shared edge in the site report."""
+def checked_layer(path):
+    """Use an independent array calculation to check net change on every supported square."""
     target = json.loads(path.read_text())['sample']['targets'][0]
     def value(key):
         fact = target['bodies.'+key]
@@ -104,8 +104,13 @@ def check_grid(path):
     scale = mass.max()*1.e-12
     np.testing.assert_allclose(net[dry], recorded[dry], atol=scale, rtol=1.e-12)
     np.testing.assert_allclose(after, mass+net, atol=scale, rtol=1.e-12)
-    return dict(squares=int(dry.sum()), stockKg=result['stockKg'], movedKg=result['movedKg'],
-                maxDifferenceKg=float(np.max(abs(recorded[dry]-net[dry]))))
+    summary = dict(squares=int(dry.sum()), stockKg=result['stockKg'], movedKg=result['movedKg'],
+                   maxDifferenceKg=float(np.max(abs(recorded[dry]-net[dry]))))
+    return layer, mass, summary
+
+
+def check_grid(path):
+    return checked_layer(path)[2]
 
 
 def crossing_check(folder):

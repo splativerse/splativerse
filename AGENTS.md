@@ -49,6 +49,9 @@ One repository can supply multiple independently selected modules.
   Report sensitivity to boundary placement and pass count separately.
   Use `tests/loose_survey.py --crossings` to check two closed disks.
   Compare every square against the independent survey_flux.py calculation.
+  Run the [partition check](tests/terrain_guide/README.md#repeat-a-survey-in-tiles)
+  before using repeated transfers as training targets. Compare individual
+  cells as well as total mass. Closed tiles can pass the total alone.
   Recheck sampler substitution with tests/physical_contracts.py whenever
   a shoreline-dependent field or its support changes.
 

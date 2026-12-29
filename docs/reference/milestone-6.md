@@ -592,6 +592,29 @@ partitioning **one pass on the same samples**. Multiple passes require
 fresh boundary data at every step. Keep the walls visible in the
 analysis and avoid using the results for training or live placement.
 
+#### Can tiles advance independently?
+
+![The eastern survey has artificial ridges along closed tile edges. Reading neighbours only once reduces the worst error from 94.8 to 10.1 cm. Refreshing them every pass removes the difference.](figures/terrain-partition.png)
+
+We [repeated the transfer offline](../../tests/terrain_guide/README.md#repeat-a-survey-in-tiles)
+16 times on each of the three surveys. Closing each tile separately
+preserved total mass and built artificial ridges. Reading two extra
+rows only at the start lost 2.04% of the eastern survey's mass when
+we discarded each tile's private margins.
+
+Refreshing two rows before each pass matched the undivided grid at
+every square for tiles seven and sixteen squares wide in either order.
+Reading four rows every two passes or eight every four also worked
+for seven-square tiles. This gives a choice between extra computation
+and more frequent communication on a common grid.
+
+Step size still matters with perfect boundaries. Against 1,024 smaller
+steps at the same total numerical budget, the largest coastal height
+difference fell from 7.51 mm at 16 steps to 0.83 mm at 128. These are
+differences between calculations on hypothetical stock. Physical time,
+actual deposits and exchange between independently sampled charts
+remain open. Keep these trials separate from training and placement.
+
 ### Does turning a slope change when material starts to slide?
 
 ![On a 6.56% slope the old calculation stalls around diagonal bearings. The revised one follows the graph at all 360 bearings.](figures/slope-bearing.png)
@@ -1675,6 +1698,8 @@ Evaluate any learned representation against oblique light paths,
 openings and moving views as well as total column depth.
 
 #### What is inside the cloud deck?
+
+![Ice mass fraction at nine pressure samples on each descent. Positive samples extend below the uniform layer that Ray receives on both worlds.](figures/ice-profile.png)
 
 The [two recorded descents](../../programs/README.md#fly-through-a-cloud-deck)
 supply the same pressure profiles as before. Bodies now retains all

@@ -711,7 +711,12 @@ command above, run the following from the application checkout.
 python3 tests/loose_survey.py --crossings --output output/crossing-sites
 python3 tests/terrain_guide/survey_flux.py output/inventory/inventory.json \
     --site output/inventory/site.json --crossings output/crossing-sites
+python3 tests/terrain_guide/partition.py output/inventory/site.json output/crossing-sites
 ```
+
+The last command [repeats each survey in tiles](../tests/terrain_guide/README.md#repeat-a-survey-in-tiles).
+Read `tiles` for sensitivity to neighbour updates and `steps` for
+sensitivity to step size. The launcher still reports a single pass.
 
 Use `python3 tests/terrain_guide/survey_flux.py output/inventory/inventory.json`
 to rotate the sampled slopes through 360 bearings. [Compare the two

@@ -2090,10 +2090,21 @@ also changes, so the scene's turn angle alone does not measure the
 spin. The journey compares the compiled and applied axis, angle,
 radius and scale at both times. It checks the RGBA digest against a
 separate compilation from the catalogue, then captures the result.
+Look for the two `initial-envelope` and `later-envelope` clips and their
+camera logs. The journey checks each recorded scene and pairs its
+distinct frames with GPU timings.
 
 In `checks.jsonl`, inspect the two reference samples under
 `sample.targets[0]`. The `bodies.column-*` observations describe one
-atmospheric level. On 334/p3 these stay unknown at both times.
+atmospheric level. On 334/p3 its pressure stays unknown at both times.
+The **Global envelope** section of `site p3 column` gives a separate
+estimate of the bulk radius, RMS eddy speed and jet spacing. The speed
+describes the scale of motion in the model. It gives no local wind
+direction. Compare the full records in `details.column.envelope` and
+`details.column.fields` in the terminal's JSON output. Older samplers
+can omit the envelope. Grounded hosts retain the reasons for inapplicable
+readings in JSON without adding a section to the text.
+
 [Supplying a pressure reference](https://github.com/splativerse/bodies/blob/main/sample/README.md#atmospheric-pressure-reference)
 allows a column estimate without enabling a landing.
 

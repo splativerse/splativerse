@@ -10,7 +10,10 @@ One repository can supply multiple independently selected modules.
   affected routes after any fix. Preserve the independent final routes.
   Use `tests/provider_survey.py` with two separate Bodies builds.
   Repeat with `--probe ../ray/build/wind_fetch` for scene and body
-  coordinates at two epochs. Check a measured landing and a refusal. Keep
+  coordinates at two epochs. This also substitutes a test shoreline.
+  Keep dry land with zero cover distinct from an inundated site.
+  Compare the provider with the terminal using `tests/column_delivery.py`
+  and check both orbit recordings with `./splat journey envelope`. Keep
   omitted, unselected and sterile distinct. For the [paired landings](programs/README.md#check-a-flower-and-a-nearby-gap),
   compare the worker census to the accepted page and submitted detail
   with `tests/stand_field/compare.py`. Build `wind_fetch` beside Ray for

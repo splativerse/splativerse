@@ -9,6 +9,7 @@ import time
 
 from .discovery import provider
 from .exploration import Trip
+from .clock_metrics import timings
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -43,10 +44,12 @@ def measure(trip, tools, raw, body, label, seconds):
     event = trip.wait(lambda e: 'column' in e.get('entry', {}).get('details', {}))
     column = event['entry']['details']['column']
     expected_column = {k: v for k, v in fields.items() if k.startswith('bodies.column-')}
+    envelope = {k: v for k, v in fields.items() if k.startswith('bodies.envelope-')}
     trip.check('Match atmospheric reference in the session at ' + label,
                column['frame'] == name and column['seconds'] == seconds
                and 'bodies.column-pressure' in expected_column
-               and column['fields'] == expected_column, column=column)
+               and column['fields'] == expected_column
+               and column.get('envelope') == envelope, column=column)
     time.sleep(1)
     frame = rendered(trip)
     scene = frame['distant']
@@ -79,7 +82,12 @@ def measure(trip, tools, raw, body, label, seconds):
                    image.size == (picture['width'], picture['height'])
                    and digest == picture['rgbaSha256'] and ImageStat.Stat(image.convert('L')).stddev[0] > 1,
                    digest=digest, picture=picture)
-    trip.capture(label)
+    with trip.film(label + '-envelope'):
+        trip.capture(label)
+    views = timings(trip, 'envelope', prefix=label + '-')
+    trip.check('Record the inspected scene at ' + label,
+               all(v['sceneSerial'] == frame['sceneSerial'] for v in views),
+               sceneSerial=frame['sceneSerial'])
     with Image.open(trip.folder / (label + '.png')) as image:
         w, h = image.size
         middle = image.crop((w//2-h//4, h//4, w//2+h//4, 3*h//4))
@@ -96,6 +104,7 @@ def envelope(app, folder, tmp, seeds):
     tools = parts / 'bodies/build/bin'
     raw = (folder / f'{seed}-system.jsonl').read_bytes()
     with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
+        env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
         with trip.session(env, log, 'envelope', '--browse', '--no-session', gui=True, seed=seed):
             state = {}

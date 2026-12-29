@@ -2054,10 +2054,16 @@ Use an envelope observation to decide whether a new shape is needed.
 ![334/p3 at zero and 87,879.176 seconds. The visible bands are faint at both times.](figures/gas-orbit.jpg)
 
 The [orbit check](../../programs/README.md#inspect-a-gas-envelope)
-passed all 14 checks at 334/p3, including a comparison of the live
+passed all 18 checks at 334/p3, including a comparison of the live
 `site p3 column` reply and the independent provider sample at both epochs.
-Ray received the same
-decoded map with a different orientation. Both samples report unknown
+Navigator retained seven global envelope observations separately from
+the pressure column. The bulk radius was 58,070,900 m. The provider
+drew an RMS eddy speed of 93.2287 m/s and estimated a jet spacing of
+65,019,600 m. These estimates cannot supply local weather.
+
+Both orbit recordings matched 43 distinct frames each to GPU timings.
+The faint bands changed orientation. Ray received the same decoded
+map at both times. Both samples report unknown
 column pressure, radius, gravity and mass. The visible radius in this
 image is a proxy. There is no measurement of the height of a cloud deck.
 
@@ -3010,6 +3016,7 @@ cmake --build bodies/bare --target sample
 cd splativerse
 python3 tests/provider_survey.py ../bodies/bare ../bodies/build
 python3 tests/provider_survey.py ../bodies/bare ../bodies/build --probe ../ray/build/wind_fetch
+python3 tests/column_delivery.py
 ./splat journey reference
 ./splat journey deck
 ```
@@ -3032,13 +3039,40 @@ is the established landing at 22.7011208° N, 151.4149915° W. The other
 hosts use their zero meridian at the equator. The test samples both
 a point and an 8 m footprint at 0 and 36,000 seconds.
 
-All 720 observations agreed between frames in each of the three Life
-configurations. The test compares full records, including reasons for
-missing results. It requires evidence of measured elevation on 5158/p3
-so two broken probes cannot satisfy the check. The deep envelope on
-278/p7 still returned inapplicable for ground material. Coordinates
-on a reference sphere do not establish that a surface exists. This
-test checks agreement at each epoch. Values can evolve between epochs.
+#### Replacing a shoreline survey
+
+The extended survey compares 960 shared observations per terrain
+backend in each Life configuration, including 720 site, substrate and
+envelope readings. The rest cover inundation, rock exposure, refractive
+index, pressure and ice optics. Complete records agreed between frames
+at each epoch, including reasons for missing readings. With Life selected,
+the test also compares 40 cover records between frames for each backend.
+
+An [independent test probe](../../tests/survey_bank.py) replaces the
+terrain executable through its advertised point and footprint interface.
+It places the centre one metre below the water and the eastern sample
+one metre above it. Four of five samples are wet. Only three hosts
+delegate these measurements. On those disks the graph reported 2 m
+of relief, an eastward grade of 0.125 and a downhill bearing of 270°.
+
+| Host | Native survey | Substitute |
+| --- | --- | --- |
+| 5158/p3 | Exposed ground with living cover | Rock area and cover inapplicable |
+| 9354/p6 | Exposed ground with measured zero cover | Rock area and cover inapplicable |
+| 17305/p2 | All five samples wet | Eastern sample exposed, centre still submerged |
+
+All seven other hosts retained their readings and refusal reasons.
+Frozen water on 10/p13 retained its model index of 1.309. The methane
+index stayed unknown on 685713/p2. Ground remained inapplicable on
+278/p7. This checks replacement of one provider behind a stable
+interface. The fixture never supplies terrain to the renderer.
+
+The [terminal comparison](../../tests/column_delivery.py) checked
+19 column and seven envelope records per host at both epochs through
+`./splat`. All 520 matched direct sampling. For 278 it used the same
+kept catalogue as the launcher. Setting a pressure level at 64,000 km
+changed the catalogue revision while the global envelope retained its
+63,951.5 km bulk radius. See the [orbit comparison](#compare-a-terrestrial-layer-with-a-deep-envelope).
 
 **Rendered controls.** At 800 × 600 on the Radeon RX 7900 XTX,
 standalone Cornell retained the red wall, reflected green wall, small

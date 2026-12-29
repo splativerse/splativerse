@@ -2,10 +2,9 @@
 import json
 import math
 import time
-from collections import defaultdict
 
 from .attachment import frame_mode
-from .clock_metrics import _frame, _stats
+from .clock_metrics import timings
 from .exploration import Trip
 from .program_capture import recording_display
 from .recovery import rendered
@@ -139,31 +138,6 @@ def exercise(trip, name, place, carrier, amount, opacity, subdivide=None):
                later['rgbaSha256'] == field['rgbaSha256'] and later['probe'] != field['probe']
                and restored == field and sphere(first, name)['picture'] == sphere(back, name)['picture'],
                before=field['probe'], later=later['probe'], restored=restored['probe'])
-
-
-def timings(trip, name, *, prefix="ice-"):
-    frames = defaultdict(lambda: defaultdict(dict))
-    # Playback suppresses high-frequency text in the terminal. The structured
-    # session log retains each handoff, including delayed GPU measurements.
-    with (trip.folder / (name+'.jsonl')).open() as log:
-        for event in map(json.loads, log):
-            line = event.get('ray')
-            if isinstance(line, str) and line.startswith('frame '):
-                _frame(frames, line)
-    path, = trip.folder.glob(prefix+name+'-*.jsonl')
-    seen = set()
-    views = []
-    with path.open() as clip:
-        for view in map(json.loads, clip):
-            views.append(view)
-            seen.add((view['sceneSerial'],view['lastRecordedFrame']))
-    records = [frames[s][f] for s,f in seen]
-    trip.check(name + ' pairs each distinct recorded frame with GPU timing',
-               len(views) > 10 and all('gpuMs' in r and 'intervalMs' in r for r in records),
-               rows=len(views), distinct=len(seen),
-               intervalMs=_stats([r['intervalMs'] for r in records if 'intervalMs' in r]),
-               gpuMs=_stats([r['gpuMs'] for r in records if 'gpuMs' in r]))
-    return views
 
 
 GIANT = (5775, 'p5', 'orbit', ['pressure 100000 Pa', 'radius 65650000 m', 'molar-mass 2.3 g/mol'], .0001, 6)

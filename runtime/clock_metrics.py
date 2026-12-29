@@ -176,6 +176,32 @@ def display(report):
         print(f"Skipped {report['unindexedFrames']} frame lines without scene and frame numbers.")
 
 
+def timings(trip, name, *, prefix="ice-"):
+    """Pair one recorded clip with the matching scene and frame in its session log."""
+    frames = defaultdict(lambda: defaultdict(dict))
+    # Playback suppresses high-frequency text in the terminal. The structured
+    # session log retains each handoff, including delayed GPU measurements.
+    with (trip.folder / (name+'.jsonl')).open() as log:
+        for event in map(json.loads, log):
+            line = event.get('ray')
+            if isinstance(line, str) and line.startswith('frame '):
+                _frame(frames, line)
+    path, = trip.folder.glob(prefix+name+'-*.jsonl')
+    seen = set()
+    views = []
+    with path.open() as clip:
+        for view in map(json.loads, clip):
+            views.append(view)
+            seen.add((view['sceneSerial'],view['lastRecordedFrame']))
+    records = [frames[s][f] for s,f in seen]
+    trip.check(name + ' pairs each distinct recorded frame with GPU timing',
+               len(views) > 10 and all('gpuMs' in r and 'intervalMs' in r for r in records),
+               rows=len(views), distinct=len(seen),
+               intervalMs=_stats([r['intervalMs'] for r in records if 'intervalMs' in r]),
+               gpuMs=_stats([r['gpuMs'] for r in records if 'gpuMs' in r]))
+    return views
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('path', type=Path)

@@ -8,6 +8,12 @@ import subprocess
 
 SITES = ((10, 'p9'), (1, 'p5.m1'), (10, 'p13'), (10, 'p3'), (5158, 'p6'),
          (685713, 'p2'), (278, 'p7'), (5158, 'p3'), (17305, 'p2'), (9354, 'p6'))
+WET = 'ray.terrain.wet-share'
+POINT = 'ray.terrain.sea-covered'
+AREA = 'bodies.shore-fragment-area'
+COVER = 'life.cover'
+BANK = {'elevation': -1, 'grade-east': .125, 'grade-north': 0, 'grade': .125,
+        'aspect': 270, 'curvature': .03125, 'relief': 2}
 
 
 def survey(sample, selected, probe=None):
@@ -29,11 +35,21 @@ def survey(sample, selected, probe=None):
             args += [f'--reality=generated-{seed}', '--revision=1', body]
             result = json.loads(subprocess.check_output(args, input=world, text=True, env=env, timeout=15))
             assert result['frame'] == frame and result['seconds'] == seconds and result['radius'] == radius
+            assert result['reality'] == f'generated-{seed}' and result['revision'] == '1'
+            assert result['metres'] == list(position) and result['resolutionM'] == (1 if radius else None)
+            if frame == 'field':
+                assert result['parent'] == body and result['anchor'] == dict(latitudeDeg=lat, longitudeDeg=lon, heightM=0)
             target, = result['targets']
+            assert target['id'] == body
             assert ('life.cover' in target) == selected
             facts = {name: fact for name, fact in target.items()
                      if name.startswith(('bodies.site-', 'bodies.envelope-', 'bodies.substrate-'))}
             assert 'bodies.substrate-material' in facts
+            if probe:
+                facts.update({k: target[k] for k in (WET, POINT, AREA, 'bodies.sea-index',
+                                                      'bodies.column-pressure', 'bodies.column-ice-optics')})
+                if selected:
+                    facts[COVER] = target[COVER]
             return facts, target['bodies.offset']['value']
 
         for seconds in ((0, 36000) if probe else (0,)):
@@ -62,25 +78,70 @@ def survey(sample, selected, probe=None):
             land = results[f'5158/p3/8/{seconds}']['bodies.site-elevation']
             assert land['status'] == 'available' and math.isfinite(land['value']), land
             assert results[f'278/p7/8/{seconds}']['bodies.substrate-material']['status'] == 'inapplicable'
+            ice = results[f'10/p13/0/{seconds}']['bodies.sea-index']
+            assert ice['status'] == 'available' and ice['value'] == 1.309, ice
+            methane = results[f'685713/p2/0/{seconds}']['bodies.sea-index']
+            assert methane['status'] == 'unknown' and methane['value'] is None and methane['none']
+            giant = results[f'278/p7/0/{seconds}']
+            assert giant['bodies.envelope-level']['value'] == 'visible-proxy'
+            assert giant['bodies.column-pressure']['status'] == 'unknown'
     return results
 
 
+def check_bank(original, replacement, selected):
+    for key, before in original.items():
+        after = replacement[key]
+        seed, body, radius, _ = key.split('/')
+        host = (int(seed), body)
+        if host not in ((5158, 'p3'), (17305, 'p2'), (9354, 'p6')):
+            assert before == after, key
+            continue
+        changed = {POINT} if radius == '0' else {WET, AREA, *('bodies.site-'+k for k in BANK)}
+        if selected and radius != '0':
+            changed.add(COVER)
+        for name in before.keys() - changed:
+            assert before[name] == after[name], (key, name)
+        if radius == '0':
+            assert after[POINT]['value'] == 1, (key, after[POINT])
+            continue
+        assert before[WET]['value'] == (1 if host == (17305, 'p2') else 0)
+        assert after[WET]['value'] == .8 and after[WET]['resolutionM'] == 1, key
+        for name, value in BANK.items():
+            fact = after['bodies.site-'+name]
+            assert fact['status'] == 'available' and fact['value'] == value, (key, fact)
+            assert fact['resolutionM'] == (1 if name == 'elevation' else 16), (key, fact)
+        for name in ((AREA, COVER) if selected else (AREA,)):
+            fact = after[name]
+            assert fact['status'] == 'inapplicable' and fact['value'] is None, (key, fact)
+            assert fact['none'] == 'Centre below the shoreline', (key, fact)
+            if host != (17305, 'p2'):
+                assert before[name]['status'] == 'available'
+                if name == COVER:
+                    assert (before[name]['value'] == [0, 0]) == (host == (9354, 'p6'))
+
+
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run without -O so the survey checks are enabled.')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('without', type=Path, help='Bodies build directory configured with -DLIFE=')
     parser.add_argument('enabled', type=Path, help='Separate Bodies build configured with Life')
     parser.add_argument('--probe', type=Path, help='Use wind_fetch and compare anchored and body frames at two epochs')
     args = parser.parse_args()
     probe = args.probe.resolve(strict=True) if args.probe else None
-    baseline = None
+    baselines = {}
     for build, selected in ((args.without, False), (args.enabled, False), (args.enabled, True)):
         cache = (build / 'CMakeCache.txt').read_text().splitlines()
         life, = (line.split('=', 1)[1] for line in cache if line.startswith('LIFE:PATH='))
         assert bool(life) == (build == args.enabled), f'Unexpected Life setting in {build}'
-        current = survey(build.resolve() / 'bin/sample', selected, probe)
-        if baseline is None:
-            baseline = current
-        else:
-            assert baseline == current, [k for k in baseline if baseline[k] != current[k]]
-        print(build, 'selected' if selected else 'unselected', len(current), 'samples,',
-              sum(map(len, current.values())), 'observations')
+        sample = build.resolve() / 'bin/sample'
+        runs = {'native': survey(sample, selected, probe)}
+        if probe:
+            runs['bank'] = survey(sample, selected, Path(__file__).resolve().with_name('survey_bank.py'))
+            check_bank(runs['native'], runs['bank'], selected)
+        for label, current in runs.items():
+            shared = {k: {n: v for n, v in row.items() if n != COVER} for k, row in current.items()}
+            baseline = baselines.setdefault(label, shared)
+            assert baseline == shared, [k for k in baseline if baseline[k] != shared[k]]
+            print(build, 'selected' if selected else 'unselected', label, len(shared), 'samples,',
+                  sum(map(len, shared.values())), 'shared observations')

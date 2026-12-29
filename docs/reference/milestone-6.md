@@ -483,6 +483,53 @@ Keep direct terrain samples for decisions about individual contacts.
 A future model needs examples where the actual material response is
 known independently of the relief.
 
+### Can we learn a shorter solver?
+
+![The same 1.92 km hillside loses material in different places at two gravities. The fitted solver misses some deposits along the lower edge.](figures/terrain-relax.png)
+
+We supplied all the terrain heights and trained just the timing and
+stock limits of a [dry material calculation](../../tests/terrain_guide/README.md#learn-when-to-move-material).
+Gravity comes from two surveyed bodies. Both experiments use the same
+15 dry charts and three hypothetical materials. The figure shows the
+chart with the largest average absolute transfer in the 2 m layer at
+the stronger gravity. The lower gravity lets a fixed additional
+resistance hold more material in place.
+
+Each cell below gives RMS thickness error relative to 96 passes, pooled
+over all three scenarios. The 192-pass row checks sensitivity to the
+choice of reference.
+
+| Passes | 12.2659 m/s² | 0.134319 m/s² |
+| --- | ---: | ---: |
+| 192 equal | 10.4 mm | 1.9 mm |
+| 8 equal | 237.1 mm | 50.9 mm |
+| 8 fitted | 213.8 mm | 48.4 mm |
+
+The fit spent more of its budget early. Both donor limits reached
+100%. Across 90 chart and scenario pairs, training helped 25, tied
+45 and hurt 20. The largest individual error reached 4.88 m.
+Both eight-pass methods took about 0.285 ms per chart against 3.41 ms
+for 96 passes on one CPU. Reducing the number of passes accounts for
+the speedup. Keep the fit offline. Even the reference needs evidence
+for the material response and the real duration of the process.
+
+### Which hills hide a low light?
+
+![Curvature eliminates 1,559 false obstructions. At equal cost a fitted selector and sampling near the light threshold both give 59 errors.](figures/terrain-skyline.png)
+
+A [directional sweep](../../tests/terrain_guide/README.md#predict-obstruction-by-terrain)
+on five worlds found 766 blocked directions out of 5,760. Treating each
+full terrain grid as flat in space added **1,559 false blocks**. The
+source here is a controlled point 0.1° above horizontal. At the sampled
+clock time the generated primary had no terrain blocks on these charts.
+
+With sparse measurements, spending the next 16 heights per world
+near the visibility threshold gave 31 false blocks and 28 false clear
+directions. Training on the other four worlds gave 33 and 26. Measuring
+four neighbours on every chart left 30 errors, all on the icy moon.
+Keep spherical geometry and use the full local horizon for authoritative
+visibility. The fitted ranking offered no overall advantage here.
+
 ### How much of a basin must we measure?
 
 ![A certified downhill route across a cube boundary and a wrong outlet after 95 extra measurements.](figures/routes.png)

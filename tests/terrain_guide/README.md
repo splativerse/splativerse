@@ -385,3 +385,75 @@ An opposed vector has negative dot product with the surveyed gradient.
 This can occur on nearly level ground too.
 
 [See the comparison](../../docs/reference/milestone-6.md#which-parts-transfer-to-another-world).
+
+## Learn when to move material
+
+After [varying gravity](#hold-the-slope-fixed-and-vary-gravity), run
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/terrain_guide/relax.py \
+    output/guide output/loads.json output/relax.json
+```
+
+The [trial](relax.py) isolates the solver by supplying every surveyed
+height. For an edge with absolute grade s, friction μ, gravity g and
+added resisting acceleration c, the requested downhill transfer in
+metres is
+
+```text
+rate × 64 m × max(0, (s − μ) / √(1 + s²) − c/g)
+```
+
+This synthetic law uses the earlier force margin divided by gravity.
+Only c/g distinguishes the two settings. A pass computes all requests
+before moving any material. If outgoing requests exceed a share of
+available thickness, scale all transfers from that donor together.
+Each shared edge debits and credits the same thickness over equal areas.
+Closed boundaries prevent loss. The passes have no assigned duration.
+
+The reference takes 96 passes at rate 0.01. Check sensitivity with 192
+passes at 0.005. The fast control uses eight at 0.12. Fit three numbers
+with L-BFGS-B on 63 dry training charts under planet gravity. The first
+four passes use the learned rate, the last four use 0.24 minus that
+rate. Each group also learns a donor share bounded by 0.05 and 1.
+Minimise mean squared thickness error relative to initial stock with
+equal weight for the four training conditions. Test three unseen
+conditions on 15 separate dry charts under both gravities.
+
+The JSON lists each scenario as thickness in metres, dimensionless
+friction and added resistance in m/s². Report changes of at least
+1 mm as active. A reversal requires activity in both calculations.
+Timings are medians of 17 calls after warming up on one chart in the
+first test condition, excluding training and terrain sampling.
+
+[Compare thickness changes and error](../../docs/reference/milestone-6.md#can-we-learn-a-shorter-solver).
+
+## Predict obstruction by terrain
+
+Run with the sibling Bodies build or pass `--sample PATH`.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/terrain_guide/skyline.py output/skyline.json
+```
+
+The [skyline experiment](skyline.py) compares an independent spherical
+calculation with all 72 horizon readings on each of 90 charts. The
+point source in the trial sits 0.1° above the local horizontal.
+The generated primary at 36,000 seconds is a separate control.
+
+Hold out an entire world at a time. Fit a height stencil on eight
+equatorial charts from the other four worlds. For each test chart
+pay for the 256 even samples and the centre. Compare the stencil,
+bilinear interpolation and natural cubic splines. Adding all four
+cardinal neighbours to every chart costs another 64 heights per world.
+
+For a tighter budget start with the natural spline. Spend just 16
+extra heights per world on four charts. Try evenly spaced chart
+indices, the largest disagreement count between linear and spline,
+the most bearings within 0.05° of the cutoff, and a regression. Fit the
+number of errors avoided, including negative results, on the other
+worlds' 64 non-equatorial charts. The features are both counts above,
+the highest predicted angle and an intercept. Report false blocks
+and false clear directions separately.
+
+[See the horizon comparison](../../docs/reference/milestone-6.md#which-hills-hide-a-low-light).

@@ -1201,6 +1201,11 @@ with the [regional terrain study](../tests/terrain_guide/README.md).
 Its offline comparisons use the same terminal surveys without changing
 the terrain or the saved observer.
 
+For the [horizon sweep](../tests/terrain_guide/README.md#predict-obstruction-by-terrain)
+use a sibling Bodies build. For the [material experiment](../tests/terrain_guide/README.md#learn-when-to-move-material)
+keep the surveyed heights and gravity inputs together. Both studies
+use controlled conditions and leave placement unchanged.
+
 To inspect the site manually, start `./splat 5158 --with biosphere`,
 open `go p3 orbit` and wait for Ray. Run these commands one at a time,
 waiting for the landing before surveying.

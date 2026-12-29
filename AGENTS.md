@@ -70,6 +70,9 @@ One repository can supply multiple independently selected modules.
   Compare prepared group counts separately from visible instances. For
   learned relief use the [held-out controls](tests/terrain_guide/README.md).
   Record the sample pitch and physical support before comparing terrain.
+  For learned solvers compare an equally short untrained calculation
+  and a finer reference. For grazing light hold out whole worlds and
+  count false blocks and false clear bearings separately.
 - For mineral and ice controls use `./splat journey fragments`. Verify
   the no-Life build, lamp observations, grain footprint at 180 mm and
   detail during ascent. Use `./splat review MOVIE --verify` on Ray or

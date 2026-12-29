@@ -1940,6 +1940,34 @@ describe sampled pressure levels, not measured cloud bases. The parcel
 retains all its vapour, so values beyond saturation show how far that
 assumption can take the estimate.
 
+#### Where does the dry gas mass come from?
+
+At 36,000 s the initial ground mixture on 276/p1 gives 28.0164 g/mol.
+[Inspecting the same pressure reference](../../programs/README.md#inspect-a-generated-dry-mixture)
+shows the source and validity in Navigator and the terminal. Both
+ascent and retained ice read one observation. The comparison used
+240–250 K, a water mole fraction of 0.001–0.002 and dry exponent 0.28.
+
+| Input | Rise at half pressure | Two retained ice estimates |
+| --- | --- | --- |
+| Derived 28.0164 g/mol | 4,149.25–4,322.13 m | 0.73318 and 18.00689 g/m² |
+| Stated 28.0164 g/mol | 4,149.25–4,322.13 m | 0.73318 and 18.00689 g/m² |
+| Stated 28 g/mol | 4,151.68–4,324.66 m | 0.73361 and 18.01743 g/m² |
+
+All nine levels and both ice histories matched exactly at equal mass.
+At 28 g/mol each nonzero rise and both inventories changed. Saturation
+at fixed pressure was unchanged. A hydrogen label on 5775/p5 leaves
+the mass unknown even with pressure and radius supplied. Supplying
+2.3 g/mol restored ascent. A vacuum makes the observation inapplicable.
+
+Two recorded ocean descents at epoch zero used the wetter deck
+scenario (0.003–0.006 water mole fraction) and the two equal masses.
+Ray received identical optical inputs. Both measured 15.92% centre
+transmission against a 16.47% prediction. Inspection preserved the
+scene, camera and clock. All 1,001 distinct recorded frames matched
+GPU timings. The water bounds, temperatures, exponent, extinction and
+wind remain explicit in this comparison.
+
 #### Can generated climate supply the parcel?
 
 On some rotating worlds, yes. We queried 19 latitude bands on four

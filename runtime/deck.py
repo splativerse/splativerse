@@ -2,7 +2,7 @@
 import math
 import time
 
-from .exploration import Trip
+from .exploration import Trip, same_view
 from .layers import GIANT, column, matches_span, open_control, sphere, timings
 from .program_capture import recording_display
 from .recovery import rendered
@@ -94,16 +94,20 @@ def approach(trip, name, opacity):
     normal = [-v for v in down]
     direction = local(body, normal)
     point = column(trip, name, direction)
+    inspected = rendered(trip)
     field = point['fields']['bodies.column-ice-sheet']
     tau = field['probe']['opticalDepth']
     trip.check('Probe the band beneath the actual observer',
                point['seconds'] == start['epochSeconds'] and point['frame'] == name
+               and same_view(start, inspected) and start['sceneSerial'] == inspected['sceneSerial']
+               and start['epochSeconds'] == inspected['epochSeconds']
                and field['rgbaSha256'] == layer['rgbaSha256'] and tau > 0
                and layer['detail'] == dict(field['detail'], status='loaded')
                and dot(normal, body['lightTowardWorld']) > 0
                and matches_span(layer, field)
                and mid-width/2 > 1 and 'anchor' not in point,
-               column=point, camera=start, thicknessM=width*r*start['distant']['metresPerUnit'])
+               column=point, camera=start, afterInspection=inspected,
+               thicknessM=width*r*start['distant']['metresPerUnit'])
 
     def at(ratio):
         return offset(centre_xyz, normal, ratio*r)

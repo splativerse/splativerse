@@ -2065,6 +2065,36 @@ an orbit and omits surface travel. Ray receives a textured sphere.
 first. Multiply a radius by `distant.metresPerUnit` only when the
 scene supplies that scale. A loaded sphere can be outside the frame.
 
+### Inspect a generated dry mixture
+
+In a fresh `./splat 276 --terminal --no-session` session, hold the
+clock and compare the ground reference with an equal explicit input.
+
+```text
+clock set 36000
+state p1.level-temperature-min 240 K
+state p1.level-temperature-max 250 K
+state p1.level-water-fraction-min 0.001
+state p1.level-water-fraction-max 0.002
+state p1.level-dry-exponent 0.28
+site p1 column
+state p1.level-molar-mass 28.0164 g/mol
+site p1 column
+```
+
+The first report shows **derived** and the second **stated**. In the
+structured column, read `bodies.column-molar-mass`. Its `origin` is
+`follows` or `stated`. Its `validity` states where the answer applies.
+A pressure level supplied separately needs its own composition.
+The initial mixture excludes seasonal adjustments. Older providers
+can omit the field.
+
+Run `python3 tests/ice_lift.py --controls controls.json` from the
+application checkout to compare all nine levels, two retained ice
+estimates and the unsupported mixture on 5775/p5. The test changes
+the ocean world's mass to 28 g/mol to verify a response. See the
+[measured differences](../docs/reference/milestone-6.md#where-does-the-dry-gas-mass-come-from).
+
 ### Render a seasonal ice band
 
 Start `./splat 704 --terminal --no-session` with a fresh settings directory.

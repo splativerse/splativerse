@@ -158,7 +158,10 @@ One repository can supply multiple independently selected modules.
   Compare the paired one-second boundary captures after 100 orbits.
   Confirm fixed wind advance even as the ice centroid changes.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
-  hosts. For added optical layers run `./splat journey layers`. Match
+  hosts. Use `--controls FILE` to retain the unknown, derived and stated
+  observations. Compare the nine levels and both inventories at equal
+  mass before changing the carrier. Verify the observer before and after
+  column inspection in the deck journey. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.
   Preserve the transparent control, rewind and absent inputs.
   Run `./splat journey shear` for independent drift. Compare absent,

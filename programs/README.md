@@ -1589,6 +1589,14 @@ before interpreting tree counts as canopy cover.
 Pair the forest and revisit camera logs with
 `woodland.log` and the bare walk with `bare-ground.log`. Compare the
 [review results](../docs/reference/milestone-6.md#operator-review).
+To check for a flash after twilight, run
+`python3 tests/woodland_light.py OUTPUT --max-overshoot 50` from the
+application checkout, replacing `OUTPUT` with the journey directory.
+This uses FFmpeg and the shore camera log to find the first overhead
+frame. The limit allows 50 luma levels above the settled view on this
+route. [Compare the two exposure modes](../docs/reference/milestone-6.md#daylight-after-an-instant-jump)
+and review the clip for changes in detail as well.
+
 To visit the bare control yourself launch `./splat 190 --with biosphere
 --no-session` and enter `go p12 26.3638710 -47.3892361`.
 

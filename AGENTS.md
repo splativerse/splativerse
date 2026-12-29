@@ -101,6 +101,9 @@ One repository can supply multiple independently selected modules.
   and return, the sparse hillside, the island and the two walking sites.
   Check accepted `groups` on the ground and survey failures in flight.
   A placement count alone cannot establish visual continuity.
+  For instant exposure changes run `python3 tests/woodland_light.py
+  OUTPUT --max-overshoot 50` on the journey directory. Review the first
+  daylight frame separately from subsequent terrain refinement.
 - For optional mesh grouping run `python3 tests/surface_regions.py`
   and the [flowering revisit](programs/README.md#revisit-a-surface-entity-through-orbit).
   Compare prepared group counts separately from visible instances. For

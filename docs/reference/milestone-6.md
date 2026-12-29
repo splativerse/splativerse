@@ -1469,13 +1469,33 @@ into agreement with Ray in all seven regions. The journey checks that
 the two stands remain mixed and have different dominant forms. The area
 estimates are measurements for these revisions only.
 
-The 29 December replay passed 14 checks across five clips. Of 1,386
+The initial 29 December replay passed 14 checks across five clips. Of 1,386
 video frames, two repeated a renderer ID and the other 1,384 matched
-frame timings. One transition still needs attention. In the shore clip,
-the jump from twilight to the overhead hillside briefly washes out the
-ground. With automatic exposure the central mean luma was 241 out of
-255 on arrival, 210 after 1.2 seconds and 90 after two seconds. The
-recording alone cannot separate exposure adaptation from arriving detail.
+frame timings. The shore clip revealed a flash on the sudden jump
+from twilight to the overhead hillside.
+
+### Daylight after an instant jump
+
+![Central crops at arrival, one second and 2.6 seconds. The earlier flight washes out the first two views. The new flight shows dark ground while detail refines.](figures/daylight-cut.jpg)
+
+An identical sequence of four geographic jumps with fixed exposure
+kept the ground visible. The automatic meter had carried night gain
+to the new location. On this path the primary moved from about 12°
+below the local horizontal plane to 10° above it.
+[Ray afc043c](https://github.com/splativerse/ray/blob/afc043c/docs/spatial-controls.md#instant-travel-into-daylight)
+now starts that first daylight frame at the requested compensation.
+The same meter continues to operate during flight.
+
+| Matched jumps at zero stops | First daylight frame | Peak over first 1.5 s | Median from 2 to 3 s |
+| --- | ---: | ---: | ---: |
+| Eye before | 225.9 | 229.4 | 83.3 |
+| Fixed control | 65.4 | 93.9 | 78.0 |
+| Eye after | 66.4 | 94.1 | 80.9 |
+
+Values are mean central luma on an 8-bit scale. The first two columns
+of images still show progressive terrain detail. The check covers
+the exposure transient on a geographic cut. High orbit, occluded
+lights and continuous approaches need separate observations.
 
 ### Compare stands on one planet
 

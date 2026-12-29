@@ -1601,6 +1601,15 @@ and review the clip for changes in detail as well.
 To visit the bare control yourself launch `./splat 190 --with biosphere
 --no-session` and enter `go p12 26.3638710 -47.3892361`.
 
+The last two woodland stops share a terrain page. In `survey` check
+`terrain.surfaceStream.nearby`. At the first pose a block lies inside
+16 nominal metres. At the next, `go p12 26.3634125 -47.3883793`,
+only chips occur within that radius. Check `complete` and `groupsOmitted`
+before interpreting a gap. A page group can still contain blocks.
+Look for `placement` set to `relief-1` on the block group. Compare
+`bare.png` and `gap.png` with the [survey map](../docs/reference/milestone-6.md#where-do-boulders-collect)
+or [rebuild the map](../tests/block_field/README.md).
+
 ### Inspect a narrow crown
 
 Launch `./splat 17305 --with biosphere --no-session` and enter

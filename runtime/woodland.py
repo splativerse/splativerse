@@ -6,6 +6,7 @@ from .coast_orbit import survey
 from .exploration import Trip, standing
 from .fragments import light_surface
 from .home import settled_surface
+from .neighbors import complete_hits
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -108,17 +109,25 @@ def woodland(app, folder, tmp):
             trip.settle()
             datum = rendered(trip)['address'].split('@')[0]
             with trip.film('bare-walk'):
-                for name, pose in [('bare', '26.3638710,-47.3892361,0,90.46,-14.29'),
-                                   ('blocks', '26.3634125,-47.3883793,0,0,-20')]:
+                previous = None
+                for name, pose, expect_block in [
+                        ('bare', '26.3638710,-47.3892361,0,90.46,-14.29', True),
+                        ('gap', '26.3634125,-47.3883793,0,0,-20', False)]:
                     trip.send(f'ray goto {datum}@{pose} surface')
                     trip.settle()
                     report = settled_surface(trip, survey(trip))
                     page = report['terrain']['surfaceStream']
                     groups = page['groups']
+                    hits = complete_hits(page)
+                    nearby_block = any(hit['properties'].get('layer') == 'block' for hit in hits.values())
                     trip.check('Inspect sterile ground at ' + name, standing(report)
                                and report['body'] == 'p12' and page['support'] == 'ground'
                                and page['renderResident'] and not page['failures']
                                and not report['terrain']['scatter']['trees']
-                               and any(g['properties'].get('layer') == 'block' for g in groups)
+                               and any(g['properties'].get('placement') == 'relief-1' for g in groups)
+                               and hits and page['nearby']['radiusNominalM'] == 16
+                               and nearby_block == expect_block
+                               and (previous is None or previous == (page['home'], page['digest']))
                                and all(g['properties'].get('material') == 'mineral' for g in groups)
                                and trip.capture(name) > 8, survey=report)
+                    previous = page['home'], page['digest']

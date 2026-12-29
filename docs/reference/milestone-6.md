@@ -19,7 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
-| What can I see in Ray? | [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
+| What can I see in Ray? | [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
 | Which experiments stayed offline? | [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
 | What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
@@ -1271,6 +1271,45 @@ its resource and placement digest. It still uses a substitute display
 radius. The combined fragment journey passed ten checks. Of 627 distinct
 recorded frames, 625 matched renderer timings. Neither this grade estimate
 nor the images establish where loose material travelled.
+
+### Where do boulders collect?
+
+Each row shows one walking position on 190/p12. The left view uses
+the previous placement. The right uses local relief. In the lower row
+the two nearest boulders disappear while the more distant block and
+its long shadow remain.
+
+![Walking across dry slopes before and after local placement. The right hand views have open foregrounds and blocks along the opposite slope.](figures/block-walk.jpg)
+
+Ray passes four elevations it already reads around each cell.
+[Bodies](https://github.com/splativerse/bodies/blob/main/modules/substrate/README.md#where-mineral-blocks-collect)
+uses uphill relief to estimate a source and local curvature to estimate
+retention. The ordinary cover and collision limits still apply. On the
+same page, the first complete 16 m search found a block at 8.12 nominal
+metres. The second found only chips. The [larger survey](../../tests/block_field/README.md)
+put the nearest block there at 17.82 nominal metres.
+
+![Block locations on the same 640 metre chart. Random thinning leaves more blocks on crests than the relief rule.](figures/block-field.png)
+
+In this 1,600-cell window, 47.19% of cells had no blocks, up from
+4.19%. The new placement had 359 pairs within eight nominal metres.
+Selecting 1,287 of the original 2,583 blocks at random gave an average
+of 261 such pairs over 1,000 trials. This supports local clustering.
+At the next scale, 872 adjacent occupied cell pairs fell inside the
+shuffled range of 840–898. There is no evidence here for longer belts.
+
+The inland, hillside and coast windows on 5158/p3 were too sparse to
+establish the same clustering. None of the 1,001 partly or fully wet
+cells emitted mineral blocks or chips. Ice kept its previous placement.
+The [two journeys](../../programs/README.md#compare-mineral-ground-and-frozen-water)
+passed 24 checks. Eleven clips contained 2,003 camera samples and
+1,996 distinct frames with matched timings.
+
+The rule models local exposure. It cannot distinguish the foot of a
+fault scarp from a similar impact rim. A future [regional guide](#regional-terrain-diffusion)
+should preserve which slopes feed the same hollow, as well as basin
+outlets. Compare the location and extent of these patches across chart
+boundaries before accepting a guide. No learned terrain runs at launch.
 
 ### When a height field fills a shelter
 

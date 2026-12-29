@@ -60,6 +60,8 @@ def visit(trip, seed, name, site, support):
                and rocks.get('support') == support and rocks.get('digest') and rocks['firstId']
                and fragment.get('phase') == 'solid'
                and fragment.get('material') == ('water' if support == 'frozen-sea' else 'mineral')
+               and any(g['properties'].get('placement') == 'relief-1'
+                       for g in rocks['groups']) == (support == 'ground')
                and not rocks['failures'] and rocks['renderResident']
                and 0 < rocks['secondaryAccepted'] < rocks['accepted'] <= rocks['supplied'] <= 64 * 24
                and layer['small'] > 0 and layer['submitted'] >= layer['small'],
@@ -115,6 +117,7 @@ def visit(trip, seed, name, site, support):
 def fragments(app, folder, tmp):
     cases = [('190', 'p5', '-7.3377269,-28.3366886', 'ground'), ('10', 'p13', '0,0', 'frozen-sea')]
     with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
+        env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
         for seed, name, site, support in cases:
             with trip.session(env, log, support, '--no-session', '--browse', gui=True, seed=seed):

@@ -128,6 +128,11 @@ One repository can supply multiple independently selected modules.
   For offline controls follow [the formation](tests/formation/README.md)
   and [volume](tests/volume_study/README.md) studies. Keep external inputs,
   weights, generated scenes and recordings outside the checkout.
+- For boulder distribution use [the block survey](tests/block_field/README.md)
+  with a `woodland` journey and check `fragments` on dry and frozen hosts.
+  Compare near pairs at equal population and report empty searches only
+  when Ray covered the full radius without omitting groups.
+
 - For atmospheric references compare `site BODY column` with the
   independent provider samples in `./splat journey envelope`. Keep
   unknown bounds distinct from zero and groundless hosts orbit-only.

@@ -3017,6 +3017,56 @@ All 1,258 distinct recorded frames matched GPU timings. Both decks moved
 and returned to their original wind phases. These two routes still use
 explicit parcel inputs.
 
+#### Do cloud columns line up with the local vertical?
+
+![Two cropped underside views. Each row shows the original on the left and redistributed density on the right. Long dark bars persist near the bright opening in the bottom row.](figures/deck-columns.png)
+
+The giant 5775/p5 is above and the ocean world 276/p1 is below.
+The long dark bars above the opening fall outside the older underside
+measurement. At these poses the apparent direction of a vertical
+column also changes across the picture. The [camera comparison](../../tests/deck_columns.py)
+follows the projected local vertical before comparing contrast
+48 rows apart. It subtracts the average response 24 pixels to either
+side. A large positive difference indicates persistent vertical
+structure. Blur or a shift of the opening can lower it too.
+
+**Keep the trial offline.** The benchmark uses the [same seven holds](../../programs/README.md#compare-cloud-openings-and-shadows),
+source maps, clock and fixed exposure. The trial used the executable from [Ray 7c5e80ee](https://github.com/splativerse/ray/commit/7c5e80ee)
+except for the separately compiled distant pass. The control captures
+came from [the preceding clean replay](#independent-landing-and-orbit)
+with the same distant pass source. The experiment varied the four
+radial densities using shifted samples of the same moving tile.
+From the bottom quarter upward the offsets in tile periods were
+(¼, ½), (½, ¾), (¾, ¼) and (0, 0). For each sample `d` the weight
+was `0.1 + d²`. Divide each weight by the mean weighted by the
+supplied quarter fractions. Blend each resulting multiplier halfway
+back towards one, fading to one where the detail tile disappears.
+That keeps the total optical depth of each vertical column at a fixed
+footprint. The local profile is hypothetical and absent from the provider.
+
+| Measurement | Giant control → trial | Ocean control → trial |
+| --- | ---: | ---: |
+| Upper patch, projected contrast difference | 0.890 → 0.764 | 0.691 → 0.623 |
+| Same patch from decoded video | 0.856 → 0.743 | 0.685 → 0.631 |
+| Upper patch, column RMS in luma levels | 0.74 → 0.75 | 1.93 → 1.83 |
+| Overhead opening overlap | 100% → 86.6% | 100% → 90.0% |
+| Light reaching the centre of the shadow | 55.16% → 50.35% | 15.89% → 15.33% |
+| Whole frame GPU p95 at 800 × 600, ms | 1.04 → 1.29 | 1.00 → 1.31 |
+
+On the giant, the graph predicted 55.90%. Applying the trial profile
+offline to the same eight light samples predicted 50.58%, close to
+the rendered 50.35%. This explains why the shadow moved even though
+the vertical totals stayed fixed. Across the shadow image the RMS
+change was 2.89 and 3.38 percentage points respectively.
+
+The trial passed 12 descent checks with 998 matched frames. The
+separate motion and rewind control passed 26 checks with 262 frames.
+Its coupled flow uses the existing two phases and bypasses the
+experimental single-phase calculation. Those checks establish
+compatibility only. The streaks persist, and the extra work changed
+the openings. A future vertical field needs a shared provider query
+for oblique light paths before it can replace the current model.
+
 #### What can a visitor inspect?
 
 The first eligibility question is whether a provider can supply an

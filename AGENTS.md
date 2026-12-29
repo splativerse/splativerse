@@ -219,7 +219,10 @@ One repository can supply multiple independently selected modules.
   and horizontal contrast and inspect the overhead detail and motion.
   For shader changes with identical source maps, also run
   `python3 tests/deck_openings.py BASELINE CANDIDATE`. Check the full
-  shadow and the centre probe. A diagnostic run after a failed shadow
+  shadow and the centre probe. For matching maps, compare the upper
+  underside patch with `python3 tests/deck_columns.py BASELINE CANDIDATE`
+  and repeat with `--film`. Inspect the opening and retained texture before
+  treating lower contrast as a gain. A diagnostic run after a failed shadow
   check cannot count toward acceptance. Replay `./splat journey flow`
   to check motion and rewind before changing the next input.
 - For site changes compare the point and footprint examples in the

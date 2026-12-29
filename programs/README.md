@@ -2793,9 +2793,11 @@ Keep the two worlds, epoch and exposure fixed.
 # After recording the candidate deck and flow
 python3 tests/deck_contrast.py output/base-deck output/new-deck
 python3 tests/deck_openings.py output/base-deck output/new-deck
+python3 tests/deck_columns.py output/base-deck output/new-deck
+python3 tests/deck_columns.py output/base-deck output/new-deck --film
 ```
 
-Both scripts need NumPy, Pillow and SciPy. The first measures stripe
+All three scripts need NumPy, Pillow and SciPy. The first measures stripe
 contrast at two scales. The second requires matching source maps,
 camera holds and clear images. It reports the overlap of the darkest
 tenth of the reference overhead image with the candidate at the same
@@ -2804,8 +2806,23 @@ Transmission errors are fractions of clear light. Check the full
 shadow alongside the centre reading, then review motion and rewind in
 the flow recordings. [See the two depth trials](../docs/reference/milestone-6.md#does-redistributing-cloud-detail-through-depth-help).
 
+`deck_columns.py` follows the local vertical projected by the camera.
+Check `upper` for bars above the bright opening in the underside view.
+The frame numbers locate the middle of the stationary holds. By default
+the script reads lossless stills. With `--film` it checks the camera timeline
+and decodes those exact movie frames using ffprobe and ffmpeg.
+It requires two complete, passing journeys with matching poses and source maps.
+
+`Excess` measures how much more contrast persists along a column than to
+either side of it. A lower value can also mean lost detail. Compare the
+column and horizontal band RMS, the gain in matching detail and the
+[pictures at the same pose](../docs/reference/milestone-6.md#do-cloud-columns-line-up-with-the-local-vertical).
+Blank values indicate too little contrast to normalise. This score has
+no universal pass threshold.
+
 If the candidate stopped at the second world's transmission discrepancy
-after recording both descents, append `--diagnose-shadow` to inspect
+after recording both descents, append `--diagnose-shadow` to the
+contrast or opening command to inspect
 the measurements. The command still exits with a failure status.
 Use a complete passing run as the baseline.
 

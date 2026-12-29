@@ -17,7 +17,7 @@ CAMERA = ("body position forward up horizontalFovDeg verticalFovDeg pixels epoch
           "exposureMode exposureStops spectralMapping").split()
 
 
-def registration(folder, world, *, diagnose_shadow=False):
+def registration(folder, world, *, diagnose_shadow=False, frames=None):
     sidecar, = folder.glob(f"ice-{world}-*.jsonl")
     with sidecar.open() as log:
         holds = [list(group) for mode, group in groupby(map(json.loads, log), lambda c: c["navigation"])
@@ -25,13 +25,16 @@ def registration(folder, world, *, diagnose_shadow=False):
     if len(holds) != len(ROWS) + 3:
         raise ValueError(f"{sidecar} expected three lead-in holds and seven captures")
     result = {}
+    fields = CAMERA if frames is None else [*CAMERA, "bodyCenter", "bodyRadius"]
     for view, hold in zip(ROWS, holds[3:], strict=True):
-        camera = {key: hold[0][key] for key in CAMERA}
+        camera = {key: hold[0][key] for key in fields}
         if (camera["body"] != world or camera["epochSeconds"] != 0 or camera["pixels"] != [800, 600]
                 or camera["exposureMode"] != "fixed"
                 or any(c[key] != value for c in hold for key, value in camera.items())):
             raise ValueError(f"{sidecar} unexpected or moving camera at {view}")
         result[view] = camera
+        if frames is not None:
+            frames[view] = hold[len(hold) // 2]["frameNumber"]
     with (folder / "checks.jsonl").open() as log:
         checks = list(map(json.loads, log))
     if diagnose_shadow:

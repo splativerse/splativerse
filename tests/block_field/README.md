@@ -20,11 +20,18 @@ The [sampler](terrain.cpp) uses the plate terrain library to read five
 by five level-zero pages on one cube face per site. The extra ring supplies
 plant contacts. [The comparison](measure.py) sends the same centre, sea
 level, wet taps, grade, host, epoch and halo to the ordinary surface
-worker twice. The second request adds four edge heights. It checks area
-limits on instance counts, plant totals and wet exclusions.
+worker three times. The second request adds four edge heights. The third
+adds three interior heights on each of the four lines. Check delivery
+limits, plant totals and wet exclusions in all three cases.
 
 - `cells.csv` records height, grade, wet fraction and mean edge elevation
   minus central elevation. Positive differences indicate local hollows.
+  `bankRiseM` and `bankSpanM` report the highest continuously rising run
+  from the centre and its nominal length. Ties select the longer run.
+- [Diameter comparison](source.py) writes `diameters.csv` and
+  `bank-size.png` for the edge and profile cases. The horizontal
+  measure is the diameter of a disk with the proposed ellipse area.
+  The original clustering plot still compares the first two modes.
 - `blocks.csv` records proposed centres and IDs before Ray checks support.
   Rejection can leave room for a later candidate. New blocks can appear.
 - `summary.csv` compares site totals and adjacent occupied dry cells
@@ -34,7 +41,7 @@ limits on instance counts, plant totals and wet exclusions.
   Compare 1,000 uniformly sampled subsets without replacement at the new
   population size. The middle panel uses a draw with a median pair count.
   Distances are planar in nominal chart metres and ignore elevation.
-- [The walk check](check_walk.py) compares three central page totals and
+- [The walk check](check_walk.py) compares three profile page totals and
   two complete nearby searches with the wider chart. Counts for chips can
   change when Ray checks individual placements.
 

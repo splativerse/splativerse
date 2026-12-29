@@ -127,9 +127,11 @@ same reduction rule for drawing and shadows. Grouping changes the drawing
 resource key. The placement record and individual identity survive.
 
 [Boulder placement](../../reference/milestone-6.md#where-do-boulders-collect)
-uses the same terrain as contact. Ray supplies optional edge elevations
-from its existing samples. Bodies owns the interpretation of a local
-slope break and the acceptance of a mineral block. The assumption stays
+uses the same terrain as contact. Ray supplies optional edge and
+intermediate elevations from its existing samples. Bodies interprets
+the slope break, decides how much of a bank is connected and constrains
+fragment dimensions before collision checks. A local profile cannot
+establish the origin or wear history of a deposit. The assumption stays
 visible in placement facts. Future faulting, folding or erosion providers
 can contribute evidence separately. A visually similar slope alone cannot
 establish which process produced it.

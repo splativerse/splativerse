@@ -19,7 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
-| What can I see in Ray? | [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
+| What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
 | Which experiments stayed offline? | [Boulder wear](#what-rounded-the-rock) · [Banks across a seam](#can-the-guide-keep-the-same-boulders) · [Terrain Diffusion](#regional-terrain-diffusion) · [Material transport](#can-we-learn-a-shorter-solver) · [Cloud fitting](#can-a-learned-update-replace-four-cloud-fitting-passes) |
 | What remains open? | [Delivery and review](#delivery-and-review) · [Progress and linked issues](https://github.com/splativerse/splativerse/issues/44) |
@@ -1294,9 +1294,41 @@ radius. The combined fragment journey passed ten checks. Of 627 distinct
 recorded frames, 625 matched renderer timings. Neither this grade estimate
 nor the images establish where loose material travelled.
 
+### What fits below a bank?
+
+On 190/p12, follow a line uphill from the centre of a terrain cell.
+A dip cuts off the ridge behind it. Bodies uses the tallest connected
+rise on four such lines to limit the thickness of a local fragment.
+Thin slabs still fit. Ray already sampled these heights and passes
+them on both detailed and coarse deliveries of level zero pages.
+
+![Below 0.4 m of rise, the 95th percentile plan diameter falls from 1.42 m to 0.88 m. Above 1.2 m the two distributions nearly coincide.](figures/bank-size.png)
+
+The [100-page comparison](../../tests/block_field/README.md) used identical
+proposals in all three modes. Within the 640 m sterile window the
+profile retained 1,247 block IDs from edge placement. Of these, 354
+became smaller and none grew. Reduced footprints let other proposals
+fit, bringing the total from 1,287 to 1,429. Of the dry cells, 42%
+contained no blocks. The three planted windows retained their
+plant counts. All 1,001 mixed or wet cells excluded mineral fragments.
+
+In the [recorded walk](../../programs/README.md#compare-mineral-ground-and-frozen-water)
+Ray's nearest block was 4.38 nominal metres from the first stop.
+At the second stop a complete 16 m search found chips only. The wider
+survey put the nearest proposed block at 17.82 m. The central counts
+agreed at all three checked pages. Both journeys passed 24 checks.
+All 2,022 distinct recorded frames across eleven clips matched timings.
+
+Use `survey` to check for `sizeModel` set to `bank-1` on mineral blocks.
+This assumes local detachment at the scale of the sampled cell. It
+does not explain isolated glacial deposits, long talus runs or parent
+rock. The fitted display mesh can differ from the sampled axes.
+Ice retained its previous placement and still fades early on ascent.
+
 ### Where do boulders collect?
 
-Each row shows one walking position on 190/p12. The left view uses
+This earlier edge-only comparison predates the profile. Each row
+shows one walking position on 190/p12. The left view uses
 the previous placement. The right uses local relief. In the lower row
 the two nearest boulders disappear while the more distant block and
 its long shadow remain.

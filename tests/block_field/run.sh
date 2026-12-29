@@ -9,6 +9,7 @@ c++ -O2 -std=c++17 -I"$ray/src/parametric" "$src/terrain.cpp" \
     "$ray/build/libray_land.a" -lQt6Gui -lQt6Core -o "$BLOCK_FIELD_OUTPUT/terrain"
 python3 -B "$src/measure.py"
 python3 -B "$src/population.py"
+python3 -B "$src/source.py"
 if [ "$#" -eq 3 ]; then
     python3 -B "$src/check_walk.py" "$3"
 fi

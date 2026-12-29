@@ -85,7 +85,7 @@ def woodland(app, folder, tmp):
                 trip.check('Walk among stones and rooted plants', standing(report)
                            and page['renderResident'] and not page['failures']
                            and sum(g['accepted'] for g in groups) == page['accepted']
-                           and any(g['properties'].get('layer') == 'block' for g in groups)
+                           and any(g['properties'].get('sizeModel') == 'bank-1' for g in groups)
                            and any('lineageId' in g['properties'] for g in groups)
                            and trip.capture('stones') > 8, survey=report)
                 light_surface(trip, page['digest'])
@@ -124,7 +124,8 @@ def woodland(app, folder, tmp):
                                and report['body'] == 'p12' and page['support'] == 'ground'
                                and page['renderResident'] and not page['failures']
                                and not report['terrain']['scatter']['trees']
-                               and any(g['properties'].get('placement') == 'relief-1' for g in groups)
+                               and any(g['properties'].get('placement') == 'relief-1'
+                                       and g['properties'].get('sizeModel') == 'bank-1' for g in groups)
                                and hits and page['nearby']['radiusNominalM'] == 16
                                and nearby_block == expect_block
                                and (previous is None or previous == (page['home'], page['digest']))

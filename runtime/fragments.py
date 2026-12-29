@@ -61,6 +61,7 @@ def visit(trip, seed, name, site, support):
                and fragment.get('phase') == 'solid'
                and fragment.get('material') == ('water' if support == 'frozen-sea' else 'mineral')
                and any(g['properties'].get('placement') == 'relief-1'
+                       and g['properties'].get('sizeModel') == 'bank-1'
                        for g in rocks['groups']) == (support == 'ground')
                and not rocks['failures'] and rocks['renderResident']
                and 0 < rocks['secondaryAccepted'] < rocks['accepted'] <= rocks['supplied'] <= 64 * 24

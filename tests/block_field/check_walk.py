@@ -9,10 +9,10 @@ from measure import HERE, SITES
 
 journey = Path(sys.argv[1]) if len(sys.argv)>1 else HERE/'woodland'
 with (HERE/'summary.csv').open() as stream:
-    expected = {tuple(SITES[r['site']][-3:]):r for r in csv.DictReader(stream) if r['mode']=='relief'}
+    expected = {tuple(SITES[r['site']][-3:]):r for r in csv.DictReader(stream) if r['mode']=='source'}
 with (HERE/'blocks.csv').open() as stream:
     blocks=[(float(r['x'])-256,float(r['z'])-256,r['id']) for r in csv.DictReader(stream)
-            if r['mode']=='relief' and r['site']=='Sterile']
+            if r['mode']=='source' and r['site']=='Sterile']
 checked=set()
 with (journey/'checks.jsonl').open() as stream:
     for row in map(json.loads,stream):

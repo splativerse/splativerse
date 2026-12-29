@@ -1,4 +1,4 @@
-"""Compare paired provider requests over the same L0 terrain, including wet taps."""
+"""Compare three provider requests over the same L0 terrain, including wet taps."""
 import base64
 import csv
 import json
@@ -21,6 +21,8 @@ SITES = {
 }
 N = 5  # L0 pages along each chart axis
 WIDTH = 8*N
+EDGES = slice(7,11)  # Four edge heights after the seven base fields.
+PROFILE = slice(11,23)  # Three intermediate heights per edge.
 FORMS = ('planet bare ice air scatter-v1 scatter-sample scatter-layered '
          'scatter-prototypes scatter-stream scatter-solid-stream\nsun toward')
 
@@ -44,26 +46,41 @@ def landscape(sea, face, x, z):
     side = range(-N//2, N//2+2)
     pages = ''.join(f'{face} {x+i} {z+j}\n' for j in side for i in side)
     rows = subprocess.check_output([HERE/'terrain', str(sea)], input=pages, text=True)
-    lattice = np.loadtxt(rows.splitlines()).reshape(N+2,N+2,8,8,11).transpose(0,2,1,3,4)
-    return lattice.reshape(WIDTH+16, WIDTH+16, 11)
+    lattice = np.loadtxt(rows.splitlines()).reshape(N+2,N+2,8,8,PROFILE.stop).transpose(0,2,1,3,4)
+    return lattice.reshape(WIDTH+16, WIDTH+16, PROFILE.stop)
 
 
-def survey(resource, terrain, origin, use_edges, root_halo):
+def bank(row):
+    """Highest uninterrupted rise from centre, breaking ties by nominal span."""
+    best = (0., 0)
+    for taps, edge in zip(row[PROFILE].reshape(4,3), row[EDGES], strict=True):
+        previous = row[3]
+        for step, height in enumerate((*taps, edge), start=1):
+            if height <= previous:
+                break
+            best = max(best, (height-row[3], 2*step))
+            previous = height
+    return best
+
+
+def survey(resource, terrain, origin, mode, root_halo):
     face, x, z = origin
     terrain = terrain[7:-7,7:-7]
     pages = []
     for j in range(N):
         for i in range(N):
             cells = terrain[j*8:j*8+10,i*8:i*8+10]
-            inner = cells[1:9,1:9].reshape(64,11)
+            inner = cells[1:9,1:9].reshape(64,PROFILE.stop)
             home = [face, x+i-N//2, z+j-N//2]
             req = dict(home=home, cells=inner[:,:7].tolist(), radiusM=6371000, facts=True, woodyOnly=False)
             if root_halo:
                 rim = np.ones((10,10),bool)
                 rim[1:9,1:9] = False
                 req['halo'] = cells[rim,:7].tolist()
-            if use_edges:
-                req['reliefM'] = inner[:,7:].tolist()
+            if mode in ('relief', 'source'):
+                req['reliefM'] = inner[:,EDGES].tolist()
+            if mode == 'source':
+                req['profileM'] = inner[:,PROFILE].tolist()
             pages.append(req)
     results = subprocess.check_output([LOOKS,'--surface-worker',resource], text=True, timeout=90,
                                       input=''.join(json.dumps(r)+'\n' for r in pages))
@@ -99,7 +116,7 @@ def survey(resource, terrain, origin, use_edges, root_halo):
 def stats(name, mode, cells, counts):
     dry = cells[:,:,6] == 0
     grade = cells[:,:,5]
-    relief = cells[:,:,7:].mean(axis=2)-cells[:,:,3]
+    relief = cells[:,:,EDGES].mean(axis=2)-cells[:,:,3]
     blocks, chips = counts
     assert blocks.max() <= 2 and chips.max() <= 8 and not counts[:,~dry].any()
     # Adjacent occupied dry cells across all page boundaries. Permute the
@@ -143,14 +160,16 @@ def run():
         props = json.loads(data)
         if props.get('reliefStencil') != 1:
             raise RuntimeError('Rebuild the provider with reliefStencil 1')
+        if props.get('blockProfile') != 1:
+            raise RuntimeError('Rebuild the provider with blockProfile 1')
         land = landscape(sea,*home)
         cells = land[8:-8,8:-8]
         outcomes = {}
         with tempfile.TemporaryDirectory(dir=HERE) as temp:
             resource = Path(temp)/'surface.json'
             resource.write_text(data)
-            for mode in ('original', 'relief'):
-                counts, points, plants = survey(resource,land,home,mode=='relief','key' in props)
+            for mode in ('original', 'relief', 'source'):
+                counts, points, plants = survey(resource,land,home,mode,'key' in props)
                 if mode=='original':
                     initial=plants
                 else:
@@ -163,8 +182,10 @@ def run():
                     markers.append(dict(site=name,mode=mode,x=x,z=z,scale=scale,id=key))
         for (j,i),r in np.ndenumerate(cells[:,:,3]):
             row=cells[j,i]
+            rise,span = bank(row)
             table.append(dict(site=name,x=i,z=j,heightM=r,grade=row[5],wet=row[6],
-                              offsetM=row[7:].mean()-r,**{m:a[0,j,i] for m,a in outcomes.items()}))
+                              offsetM=row[EDGES].mean()-r,**{m:a[0,j,i] for m,a in outcomes.items()},
+                              bankRiseM=rise,bankSpanM=span))
     save(HERE/'summary.csv',summary)
     save(HERE/'cells.csv',table)
     save(HERE/'blocks.csv',markers)

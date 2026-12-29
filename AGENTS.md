@@ -57,6 +57,9 @@ One repository can supply multiple independently selected modules.
   For guide work follow the [dual GPU comparison](tests/terrain_guide/README.md#replay-across-two-cube-faces).
   Follow with the [bank comparison](tests/terrain_guide/README.md#check-banks-and-blocks)
   on the saved GPU outputs. Keep regional proposals separate from live blocks.
+  For mineral source changes run the [100-page survey](tests/block_field/README.md)
+  against the woodland recording. Verify both the occupied and empty
+  disk. Compare the three delivery modes and their diameter distributions.
   A matched outlet alone does not prove basin membership.
   When changing learned drainage estimates, [check exits and rims](tests/terrain_guide/README.md#check-an-exit-and-its-rim).
   Separate estimated depths from results proven by measured cells.

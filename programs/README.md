@@ -1606,7 +1606,11 @@ The last two woodland stops share a terrain page. In `survey` check
 16 nominal metres. At the next, `go p12 26.3634125 -47.3883793`,
 only chips occur within that radius. Check `complete` and `groupsOmitted`
 before interpreting a gap. A page group can still contain blocks.
-Look for `placement` set to `relief-1` on the block group. Compare
+The block group reports `placement` as `relief-1`. With a complete
+terrain profile, `sizeModel` reads `bank-1`. The estimated maximum
+thickness comes from the highest uninterrupted rise on four short
+lines from the cell centre. It gives no travel distance or age.
+[Compare sizes](../docs/reference/milestone-6.md#what-fits-below-a-bank) or view
 `bare.png` and `gap.png` with the [survey map](../docs/reference/milestone-6.md#where-do-boulders-collect)
 or [rebuild the map](../tests/block_field/README.md).
 

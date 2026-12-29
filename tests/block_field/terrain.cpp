@@ -23,6 +23,9 @@ int main(int argc, char** argv) {
             for (int off : {0,-4,4,-4*65,4*65}) wet += ground.height[k+off] <= sea;
             std::cout<<a/r<<" "<<b/r<<" "<<c/r<<" "<<samples[i].height<<" "<<sea<<" "<<samples[i].grade<<" "<<wet/5.;
             for (int off : {-4,4,-4*65,4*65}) std::cout<<" "<<ground.height[k+off];
+            // Intermediate elevations, centre outwards for each edge in reliefM order.
+            for (int stride : {-1,1,-65,65})
+                for (int step=1;step<4;++step) std::cout<<" "<<ground.height[k+step*stride];
             std::cout<<"\n";
         }
     }

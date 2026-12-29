@@ -48,9 +48,21 @@ def analyse(log, clips):
     return result
 
 
+def renderer_lines(path):
+    """Preserve event boundaries when the session also recorded structured output."""
+    with path.open() as log:
+        if path.suffix != '.jsonl':
+            yield from log
+            return
+        for line in log:
+            event = json.loads(line)
+            if isinstance(event.get('ray'), str):
+                yield event['ray']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('log', type=Path, help='Renderer log from one session')
+    parser.add_argument('log', type=Path, help='Session events (.jsonl) or plain renderer log')
     parser.add_argument('clips', type=Path, nargs='+', help='Camera JSONL files from that session')
     args = parser.parse_args()
 
@@ -59,8 +71,7 @@ def main():
             with path.open() as clip:
                 yield str(path), clip
 
-    with args.log.open() as log:
-        print(json.dumps(analyse(log, streams()), indent=2))
+    print(json.dumps(analyse(renderer_lines(args.log), streams()), indent=2))
 
 
 if __name__ == '__main__':

@@ -1150,8 +1150,12 @@ process, use the camera sidecar and the session's frame log. For example,
 from the application checkout, run the following after a recorded walk.
 
 ```sh
-python3 -m runtime.region_metrics output/walk/orbit.log output/walk/inland-*.jsonl
+python3 -m runtime.region_metrics output/walk/orbit.jsonl output/walk/inland-*.jsonl
 ```
+
+Prefer the session event log (`orbit.jsonl`) when available. It preserves
+individual Ray messages. The plain `orbit.log` also works but can lack
+some frame records. Keep the matching camera sidecar as the second input.
 
 `samples` counts distinct captured surface frames. `paired` counts the
 subset with both renderer interval and GPU measurements. The join uses

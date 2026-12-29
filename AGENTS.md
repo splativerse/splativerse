@@ -28,7 +28,8 @@ One repository can supply multiple independently selected modules.
   through both landings and restart. Check `./splat journey sterile`
   independently. Provider candidates may exceed the accepted set.
   Use `python3 -m runtime.region_metrics` to match camera logs from one
-  process to its frame timings. See `tests/region_metrics.py`. Inspect the
+  process to its frame timings. Prefer that session's structured events
+  (`orbit.jsonl`). See `tests/region_metrics.py`. Inspect the
   film and `python3 -m runtime.coast_compare --journey PATH`. Use
   `coast-cycle` for night and clock reversal and `fragments` for rock
   and frozen controls. Never supply special placement flags.

@@ -7,6 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from runtime.exploration import Trip
 from runtime.home import check_optical_pieces
+from runtime.neighbors import complete_hits
 
 
 def check(expected, **views):
@@ -43,3 +44,17 @@ check(False, saved=sample, first=view(3, 11), settled=sample)
 check(False, contact=sample, revisited=view(2, 12))
 for invalid in (view(0, 0), view(4, 3), view(True, 2), view(1, 2.0), dict(opticalPieces=None)):
     check(False, contact=invalid, revisited=invalid)
+
+
+# A cross-region survey compares provider facts and ownership. Distances
+# can change as the observer settles. Incomplete coverage cannot pass.
+a = dict(id='a', home=[1, 4, 8], revision='source/1', distanceNominalM=.2)
+b = dict(id='b', home=[1, 5, 8], revision='source/1', distanceNominalM=.3)
+near = dict(complete=True, required=2, searched=2, radiusNominalM=16, nearest=a, groups=[a, b])
+hits = complete_hits(dict(nearby=near))
+assert list(hits) == ['a', 'b'] and 'distanceNominalM' not in hits['a']
+assert hits['a']['home'] != hits['b']['home']
+for change in [dict(groups=[]), dict(nearest=b), dict(searched=1), dict(groupsOmitted=1),
+               dict(cubeVertex=True), dict(complete=False), dict(groups=[a, a]),
+               dict(groups=[a, dict(b, distanceNominalM=.1)]), dict(radiusNominalM=.25)]:
+    assert not complete_hits(dict(nearby={**near, **change}))

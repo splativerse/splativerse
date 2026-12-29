@@ -2,6 +2,7 @@
 import math
 import time
 
+from . import neighbors
 from .coast_orbit import survey
 from .home import check_optical_pieces, settled_surface
 
@@ -107,11 +108,12 @@ def regions(trip, env, report, *, landing=None, walk_regions=False):
     return final
 
 
-def revisit(trip, env, report, *, landing):
+def revisit(trip, env, report, *, landing, walk_regions=False):
     """Compare a populated contact across a flight away, return and home restart."""
     datum = report['camera']['address'].split('@')[0]
     lat, lon = landing
-    target = f'{datum}@{lat:.7f},{lon:.7f},0,0,-89'
+    angle = '57,-20' if walk_regions else '0,-89'
+    target = f'{datum}@{lat:.7f},{lon:.7f},0,{angle}'
 
     def land(label):
         arrival = trip.fly('ray fly-to ' + target + ' surface')
@@ -130,9 +132,11 @@ def revisit(trip, env, report, *, landing):
         return current
 
     with trip.film('revisit'):
-        trip.send('ray lens 44 2 0')
+        trip.send('ray lens 70 5 0' if walk_regions else 'ray lens 44 2 0')
         contact = land('contact')
         before = contact['terrain']['surfaceStream']
+        if walk_regions:
+            neighbors.walk_across(trip, contact)
         away = math.remainder(lon + 5, 360)
         orbit = trip.fly(f'ray fly-to {datum}@{lat/2:.7f},{away:.7f},350000,0,-85')
         trip.check('Reach orbit over another region', orbit['heightM'] > 340000
@@ -153,6 +157,8 @@ def revisit(trip, env, report, *, landing):
         check_optical_pieces(trip, 'Keep the same optical groups through orbital travel',
                              contact=contact['camera'], revisited=result['camera'])
         after = result['terrain']['surfaceStream']
+        if walk_regions:
+            neighbors.compare(trip, 'Recover the inspected group members after orbit', before, after)
         trip.check('Regenerate the same contact after orbital travel',
                    before['generation'] != after['generation']
                    and before['renderGeneration'] != after['renderGeneration']

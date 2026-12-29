@@ -1197,7 +1197,11 @@ revision, ID, optional parent, turn and measurements. The nominal
 coordinates are local to that chart. Use `ray hud maximum` while walking to match the final eleven
 characters to the survey. The region return enables that view briefly.
 Read the HUD in `display.mp4`. The clean camera capture excludes it.
-Keep the system and host together with the ID. Near a boundary an entity in the next region may be closer.
+Keep the system and host together with the ID.
+
+For a [search across boundaries](#inspect-neighbours-across-a-boundary),
+use `surfaceStream.nearby` in an explicit `whereami` or `survey` result.
+The HUD and automatic camera logs keep the single-region reading.
 
 | Observation | What to check |
 | --- | --- |
@@ -1243,6 +1247,46 @@ Review the night sky separately from the daylight exposure. The
 `night-sky.png` check looks up at +16 stops while paused and restores
 the previous view. Use `SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-cycle`
 to compare intermediate lighting samples with default playback.
+
+### Inspect neighbours across a boundary
+
+Choose **Explore → Survey ground below Ray** in Navigator or enter
+`survey` in the session. In the field report, open **Other nearby groups**
+and expand a plant or a mineral fragment. The closest placement can
+belong to a different region than the observer. Use **Camera region** for
+page counts and the digest. The nearby search is independent of the
+100 m terrain survey, viewing direction and rendered detail.
+
+Read `survey.terrain.surfaceStream.nearby` or the same field under
+`terrain` in the live `whereami` reply. Check `complete` first. An
+incomplete search can provide an ID but cannot rule out a closer
+placement. Compare `searched` with `required`, then check `cubeVertex`
+and `groupsOmitted`. Old renderers omit `nearby` entirely.
+
+- `nearest` gives the closest accepted result in the disk. With a complete
+  search, an empty `groups` array means the disk has no accepted records.
+- `groups` lists one representative per provider label and revision in
+  order of increasing `distanceNominalM`. An ID breaks a distance tie.
+  The label can distinguish lineages even when two plants look alike.
+- `nominalXZ` belongs to the current camera region on the search itself.
+  On each result it belongs to that record's `home`. Ray unfolds adjacent
+  charts before ranking. The radius is 16 nominal metres, inclusive.
+  Distance ignores height and can differ from metres along the ground.
+
+Replay a one-metre walk near a block and a flower on 5158/p3.
+
+```sh
+./splat journey revisit --seed 5158 --landing 22.6955622 -151.4135693 --walk-regions
+```
+
+This option needs a mixed stand just east of a region edge where the
+closest accepted placement belongs to the western neighbour. The route
+checks `whereami` against `survey`, walks west across the edge, then looks
+back and reads both reports. Compare `contact.png` and `across.png`.
+After orbital travel and restart the original group representatives
+must still have the same identities, owners and provider facts. Small
+changes in observer position can change their distances.
+[See the observed result](../docs/reference/milestone-6.md#which-plant-is-closest).
 
 ### Revisit a surface entity through orbit
 

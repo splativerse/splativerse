@@ -3,6 +3,7 @@ import json
 import math
 import time
 
+from . import neighbors
 from .exploration import Trip, same_view, standing
 from .program_capture import recording_display
 from .recovery import rendered
@@ -128,7 +129,7 @@ def settled_contact(saved, after):
     return same_view(saved, dict(after, position=[x * r / s for x in q]))
 
 
-def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=False):
+def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=False, check_nearby=False):
     profile = folder / 'profile'
     with (recording_display(folder, tmp) as (env, log, recorder),
           (folder / 'checks.jsonl').open('x') as checks):
@@ -228,6 +229,9 @@ def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=Fals
                                    and (not before_page.get('smallResident') or initial.get('smallResident')),
                                    region=initial)
                     after_page = again['terrain']['surfaceStream']
+                    if check_nearby:
+                        neighbors.compare(trip, 'Recover the inspected group members after restart',
+                                          before_page, after_page)
                     trip.check('Regenerate the same region after restart',
                                all(after_page[k] == before_page[k] for k in ('home','digest','firstId','accepted','nearest')),
                                region=after_page)

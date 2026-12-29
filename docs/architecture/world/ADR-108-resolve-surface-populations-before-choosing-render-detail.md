@@ -219,7 +219,8 @@ sequenceDiagram
         R->>R: Check contact and select projected detail
     end
     N->>R: Survey the current observer
-    R->>N: Camera, support, region and accepted entity
+    R->>R: Inspect resident detailed pages in the search disk
+    R->>N: Camera, support, owner page, nearby records and coverage
     N->>N: Save observation with system, body and clock
 ```
 
@@ -271,9 +272,20 @@ can grow with distinct clock pauses and different hosts.
 ## Consequences
 
 Survey and drawing answer different questions. A root that survives
-contact checks can still be outside the view. The nearest reported
-entity is scoped to the current region in chart coordinates. The
-material channels describe locally filtered cover. The generator
+contact checks can still be outside the view. The HUD, frame log and
+`surfaceStream.nearest` describe the camera region. Explicit inspections
+also return `nearby` from a single cache snapshot. Ray visits the full
+pages intersecting a 16 nominal metre disk, including rotated adjacent
+faces, without requesting data. Local label indices have meaning only
+inside one page. Merge by provider revision and label content, compare
+in the unfolded chart and return at most 16 group representatives.
+Each record retains its owner's chart and provider identity. Missing
+pages, unavailable facts, a cube corner or output truncation leave
+coverage incomplete. Navigator presents that distinction. The
+[replay](../../../programs/README.md#inspect-neighbours-across-a-boundary)
+checks the same records from both sides and after restart.
+
+The material channels describe locally filtered cover. The generator
 resolves climate at a coarser scale. A ground pixel is insufficient to
 infer a species, its presence on a neighboring cell or the number of
 individual grains.

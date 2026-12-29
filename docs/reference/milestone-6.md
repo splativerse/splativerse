@@ -684,6 +684,32 @@ cause of the travel hitch remain open. Total card use sampled at 5 Hz
 went from 3.49 GiB to a peak of 8.43 GiB and back to 3.49 GiB.
 This run establishes a baseline with the existing population.
 
+### Which plant is closest?
+
+![Ray at walking height. A mineral block sits in the foreground, with a small red flower above and to its right.](figures/nearby-stand.jpg)
+
+The [boundary walk](../../programs/README.md#inspect-neighbours-across-a-boundary)
+starts about half a metre east of the edge on 5158/p3. Ray accepted
+1,653 placements in the camera region. Its closest local record was
+`growth-1-14148966519796444024`. Looking across the edge revealed a
+closer shoot, `shoot-1-5907928727870296440`, in the western region.
+Walking into that region kept the same shoot closest. The starting
+distance was 1.20 nominal chart metres. A separate surface calculation
+put the two positions 1.32 m apart on the reference sphere.
+
+| Provider record in the eastern region | ID | Height |
+| --- | --- | ---: |
+| Flowering herb | `growth-1-13071745897830938005` | 0.189 m |
+| Mineral block | `fragment-1-10964332194343829586` | 0.194 m |
+
+Both records appeared in the two surveys. Their placement centres are
+about 1.86 m apart on the sphere. The first survey returned 15 groups.
+The group representatives retained their IDs, owning regions and facts
+after leaving for orbit, landing elsewhere, returning and restarting.
+The camera shows a block and a small bloom in the corresponding
+directions. The search measures accepted centres. It cannot identify
+an individual pixel or quantify loose mineral stock.
+
 ### Native plants at close range
 
 ![Native full meshes above the four original plant studies. Each column uses matching views and illumination.](figures/plantae-native.png)
@@ -1554,7 +1580,7 @@ against a measured shoreline before considering a new decoder.
 | [Clock](https://github.com/splativerse/splativerse/issues/42) and [exposure](https://github.com/splativerse/splativerse/issues/34) | Apply motion consistently through pause and reversal. Adapt to night while respecting manual exposure. | Check the last accepted epoch, stars, cloud drift and foreground through dusk, sunrise and rewind. No stale forward step after confirmed reversal, foreground dropout or limb flashing. |
 | [Living forms](https://github.com/splativerse/life/issues/3) | Bound neighbor influence in physical units and resolve primary overlaps at rotated edges and cube vertices. Review the 52 m display ceiling against transport, anchorage and wind limits. Extend low growth and litter. | Compare mixed stands on two inhabited worlds, a small body and a sterile control. Preserve root IDs and parent links through eviction and reload. |
 | [Geology](https://github.com/splativerse/bodies/issues/8) and [grain](https://github.com/splativerse/ray/issues/127) | Connect source material to blocks, chips, fines and veneers. Replace assumed flat ice and substitute radius where supported. | Reproduce 190/p5 and p4.m1 at walking height. Match the original lens and resolution, compare lamps and ascent, and repeat with Life absent. |
-| [Inspection](https://github.com/splativerse/splativerse/issues/29) and [persistence](https://github.com/splativerse/splativerse/issues/13) | Check nearest candidates across boundaries, label incomplete searches and store explicit changes separately from regenerated data. Release unused scene files after the last reader exits. | Pick across a seam, evict, return and restart. Verify one explicit change and one untouched control. Measure temporary disk use through repeated clock pauses. |
+| [Inspection](https://github.com/splativerse/splativerse/issues/29) and [persistence](https://github.com/splativerse/splativerse/issues/13) | The [mixed boundary walk](#which-plant-is-closest) checks accepted records and their owners. Store explicit changes separately from regenerated data. Release unused scene files after the last reader exits. | Repeat on a cube face edge in flight. Verify one explicit change and one untouched control. Measure temporary disk use through repeated clock pauses. |
 
 ## Delivery and review
 

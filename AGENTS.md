@@ -25,7 +25,11 @@ One repository can supply multiple independently selected modules.
   release, renderer retirement and restart.
   Check an occupied point with `./splat journey revisit --seed 5158
   --landing 22.7011208 -151.4149915`. Confirm the nearest record
-  through both landings and restart. Check `./splat journey sterile`
+  through both landings and restart. To inspect a mixed stand at a region
+  edge use `./splat journey revisit --walk-regions --seed 5158 --landing
+  22.6955622 -151.4135693`. Compare the nearest shoot across the edge and
+  the flower and block IDs in both reports. Keep the single-region HUD
+  result separate from the explicit search. Check `./splat journey sterile`
   independently. Provider candidates may exceed the accepted set.
   Use `python3 -m runtime.region_metrics` to match camera logs from one
   process to its frame timings. Prefer that session's structured events

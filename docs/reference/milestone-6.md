@@ -253,6 +253,64 @@ ray differed by 62.43 points despite close agreement in total extinction.
 Include local errors when reviewing shadows and gaps. These are static
 field measurements. Ray performance and motion remain untested.
 
+### Should cloud splats follow voxel blocks?
+
+**Try overlapping, freely placed centres first at a fixed budget.**
+In the Atmos preview of forced lift at 35% relative humidity, moving
+608 centres off the block partition largely removed the horizontal
+stripes. The fitted silhouette still lost fine wisps. This is a
+candidate for a Ray comparison. The lab preview uses its own lighting
+on a reconstructed grid.
+
+![Mean direct transmission error for three cloud fields, three fits and three lighting paths](figures/atmos-fit.png)
+
+Compare the same 96³ extinction field three ways. Keep the adaptive
+block fit, fit free centres at the same count, then allow the lab's
+default count. Across nine cloudy fields, the first two fits each
+used 7,026 kernels and the last used 32,470. The three dry controls
+returned zero kernels and full transmission. No timings in Ray follow
+from this count.
+
+| Mean absolute error in percentage points | Blocks | Equal count | Default count |
+| --- | ---: | ---: | ---: |
+| Front silhouette | 2.24 | 2.05 | 1.70 |
+| Toward the sun | 1.36 | 1.24 | 0.99 |
+| Lights inside the field | 7.10 | 4.77 | 3.49 |
+
+**Where the mean misleads.** At equal count the distributed lamp
+test improved in all nine cloudy fields. Sunward transmission improved
+in only three, all marine layers. The worst front ray differed by
+99.8 percentage points. Test moving gaps, shadow edges and an embedded
+light before adopting this representation. A single light near the
+centre can be surrounded by nearly opaque material in every direction.
+
+#### Repeat the comparison
+
+Use Atmos v1 recipes `lift-35`, `cloud-onset`, `marine-layer` and
+`dry-boundary` with seeds 1729, 101 and 509. Export adaptive blocks,
+free centres at matched count and free centres at default count for
+each field. Pass each group to [the chord test](../../tests/atmos_chords.py)
+with NumPy and SciPy. A single ZIP also works. The default `lift-35`
+example for seed 1729 used 2,755 kernels and gave **5.31 points** of
+distributed lamp error.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/atmos_chords.py "$ATMOS_ROOT/examples/lift-35.zip"
+```
+
+The reference integrates every voxel crossed by each segment. The
+comparison integrates the continuous full covariance mixture with no
+tail cutoff. Both use metres and retain the source voxel. Compare the
+fraction of direct light reaching the endpoint, before scattering.
+The test checks segment reversal, splitting and numerical integration.
+The front and solar screens each use 48 × 48 samples across the projected
+box. For interior light, select 48 evenly spaced entries from the list
+of occupied voxels in XYZ order. Trace 48 directions from each centre
+over the shortest voxel edge length. Two extra probes start near the
+middle and travel one or eight such lengths. All outputs are fractions.
+These static water cloud tests leave transport, spectral scattering
+and deep atmosphere behavior open.
+
 ### How far should a cloud splat reach?
 
 The Atmos systems v1 convective complex supplies 10,830 Gaussians at

@@ -84,6 +84,9 @@ One repository can supply multiple independently selected modules.
 - For atmospheric references compare `site BODY column` with the
   independent provider samples in `./splat journey envelope`. Keep
   unknown bounds distinct from zero and groundless hosts orbit-only.
+  Run `python3 tests/seasonal_ice.py` for the latitude survey without
+  state edits. Keep model steps separate from session time. Check
+  rejected parcels, water conservation and unknown optical depth.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
   hosts. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.

@@ -1542,6 +1542,25 @@ atmospheric level. On 334/p3 these stay unknown at both times.
 [Supplying a pressure reference](https://github.com/splativerse/bodies/blob/main/sample/README.md#atmospheric-pressure-reference)
 allows a column estimate without enabling a landing.
 
+To compare the ice calculation at two latitudes on a generated world,
+run `./splat 704 --terminal --no-session`.
+
+```text
+site p2 column 80 0
+site p2 column 0 0
+```
+
+Look for **Seasonal ice trial**. At 80° north, all 24 steps of the
+climate year support a calculation. At the equator the water fraction
+exceeds the model's 1% limit. The missing estimate tells us nothing
+about whether the sky is clear. Try 276/p1 at 70° north to see a
+partial result. Each test assumes land at sea level within the nearest
+10° latitude band. The peak uses the accepted steps only.
+
+With `--json`, read `entry.details.column.fields["bodies.column-seasonal-ice"]`.
+The climate solver supplies its own pressure for these trials. Its
+seasonal steps have no session timestamps. [Compare four worlds](../docs/reference/milestone-6.md#can-generated-climate-supply-the-parcel).
+
 To try a bounded scenario, start a separate `./splat 278 --terminal --no-session`.
 These edits are inputs for an experiment. They are not observations of
 the generated planet.

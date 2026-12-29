@@ -1070,6 +1070,37 @@ describe sampled pressure levels, not measured cloud bases. The parcel
 retains all its vapour, so values beyond saturation show how far that
 assumption can take the estimate.
 
+#### Can generated climate supply the parcel?
+
+On some rotating worlds, yes. We queried 19 latitude bands on four
+unmodified worlds with [the same terminal commands](../../programs/README.md#inspect-a-gas-envelope).
+Each cell below represents one of 24 steps in a model year beginning
+at northern spring. Colour measures retained ice on a logarithmic
+scale. Grey marks cases outside the model's range.
+
+![Seasonal ice on four worlds. The estimate is supported near the poles on 704/p2, in narrow seasonal bands on 276/p1 and across the equator on 663/p9 and 528/p15.](figures/seasonal-ice.png)
+
+Of 1,824 cases, 734 supported the calculation. At 70° north on 276/p1,
+the largest supported trial retained 68 g/m² out of 106 g/m² of
+available water. Nine steps exceeded the dilute vapour limit and nine
+encountered carbon dioxide frost. Treating the gaps as dry would give
+a misleading picture of which latitudes and seasons support clouds.
+
+The [seasonal solver](https://github.com/splativerse/bodies/blob/main/climate/README.md#seasonal-supply-for-an-ice-parcel)
+pairs temperature with vapour pressure before monthly averaging. It
+assumes 80% humidity over hypothetical sea-level land. The parcel
+rises to half pressure and retains all ice. The available water bounds
+the supply under those assumptions. Particle formation, rainout and
+optical depth remain unresolved. These trials never activate a
+visible layer.
+
+On 276/p1 the climate pressure is 1,448.76 Pa. The initial reference
+is 1,407.19 Pa. Mixing the two would change the vapour fraction.
+The [survey](../../tests/seasonal_ice.py) checks that changing longitude
+and session time preserves the climate trial. A groundless giant and
+an airless world have no applicable land parcel. The uncertain methane
+case stays unknown.
+
 #### What changes when ice stays in the column?
 
 Run [the layers journey](../../programs/README.md#watch-a-suspended-ice-layer).

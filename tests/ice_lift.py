@@ -1,12 +1,8 @@
 """Exercise a shared hypothetical dry ascent through ordinary application commands."""
 import argparse
 import json
-import os
 from pathlib import Path
-import subprocess
-import tempfile
-
-ROOT = Path(__file__).resolve().parents[1]
+from column_session import columns as inspect_columns
 
 
 def survey(seed, body, level, mass, low, high):
@@ -20,15 +16,7 @@ def survey(seed, body, level, mass, low, high):
                      f"state {body}.level-water-fraction-max 0", site,
                      f"state {body}.level-water-fraction-max {high}", f"state {body}.level-water-fraction-min {low}",
                      site, "quit"])
-    with tempfile.TemporaryDirectory() as tmp:
-        env = dict(os.environ, SPLATIVERSE_SETTINGS=tmp, SPLATIVERSE_OUTPUT=tmp,
-                   SPLATIVERSE_PLATES=tmp, PYTHONDONTWRITEBYTECODE="1", QT_QPA_PLATFORM="offscreen")
-        run = subprocess.run([ROOT/"splat", str(seed), "--terminal", "--json", "--no-session",
-                              "--no-prefetch", "--socket", tmp+"/s"], cwd=ROOT, env=env, text=True,
-                             check=True, timeout=90, stdout=subprocess.PIPE, input="\n".join(commands)+"\n")
-    results = [e["entry"] for e in map(json.loads, run.stdout.splitlines()) if e.get("entry", {}).get("done")]
-    assert [e["command"] for e in results] == commands
-    columns = [e["details"]["column"] for e in results if e["command"] == site]
+    columns = [d["column"] for d in inspect_columns(seed, commands)]
     assert all(c["frame"] == body and c["system"] == str(seed) and c["seconds"] == 36000 for c in columns)
     records = [c["fields"]["bodies.column-ice-lift"] for c in columns]
     assert all(r["status"] == "unknown" and "levels" not in r for r in records[:2])

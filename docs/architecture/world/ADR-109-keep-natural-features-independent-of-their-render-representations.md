@@ -86,6 +86,23 @@ plus illumination from inside the volume for clouds. Measure the cost of
 keeping both levels resident. Keep a direct analytic comparison available
 when evaluating learned compression.
 
+### Training a model on a physical process
+
+Keep each solver with its provider. Reuse geometry and measured inputs
+across processes when the frame, epoch, units and footprint agree.
+For example, gravity and a terrain gradient give the components of a
+load. An estimate of how much material moves also needs evidence for
+the stock and its resistance. A column's annual maximum cannot supply
+an instantaneous particle count.
+
+In a training run label each input as a survey, a model result or a
+controlled assumption. Hold out complete regions, then vary a physical
+input or withhold a host. Compare a candidate with the original solver
+and a simpler calculation at the same cost. Check conservation, transfer
+direction and decisions at individual sites. Use measured inputs or
+return the applicable missing status outside a supported regime.
+Keep model weights and their training environment optional.
+
 ## Consequences
 
 The [flowering plant journey](../../reference/milestone-6.md#one-root-through-orbit-and-restart)
@@ -101,6 +118,13 @@ diverted a route even after every cell along its proposed corridor had
 been sampled. Keep the authoritative drainage survey available. A
 partial survey can report a confirmed route only when its dependencies
 are known. It cannot establish upstream area.
+
+The [short solver](../../reference/milestone-6.md#can-we-learn-a-shorter-solver)
+preserved stock and still put material in the wrong cells. The
+[horizon trial](../../reference/milestone-6.md#which-hills-hide-a-low-light)
+found a simple threshold rule as effective as the fitted selector.
+Both stay offline. The [seasonal column](../../reference/milestone-6.md#when-does-the-model-predict-the-most-ice)
+exposes the orbital trial separately so the annual baseline remains reproducible.
 
 The optical transition under moving light and the cloud representation
 still need end-to-end measurements. Laboratory references can evolve

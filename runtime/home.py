@@ -205,6 +205,13 @@ def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=Fals
                        population(trip, again, site_pose=report['camera']) == before)
             if activity:
                 if before_page := report['terrain'].get('surfaceStream'):
+                    if before_page.get('renderResident') and before_page.get('accepted'):
+                        initial = early.get('terrain', {}).get('surfaceStream', {})
+                        trip.check('Restore local detail before revealing the walking view',
+                                   initial.get('home') == before_page['home']
+                                   and initial.get('renderResident')
+                                   and (not before_page.get('smallResident') or initial.get('smallResident')),
+                                   region=initial)
                     after_page = again['terrain']['surfaceStream']
                     trip.check('Regenerate the same region after restart',
                                all(after_page[k] == before_page[k] for k in ('home','digest','firstId','accepted','nearest')),

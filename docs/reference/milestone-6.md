@@ -224,6 +224,41 @@ replace the cost of computing that surface. Test a fixed regional frame
 with independent face projections before relying on overlapping requests.
 Check feature placement, anchors and dry or icy worlds independently.
 
+### Returning to a forest on foot
+
+![Top row, coastal start, woods after two region crossings and open water. Bottom row, the bare restart before the fix, the restored forest and the settled light.](figures/region-return.jpg)
+
+The bottom row shows why a matching save alone was insufficient. On
+5158/p3 the provider had accepted 1,653 entities while the renderer
+was still drawing bare ground. Ray now keeps the loading notice visible
+while preparing the local draw list for a saved walk. The first sample
+after restart (frame 22 in this run) showed trees and grass. The right
+panel shows the darker shade three seconds later. A 1.5 second fallback
+allows the walk to start even if detail fails to arrive.
+
+Run the [region journey](../../programs/README.md) with a private profile.
+
+```sh
+./splat journey regions --seed 5158 --walk-regions --landing 22.692889051517 -151.416038245810
+```
+
+The route checked the westward bearing before walking. The landing
+4.5 km west returned zero placements. The additional landing showed
+water over a region containing 4,343 placements on nearby land. A
+regional count alone cannot establish what belongs underfoot.
+After 112 renderer retirements, the original digest and nearest tuft
+`growth-1-15550216665474767034` matched on arrival and again on restart.
+The saved camera settled down 1.1 cm.
+
+Of 1,489 samples in the 800 × 600 inland recording, 1,379 matched
+renderer timings. Median GPU time was 7.26 ms and the 95th percentile
+was 9.78 ms on a Radeon RX 7900 XTX. The longest matched frame interval
+was 17.59 ms during the walk and 123.79 ms during travel and landings.
+These intervals measure renderer cadence. Display presentation and the
+cause of the travel hitch remain open. Total card use sampled at 5 Hz
+went from 3.49 GiB to a peak of 8.43 GiB and back to 3.49 GiB.
+This run establishes a baseline with the existing population.
+
 ### Native plants at close range
 
 ![Native full meshes above the four original plant studies. Each column uses matching views and illumination.](figures/plantae-native.png)

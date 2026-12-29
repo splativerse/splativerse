@@ -23,8 +23,13 @@ def regions(trip, env, report, *, landing=None, walk_regions=False):
         return current
 
     with trip.film('inland'):
-        trip.send(f'ray turn {math.remainder(270-pose["headingDeg"],360):.7f}')
+        # Compass bearings increase clockwise. Ray measures a turn to the left.
+        trip.send(f'ray turn {math.remainder(pose["headingDeg"]-270,360):.7f}')
         time.sleep(.5)
+        facing = trip.camera()
+        trip.check('Face west before walking', facing['navigation'] == 'walk'
+                   and abs(math.remainder(facing['headingDeg'] - 270, 360)) < .1,
+                   initialDeg=pose['headingDeg'], headingDeg=facing['headingDeg'])
         trip.send('ray stride 1 0 0 off')
         try:
             time.sleep(4)

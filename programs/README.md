@@ -1060,7 +1060,8 @@ For a private display and an isolated observer, run these individually.
 ./splat journey coast-cycle
 ```
 
-`coast` uses held keys and mouse movement. `regions` walks, lands at
+`coast` uses held keys and mouse movement. `regions` verifies a 270°
+compass heading, walks west, lands at
 320 m, 1.4 km and 4.5 km west of the start, then approaches from the
 other direction and restarts. The bounded search must actually find
 the supplied seed. It never changes what the generator produces.
@@ -1071,6 +1072,14 @@ Add `--walk-regions` to continue on foot until three different resolved
 regions appear, with a 90 second limit. The route uses ordinary movement
 and sidesteps obstructions. The later flight and return are independent
 of this check.
+
+Compare `return-first.png` with `return.png` and the restart in
+`display.mp4`. For an occupied region that was visible at save time,
+the first camera sample must already show the home region and any
+previously resident small detail. Ray allows up to 1.5 seconds after
+the first miss before it reveals a partial view. The journey flags
+missing detail even if the later placement digest matches. Distant
+shading can continue to refine.
 
 Use `whereami` or `survey` to read `terrain.surfaceStream` in the
 event log. `home` identifies the face and cell within the current

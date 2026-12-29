@@ -430,6 +430,27 @@ remaining reversals would still change where material accumulates.
 Both sets use the same terrain family. Actual transport on different
 materials needs independent evidence.
 
+#### Which parts transfer to another world?
+
+We can compare the direction and steepness of terrain wherever we
+have heights. The [next experiment](../../tests/terrain_guide/README.md#transfer-a-sampling-rule-to-other-worlds)
+picked 64 additional measurements using a five-weight predictor of
+height error. We tested 80 new charts across five worlds. The sample
+spacing varied from 1.77 to 62.21 km, following each map's support.
+
+![Slope error fell by 8–9% for the icy moon and as much as 42% on 5158/p6. Simple roughness and both fitted methods had similar results across most worlds.](figures/terrain-grades.png)
+
+The selector trained on local 16 m relief beat even spacing on 61 of
+80 charts, including only seven of 16 on the icy moon. Training on the
+other four worlds gave similar results. A simple roughness rule left
+239 of 15,680 gradient estimates pointing more than 90° from the
+reference, compared with 246 and 252 for the two trained rules.
+
+These are geometric results. Two worlds lack a supported material
+classification. The experiment assigns neither a sediment budget nor
+a strength to any of these surfaces. Keep direct measurements for
+placement and contact.
+
 ### What changes with gravity?
 
 Bodies now resolves gravity along and into a surveyed solid surface.

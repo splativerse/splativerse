@@ -354,3 +354,34 @@ are outside that interval. The separate selection timing in probes.py
 uses already reconstructed charts.
 
 [Read the comparison](../../docs/reference/milestone-6.md#where-should-we-measure-next).
+
+## Transfer a sampling rule to other worlds
+
+Run this after the [16 m trial](#train-on-the-effects-of-relief).
+The five additional worlds supply heights on a much coarser grid.
+Use `--sample PATH` for a different Bodies sampler.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/terrain_guide/grades.py \
+    output/sixteen.npz output/controls output/grades.json
+```
+
+[The experiment](grades.py) holds the interpolator fixed. Select 64 of
+420 missing midpoints adjacent to the 196 interior gradient estimates.
+Compare even spacing, disagreement with linear interpolation, roughness
+along the edge, and a five-weight fit to absolute midpoint error.
+The fit combines those last two cues with disagreement with a natural
+spline, the elevation difference across the edge and transverse
+roughness. Extend the nearest complete set of features to the two ends
+of each row and column. Divide inputs and targets by the chart's RMS
+edge difference during fitting to limit the influence of large relief.
+
+One fit uses 64 local charts at 16 m spacing. The other uses the two
+equatorial surveys of each of the four other worlds. The 16 test charts
+per world lie at ±30° and ±60° latitude, and ±45° and ±135° longitude.
+Check support, material status and the lack of a sea datum at each site.
+Report the RMS length of the gradient error vector in metres per metre.
+An opposed vector has negative dot product with the surveyed gradient.
+This can occur on nearly level ground too.
+
+[See the comparison](../../docs/reference/milestone-6.md#which-parts-transfer-to-another-world).

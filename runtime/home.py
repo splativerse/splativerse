@@ -106,6 +106,19 @@ def placement(trip, report):
     return scatter['id'], scatter['supplied'], scatter['accepted']
 
 
+def check_optical_pieces(trip, step, **views):
+    """Compare prepared mesh groups, independent of visible instance counts."""
+    if not any('opticalPieces' in view for view in views.values()):
+        return  # Legacy renderer or a scene without grouped meshes.
+    samples = {name: view.get('opticalPieces') for name, view in views.items()}
+    counts = [(sample.get('groups'), sample.get('triangles'))
+              for sample in samples.values() if isinstance(sample, dict)]
+    trip.check(step, len(counts) == len(samples)
+               and all(type(g) is int and type(t) is int and 0 < g <= t
+                       and (g, t) == counts[0] for g, t in counts),
+               opticalPieces=samples)
+
+
 def settled_contact(saved, after):
     """Allow only vertical settling within the walk-support tolerance."""
     p, q = saved['position'], after['position']
@@ -205,6 +218,8 @@ def home(app, folder, tmp, activity=None, *, selected_seed=None, log_frames=Fals
                        population(trip, again, site_pose=report['camera']) == before)
             if activity:
                 if before_page := report['terrain'].get('surfaceStream'):
+                    check_optical_pieces(trip, 'Restore the same optical groups after restart',
+                                         saved=report['camera'], first=early, settled=again['camera'])
                     if before_page.get('renderResident') and before_page.get('accepted'):
                         initial = early.get('terrain', {}).get('surfaceStream', {})
                         trip.check('Restore local detail before revealing the walking view',

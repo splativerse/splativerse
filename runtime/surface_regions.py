@@ -3,7 +3,7 @@ import math
 import time
 
 from .coast_orbit import survey
-from .home import settled_surface
+from .home import check_optical_pieces, settled_surface
 
 
 def regions(trip, env, report, *, landing=None, walk_regions=False):
@@ -131,7 +131,8 @@ def revisit(trip, env, report, *, landing):
 
     with trip.film('revisit'):
         trip.send('ray lens 44 2 0')
-        before = land('contact')['terrain']['surfaceStream']
+        contact = land('contact')
+        before = contact['terrain']['surfaceStream']
         away = math.remainder(lon + 5, 360)
         orbit = trip.fly(f'ray fly-to {datum}@{lat/2:.7f},{away:.7f},350000,0,-85')
         trip.check('Reach orbit over another region', orbit['heightM'] > 340000
@@ -149,6 +150,8 @@ def revisit(trip, env, report, *, landing):
                    and region['home'] != before['home'] and not region['failures'],
                    survey=stop)
         result = land('revisited')
+        check_optical_pieces(trip, 'Keep the same optical groups through orbital travel',
+                             contact=contact['camera'], revisited=result['camera'])
         after = result['terrain']['surfaceStream']
         trip.check('Regenerate the same contact after orbital travel',
                    before['generation'] != after['generation']

@@ -145,9 +145,31 @@ neighbors at ±0.001° in latitude or longitude.
 | `go p3 22.7 -152` · sparse cover | 4% | 1–29% |
 
 These are seasonal estimates. Compare them with accepted roots and
-rendered silhouettes separately. The Milestone 5 inland recording
-shows the dense grove at walking height. The other two sites are survey
-candidates for the flight review.
+rendered silhouettes separately. For an aerial comparison, enter
+`go p3 orbit` first, then use these commands at clock zero.
+
+```text
+ray goto 1-plates-sea0.5@10,-152,550,225,-9
+ray goto 1-plates-sea0.5@22.6957669,-151.4166621,600,209,-12
+ray goto 1-plates-sea0.5@22.6988859,-151.9988498,416.05,147.30,-38
+```
+
+In the 128 m tiles under those cameras, Life placement revision 3 gave
+69%, 66% and 3% summed crown footprint. These estimates use each root's
+height and nominal plan area before crown overlap or gaps in foliage.
+The six-root budget per 16 m plot can still underfill narrow crowns.
+Ray keeps the sampled crowns separate at middle distance. Between measured
+plots their positions are estimates. Refinement can still move groups of
+trees together when the actual roots arrive.
+
+To compare species pools, launch each seed with `--with biosphere
+--no-session`, set `clock set 0` and enter the orbit command before
+the camera address. Both sites are sunlit at this epoch.
+
+| Seed | Body | Aerial camera |
+| --- | --- | --- |
+| 17305 | `go p2 orbit` | `ray goto 1-plates-sea0.34@37.3737611,-45.7093648,259.45,180,-14` |
+| 8946 | `go p3 orbit` | `ray goto 1-plates-sea0.61@-31.4701680,71.4608504,735.04,180,-14` |
 
 ## Parallel atmospheric proof · One cloud form on two worlds
 

@@ -35,8 +35,11 @@ One repository can supply multiple independently selected modules.
   --seed 17305 --landing 35.2643357 45.0000031`. Check all three regions
   and compare the third face's tuft before and after crossing.
   For restart lighting set `RAY_LOG_FRAMES=1` and run
-  `python3 tests/return_light.py OUTPUT --max-change 10` on this trip.
-  On other weather sites measure first without a brightness threshold.
+  `python3 tests/return_light.py OUTPUT --require-wind` on this trip.
+  Match the first visible submission to the saved wind phase. The restored
+  observer event only echoes the checkpoint. For the original daylight
+  control add `--max-change 10`. Measure other wind phases and sites first.
+  Older recordings can omit `--require-wind`.
   Use `python3 -m runtime.region_metrics` to match camera logs from one
   process to its frame timings. Prefer that session's structured events
   (`orbit.jsonl`). See `tests/region_metrics.py`. Inspect the

@@ -1944,8 +1944,17 @@ In each recorded column, open `fields["bodies.column-ice-stock"].cases`.
 Each case reports nine adjusted levels. Read `pressurePa`, `riseM`,
 `temperatureK` and local `iceMassFraction`. The `iceKgM2` entries
 sum to the parcel's suspended mass per unit area. Changing the starting
-water changes where ice first appears. The shader uses the slab
-derived from the lower stock case.
+water changes where ice first appears. For the lower stock case,
+open `fields["bodies.column-ice-sheet"].profile` to inspect the
+sampled interval. Its four `fractions` give the share of the vertical
+optical depth in each equal height interval, starting at the bottom.
+The surrounding sheet's ratios describe a uniform fallback.
+
+In the matching camera record, look up the body by ID under
+`distant.spheres`. The applied `sheet.radiusRatio`, `sheet.thicknessRatio`
+and `sheet.fractions` describe what Ray loaded. An older engine can
+use the uniform interval. A single icy sample cannot establish a
+width, so a thin sheet can lack both thickness and fractions.
 
 Watch `ice-p5-*.mp4` alongside its camera log. Compare `p5-approach.png`
 and `p5-horizon.png` for the view along the top and underside.
@@ -1963,6 +1972,21 @@ along the light path with the measured ratio between the shadowed
 and clear views. Both use the same camera, clock and fixed exposure.
 The comparison uses the central 8 × 8 pixels and allows six percentage
 points for filtering, compression and display quantisation.
+
+To compare how much light reaches a camera at different heights, run
+the optional NumPy test from the application checkout.
+
+```sh
+./splat journey deck --output output/deck
+python3 tests/deck_profile.py output/deck
+```
+
+This checks the loaded profile and [compares direct transmission](../docs/reference/milestone-6.md#what-is-inside-the-cloud-deck)
+with an independent integration through the pressure samples. Each JSON
+line describes one world. Read `results` by viewing direction, angle
+and optical depth. The calculation holds lateral depth constant.
+Use `--derive-missing` only to estimate fractions from archived
+observations that predate the profile.
 
 ## Compare two stars
 

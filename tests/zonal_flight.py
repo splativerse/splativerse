@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from runtime.deck import local, pose
 from runtime.exploration import Trip
-from runtime.layers import column, sphere, timings, compare as check_layer
+from runtime.layers import column, matches_span, sphere, timings, compare as check_layer
 from runtime.program_capture import recording_display
 from runtime.recovery import rendered
 
@@ -78,8 +78,7 @@ def flight(trip, env, log, name, extinction):
                   and layer['rgbaSha256'] == fact['rgbaSha256']
                   and layer.get('detail') == (dict(fact['detail'], status='loaded') if 'detail' in fact else None)
                   and math.isclose(layer['depth'], fact['value']) and layer['depth'] > 0
-                  and math.isclose(layer['radiusRatio'], fact['radiusRatio'])
-                  and layer.get('thicknessRatio') == fact.get('thicknessRatio')
+                  and matches_span(layer, fact)
                   and layer['phaseRad'] == fact['phaseRad'] == 0
                   and math.isclose(layer['driftRadPerSec'], fact['driftRadPerSec']) and layer['driftRadPerSec'] > 0)
         else:

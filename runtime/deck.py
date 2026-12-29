@@ -3,7 +3,7 @@ import math
 import time
 
 from .exploration import Trip
-from .layers import GIANT, column, open_control, sphere, timings
+from .layers import GIANT, column, matches_span, open_control, sphere, timings
 from .program_capture import recording_display
 from .recovery import rendered
 
@@ -54,17 +54,25 @@ def transmission(trip, name, body, normal):
     sun = body['lightTowardWorld']
     mu = dot(normal, sun)
     width, mid = layer['thicknessRatio'], layer['radiusRatio']
-    start, end = [math.sqrt(r*r - 1 + mu*mu)-mu for r in (mid-width/2, mid+width/2)]
+    shares = layer.get('fractions', [.25]*4)
+    cuts = [math.sqrt((mid+width*(i/4-.5))**2 - 1 + mu*mu)-mu for i in range(5)]
+    start, end = cuts[0], cuts[-1]
+    step = (end-start)/8
     samples = []
+    depth = 0.
     for i in range(8):
-        point = offset(normal, sun, start+(end-start)*(i+.5)/8)
+        a = start+i*step
+        point = offset(normal, sun, a+.5*step)
         unit = [x/math.hypot(*point) for x in point]
         field = column(trip, name, local(body, unit))['fields']['bodies.column-ice-sheet']
-        if field['detail']['rgbaSha256'] != layer['detail']['rgbaSha256']:
+        if not matches_span(layer, field) or field['detail']['rgbaSha256'] != layer['detail']['rgbaSha256']:
             raise ValueError('The sampled pattern changed during the light path')
+        # Slant distance in each radial quarter, clipped to this probe.
+        path = sum(4*f*max(0., min(a+step, hi)-max(a, lo))
+                   for f, lo, hi in zip(shares, cuts[:-1], cuts[1:], strict=True))
+        depth += field['probe']['resolvedDepth']*path/width
         samples.append(field['probe'])
-    depth = sum(sample['resolvedDepth'] for sample in samples)/len(samples)
-    return math.exp(-depth*(end-start)/width), samples
+    return math.exp(-depth), samples
 
 
 def approach(trip, name, opacity):
@@ -89,7 +97,7 @@ def approach(trip, name, opacity):
                and field['rgbaSha256'] == layer['rgbaSha256'] and tau > 0
                and layer['detail'] == dict(field['detail'], status='loaded')
                and dot(normal, body['lightTowardWorld']) > 0
-               and math.isclose(field['thicknessRatio'], width) and math.isclose(field['radiusRatio'], mid)
+               and matches_span(layer, field)
                and mid-width/2 > 1 and 'anchor' not in point,
                column=point, camera=start, thicknessM=width*r*start['distant']['metresPerUnit'])
 
@@ -98,6 +106,10 @@ def approach(trip, name, opacity):
 
     # Slow down near the planet and look across the band before crossing
     # it at nadir. Keep both sides of the crossing in the same recording.
+    # Use identical physical camera holds for a profile and its uniform
+    # fallback, even though their optical boundaries differ.
+    route = field.get('profile', field)
+    mid, width = route['radiusRatio'], route['thicknessRatio']
     above, below = at(mid + width), at(mid - width)
 
     def look(position, degrees, label):

@@ -22,6 +22,21 @@ def sphere(view, name):
     return next(item for item in view['distant']['spheres'] if item['id'] == name)
 
 
+def matches_span(layer, fact):
+    # Older engines load the provider's uniform fallback. A profiled
+    # layer must match both the new boundaries and all four shares.
+    expected = fact
+    if 'fractions' in layer:
+        expected = fact.get('profile')
+        if not expected or len(layer['fractions']) != 4 or len(expected['fractions']) != 4:
+            return False
+        if not all(math.isclose(a, b, abs_tol=1e-12) for a, b in
+                   zip(layer['fractions'], expected['fractions'], strict=True)):
+            return False
+    return (layer.get('thicknessRatio') == expected.get('thicknessRatio')
+            and math.isclose(layer['radiusRatio'], expected['radiusRatio']))
+
+
 def compare(trip, name, label):
     point = column(trip, name)
     fact = point['fields']['bodies.column-ice-sheet']
@@ -33,11 +48,11 @@ def compare(trip, name, label):
                point['frame'] == name and point['seconds'] == camera['epochSeconds']
                and fact['status'] == 'available' and loaded.get('status') == 'loaded'
                and loaded['rgbaSha256'] == fact['rgbaSha256']
-               and loaded.get('thicknessRatio') == fact.get('thicknessRatio')
+               and matches_span(loaded, fact)
                and fine == (dict(fact['detail'], status='loaded') if 'detail' in fact else {})
                and math.isclose(loaded['depth'], fact['value'], rel_tol=1e-6)
                and all(math.isclose(loaded[k], fact[k], rel_tol=1e-6, abs_tol=1e-12)
-                       for k in ('radiusRatio', 'driftRadPerSec', 'phaseRad')),
+                       for k in ('driftRadPerSec', 'phaseRad')),
                column=point, camera=camera)
     trip.capture(label)
     return camera, fact

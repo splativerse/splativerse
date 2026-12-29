@@ -1624,8 +1624,10 @@ the existing maps. These trials do not establish natural cloud abundance.
 #### Can the observer pass through the ice?
 
 Run [the deck journey](../../programs/README.md#fly-through-a-cloud-deck).
-When ice occupies several pressure samples, Bodies estimates the width
-of a uniform layer from the ice mass variance in height. It clips the
+The original flight used a uniform layer. This remains the fallback
+for engines without radial profiles. When ice occupies several pressure
+samples, Bodies estimates the fallback width from the variance in
+height weighted by ice mass. It clips the
 width to keep both edges within the ascent. With just one occupied
 sample the spread is unresolved and the sheet stays thin. The second
 flight increases the p1 water fractions to 0.003 and 0.006 and uses
@@ -1647,8 +1649,8 @@ the reference sphere, including on the groundless host.
 Ray clips each viewing ray to the layer and integrates extinction
 and single scattering through the part in front of the eye. A second
 repeating mask adds structure up close. Vertical streaks are still
-visible near gaps because density is constant with height within each
-column. The black sky in gaps lacks a surrounding haze model. Evolving
+visible near gaps. The horizontal pattern repeats at each height.
+The black sky in gaps lacks a surrounding haze model. Evolving
 circulation, shared shadows with rings and a matching local terrain
 volume remain open.
 
@@ -1699,7 +1701,7 @@ openings and moving views as well as total column depth.
 
 #### What is inside the cloud deck?
 
-![Ice mass fraction at nine pressure samples on each descent. Positive samples extend below the uniform layer that Ray receives on both worlds.](figures/ice-profile.png)
+![Ice mass fraction at nine pressure samples on each descent. Positive samples extend below the uniform fallback on both worlds.](figures/ice-profile.png)
 
 The [two recorded descents](../../programs/README.md#fly-through-a-cloud-deck)
 supply the same pressure profiles as before. Bodies now retains all
@@ -1708,10 +1710,58 @@ For the parcel with less suspended ice, 5775/p5 has five positive
 samples and 276/p1 has three. Their mass-weighted centres are
 3,238.4 and 3,859.8 m above the respective pressure references.
 The uniform slabs are 1,618.8 and 947.8 m thick after clipping to
-keep them within the surveyed column. The first and last positive
-sample are evidence at those levels only. Ray still receives a
-uniform layer. A vertical profile will need an independent check
-against oblique transmission before replacing this approximation.
+keep them within the surveyed column. The samples give no evidence
+of the extent above the last level.
+
+Bodies now integrates the lower stock case over four equal height
+intervals. The first interval starts at the last clear sample before
+the first occupied level, or at the bottom for an icy start. The
+last interval ends at the highest sample. Each carries a fraction
+of the vertical optical depth, from the ice mass integrated against
+pressure drop. The layer must clear the bulk sphere. The seasonal
+case on 704/p2 reaches the surface and retains the uniform fallback.
+
+Ray receives the interval and fractions through `sheet-profile`.
+For each segment of a ray to the eye or light, it intersects the
+internal spherical boundaries and weights the distance in each
+quarter. A grazing ray can miss most of the ice. Horizontal maps,
+tile spacing and wind phase stay fixed in the comparison.
+
+![Mean transmission errors looking down from inside the layer. The largest improvement came within four degrees of horizontal.](figures/deck-transmission.png)
+
+[The independent comparison](../../tests/deck_profile.py) uses linear
+interpolation of pressure and ice mass fraction between samples.
+It holds the horizontal depth at the observer's measured value.
+Across 1,254 viewing samples per world, mean absolute direct transmission
+error fell from 1.28 to 0.42 percentage points on 5775/p5 and from
+1.61 to 0.36 on 276/p1. Errors rose by more than 0.01 percentage
+points at 201 and 155 samples respectively. The two sweeps share
+32 horizontal rays. Going from 128 to 512 subdivisions per pressure
+interval changed the reference by at most 0.0031 percentage points
+across both optical depth settings. This tests the approximation to
+the sampled column. It cannot validate the atmospheric physics or
+predict a shaded pixel in a moving field.
+
+![Across the giant and under the ocean world's clouds. From left to right, uniform, profiled and profiled with denser sampling.](figures/deck-radial.jpg)
+
+We held 14 camera poses fixed across three builds. The left column
+uses the uniform fallback. The middle and right both integrate the
+profile, with four and twelve view samples per half chord. All use
+eight light samples for the surface shadow.
+
+| Host | Profile width | Predicted shadow transmission | Measured | GPU p95 in ms, uniform / profile / denser |
+| --- | ---: | ---: | ---: | ---: |
+| 5775/p5 | 2,437 m | 55.9% | 55.1% | 0.55 / 0.57 / 0.81 |
+| 276/p1 | 1,533 m | 16.5% | 15.9% | 0.54 / 0.55 / 0.81 |
+
+**Decision.** Use the profile when supported and retain four view
+samples. The two profiled builds gave the same measured shadows at
+both probes. Extra samples left streaks visible on both worlds.
+These timings cover whole frames during one descent per configuration
+on a Radeon RX 7900 XTX at 800 × 600. The 999, 996 and 1,000 recorded
+frames respectively all matched camera and GPU samples. The vertical
+shares apply across the entire sheet. Testing independent variation
+with height needs a provider that supplies it.
 
 #### Does smoothing the detail tile help?
 

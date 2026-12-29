@@ -152,6 +152,15 @@ a stable reference frame. Using the current radius for the entire time
 since the epoch would rewrite the path already travelled. The same rule
 applies to the spacing of features that persist across a boundary.
 
+The [radial profile](../../reference/milestone-6.md#what-is-inside-the-cloud-deck)
+separates the retained pressure samples from their optical approximation.
+Bodies integrates suspended mass and supplies normalized depth fractions.
+Ray accepts fractions for a finite layer independently of its composition
+or the presence of a detail map. Keep the uniform interval alongside the
+profile for older consumers. Inspect the applied geometry and fractions
+before comparing images. Both representations share the same horizontal
+maps, drift and vertical optical depth.
+
 [Projected fragment area](../../reference/milestone-6.md#how-much-ground-could-fragments-cover)
 precedes occupation and rendering budgets. Record the footprint, grade
 source and exclusions. An area and a count of visible stones cannot

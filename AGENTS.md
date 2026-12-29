@@ -131,6 +131,11 @@ One repository can supply multiple independently selected modules.
   boundary crossings and the fixed-exposure shadow against directional
   `site BODY column LAT LON` probes on both worlds. Preserve the thin
   layer when only one pressure sample carries ice.
+  Run `python3 tests/deck_profile.py DECK_DIRECTORY` against the actual
+  descent. Check both the inferred pressure integrals and Ray's loaded
+  fractions. A successful fallback can otherwise hide a missed profile.
+  Use `tests/deck_contrast.py --profile UNIFORM PROFILED` with the same
+  provider build and camera path when comparing the two representations.
   For a change to the detail tile, use `python3 tests/deck_contrast.py
   BASELINE CANDIDATE` on two complete deck journeys. Compare vertical
   and horizontal contrast and inspect the overhead detail and motion.

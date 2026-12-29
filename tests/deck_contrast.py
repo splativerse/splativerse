@@ -69,15 +69,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument("--profile", action="store_true",
+                        help="Compare a uniform fallback with a profiled band at identical camera holds")
     args = parser.parse_args()
     folders = (args.baseline, args.candidate)
     rows = []
     for world in ("p5", "p1"):
         a, b = (registration(folder, world) for folder in folders)
-        # The filtered provider trial changes just this tile.
-        old, new = (r["sphere"]["sheet"]["detail"].pop("rgbaSha256") for r in (a, b))
-        if old != new:
-            print(f"{world} detail tile changed from {old} to {new}", file=sys.stderr)
+        if args.profile:
+            # Only the radial distribution and support may change. In
+            # particular, require identical images for the global and fine maps.
+            old, new = (r["sphere"]["sheet"] for r in (a, b))
+            if "fractions" in old or len(new.pop("fractions", [])) != 4:
+                parser.error(f"{world} expected a uniform and a profiled layer")
+            for layer in (old, new):
+                for key in ("radiusRatio", "thicknessRatio"):
+                    layer.pop(key)
+        else:
+            # The filtered provider trial changes just this tile.
+            old, new = (r["sphere"]["sheet"]["detail"].pop("rgbaSha256") for r in (a, b))
+            if old != new:
+                print(f"{world} detail tile changed from {old} to {new}", file=sys.stderr)
         for name in a:
             if a[name] != b[name]:
                 parser.error(f"{world} mismatch at {name}")

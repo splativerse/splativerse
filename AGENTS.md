@@ -12,6 +12,8 @@ One repository can supply multiple independently selected modules.
 - For landscape reports run `python3 tests/landscape.py` with the terrain
   probe installed. Check the geometric shadow against the primary bearing,
   retain unknown substrate evidence and verify the original sample on rewind.
+  Compare the sheltered and open liquid sites. Pair every directional
+  distance with its edge flag before interpreting it as a shore.
 - Use `./splat journey regions` and `--seed 5158` to compare two generated
   coasts. Use `--walk-regions` for two crossings on foot. Confirm the
   same accepted ID, measurements and digest after independent page

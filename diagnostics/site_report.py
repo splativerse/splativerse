@@ -110,6 +110,56 @@ def magnitude(value):
     return f'{value:,.0f}' if value >= 1000 else f'{value:.5g}'
 
 
+def shelf_chart(target, side, spacing, tiles, notes):
+    column = available(target, 'liquid-depth')
+    if not column:
+        return
+    depth = column.get('value')
+    if not number(depth) or depth < 0 or column.get('unit') != 'm':
+        raise ValueError('Invalid liquid depth.')
+    notes.append(f'<h3>Liquid depth · {depth:.3g} m</h3>')
+    if depth == 0:
+        notes.append('<p>The centre is at sea level.</p>')
+        return
+    grade = available(target, 'bed-grade')
+    if grade:
+        slope = grade.get('value')
+        if not number(slope) or slope < 0 or grade.get('unit') != '1':
+            raise ValueError('Invalid bed grade.')
+        notes.append(f'<p>Bed grade · {slope:.3g} rise/run</p>')
+    parent = available(target, 'bed-parent').get('value')
+    if isinstance(parent, str):
+        notes.append(f'<p>Assumed parent material · {cell(parent)}. Surface deposits unknown.</p>')
+    reach, edge = available(target, 'liquid-reach'), available(target, 'liquid-edge')
+    if not reach or not edge:
+        return
+    ranges, limits = reach.get('value'), edge.get('value')
+    if (reach.get('unit') != 'm' or edge.get('unit') != '1' or
+            any(not isinstance(v, list) or len(v) != 8 for v in (ranges, limits))):
+        raise ValueError('Invalid liquid survey.')
+    origin = 10*side
+    rows = []
+    for i, bearing in enumerate(('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW')):
+        distance, limited = ranges[i], limits[i]
+        extent = spacing*(side//2)*(math.sqrt(2) if i%2 else 1)
+        if (not number(limited) or limited not in (0, 1) or not number(distance) or distance <= 0 or
+                (not math.isclose(distance, extent) and (limited or distance > extent))):
+            raise ValueError('Invalid distance in liquid survey.')
+        angle = i*math.pi/4
+        x = origin + 20*(distance/spacing)*math.sin(angle)
+        y = origin - 20*(distance/spacing)*math.cos(angle)
+        style = 'stroke="#bfedff" stroke-dasharray="6 4"' if limited else 'stroke="#ffbe70"'
+        tiles.append(f'<path d="M{origin} {origin} L{x:.3f} {y:.3f}" {style} '
+                     f'stroke-width="2" pointer-events="none"/>')
+        if not limited:
+            tiles.append(f'<circle cx="{x:.3f}" cy="{y:.3f}" r="4" fill="#ffbe70" pointer-events="none"/>')
+        rows.append((bearing, f'{"≥ " if limited else ""}{distance:,.3g} m',
+                     'Survey edge' if limited else 'Shore'))
+    notes.append(table('Water from the centre', ('Bearing', 'Distance', 'Endpoint'), rows))
+    notes.append('<p>Dots mark interpolated shores. Dashed lines show the minimum extent '
+                 'of water in the survey. Narrow features between samples can be missed.</p>')
+
+
 def landscape(target):
     survey = available(target, 'landscape-spacing')
     grid, spacing = survey.get('grid'), survey.get('value')
@@ -156,6 +206,7 @@ def landscape(target):
     phase = available(target, 'interface-phase').get('value')
     if isinstance(material, str) and isinstance(phase, str):
         notes.append(f'<p>Estimated surface at the centre · {cell(phase)} {cell(material)}</p>')
+    shelf_chart(target, side, spacing, tiles, notes)
     if route is not None:
         def point(i):
             return f'{20*(i % side)+10},{size-20*(i//side)-10}'

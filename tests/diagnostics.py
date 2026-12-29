@@ -170,6 +170,19 @@ class Registry(unittest.TestCase):
         self.assertIn("Uniform height", html)
         self.assertNotIn("Potential drainage", html)
         self.assertNotIn("At or below sea level", html)
+        grid["seaLevelM"] = 1
+        target["bodies.liquid-depth"] = fact(0, unit="m")
+        self.assertIn("Liquid depth · 0 m", render())
+        target["bodies.liquid-depth"] = fact(1, unit="m")
+        target["bodies.liquid-reach"] = fact([4, 32**.5]*4, unit="m")
+        self.assertNotIn("Water from the centre", render())
+        target["bodies.liquid-edge"] = fact([1]*8, unit="1")
+        self.assertEqual(render().count("Survey edge"), 8)
+        for bad in (True, -1, 5, 3):
+            target["bodies.liquid-reach"]["value"][0] = bad
+            self.assertIn("Invalid distance", self.invoke(request)["error"])
+        target["bodies.liquid-reach"]["unit"] = "km"
+        self.assertIn("Invalid liquid survey", self.invoke(request)["error"])
         grid["side"] = 33
         self.assertIn("Invalid landscape", self.invoke(request)["error"])
 

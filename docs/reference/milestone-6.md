@@ -55,6 +55,8 @@ describes the handoff from independent providers to Ray.
   Sample a bounded height grid once for both providers. On 5158/p3,
   distinguish night from a low primary behind a ridge, then direct light.
   Rewinding the clock restores the original sample.
+- [x] [Survey a shelf and open water](../../programs/README.md#find-the-shore-from-the-water).
+  Preserve lower bounds, exposed material uncertainty and zero-depth contact.
 - [ ] Resolve deposition and support at a ridge, hollow and shore on
   contrasting worlds. Compare evidence across seams.
   Retain unknown values outside the supported physical ranges.
@@ -441,10 +443,14 @@ composition. Avoid hardcoding one band texture or color for each class.
 
 ## Liquid reference · Hydros
 
-Hydros `5bbec3d` is an independent prototype. The first useful transfer
-candidate is its separation of wave transport, phase and optical detail.
-A liquid provider could consume supported gravity, local depth, wind,
-pressure, material state and a dated precipitation event. Record delivered
+Hydros `5bbec3d` is an independent prototype. Bodies now registers
+`bodies.surface.liquid` for landscape surveys. It reads local contact and
+the shared bed grid. Navigator displays depth and grade. The report
+draws the eight measured paths. Ray retains its existing wave optics.
+Effective fetch, sediment motion and thermal exchange remain open.
+
+For transport, combine supported gravity, local depth, wind, pressure,
+material state and a dated precipitation event. Record delivered
 mass once. Keep impact power, thermal exposure and wave time distinct.
 Retain unavailable observations when a boundary condition is missing.
 The prototype uses an imposed gas column and a one-direction shelf.

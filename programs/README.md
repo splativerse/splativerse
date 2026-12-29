@@ -15,6 +15,7 @@ image. A person and an agent can collect the same evidence.
 | [Walk, rewind, fly and return](#walk-rewind-fly-and-return) | `./splat journey coast-orbit` | Life-enabled build with private displays |
 | [Compare three coasts](#compare-three-coasts-without-a-display) | `python3 -m runtime.coast_compare` | Matching provider and terrain probe |
 | [Trace a potential drainage route](#trace-a-potential-drainage-route) | `site … within 960 filter 2 landscape` then `tool site-report` | Bodies landscape and Ray batched footprints |
+| [Find the shore from the water](#find-the-shore-from-the-water) | `site … within 240 filter 2 landscape` then `tool site-report` | Bodies liquid survey and Ray batched footprints |
 | [Replay orbit and flight](#measure-input-at-different-clock-rates) | `./splat journey flight-input` | Private display with XTest |
 | [Replay camera input](#measure-input-at-different-clock-rates) | `./splat journey coast-input` | Same setup as the walk, with frame timing |
 | [Change the observer frame](#compare-frames-at-a-moon) | `./splat journey frame-step` | Generated moon and a provider with physical references |
@@ -498,9 +499,35 @@ On a rocky coast with liquid water, a centre above sea level can show
 solid mineral support even when wet neighbours rule out placing a block.
 At or below sea level the estimate describes the liquid interface.
 
-From the application checkout, `python3 tests/landscape.py` checks these
-two sites, the saved report and exact recovery on clock rewind in a
-temporary session. It requires `wind_fetch` beside your Ray executable.
+### Find the shore from the water
+
+Start `./splat 5158`. Sample just offshore, then compare the open sea.
+The commands leave your camera in place.
+
+```text
+site p3 22.6928890515 -151.4160382458 within 240 filter 2 landscape
+tool site-report
+site p3 -45 180 within 960 filter 2 landscape
+tool site-report
+```
+
+![A white point in shallow water with four orange shore crossings to the north and west and four dashed paths reaching the survey edge.](../docs/reference/figures/liquid-shelf.png)
+
+The first site has about 0.82 m of water. The northern shore is roughly
+27 m away. The eastern path stays wet for at least 240 m. Dashed lines
+end at the survey boundary. All eight paths at the second site reach
+that limit, with about 4 km of water beneath the centre.
+
+Try the first site again with `within 960`. The spacing grows from 16 to
+64 m. The northern estimate moves to about 24 m and the longer southwest
+path now reaches land. Small islands may fall between samples. The
+[liquid observations](https://github.com/splativerse/bodies/blob/main/modules/liquid/README.md)
+describe the surveyed bed. Wind and wave transport require separate evidence.
+
+From the application checkout, `python3 tests/landscape.py` checks land,
+shallow and open water, both report types and exact recovery on clock
+rewind in a temporary session. It requires `wind_fetch` beside your Ray
+executable.
 
 ### Return to a pinned home
 

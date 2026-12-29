@@ -27,3 +27,4 @@ _Contracts shared by graph modules, the application and the renderer_
 | [ADR-106](./world/ADR-106-resolve-physical-samples-before-rendering.md) | Resolve physical samples before rendering | accepted |
 | [ADR-107](./world/ADR-107-resolve-the-session-at-a-paused-epoch.md) | Resolve the session at a paused epoch | accepted |
 | [ADR-108](./world/ADR-108-resolve-surface-populations-before-choosing-render-detail.md) | Resolve surface populations before choosing render detail | accepted |
+| [ADR-109](./world/ADR-109-keep-natural-features-independent-of-their-render-representations.md) | Keep natural features independent of their render representations | proposed |

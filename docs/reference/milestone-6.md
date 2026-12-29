@@ -3,6 +3,7 @@ id: 01.007.R
 domain: world
 mode: reference
 related:
+  - "[[ADR-109]]"
   - "[[ADR-105]]"
   - "[[ADR-108]]"
 aliases: []
@@ -25,6 +26,34 @@ should agree on the sampled place, epoch and physical evidence.
 Keep ordinary `./splat` as the only exploration path. A journey may
 choose where to go and when to observe. Every supported location must
 work without a special scenery switch.
+
+## First delivery · Environmental variety
+
+Start by asking what can be measured at the same place at different
+scales. Then use that evidence to constrain generated shapes and their
+distribution. [Proposed ADR-109](../architecture/world/ADR-109-keep-natural-features-independent-of-their-render-representations.md)
+describes the handoff from independent providers to Ray.
+
+- [x] Compare [seven generated controls](https://github.com/splativerse/bodies/blob/main/sample/regimes_test.py)
+  with the biosphere profile present and absent. The set includes
+  airless mineral ground, a mixed icy moon, a frozen sea, unresolved
+  cold and hot surfaces, uncertain methane inventory and a deep envelope.
+- [x] Compare [a living landscape](../../programs/README.md#compare-ground-shape-at-two-scales).
+  On 5158/p3 the same seven fields matched across 17 sites at three
+  radii with Life enabled and removed. Five sites changed curvature sign
+  between the smallest and largest radii.
+- [x] Preserve the input range of [Plantae](https://github.com/splativerse/life/tree/main/plantae)
+  and [Lithos](https://github.com/splativerse/bodies/tree/main/modules/lithos).
+  Native growth covers 24 controls and 23 studies. Native material and
+  wear evaluation covers 15 controls and 24 studies. These are reference
+  checks. Neither library currently determines the visible populations.
+- [ ] Resolve exposure, drainage, deposition and support at a ridge,
+  hollow and shore on contrasting worlds. Compare evidence across seams.
+  Retain unknown values outside the supported physical ranges.
+- [ ] Measure the generated mixture, accepted placements and visible
+  features separately across regions and seeds. Include sparse stands,
+  dense stands, exposed material and genuine gaps. Check stable IDs and
+  shadows across refinement, eviction and restart.
 
 ## Operator review
 
@@ -174,6 +203,22 @@ the camera address. Both sites are sunlit at this epoch.
 ## Parallel atmospheric proof · One cloud form on two worlds
 
 Extend [the existing cloud types](https://github.com/splativerse/bodies/issues/9).
+Use **Atmos**, an independent splat prototype in development, as a
+reference for the optical comparison. Record its actual
+controls, coordinate and time conventions, light response and limits.
+Compare extinction along a fixed path and the response to an embedded
+light across levels of detail. Keep the physical column in the weather
+provider and the lighting calculation in Ray. Evaluate learned compression
+separately against the direct representation.
+
+The first Atmos v1 Cloud onset export contains a 96³ extinction grid
+and 1,911 Gaussians. A direct check over three sets of 9,216 parallel
+rays compared piecewise constant voxels with continuous Gaussian line
+integrals. Mean transmission error ranged from 1.95 to 2.54 percentage
+points among rays losing over 1% of light in either model. The worst
+ray differed by 62.43 points despite close agreement in total extinction.
+Include local errors when reviewing shadows and gaps. These are static
+field measurements. Ray performance and motion remain untested.
 Start with a sheet or plume that Ray already draws. Use it for a
 water-bearing atmosphere above land and for a layer in a deep envelope.
 Change the material, altitude, optical depth and motion through data.

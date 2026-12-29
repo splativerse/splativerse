@@ -1,0 +1,110 @@
+---
+contract: adr/v1
+kind: decision
+verb: constrain
+capability: entities
+basis:
+  - precedent: ADR-105
+  - precedent: ADR-106
+  - precedent: ADR-108
+agent:
+  name: codex
+  model: gpt-6
+observable:
+  - 'see: A dry ground survey returns the same observations with Life disabled.'
+  - 'see: A plant keeps its surviving attachment keys as it sheds leaves.'
+  - 'see: Changing the optical compiler leaves the sampled formation and cloud state intact.'
+status: proposed
+date: 2026-12-28
+deciders:
+  - Splativerse maintainers
+related: [ADR-105, ADR-106, ADR-108]
+---
+
+# ADR-109: Keep natural features independent of their render representations
+
+## Summary
+
+A site observation can explain why a feature occurs. The provider describes the feature at an epoch. An adapter can then offer several ways to draw it. A new splat fit should leave a saved observation meaningful.
+
+## Context
+
+A depression a few metres across can lie on the convex side of a ridge.
+A regional estimate of ice content cannot identify the ice in a particular
+grain. A cloud can occur on a world with no ground. If we collapse these
+observations to one planet type, renderers and generators have to guess
+which assumptions went into that label.
+
+## Decision
+
+Each contributor declares required inputs and optional capabilities. Resolve
+them in a named frame with their units, actual spatial support, time,
+validity, status and uncertainty. Preserve an observed zero, an unknown
+quantity, an unsupported scale and an inapplicable process separately.
+Resolve physical causes before choosing a study, shape or representation.
+Only a reference replay can inherit the laboratory defaults.
+
+```mermaid
+flowchart LR
+  H[Host frame and epoch] --> T[Terrain]
+  H --> A[Atmosphere]
+  H --> M[Material and phase]
+  T --> S[Registered observations]
+  A --> S
+  M --> S
+  S --> P[Plantae growth]
+  S --> L[Lithos formation]
+  S --> C[Cloud volume]
+  P --> D[Scene adapter]
+  L --> D
+  C --> D
+  S --> I[Site inspection]
+  D --> R[Ray geometry and optical detail]
+```
+
+The observation box represents separate graph queries. A consumer asks for
+only what it needs. A prior epoch or an explicitly separate potential state
+can supply feedback such as shelter from a canopy. A query for current cover
+cannot depend recursively on its own answer.
+
+| Feature | Provider evidence and stable identity | What the adapter needs to preserve |
+| --- | --- | --- |
+| Flowering shoot | Occupied root, local water and usable light. Root ID, birth path, organ and ordinal. | Parent attachment, local metres, bounds under bending, surviving leaves, projected area and response to light. |
+| Exposed chip | Supported solid, material evidence, formation and wear. Formation ID and fragment slot. | Contact and burial, bounds, surface response and the share of loose cover displaced by the chip. |
+| Cloud clump | Pressure or height reference, condensate and transport. Layer ID, feature key and evaluation epoch. | Local bounds, motion in the declared frame, extinction per metre, scattering and response to moving lights. |
+
+Scope identity to the reality, generation revision, provider and host.
+Record generator, shape and optical compiler revisions separately. An
+environment change invalidates dependent observations and shapes. A new
+optical compiler invalidates its derived buffers. A camera move can change
+which buffers are resident. Keep authored edits outside those caches.
+
+Parents represent a bounded region until replacement detail is available.
+Account for each contribution once, including during transitions. Compare
+silhouette and shadow for surfaces, and transmission along a fixed path
+plus illumination from inside the volume for clouds. Measure the cost of
+keeping both levels resident. Keep a direct analytic comparison available
+when evaluating learned compression.
+
+## Consequences
+
+The first tests cover scale, optional Life registration, plant attachments
+and material expression. Generated placement, the cloud representation
+and optical handoffs still need end-to-end evidence. The laboratory
+references can evolve independently. A runtime never needs an external
+prototype checkout.
+
+## Alternatives considered
+
+A triangle per splat makes density depend on tessellation. A single baked
+image loses the ability to change illumination. Either can serve as a
+comparison where appropriate. Keeping the source description makes it
+possible to replace either representation without regenerating the world.
+
+## References
+
+- [Milestone 6](../../reference/milestone-6.md)
+- [Site evidence](https://github.com/splativerse/bodies/tree/main/modules/landform)
+- [Plantae reference](https://github.com/splativerse/life/tree/main/plantae)
+- [Lithos reference](https://github.com/splativerse/bodies/tree/main/modules/lithos)
+- [Cloud layers](https://github.com/splativerse/bodies/issues/9)

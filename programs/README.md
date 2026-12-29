@@ -429,6 +429,37 @@ terrain filter cannot resolve climate below the provider's ten-degree
 latitude bands. See the [site model](https://github.com/splativerse/bodies/blob/main/sample/README.md#seasonal-communities-on-land)
 for the projection, assumptions and units.
 
+### Compare ground shape at two scales
+
+Start `./splat 5158 --terminal --no-session`. Keep the location and
+terrain filter fixed while changing the radius of the survey.
+
+```text
+site p3 22.6988859 -152.00633646514154 within 8 filter 2
+tool site-report
+site p3 22.6988859 -152.00633646514154 within 128 filter 2
+tool site-report
+```
+
+Compare the two reports under **Selected body** or read
+`entry.details.site.sample.targets[0]` in the event log.
+
+| Observation | 8 m radius | 128 m radius |
+| --- | ---: | ---: |
+| `bodies.site-elevation` | 255.49 m | 255.49 m |
+| `bodies.site-grade` | 0.1326 | 0.0782 |
+| `bodies.site-aspect` downhill from north | 73.85° | 68.70° |
+| `bodies.site-curvature` | +0.001402/m | −0.000126/m |
+| `bodies.site-relief` | 2.04 m | 18.66 m |
+
+The second survey spans 256 m. A local hollow can occur on a broader
+convex slope. Check **Sources and limits** before inferring where water
+collects. The five samples alone cannot trace a flow path. On dry worlds
+the regional height model can report an elevation while leaving a
+metre-scale grade unsupported. See [landform observations](https://github.com/splativerse/bodies/tree/main/modules/landform).
+
+### Return to a pinned home
+
 Launch `./splat` without a destination. An explicit launch takes priority.
 Otherwise the pin selects a home system and module set. A compatible
 observer save for that home takes priority over the opening orbit.

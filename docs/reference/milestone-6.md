@@ -295,6 +295,31 @@ High internal heating on 55/p2 does not establish volcanic landforms.
 6/p4 and 5158/p6 retained unknown material. Cubic interpolation improved
 on bilinear on all ten grids. None supported a 64 m model comparison.
 
+#### Does learning help on a new world?
+
+[Withhold both maps of each world](../../tests/terrain_guide/README.md#withhold-a-world)
+and train on the other four worlds. Thirteen fitted coefficients reduced
+error against the original cubic interpolation on nine maps. Against a
+natural cubic spline they won on four and averaged 0.22% higher error.
+Excluding the outer four rows and columns erased the mean improvement
+over the original method. The treatment of borders mattered more here
+than the extra coefficients.
+
+![Ten broad relief maps and three local material trials compare a fitted estimator and a natural cubic spline. Both lose on the first 6/p4 chart.](figures/terrain-holdout.png)
+
+We then split each map in two. The fitted estimator preserved every
+known height but disagreed with itself by up to 39.45 m between
+samples on the shared edge. Sharing one extra parent column on either
+side left the maximum disagreement unchanged. Sharing two made both
+predictions match the unsplit chart. This tests one chart orientation
+and projection. A cube-face boundary still needs its own check.
+
+Separately, on 15 dry sites at 64 m spacing, final height error after
+12 steps of physical transport stayed within 0.32% of the natural
+spline for all three hypothetical material settings. Keep physical
+transport and leave the fitted model offline. The broad maps cannot
+establish which materials move on another world.
+
 ### What changes with gravity?
 
 Bodies now resolves gravity along and into a surveyed solid surface.
@@ -914,7 +939,7 @@ intervals survived a saved catalogue replay. The [ice equilibrium check](https:/
 compares the independent bounds with the pure ice Ih sublimation
 pressure. At 100,000 Pa the inferred ratio spans 0 to 7.33. A lower mole
 fraction of 0.001 instead of zero raises the lower ratio to 1.32.
-No particle phase, opacity, wind or vertical structure follows yet.
+This single level cannot establish particle phase, opacity or wind.
 
 #### How far would a parcel have to rise?
 
@@ -933,8 +958,35 @@ On 5775/p5 the first sampled interval wholly above equilibrium spans
 2,037–2,122 m of rise. On 276/p1 it spans 4,152–4,325 m. These heights
 describe sampled pressure levels, not measured cloud bases. The parcel
 retains all its vapour, so values beyond saturation show how far that
-assumption can take the estimate. A layer with moving, illuminated
-particles still needs evidence of inventory, cooling, depletion and wind.
+assumption can take the estimate.
+
+#### What changes when ice stays in the column?
+
+Run [the layers journey](../../programs/README.md#watch-a-suspended-ice-layer).
+The left column shows the existing maps with zero added extinction.
+The right column adds a separately illuminated ice layer at fixed
+camera settings. The ringed giant is above the world with ground.
+
+![Two paired globe renders. Drifting pale bands cross the giant and the ocean world retains visible gaps in the added ice.](figures/ice-layers.jpg)
+
+| Host | Retained ice in two trials, kg/m² | Stated extinction, m²/kg | Peak vertical optical depth |
+| --- | ---: | ---: | ---: |
+| 5775/p5 | 0.07468, 0.36301 | 6 | 1.140 |
+| 276/p1 | 0.000734, 0.01802 | 200 | 0.545 |
+
+Bodies [estimates ice mass](https://github.com/splativerse/bodies/blob/main/sample/README.md#suspended-ice-and-optical-depth)
+and distributes the lower estimate over a sphere. Ray reads a scalar
+texture and applies drift, extinction and single scattering. At 800 × 600
+the mean absolute channel change in the central 300 × 300 pixels was
+53.88 and 63.40 on a 0–255 scale. After a day and rewind, differences
+from the first layered views fell to 0.17 and 0.22. All 234 recorded
+frames matched GPU timings on one AMD system.
+
+Both cases use stated inputs including a 150 m/s equatorial flow.
+The bright caps still obscure detail. The pattern rotates rigidly over
+the existing maps. There is no evolving circulation, vertical thickness,
+mutual shading with rings or matching local volumetric layer. The
+experiment does not establish natural cloud abundance on either world.
 
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.

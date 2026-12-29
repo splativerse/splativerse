@@ -82,7 +82,9 @@ One repository can supply multiple independently selected modules.
   independent provider samples in `./splat journey envelope`. Keep
   unknown bounds distinct from zero and groundless hosts orbit-only.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
-  hosts. A saturation test cannot supply cloud opacity.
+  hosts. For added optical layers run `./splat journey layers`. Match
+  the source mask, applied phase and movie frame timings on both hosts.
+  Preserve the transparent control, rewind and absent inputs.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

@@ -1594,13 +1594,44 @@ properties leave this observation unknown. The
 profiles and restores the original intervals after changing the water
 bounds. See the [comparison](../docs/reference/milestone-6.md#how-far-would-a-parcel-have-to-rise).
 
-The visible layer is at the model's bulk radius. Its pressure and local
+The base map is at the model's bulk radius. Its pressure and local
 weather remain unknown. The estimated band spacing uses an assumed
 wind speed. Cloud colours and storms use a fixed map. Navigator offers
 an orbit and omits surface travel. Ray receives a textured sphere.
 `distant.spheres` describes up to 16 loaded spheres with the focus
 first. Multiply a radius by `distant.metresPerUnit` only when the
 scene supplies that scale. A loaded sphere can be outside the frame.
+
+### Watch a suspended ice layer
+
+Run `./splat journey layers` with a graphics device, recording support
+and Pillow. It uses temporary profiles. Compare `p5-clear.png` with
+`p5-before.png` for the giant and `p1-clear.png` with `p1-before.png`
+for the grounded world. Each control keeps the existing cloud picture.
+Only the extra layer becomes transparent. The two `ice-*.mp4` clips
+have matching camera logs. Follow phase in `checks.jsonl`, then
+compare the day and rewound views with the original.
+
+For an interactive comparison, repeat the 5775 example above with its
+original positive water fractions. Then enter
+
+```text
+clock set 0
+state p5.level-east-wind 150 m/s
+state p5.level-ice-extinction 6 m2/kg
+site p5 column
+go p5 orbit
+```
+
+Wait for the view, then enter `clock frame focus`, `clock speed 3600`
+and `clock play`. The camera stays attached as the light changes.
+Use `clock pause` and wait for the full scene before `clock set 0`.
+In `whereami`, find p5 under `distant.spheres`. Compare its
+`sheet.phaseRad` and `sheet.rgbaSha256` with the column report at
+the same epoch. The phase changes and the source mask stays fixed.
+Zero extinction removes the extra layer. Missing properties leave
+the estimate unknown. The same provider works for `go p1 globe` on
+276 with the [second set of inputs](../runtime/layers.py).
 
 ## Compare two stars
 

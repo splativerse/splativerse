@@ -190,3 +190,34 @@ The second command freezes the fit and tests only height on the ten
 coarser charts. It makes no assumptions about mobile material on other
 worlds. Compare `interpolationRmseM` within each chart. Error magnitudes
 vary with the physical spacing and relief.
+
+## Withhold a world
+
+Use the pilot's `training.npz` and a fresh output path.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tests/terrain_guide/holdout.py output/guide output/holdout.json
+```
+
+[Holdout](holdout.py) obtains two equatorial charts per body through
+the launcher. Each fit uses four worlds and the fifth supplies both
+test charts. Compare errors on missing heights in `hiddenRmseM`. The
+interior omits four fine rows and columns on every edge. A natural
+cubic spline and the earlier cubic method provide separate baselines.
+The wider fit pools symmetry-related offsets in 5 × 6 and 6 × 6
+patches. Every estimate keeps the original 16 × 16 parent heights.
+
+For `boundary`, split at fine column 14 and give both halves the
+shared parent column. The overlap is the number of extra parent
+columns each side can see across that split. Compare the maximum
+disagreement along the shared column and the error on withheld
+samples up to three columns away on either side. With two extra
+columns the entire fitted band must match the unsplit chart to
+within 10⁻⁹ m.
+
+The local trial trains independently on 63 dry sites and tests on 15
+other dry sites. Every reconstruction and its reference pass through
+the same physical transport solver for each of three layer settings.
+Read `finalRmseM` for the pooled error after transport and
+`transferRmseM` for the error in material movement alone. These
+settings describe hypothetical loose layers on one terrain.

@@ -1981,6 +1981,30 @@ aligns the climate year with the primary star's direction. A rejected
 step stays unavailable. The JSON field `bodies.column-epoch-ice` counts
 steps from zero. Run `python3 tests/epoch_ice.py` for both planets.
 
+To inspect the whole planet, start `./splat 704 --terminal --no-session`.
+The same commands work in Navigator's Session.
+
+```text
+clock set 36000
+site p2 column zones
+site p2 column 80 0
+clock set 12957624
+site p2 column zones
+clock set 36000
+site p2 column zones
+```
+
+Read `details.column.fields["bodies.column-regional-ice"]`. On this
+world the count in `value` is 12 on both dates. Look at individual
+`zones` to see the season change. At 80° N, `iceKgM2` falls from
+0.330596 to about 0.07833 and returns on rewind. From 30° S through
+30° N, `none` explains why the model cannot estimate the supply. A
+known dry trial would have an available mass of zero. A missing field
+has no latitude rows. The command keeps the current site and camera
+and adds no clouds. See the [regional comparison](../docs/reference/milestone-6.md#regional-ice-across-a-season).
+Run `python3 tests/regional_ice.py --output /tmp/regional-survey` with
+a new directory to keep the complete reports.
+
 To try a bounded scenario, start a separate `./splat 278 --terminal --no-session`.
 These edits are inputs for an experiment. They are not observations of
 the generated planet.

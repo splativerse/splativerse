@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 344" width="920" height="344" role="img" aria-labelledby="title desc">
+<title id="title">704/p2 · Seasonal ice supply at 19 latitudes</title>
+<desc id="desc">The largest estimate shifts from 40 degrees north to 40 degrees south. The model cannot assess the seven low latitudes. Rewind restores all measurements.</desc>
+<rect width="920" height="344" fill="#111b27" rx="10"/>
+<g font-family="sans-serif" fill="#e5eff6" font-size="14">
+<text x="28" y="35" font-size="19" font-weight="bold">704/p2 · Retained ice (kg/m²)</text>
+<text x="545" y="34" fill="#80d8fa">●  Step 10 · 36,000 s</text>
+<text x="713" y="34" fill="#ffc173">◆  Step 22 · 12,957,624 s</text>
+<path d="M73 273.0h816" stroke="#354658"/><text x="61" y="278.0" text-anchor="end">0.05</text>
+<path d="M73 246.2h816" stroke="#354658"/><text x="61" y="251.2" text-anchor="end">0.1</text>
+<path d="M73 219.4h816" stroke="#354658"/><text x="61" y="224.4" text-anchor="end">0.2</text>
+<path d="M73 184.0h816" stroke="#354658"/><text x="61" y="189.0" text-anchor="end">0.5</text>
+<path d="M73 157.2h816" stroke="#354658"/><text x="61" y="162.2" text-anchor="end">1</text>
+<path d="M73 130.4h816" stroke="#354658"/><text x="61" y="135.4" text-anchor="end">2</text>
+<path d="M73 95.0h816" stroke="#354658"/><text x="61" y="100.0" text-anchor="end">5</text>
+<path d="M73 68.2h816" stroke="#354658"/><text x="61" y="73.2" text-anchor="end">10</text>
+<rect x="323" y="55" width="308" height="224" fill="#233242"/>
+<g text-anchor="middle"><text x="477" y="150" font-weight="bold">Outside the dry lift model</text>
+<text x="477" y="174">Water vapour exceeds 1% by mole</text>
+<text x="477" y="198">at all seven latitudes on both dates</text>
+<text x="81" y="303" font-size="12">90°S</text>
+<circle cx="77" cy="264.8" r="5" fill="#80d8fa"/>
+<path d="M85 197.8l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="125" y="303" font-size="12">80°S</text>
+<circle cx="121" cy="255.5" r="5" fill="#80d8fa"/>
+<path d="M129 190.3l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="169" y="303" font-size="12">70°S</text>
+<circle cx="165" cy="228.7" r="5" fill="#80d8fa"/>
+<path d="M173 169.1l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="213" y="303" font-size="12">60°S</text>
+<circle cx="209" cy="187.8" r="5" fill="#80d8fa"/>
+<path d="M217 137.0l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="257" y="303" font-size="12">50°S</text>
+<circle cx="253" cy="137.0" r="5" fill="#80d8fa"/>
+<path d="M261 98.9l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="301" y="303" font-size="12">40°S</text>
+<circle cx="297" cy="82.8" r="5" fill="#80d8fa"/>
+<path d="M305 56.0l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="345" y="303" font-size="12">30°S</text>
+<text x="389" y="303" font-size="12">20°S</text>
+<text x="433" y="303" font-size="12">10°S</text>
+<text x="477" y="303" font-size="12">0°</text>
+<text x="521" y="303" font-size="12">10°N</text>
+<text x="565" y="303" font-size="12">20°N</text>
+<text x="609" y="303" font-size="12">30°N</text>
+<text x="653" y="303" font-size="12">40°N</text>
+<circle cx="649" cy="64.9" r="5" fill="#80d8fa"/>
+<path d="M657 74.9l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="697" y="303" font-size="12">50°N</text>
+<circle cx="693" cy="108.4" r="5" fill="#80d8fa"/>
+<path d="M701 129.7l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="741" y="303" font-size="12">60°N</text>
+<circle cx="737" cy="146.9" r="5" fill="#80d8fa"/>
+<path d="M745 180.8l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="785" y="303" font-size="12">70°N</text>
+<circle cx="781" cy="179.0" r="5" fill="#80d8fa"/>
+<path d="M789 222.3l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="829" y="303" font-size="12">80°N</text>
+<circle cx="825" cy="200.0" r="5" fill="#80d8fa"/>
+<path d="M833 249.7l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="873" y="303" font-size="12">90°N</text>
+<circle cx="869" cy="207.2" r="5" fill="#80d8fa"/>
+<path d="M877 259.2l6 6 -6 6 -6 -6Z" fill="#ffc173"/>
+<text x="477" y="330" fill="#b8c9d9">Latitude · Logarithmic mass scale · Rewind reproduced all 19 rows</text>
+</g></g></svg>

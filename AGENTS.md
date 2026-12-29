@@ -152,6 +152,9 @@ One repository can supply multiple independently selected modules.
   state edits. Run `python3 tests/epoch_ice.py` for the separate
   orbital replay. Keep the original annual trial independent of time. Check
   rejected parcels, water conservation and unknown optical depth.
+  Run `python3 tests/regional_ice.py` for all 19 latitudes, independent
+  point checks, rewind, restart and the supplied dry parcel. Preserve the
+  probe direction and clock when changing how Navigator requests the field.
   Check a selected source latitude with `python3 tests/zonal_ice.py`.
   Use `python3 tests/zonal_flight.py` for paired orbital movies. Compare
   the loaded sheet and local probe at both times and after rewind.

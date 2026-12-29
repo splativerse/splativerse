@@ -2050,6 +2050,41 @@ supported zero. The separate 70° probes gave an unknown result on
 initial dry mixture on 685713/p2 did not establish a seasonal water
 source. No survey activated an optical layer.
 
+#### Regional ice across a season
+
+![The largest estimated mass on 704/p2 moves from 40° north to 40° south. The seven tropical samples are outside the dry lift model on both dates.](figures/regional-ice.svg)
+
+Run `site p2 column zones` in system 704. This [regional query](https://github.com/splativerse/bodies/blob/51417e4/sample/README.md#all-climate-latitudes-at-one-time)
+uses one climate solution for all 19 latitudes. The planet and simulation
+clock determine the result. The observer can move without selecting a
+new source. Only this command requests the extra field in Navigator.
+
+The same 12 latitudes support estimates at both times. The peak shifts
+from 10.90 kg/m² at 40° N to 11.75 kg/m² at 40° S. Reading just the count
+would miss that change. Rewinding restores the full first result.
+
+[Compare the reports](../../tests/regional_ice.py) against individual
+directions. The 76 rows above and the 19 rows at the later time matched
+including every refusal. The test also starts a new process, checks
+three absent fields and keeps a supplied dry parcel separate from the
+regional estimate. The [provider test](https://github.com/splativerse/bodies/blob/51417e4/climate/parcel_test.cpp)
+places a known zero beside a refused trial. A second test crosses both
+poles. The same solver supplies both paths, so agreement tests the
+wiring and seasonal alignment. The model still assumes low land and
+80% relative humidity throughout.
+
+| 704/p2 at 36,000 s | Median elapsed | Reply bytes |
+| --- | ---: | ---: |
+| Ordinary undirected reference | 4.34 ms | 16,672 |
+| Regional query | 27.85 ms | 19,782 |
+| Directed query at 70° N | 28.20 ms | 20,336 |
+| 19 directed queries | 528.31 ms | 361,113 |
+
+These are local medians of seven runs after warmup with a prepared
+world. Each query starts a sampler process and serializes the full
+reply. Use the field on demand. A renderer would need to reuse supply
+within a climate step and update sky orientation separately.
+
 #### Can one climate zone supply a visible layer?
 
 ![Three views over the pole of 704/p2. A smooth ring becomes a broken band with squared edges, then a softer arc with openings.](figures/zonal-ice.jpg)
@@ -2771,11 +2806,24 @@ with the previous replay. Measured centre transmission was 55.15% and
 15.89%. Both worlds returned to their previous wind phases. The maximum
 mean absolute rewind error stayed below 0.031 on an 8-bit channel scale.
 
-**Next integration cycle.** Use the [current seasonal evidence](#which-latitudes-can-supply-ice-now)
-to assemble a body-fixed supply field across the 19 zones. Compare it
-with independent site queries and rewind. Preserve unsupported zones
-and measure cost before feeding the resulting field to optics. Keep a
-supplied gas column as an independent control.
+**Regional integration.** [Bodies 51417e4](https://github.com/splativerse/bodies/commit/51417e4)
+and [Navigator 74bbffe](https://github.com/splativerse/navigator/commit/74bbffe)
+passed the [comparison](#regional-ice-across-a-season). We recorded
+a quarter turn around 704/p2 and inspected the regional field from
+both views. The field was identical. Position, orientation, lens and
+scene serial held during each inspection. The existing deck and flow
+journeys passed 38 checks with 1,258 distinct frames paired to GPU
+timings. Oblique streaks remain on both descents. The new field is
+available for inspection only.
+
+**Next integration cycle.** Use the same supported rows to drive an
+opt-in regional layer with stated wind and extinction. Account for the
+area of each latitude band. Preserve the water budget and leave
+unsupported neighbours unresolved. Compare a clear control, a single
+band and a regional layer at fixed exposure, then advance and reverse
+time. Verify the graph, local probes, Ray and shadows agree. Retain
+the independent supplied gas column and replay both existing routes
+before changing another weather input.
 
 ### Release criteria
 

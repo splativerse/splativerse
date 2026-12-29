@@ -695,6 +695,24 @@ to compare the coast with ice, inspect the HTML report and check that
 a footprint beyond the declared disk gets no estimate. [How Bodies
 calculates the two ratios](https://github.com/splativerse/bodies/blob/main/modules/regolith/README.md#start-from-mass-and-strength).
 
+The second map in the report shows one hypothetical transfer from
+that inventory. Teal squares gain mass and orange ones lose mass.
+The white outline marks the inspected square. Hover for offsets
+and kilograms. Blank squares are outside the closed calculation.
+The separate loose layer estimate uses its own assumed thickness.
+`bodies.loose-exchange` reports centre gain in kg, with the complete
+signed map in `exchange.netKg`. A through-flow can have zero net gain.
+
+[Compare the boundaries](../docs/reference/milestone-6.md#how-far-does-a-survey-boundary-matter)
+on two larger surveys with the same stated material. After the inventory
+command above, run the following from the application checkout.
+
+```sh
+python3 tests/loose_survey.py --crossings --output output/crossing-sites
+python3 tests/terrain_guide/survey_flux.py output/inventory/inventory.json \
+    --site output/inventory/site.json --crossings output/crossing-sites
+```
+
 Use `python3 tests/terrain_guide/survey_flux.py output/inventory/inventory.json`
 to rotate the sampled slopes through 360 bearings. [Compare the two
 transfer rules](../tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver).
@@ -1916,6 +1934,13 @@ giant 5775/p5 and the ocean world 276/p1. Each flight starts with
 an unknown column. The journey supplies the missing parcel properties
 in a temporary profile and holds time at zero. It uses a wetter parcel
 on p1 than the drift test does so several pressure levels contain ice.
+
+In each recorded column, open `fields["bodies.column-ice-stock"].cases`.
+Each case reports nine adjusted levels. Read `pressurePa`, `riseM`,
+`temperatureK` and local `iceMassFraction`. The `iceKgM2` entries
+sum to the parcel's suspended mass per unit area. Changing the starting
+water changes where ice first appears. The shader uses the slab
+derived from the lower stock case.
 
 Watch `ice-p5-*.mp4` alongside its camera log. Compare `p5-approach.png`
 and `p5-horizon.png` for the view along the top and underside.

@@ -1,6 +1,7 @@
 """Exercise a shared hypothetical dry ascent through ordinary application commands."""
 import argparse
 import json
+import math
 from pathlib import Path
 from column_session import columns as inspect_columns
 
@@ -27,6 +28,18 @@ def survey(seed, body, level, mass, low, high):
     assert len(levels) == 9 and levels[0]["iceRatio"] == fields["bodies.column-ice-ratio"]["value"]
     assert levels[0]["iceRatio"][1] < 1 < levels[-1]["iceRatio"][0]
     assert levels[-1]["pressurePa"] == 0.5*fields["bodies.column-pressure"]["value"]
+    stock = [c['fields']['bodies.column-ice-stock'] for c in columns]
+    assert all(r['status'] == 'unknown' and 'cases' not in r for r in stock[:2])
+    assert stock[2] == stock[-1] and stock[2]['revision'] == '2'
+    assert all(row['iceKgM2'] == 0 for c in stock[-2]['cases'] for row in c['levels'])
+    for c in stock[2]['cases']:
+        adjusted = c['levels']
+        assert [a['pressurePa'] for a in adjusted] == [d['pressurePa'] for d in levels]
+        assert math.isclose(math.fsum(a['iceKgM2'] for a in adjusted), c['iceKgM2'])
+        if c['iceKgM2']:
+            centre = math.fsum(a['iceKgM2']*a['riseM'] for a in adjusted)/c['iceKgM2']
+            assert math.isclose(centre, c['centroidM'])
+
     print(f"{seed}/{body}  {levels[0]['pressurePa']:.2f} Pa  "
           f"first level entirely above saturation {next(i for i, x in enumerate(levels) if x['iceRatio'][0] > 1)}/8")
     return columns[2]

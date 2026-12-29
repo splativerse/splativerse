@@ -44,11 +44,13 @@ def inspect(world, commands, life, output, inventory=False):
                 report = entry['details']
                 assert json.loads(Path(report['data']).read_text()) == site
                 html = Path(report['reports'][0]).read_text()
+                onset = 'yes' if rows[-1]['fields']['loose-active']['value'] else 'no'
                 for text in ('Declared slope experiment', f'Survey disk · {2*disk} m across',
-                             f'Terrain footprint · {2*radius} m across', 'Potential mobility yes'):
+                             f'Terrain footprint · {2*radius} m across', f'Potential mobility {onset}'):
                     assert text in html, text
                 if inventory:
-                    for label in ('Mass per slope area 300 kg/m²', 'Bulk density 1200 kg/m³', 'Cohesion 12 Pa'):
+                    for label in ('Declared material · one trial pass', 'Mass per slope area 300 kg/m²',
+                                  'Bulk density 1200 kg/m³', 'Cohesion 12 Pa'):
                         assert label in html
                 if output:
                     (output/'site.html').write_text(html)
@@ -149,9 +151,27 @@ def run(output):
             (output/f'{name}.jsonl').write_text(''.join(json.dumps(r, allow_nan=False)+'\n' for r in rows))
 
 
+def inventory_at(world):
+    return [*disk_at(world), 'mass-area 300 kg/m2', 'bulk-density 1200 kg/m3',
+            'friction 0.04', 'cohesion 12 Pa']
+
+
+def crossings(output):
+    # The original overlapping 64 m charts. Keep Life off while comparing
+    # transfers. A shifted survey has its own closed outer boundary.
+    for name, lat, lon in [('west', 2.158599853516, -135.000287987272),
+                           ('east', 2.158024287579, -134.999712012947)]:
+        world = (5158, 'p3', lat, lon, 1200, 960)
+        destination = output/name if output else None
+        if destination:
+            destination.mkdir()
+        row, = inspect(world, [*inventory_at(world), 0, 'report'], False, destination, inventory=True)
+        check(row, .25, .04, .04)
+    print('Surveyed both sides of 135° W with Life omitted')
+
+
 def inventory_check(output):
-    controls = [*disk_at(COAST), 'mass-area 300 kg/m2', 'bulk-density 1200 kg/m3',
-                'friction 0.04', 'cohesion 12 Pa']
+    controls = inventory_at(COAST)
     coast, packed, oblique, exhausted, outside = inspect(COAST, [
         *controls, 0, 'report', 'bulk-density 1500 kg/m3', 0,
         'friction 0.05', 0, 'mass-area 0 kg/m2', 0, 6],
@@ -177,9 +197,11 @@ def inventory_check(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='Create a new directory for site reports and transect data')
-    parser.add_argument('--inventory', action='store_true', help='Supply mass, bulk density and cohesion')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--crossings', action='store_true', help='Check the two overlapping coastal charts')
+    mode.add_argument('--inventory', action='store_true', help='Supply mass, bulk density and cohesion')
     args = parser.parse_args()
     folder = args.output
     if folder:
         folder.mkdir(parents=True)
-    (inventory_check if args.inventory else run)(folder)
+    (crossings if args.crossings else inventory_check if args.inventory else run)(folder)

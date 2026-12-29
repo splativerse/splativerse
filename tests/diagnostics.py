@@ -149,6 +149,16 @@ class Registry(unittest.TestCase):
         self.assertNotIn("Loose layer experiment", html)
         self.assertNotIn("Gravity on the slope", html)
         self.assertNotIn("Declared slope experiment", html)
+        change = [None]*25
+        change[12:14] = [1, -1]
+        exchange = dict(order="east then north from southwest", movedKg=1, stockKg=4, netKg=change)
+        target["bodies.loose-exchange"] = fact(1, unit="kg", resolutionM=2, exchange=exchange)
+        self.assertIn("Centre +1 kg", render())
+        change[13] = 0
+        self.assertIn("Unbalanced mass transfer", self.invoke(request)["error"])
+        change[12] = None
+        self.assertIn("Invalid exchange grid", self.invoke(request)["error"])
+        del target["bodies.loose-exchange"]
         target["bodies.slope-downhill"] = fact(0, unit="m/s2", resolutionM=8)
         self.assertNotIn("Gravity on the slope", render())
         target["bodies.slope-normal"] = fact(.7, unit="m/s2", resolutionM=8)

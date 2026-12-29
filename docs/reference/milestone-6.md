@@ -555,6 +555,43 @@ Keep direct terrain samples for decisions about individual contacts.
 A future model needs examples where the actual material response is
 known independently of the relief.
 
+### How far does a survey boundary matter?
+
+![The 64 m survey on the left includes the terrain, drain and signed trial mass. The larger coastal grid at right excludes the sea.](figures/loose-trial.jpg)
+
+[Inspect the same layer](../../programs/README.md#supply-a-loose-material-inventory)
+at 5158/p3. A single fractional pass moved 6,029 kg across shared
+edges in 657 squares. The centre gained 5.13 kg. This is a stated
+scenario with no physical duration. Moving material does not change
+the rendered land, stored positions or vegetation.
+
+Each square owns its east and north transfers. Reading two rows of
+neighbours beyond each partition kept every transfer identical for
+partitions 1, 7 and 16 cells wide in either order. The first row
+supplies the other side of the edge. The second supplies gradients
+and the true slope area used for its stock. An independent array
+calculation agreed with every net change to within 3 × 10⁻¹¹ kg across
+the local disk and two larger coastal surveys.
+
+At 135° W the two survey origins differ by one 64 m interval east
+and one south. Both windows cross the cube edge. Each closes its
+own boundary. The comparison pairs matching indices, with slight
+differences in actual positions on the curved surface.
+
+| Complete neighbouring rings on both charts | Shared dry squares | Largest difference in net change |
+| ---: | ---: | ---: |
+| 0 required | 330 | 130,200 kg |
+| 1 required | 265 | 15,600 kg |
+| 2 required | 206 | 1.86 kg |
+
+Only the last comparison excludes every stencil that touches a
+closed edge. The measured maximum net magnitude among those squares
+on the west chart was 210,017 kg. The small residual between charts
+still matters for exact replay. A two-cell margin is sufficient for
+partitioning **one pass on the same samples**. Multiple passes require
+fresh boundary data at every step. Keep the walls visible in the
+analysis and avoid using the results for training or live placement.
+
 ### Does turning a slope change when material starts to slide?
 
 ![On a 6.56% slope the old calculation stalls around diagonal bearings. The revised one follows the graph at all 360 bearings.](figures/slope-bearing.png)
@@ -1636,6 +1673,20 @@ and has no measured vertical source. A future provider should declare
 the profile so an independent graph query can predict the same shadow.
 Evaluate any learned representation against oblique light paths,
 openings and moving views as well as total column depth.
+
+#### What is inside the cloud deck?
+
+The [two recorded descents](../../programs/README.md#fly-through-a-cloud-deck)
+supply the same pressure profiles as before. Bodies now retains all
+nine pressure samples after adjusting temperature and ice together.
+For the parcel with less suspended ice, 5775/p5 has five positive
+samples and 276/p1 has three. Their mass-weighted centres are
+3,238.4 and 3,859.8 m above the respective pressure references.
+The uniform slabs are 1,618.8 and 947.8 m thick after clipping to
+keep them within the surveyed column. The first and last positive
+sample are evidence at those levels only. Ray still receives a
+uniform layer. A vertical profile will need an independent check
+against oblique transmission before replacing this approximation.
 
 #### Does smoothing the detail tile help?
 

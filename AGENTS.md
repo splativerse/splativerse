@@ -47,6 +47,10 @@ One repository can supply multiple independently selected modules.
   A matched outlet alone does not prove basin membership.
   Before fitting transfer rates run the [bearing and mass checks](tests/terrain_guide/README.md#turn-the-slope-before-fitting-a-solver).
   Report sensitivity to boundary placement and pass count separately.
+  Use `tests/loose_survey.py --crossings` to check two closed disks.
+  Compare every square against the independent survey_flux.py calculation.
+  Recheck sampler substitution with tests/physical_contracts.py whenever
+  a shoreline-dependent field or its support changes.
 
 - The session dispatcher lives in Navigator. Put reusable sequences in
   programs/*.splat. Launcher utilities belong in runtime/. Trusted Python operations are

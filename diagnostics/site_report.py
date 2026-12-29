@@ -279,6 +279,51 @@ def loose_layer(target):
     return text + f'<p>{cell(depth.get("validity", "Hypothetical exchange only."))}</p>'
 
 
+def exchange_chart(target, side, spacing):
+    fact = available(target, 'loose-exchange')
+    if not fact:
+        return ''
+    data = fact.get('exchange')
+    if (fact.get('unit') != 'kg' or fact.get('resolutionM') != spacing or
+            not number(fact.get('value')) or not isinstance(data, dict) or
+            data.get('order') != 'east then north from southwest'):
+        raise ValueError('Invalid exchange support.')
+    net, stock, moved = (data.get(key) for key in ('netKg', 'stockKg', 'movedKg'))
+    if (not isinstance(net, list) or len(net) != side**2 or net[len(net)//2] != fact['value']
+            or not all(v is None or number(v) for v in net)
+            or not number(stock) or not number(moved) or not 0 <= moved <= stock):
+        raise ValueError('Invalid exchange grid.')
+    values = [v for v in net if v is not None]
+    tolerance = moved * 1.e-10
+    if abs(math.fsum(values)) > tolerance or math.fsum(v for v in values if v > 0) > moved + tolerance:
+        raise ValueError('Unbalanced mass transfer.')
+    peak = max(map(abs, values))
+    size = side*20
+    blocks = [f'<svg viewBox="0 0 {size} {size}" role="img" aria-label="Net gain and loss by square">',
+              '<g shape-rendering="crispEdges">']
+    for i, value in enumerate(net):
+        if value is None:
+            continue
+        x, y = i % side, i//side
+        strength = math.sqrt(abs(value)/peak) if peak else 0
+        end = (98, 255, 241) if value > 0 else (255, 173, 99)
+        rgb = tuple(round(a+(b-a)*strength) for a, b in zip((45, 54, 65), end))
+        east, north = (x-side//2)*spacing, (y-side//2)*spacing
+        hint = f'E {east:+.5g} m · N {north:+.5g} m · {value:+.5g} kg'
+        blocks.append(f'<rect x="{20*x}" y="{size-20*(y+1)}" width="20" height="20" fill="rgb{rgb}">'
+                      f'<title>{hint}</title></rect>')
+    blocks.append(f'</g><rect x="{size//2-9}" y="{size//2-9}" width="18" height="18" '
+                  'fill="none" stroke="white" stroke-width="2" pointer-events="none"/></svg>')
+    centre = ('+' if fact['value'] > 0 else '−' if fact['value'] < 0 else '') + magnitude(abs(fact['value']))
+    return (f'<h3>Declared material · one trial pass</h3>{"".join(blocks)}'
+            f'<figcaption><span class="up">■ Gain</span> · <span class="down">■ Loss</span>'
+            f' · range ±{magnitude(peak)} kg · blank outside the calculation</figcaption>'
+            f'<p>Centre {centre} kg · {len(values)} squares</p>'
+            f'<p>{magnitude(moved)} kg crossed shared edges from {magnitude(stock)} kg of starting material. '
+            'Each crossing counts once. The survey edge and sea are closed. Moving the boundary can change the two nearest rows. '
+            'This pass has no duration and leaves the terrain unchanged.</p>')
+
+
 def landscape(target):
     survey = available(target, 'landscape-spacing')
     grid, spacing = survey.get('grid'), survey.get('value')
@@ -379,7 +424,7 @@ def landscape(target):
     return (f'<section class="landscape"><h2>Local terrain · {cell(target.get("id"))}</h2>'
             f'<p>{side} × {side} samples · {spacing:.5g} m spacing{source} · north ↑ · east →</p>'
             f'<article><figure>{"".join(tiles)}<figcaption>Hover over a sample for local offsets and height.</figcaption>'
-            f'</figure><aside>{"".join(notes)}</aside></article></section>')
+            f'{exchange_chart(target, side, spacing)}</figure><aside>{"".join(notes)}</aside></article></section>')
 
 
 def run(args, session, folder: Path, _ray):

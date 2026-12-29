@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 APP = Path(__file__).resolve().parents[1]
 PARTS = Path(os.environ.get('SPLATIVERSE_PARTS', APP.parent)).resolve()
 COVERED, SHARE = 'ray.terrain.sea-covered', 'ray.terrain.wet-share'
+FRAGMENTS = 'bodies.shore-fragment-area'
 
 
 # An independent, fixed survey at the equator. The centre is dry and the
@@ -95,6 +96,7 @@ def observe(root, env, mode):
     schema = json.loads(invoke(env, sampler, '--schema'))
     names = {p['name'] for p in schema['providers']}
     assert (COVERED in names, SHARE in names) == (mode != 'absent', mode == 'full')
+    assert (FRAGMENTS in names) == (mode == 'full')
     commands = ('clock set 43\nsite p12 0 0\ntool site-report\n'
                 'site p12 0 0 within 100 filter 2\ntool site-report\n')
     output = invoke(env, APP / 'splat', '190', '--terminal', '--json', '--no-session',
@@ -129,6 +131,15 @@ def observe(root, env, mode):
         assert [p['name'] for p in area['shoreline']['points'] if p['seaCovered']] == ['east']
     else:
         assert SHARE not in area['targets'][0] and 'shoreline' not in area
+    # The optional shore fragment estimate needs a dry footprint. The
+    # point has no radius and this footprint includes a wet neighbour.
+    for sample, status in ((point, 'inapplicable'), (area, 'unknown')):
+        target = sample['targets'][0]
+        if mode == 'full':
+            fragments = target.pop(FRAGMENTS)
+            assert fragments['status'] == status and fragments['value'] is None and fragments['none']
+        else:
+            assert FRAGMENTS not in target
     # The centre and three neighbours are at +1 m, the east sample at
     # -1 m. Only the elevation uses the 2 m filter as its support. The
     # derived quantities span the 200 m survey diameter.
@@ -183,6 +194,63 @@ sys.stdout.buffer.write(data)
     assert hit['sample']['anchor'] == dict(latitudeDeg=27.697865396337683, longitudeDeg=180, heightM=0)
     assert '<td>Geographic anchor</td><td>confirmed</td>' in Path(report['reports'][0]).read_text()
     print('Passed a same-site cache hit and rejected cross-site replay without a terrain probe')
+
+
+def shoreline_identity(root, env):
+    # Replace the sampler itself, downstream of the probe's validation.
+    # It declares its own revision and varies one reading per epoch.
+    substitute = root / 'replacement sampler'
+    substitute.write_text("""#!/usr/bin/env python3
+import json, subprocess, sys
+from pathlib import Path
+sampler = Path(__file__).parent / 'bodies/build/bin/sample'
+out = json.loads(subprocess.check_output([sampler, *sys.argv[1:]]))
+if 'providers' in out:
+    for provider in out['providers']:
+        if provider['name'].startswith('ray.terrain.'):
+            provider['revision'] = 'trial'
+else:
+    target = out['targets'][0]
+    point = target['ray.terrain.sea-covered']
+    share = target['ray.terrain.wet-share']
+    point['revision'] = share['revision'] = 'trial'
+    epoch = out['seconds']
+    if epoch == 1:
+        share.update(status='unknown', value=None, none='No survey')
+        del out['shoreline']
+    if epoch == 2: point.update(status='unknown', none='No survey')
+    if epoch == 3: point['provider'] = 'ray.terrain.wet-share'
+    if epoch == 4: point['resolutionM'] = 16
+    if epoch == 5: point['value'] = 1
+    if epoch == 6: share['revision'] = '1'
+    if epoch == 7: share['unit'] = 'm'
+    if epoch == 8: share.update(status='unknown', value=None, none=' ')
+    if epoch == 9: share.update(status='partial', value=None, none='No survey')
+print(json.dumps(out))
+""")
+    substitute.chmod(0o700)
+    env = dict(env, TEST_SURVEY='full', SPLATIVERSE_TERRAIN_PROBE=str(root / 'test survey'))
+    commands = ''
+    for epoch in range(10):
+        area = ' within 100 filter 2' if epoch == 1 or epoch >= 6 else ''
+        commands += f'clock set {epoch}\nsite p12 0 0{area}\n'
+    result = subprocess.run([APP / 'splat', '190', '--terminal', '--json', '--no-session',
+                             '--sampler', substitute, '--socket', root / 'shore.socket'],
+                            cwd=root, env=env, input=commands + 'tool site-report\n',
+                            text=True, capture_output=True, timeout=30)
+    events = list(map(json.loads, result.stdout.splitlines()))
+    refusals = [e['refused'] for e in events if 'refused' in e]
+    assert result.returncode == 1 and len(refusals) == 8, (refusals, result.stderr)
+    assert all('shoreline' in message for message in refusals), refusals
+    details = [e.get('entry', {}).get('details', {}) for e in events]
+    dry, unknown = [d['site'] for d in details if 'site' in d]
+    assert dry['sample']['targets'][0][COVERED]['value'] == 0
+    share = unknown['sample']['targets'][0][SHARE]
+    assert share['revision'] == 'trial' and share['status'] == 'unknown' and share['value'] is None
+    report, = [d for d in details if 'data' in d]
+    assert json.loads(Path(report['data']).read_text()) == unknown
+    assert 'Projected terrain' not in Path(report['reports'][0]).read_text()
+    print('Passed replacement shoreline sampler and retained the last valid site after eight refusals')
 
 
 def illumination(root, env):
@@ -252,6 +320,7 @@ def acceptance(root):
     probe = root / 'test survey'
     probe.write_text(PROBE)
     probe.chmod(0o700)
+    shoreline_identity(root, env)
     baseline = observe(root, env, 'absent')
     assert baseline[0]['sample']['targets'] == [direct]
     assert baseline[1]['sample']['targets'][0]['bodies.gravity']['status'] == 'unsupported'

@@ -37,11 +37,12 @@ def route(body):
     return point(pole, 1.66, -south), point(radial, 1.30, north)
 
 
-def matching(a, b):
+def matching(a, b, *, same_epoch=True):
     return (math.dist(a['position'], b['position']) < .01
             and math.dist(a['forward'], b['forward']) < 1e-6
             and math.dist(a['up'], b['up']) < 1e-6
-            and all(a[k] == b[k] for k in ('epochSeconds', 'pixels', 'spectralMapping',
+            and (not same_epoch or a['epochSeconds'] == b['epochSeconds'])
+            and all(a[k] == b[k] for k in ('pixels', 'spectralMapping',
                                             'focalLengthMm', 'exposureMode', 'exposureStops')))
 
 
@@ -104,6 +105,35 @@ def flight(trip, env, log, name, extinction):
             trip.send('clock set 12957624')
             trip.ready()
             _, later = check_layer(trip, 'p2', 'opposite')
+            # At this one-second boundary in year 100 the layer changes height. A
+            # centroid-dependent drift used to shift the pattern by 0.041 rad.
+            crossing = []
+            for second in (2591868507, 2591868508):
+                trip.send(f'clock set {second}')
+                trip.ready()
+                camera, source = check_layer(trip, 'p2', f'boundary-{second}')
+                crossing.append((camera, source))
+            (before, a), (after, b) = crossing
+            delta = math.remainder(b['phaseRad'] - a['phaseRad'], math.tau)
+            # The observer is fixed while the clock advances. Allow the
+            # step in optical depth, but guard against a moving cloud edge
+            # changing large areas of the image in a single second.
+            frames = [np.asarray(Image.open(trip.folder / f"boundary-{c['epochSeconds']}.png")
+                                 .convert('RGB'), dtype=float) for c in (before, after)]
+            change = np.abs(frames[1] - frames[0])
+            trip.check('One second of drift across the seasonal boundary after 100 years',
+                       before['epochSeconds'] == 2591868507 and after['epochSeconds'] == 2591868508
+                       and matching(before, after, same_epoch=False)
+                       and float(change.mean()) < 2 and float(np.mean(change.max(axis=2) > 16)) < .01
+                       and a['band']['step'] == 9 and b['band']['step'] == 10
+                       and a['radiusRatio'] != b['radiusRatio'] and a['value'] != b['value']
+                       and a['detail'] == b['detail'] == later['detail'] == fact['detail']
+                       and a['rgbaSha256'] == b['rgbaSha256'] == fact['rgbaSha256']
+                       and a['driftRadPerSec'] == b['driftRadPerSec'] == fact['driftRadPerSec']
+                       and math.isclose(delta, fact['driftRadPerSec'], abs_tol=1e-11),
+                       meanChannelChange=float(change.mean()),
+                       changedPixelsOver16=int((change.max(axis=2) > 16).sum()),
+                       advanceRad=delta, driftRadPerSec=fact['driftRadPerSec'])
             trip.send('clock set 0')
             trip.ready()
             _, back = check_layer(trip, 'p2', 'restored')

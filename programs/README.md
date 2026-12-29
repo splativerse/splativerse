@@ -592,6 +592,43 @@ Keep the radius fixed when comparing sites. The four neighbours move
 when you change it. [See the two-world comparison](../docs/reference/milestone-6.md#what-might-move-downhill)
 or run `python3 tests/regolith.py` with Life built and `wind_fetch` beside Ray.
 
+### Measure exposed fragments
+
+For a generated airless body, run `./splat 10 --terminal --no-session`.
+
+```text
+site p9 0 0 within 8 filter 2
+tool site-report
+```
+
+**Projected fragment area** lists blocks, chips and fines in m² and as
+a fraction of the disk. Repeat on p13 for frozen water. The ice estimate
+assumes level support. An unresolved grade stays unknown.
+
+Try `./splat 5158 --terminal --no-session` with the Ray terrain probe
+installed. Compare two dry sites and a submerged control.
+
+```text
+site p3 22.701522538731 -151.415901924789 within 32 filter 2 landscape
+tool site-report
+site p3 22.702898500911 -151.416174903712 within 32 filter 2 landscape
+tool site-report
+site p3 22.692889051517 -151.416038245810 within 32 filter 2 landscape
+tool site-report
+```
+
+**Potential fragment area on bare ground** gives the estimate before
+soil and organic cover reduce exposure. All five survey samples must be
+dry. In the last report, inspect `bodies.shore-fragment-area` for the
+reason a submerged site has no estimate. The physical footprint, terrain
+filter and rendering budget answer different questions. No surface
+area establishes thickness or the number of rocks visible in Ray.
+
+Run `python3 tests/fragment_area.py --output areas.json` with a new file
+to [compare two coasts with dry terrain and ice](../docs/reference/milestone-6.md#how-much-ground-could-fragments-cover).
+The replay also checks a mixed footprint, a deep atmosphere and the
+same sites in reverse order without Life.
+
 ### Survey a loose layer
 
 Launch `./splat 5158 --terminal --no-session --with biosphere` to test
@@ -1741,6 +1778,14 @@ case. With a graphics device and recording tools, run
 The test aims the camera at the pole, travels toward the sunlit side of
 the band and holds there. The output includes a clear control, an ice
 movie, frame logs and `comparison.png`.
+
+For seasonal bands the east wind refers to the body's equator. The
+detail scale is shared across the year. In the ice run, compare
+`boundary-2591868507.png` and `boundary-2591868508.png`. The camera
+stays fixed while one second elapses across a season boundary after
+100 orbits. The ice inventory changes. The cloud pattern should advance
+by one second of wind. The test compares both frames and the phases
+reported by Ray and the graph, then rewinds.
 
 ### Watch a suspended ice layer
 

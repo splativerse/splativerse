@@ -82,6 +82,8 @@ One repository can supply multiple independently selected modules.
 - For slope changes check the solid, liquid, unknown and unsupported
   cases in Bodies. Run `tests/regolith.py` with the Life build and verify
   that a full `tool site-report` preserves the original observation.
+  Run `python3 tests/fragment_area.py` for dry terrain, ice, partial seas
+  and unresolved material. Keep placement counts separate from area.
   Run `python3 tests/loose_survey.py` for a declared layer. Check partial
   coverage, zero versus unknown stock and the same site without Life.
   Keep these assumed values separate from generated surface evidence.
@@ -98,6 +100,8 @@ One repository can supply multiple independently selected modules.
   Check a selected source latitude with `python3 tests/zonal_ice.py`.
   Use `python3 tests/zonal_flight.py` for paired orbital movies. Compare
   the loaded sheet and local probe at both times and after rewind.
+  Compare the paired one-second boundary captures after 100 orbits.
+  Confirm fixed wind advance even as the ice centroid changes.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
   hosts. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.

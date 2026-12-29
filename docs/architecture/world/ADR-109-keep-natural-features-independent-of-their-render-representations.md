@@ -139,6 +139,17 @@ field without moving its source. A failed local ascent and zero depth
 outside an active band can coexist. Preserve both observations. Explicit
 optical controls remain separate from climate estimates.
 
+A [seasonal boundary](../../reference/milestone-6.md#does-changing-the-season-move-the-cloud-pattern)
+can change optical depth and altitude. Compute angular displacement in
+a stable reference frame. Using the current radius for the entire time
+since the epoch would rewrite the path already travelled. The same rule
+applies to the spacing of features that persist across a boundary.
+
+[Projected fragment area](../../reference/milestone-6.md#how-much-ground-could-fragments-cover)
+precedes occupation and rendering budgets. Record the footprint, grade
+source and exclusions. An area and a count of visible stones cannot
+establish an independent thickness or a resistance to motion.
+
 The optical transition under moving light and the cloud representation
 still need end-to-end measurements. Laboratory references can evolve
 independently. A runtime never needs an external prototype checkout.

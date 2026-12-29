@@ -96,6 +96,25 @@ class Registry(unittest.TestCase):
                               capture_output=True, text=True, timeout=5, check=True)
         self.assertIn("No &lt;region&gt; supplied", Path(json.loads(task.stdout)["details"]["reports"][0]).read_text())
 
+    def test_fragment_area(self):
+        fact = dict(status="available", unit="m2", value=[0, 1.5, 3], validity="Before <cover>")
+        target = {"id": "p3", "bodies.shore-fragment-area": fact}
+        site = dict(system="5158", body="p3", frame=dict(latitude=0, longitude=0),
+                    sample=dict(seconds=0, radius=2, targets=[target]))
+        request = dict(name="site-report", args=[], session=dict(site=site))
+        task = subprocess.run([sys.executable, "-I", app/"diagnostics/runner.py", "--run"],
+                              input=json.dumps(request), env=self.env, cwd=self.root,
+                              capture_output=True, text=True, timeout=5, check=True)
+        details = json.loads(task.stdout)["details"]
+        html = Path(details["reports"][0]).read_text()
+        self.assertIn("Potential fragment area on bare ground", html)
+        self.assertIn("Before &lt;cover&gt;", html)
+        self.assertIn("<td>Chips</td><td>1.5</td><td>11.937%</td>", html)
+        self.assertEqual(json.loads(Path(details["data"]).read_text()), site)
+        for invalid in ([1, 2], [1, -1, 2], [True, 0, 1], [4, 5, 6]):
+            fact["value"] = invalid
+            self.assertIn("fragment area", self.invoke(request)["error"].lower())
+
     def test_landscape(self):
         def fact(value, **data):
             return dict(status="available", value=value, **data)

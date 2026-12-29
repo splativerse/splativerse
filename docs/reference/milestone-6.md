@@ -540,6 +540,32 @@ providers for available depth and resistance separately. Where those
 inputs are unknown, retain the alternatives. A height-only fit could
 put a deposit at a site where the underlying calculation is unresolved.
 
+### How much ground could fragments cover?
+
+![Estimated shares of a disk assigned to three fragment sizes at two longitudes on three bodies and six coastal sites.](figures/fragment-areas.png)
+
+[Inspect a site](../../programs/README.md#measure-exposed-fragments)
+or [repeat the survey](../../tests/fragment_area.py). Each bar is
+a share of the disk projected onto its tangent plane. The left panel
+samples the equator at two longitudes. On dry relief the underlying grade
+spans half a degree, much wider than the 8 m survey radius. The frozen
+sea uses a level reference. The right panel uses a local grade across
+64 m and the same mineral exposure rule used for coastal placement,
+before occupation by soil and organic material. Its scale is different.
+
+On 5158/p3 the hollow and crest offered 41.37 and 54.26 m² respectively.
+On 17305/p2 they offered 76.14 and 71.65 m². The ordering reverses.
+These fields include procedural patch variation and depend on grade.
+They cannot independently validate downhill transport. The two sites
+beside 135° W sample different locations on a connected route. They
+do not measure seam error at a shared point.
+
+The 24 queries matched in reverse order without Life. Twelve returned
+areas, five exceeded the supported radius, four remained unknown and
+three lay underwater. The deep atmosphere separately declined ground
+inspection in both configurations. Neither the soil scenario nor the
+number of rendered fragments fills missing material observations.
+
 ### Where can loose material start to move?
 
 ![Coastal survey with six sites exceeding resistance, four held, one underwater and two without sufficient survey coverage.](figures/loose-survey.png)
@@ -1285,6 +1311,37 @@ This tests the path from a climate estimate to orbital optics. The
 horizontal pattern is illustrative. We still need evidence for uplift,
 particle size, coverage and loss. The source updates on paused resolution.
 There is no continuous seasonal evolution or handoff to terrain clouds.
+
+#### Does changing the season move the cloud pattern?
+
+![One second across a seasonal step. The earlier calculation shifts the cloud texture and changes its repetition count. The revised maps retain the same features.](figures/seasonal-drift.png)
+
+A layer can change altitude in one step. The original calculation used
+its **current** radius to convert the wind into an angular rate over
+**all elapsed time**. This accumulated an artificial longitude change
+with the age of the simulation. Detail also jumped whenever the updated
+thickness changed the number of times the texture repeated.
+
+The seasonal model now measures wind at the bulk equator and sets
+the detail period from the mean angular thickness of resolved slabs in
+that orbital year. Actual layer height, thickness and opacity still
+respond to the current step. Explicitly supplied parcels retain their
+original radius convention.
+
+The figure samples exported textures over 76–84° north, holding peak
+depth out of the comparison. Between seconds 2,595,107,913 and
+2,595,107,914, the old pattern shifted by 0.119 rad and changed from
+126 to 128 repeats. The new pattern retains 128 repeats. The [provider
+test](https://github.com/splativerse/bodies/blob/main/looks/sheet_test.py)
+also runs this boundary 100 orbits before the origin and rewinds.
+
+In a separate [Ray replay](../../tests/zonal_flight.py) we held the
+camera fixed from second 2,591,868,507 to 2,591,868,508. The original
+pattern shifted by 0.04135 rad. The corrected shift was 0.000006406 rad,
+one second of wind. Mean absolute change per RGB channel fell from
+7.86 to 0.25 on a 0–255 scale. The replay allows a mean below 2 and
+fewer than 1% of pixels changing by more than 16 in any channel on this
+view. The 24-step update of ice mass is still discrete.
 
 #### What changes when ice stays in the column?
 

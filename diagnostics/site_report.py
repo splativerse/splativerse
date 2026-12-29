@@ -176,6 +176,29 @@ def slope_loads(target):
             '<p>These components alone cannot tell us whether material moves.</p>')
 
 
+def fragment_areas(target, radius):
+    sections = []
+    for key, title in [('fragment-area', 'Projected fragment area'),
+                       ('shore-fragment-area', 'Potential fragment area on bare ground')]:
+        fact = available(target, key)
+        if not fact:
+            continue
+        areas = fact.get('value')
+        if (fact.get('unit') != 'm2' or not number(radius) or radius <= 0 or
+                not isinstance(areas, list) or len(areas) != 3 or
+                not all(number(a) and a >= 0 for a in areas)):
+            raise ValueError('Invalid fragment area observation.')
+        disk = math.pi * radius * radius
+        if not math.isfinite(disk) or disk <= 0 or sum(areas) > disk * (1 + 1e-9):
+            raise ValueError('Fragment area exceeds the survey disk.')
+        rows = [(name, f'{area:.5g}', f'{area/disk:.3%}')
+                for name, area in zip(('Blocks', 'Chips', 'Fines'), areas)]
+        sections.append(table(title, ['Material', 'Area (m²)', 'Share of disk'], rows))
+        if fact.get('validity'):
+            sections.append(f'<p>{cell(fact["validity"])}</p>')
+    return ''.join(sections)
+
+
 def slope_mobility(target):
     # The declared disk and the terrain footprint have different support.
     # Keep the provider's decision even when some controls are unknown.
@@ -382,6 +405,7 @@ td:first-child,td:nth-child(2){white-space:nowrap}summary{cursor:pointer}details
 @media(max-width:44rem){.landscape article{grid-template-columns:1fr;gap:1rem}}</style>
 <h1>Site observation</h1>''', f'<p>{escape(summary)}</p>',
             *(landscape(t) for t in sample['targets'] if isinstance(t, dict)),
+            *(fragment_areas(t, sample['radius']) for t in sample['targets'] if isinstance(t, dict)),
             table('Recorded sample', ['Property', 'Value'], [
                 ('Reality', sample.get('reality')), ('Revision', sample.get('revision')),
                 ('Host', site.get('host')), ('Frame', sample.get('frame')),

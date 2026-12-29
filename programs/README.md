@@ -1587,6 +1587,39 @@ and sterile ground. Pair the forest and revisit camera logs with
 To visit the bare control yourself launch `./splat 190 --with biosphere
 --no-session` and enter `go p12 26.3638710 -47.3892361`.
 
+### Inspect a narrow crown
+
+Launch `./splat 17305 --with biosphere --no-session` and enter
+`go p2 orbit`. Wait for the view, then issue each command separately.
+Allow the flight to finish and hold for at least 3.6 seconds before
+sampling `whereami`. Keep wind running.
+
+```text
+set exposure fixed 0
+ray goto 1-plates-sea0.34@35.2643382,44.9794830,2430.04,90,-24
+ray fly-to 1-plates-sea0.34@35.2643363,44.9970466,1777.05,80.91,-23.02
+ray fly-to 1-plates-sea0.34@35.2643359,44.9990643,1638.90,71.29,-21.84
+ray fly-to 1-plates-sea0.34@35.2643382,44.9794830,2430.04,90,-24
+```
+
+At the second hold compare the upper right ridge with the
+[measured crops](../docs/reference/milestone-6.md#why-the-hillside-looks-like-posts).
+For a separate close inspection start at the third hold and enter
+`ray fly-to 1-plates-sea0.34@35.2645182,44.9997259,1570.93,71.35,1.65`.
+Look at the crown of the slender tree at centre. Compare the placement
+digest when available. The count of sketched roots can stay the same
+even when one root requires two splats.
+
+For the coastal comparison launch seed 5158 with the same options,
+enter `go p3 orbit` and repeat the fixed exposure command.
+
+```text
+ray goto 1-plates-sea0.5@22.6955622,-151.4255693,715,90,-24
+ray fly-to 1-plates-sea0.5@22.6955622,-151.4155693,182,90,-23
+ray fly-to 1-plates-sea0.5@22.6955622,-151.4135693,65,90,-21
+ray fly-to 1-plates-sea0.5@22.6955622,-151.4255693,715,90,-24
+```
+
 ### Compare mineral ground and frozen water
 
 Run `./splat journey fragments` to visit the preserved dry world 190/p5

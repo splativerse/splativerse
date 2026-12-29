@@ -1392,6 +1392,51 @@ the population and gaps chosen by today's providers.
    filled clearings. Check water and sterile terrain. Compare coverage,
    shadow continuity, frame intervals, resident memory and provider work.
 
+### Why the hillside looks like posts
+
+At 17305/p2 the dark marks had two causes. In the distance Ray assigned
+the largest material to the entire tree. Wood took 54–65% of the mesh
+area on twelve narrow prototypes. Three foliage materials shared the
+rest. This made the whole tree take the colour of the trunk.
+
+![The centre of the far stand changes from a dark brown strip at left to green crowns at right. Both crops use the same camera and fourfold pixel enlargement.](figures/canopy-bands.png)
+
+[Ray e75f0806](https://github.com/splativerse/ray/blob/e75f0806/docs/how-land-grows.md#surveying-an-unvisited-hillside)
+now separates the upper and lower materials when their shapes warrant
+it. Across both worlds all 12 narrow prototypes split. All 24 compact
+and branching prototypes kept their previous representation. Coarser
+stands keep one splat per occupied footprint. Mesh area measures the
+input to this approximation. Visible coverage also depends on overlap,
+projection and lighting.
+
+![A view from about 15 metres away on 17305/p2. The narrow trees have bare stems with small crowns. Broader trees and low plants grow alongside them.](figures/pole-stand.jpg)
+
+Closer inspection reveals the second cause. The generated trees really
+are slender. The pole at centre is about 5.1 m tall. Its lineage gives
+it a crown diameter of 11% of its height. The density and proportions
+of these forms remain a question for the growth and placement providers.
+
+#### Approach and return measurements
+
+Follow the [camera route](../../programs/README.md#inspect-a-narrow-crown)
+with Life enabled. Each pair used the same four poses with fixed exposure,
+30 mm lens, 800 × 600 output and 25 Hz recording. At every hold the
+camera address, forward vector and tree counts agreed. The four resident
+placement digests matched. The distant holds had no detailed page digest.
+
+| World and Ray revision | Matched timings / recorded frames | GPU median / p95 (ms) | Peak tile memory (GB) |
+| --- | ---: | ---: | ---: |
+| 17305/p2 · 504950cf | 652 / 652 | 3.71 / 5.97 | 1.07 |
+| 17305/p2 · e75f0806 | 647 / 648 | 3.99 / 5.85 | 1.20 |
+| 5158/p3 · 504950cf | 647 / 647 | 3.51 / 5.83 | 0.78 |
+| 5158/p3 · e75f0806 | 649 / 649 | 3.52 / 5.98 | 0.80 |
+
+One recorded frame repeated a renderer ID. No tiles were refused.
+These are individual flights on one machine. The 5158 route looks
+out across water and showed little visible change. The results leave
+open shadow continuity and changes in individual locations as surveyed
+cover gives way to exact placements.
+
 ### Compare stands on one planet
 
 Run `./splat 5158 --with biosphere --no-session`. These controls share

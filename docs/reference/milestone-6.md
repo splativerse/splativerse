@@ -13,7 +13,7 @@ aliases: []
 
 [Tracking issue #44](https://github.com/splativerse/splativerse/issues/44) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10) · [Baseline and limitations](milestone-5.md#acceptance-results--28-december-2026)
 
-**Status** · Active review. The current opening and saved observers stay in place.
+**Status** · [Shared main checkpoint](#shared-main-checkpoint) verified. Final acceptance remains open. The current opening and saved observers stay in place.
 
 ## Review the evidence
 
@@ -2545,13 +2545,120 @@ against a measured shoreline before considering a new decoder.
 
 ## Delivery and review
 
-**29 December checkpoint.** The seven physical controls and living
-landscape have repeatable surveys. Native reference ranges are covered.
-One flowering form, geologically conditioned fragments and two weather
-hosts run through the launcher. The next integration check follows
-a living stand and a real gap through approach, orbit, eviction and
-return. Match the provider's full population, accepted entities and
-visible detail. Include a sterile control.
+### Shared main checkpoint
+
+[Integration issue #46](https://github.com/splativerse/splativerse/issues/46) · 29 December 2026
+
+Alternate one change with a combined check. First save the compatible
+revisions and a control. Change one capability in its owning module.
+Compare the same sites, camera holds and timing on the affected paths.
+If they disagree, isolate the first divergence, repair it and repeat
+the affected route before widening the scope. Record the limitations
+even if every automated check passes.
+
+**Build.** Fresh sibling checkouts, Release configuration, with existing
+Bullet and Jolt dependencies. The application and Ray advanced by
+fast-forward to include the instruments before the serial graphics run.
+The [launcher](../../README.md) resolved the local siblings without path
+overrides. Structures and Events were present in the checkout set.
+Their independent contributions remain open in [#33](https://github.com/splativerse/splativerse/issues/33).
+
+[splativerse 34646d30](https://github.com/splativerse/splativerse/commit/34646d30df9006729ec0f2cb196052ed4aa52787) · [latentverse 25fa8365](https://github.com/splativerse/latentverse/commit/25fa8365decbf0cc4111c4e8611dca69bad9553e) · [life 37d5ef87](https://github.com/splativerse/life/commit/37d5ef8701a115fb86eaf629e51445b4fc2382c8) · [bodies 346ff9f3](https://github.com/splativerse/bodies/commit/346ff9f35ec6596e6b7e6ce9750c841fc7c1c5e7) · [navigator d3a6da81](https://github.com/splativerse/navigator/commit/d3a6da819c17ed557e66cd5015cfb7ccb3cc9435) · [ray a2a97024](https://github.com/splativerse/ray/commit/a2a970242313ee8cec4b6cef10d238a842f1ab6e) · [structures 74944eab](https://github.com/splativerse/structures/commit/74944eab2c03cde93da674c3fe984d34e2d92614) · [events af2bd72f](https://github.com/splativerse/events/commit/af2bd72f05ea57c7f91fb3ab99e46cc861d82395)
+
+**Provider boundary.** The initial suite passed 61 CPU checks across
+two configurations. Seven needed access to temporary local sockets.
+From the sibling root with the Life-enabled build in `bodies/build`,
+make a second build for the physical comparison.
+
+```sh
+cmake -S bodies -B bodies/bare -DCMAKE_BUILD_TYPE=Release -DLIFE=
+cmake --build bodies/bare --target sample
+cd splativerse
+python3 tests/provider_survey.py ../bodies/bare ../bodies/build
+./splat journey reference
+./splat journey deck
+```
+
+The [survey](../../tests/provider_survey.py) adds two living sites and
+one sterile coast to the seven physical controls. At epoch zero it
+compares the point and an 8 m footprint at the same body-fixed direction
+with the terrain probe disabled. All 360 site, substrate and envelope
+observations matched with Life omitted, available but unselected and
+selected. That includes 33 available, 155 inapplicable, 94 unsupported,
+57 unknown and 21 missing results. With the terrain probe enabled in a
+separate test, the same two coastal drainage grids, horizons and outlets
+survived switching Life on.
+
+**Rendered controls.** At 800 × 600 on the Radeon RX 7900 XTX,
+standalone Cornell retained the red wall, reflected green wall, small
+highlights and sphere shadows. The last 60 GPU samples gave 3.12 ms
+median and 3.70 ms p95, close to the 3.64 ms reference. Total time to
+this check was 18.21 s including startup and 100 frames. The same run
+opened three saved orbits and the original coast.
+
+Both [deck descents](#what-is-inside-the-cloud-deck) started without a
+supplied column. At fixed exposure the measured transmission against
+the clear control was 0.552 versus a prediction of 0.559 on 5775/p5 and
+0.159 versus 0.165 on 276/p1. Each movie matched 500 camera frames to
+GPU timings. Both retained streaks when viewed obliquely from below.
+The layers still rely on explicit physical inputs.
+
+**Paired returns.** Run the [two landings and sterile coast](../../programs/README.md#check-a-flower-and-a-nearby-gap).
+The independent CPU census covers nine pages per site. Check it against
+the recorded page digest before comparing the stages below.
+
+| Host | Supplied at flower | Accepted | Closest supplied to gap | Closest accepted to gap |
+| --- | ---: | ---: | ---: | ---: |
+| 5158/p3 | 11,654 | 6,944 | 2.720 m | 2.883 m |
+| 17305/p2 | 18,537 | 6,944 | 3.197 m | 3.238 m |
+
+Each disk of radius 2.5 nominal metres had zero plant or mineral centres in the
+worker census. Within 16 m the counts were 716 and 687 roots and shoots respectively.
+Ray checks support and applies an instance budget. On 5158 the gap
+fell on a different page with 14,492 supplied and 6,944 accepted.
+The closest surviving ID can therefore differ from the supplied one.
+On 9354/p6 all 231 placements were mineral. This was a measured sterile
+coast with the biosphere profile enabled.
+
+| Flower after returning to 5158/p3 | Nearby gap after returning |
+| --- | --- |
+| ![Pink flower surrounded by blades on 5158](figures/stand-return.png) | ![Ground without upright stems in the nearby gap](figures/gap-return.png) |
+
+Both flowers kept their IDs as Ray switched from mesh at walking height
+to splats 20 m higher and back to mesh 6 m above the walking pose. The return followed
+provider eviction and renderer retirement. Restart restored the flower
+and the saved wind phase on the first released frame within a microsecond.
+The early and settled readbacks differed by 1.02 and 0.65
+mean luma levels out of 255. These establish lighting continuity at
+the sampled poses. A tracing entry cannot prove an individual shadow hit.
+Use `python3 tests/return_light.py OUTPUT --require-wind` on each return.
+
+**Serial measurements.** The five routes passed all 88 checks. The two deck and three surface
+movies matched all 3,387 distinct camera frames to GPU timings.
+The table shows the three surface runs in milliseconds and MiB.
+
+| Route | Paired / sampled frames | Handoffs | Handoff p95 / max | GPU p95 | Peak RSS / VRAM | Output |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5158 | 1017/1017 | 3,983 | 18.08 / 46.17 | 6.05 | 4,088 / 4,985 | 66.4 |
+| 17305 | 1302/1302 | 4,387 | 18.34 / 42.95 | 5.66 | 4,466 / 4,974 | 72.5 |
+| sterile | 68/68 | 228 | 18.04 / 30.98 | 7.37 | 2,110 / 4,582 | 3.1 |
+
+Handoffs include intervals between camera samples. They precede screen
+presentation. Linux high-water RSS and per-client resident VRAM were
+observed every 250 ms. Output measures the saved journey directory.
+Temporary scene storage and short allocation spikes remain unbounded
+by this measurement. The earlier inland interval used a different
+route and sampling method, so these numbers establish a new baseline.
+
+**Next comparison.** Keep the current cloud outline as the control.
+Test independent fine structure over a bounded depth at the two
+existing oblique views. Check [directional contrast](#does-smoothing-the-detail-tile-help),
+overhead detail, fixed-exposure transmission, rewind and GPU cost
+together. Retain the current path if reducing streaks costs the
+openings or changes the measured shadow. Repeat the affected routes
+before another change.
+
+### Release criteria
 
 Open work includes broader generated mixtures across seeds, ecological
 competition across seams, material supply and wear, weather sources,

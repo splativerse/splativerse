@@ -1437,6 +1437,46 @@ out across water and showed little visible change. The results leave
 open shadow continuity and changes in individual locations as surveyed
 cover gives way to exact placements.
 
+### Two stands with 384 trees each
+
+![On 5158/p3 the inland view at left shows forest to the horizon. The hillside at right has large openings between crowns.](figures/canopy-mixtures.jpg)
+
+The [woodland journey](../../programs/README.md#find-forest-and-stones-on-the-same-planet)
+checks the mixture of accepted roots in the observer's home region.
+These views cover different areas and use different angles. Each count
+below describes just one 128 m region beneath the camera.
+
+| 5158/p3 | Pole | Compact | Branching | Estimated area of crowns |
+| --- | ---: | ---: | ---: | ---: |
+| Inland at 10°, −152° | 75 | 304 | 5 | 69.23% |
+| Hillside at 22.6988859°, −151.9988498° | 358 | 2 | 24 | 3.07% |
+
+The area estimate is a separate CPU calculation. For each placed root,
+scale its mature crown radius by its actual height divided by its mature
+height. Add the resulting circle areas and divide by the nominal region
+area. This ignores overlap, gaps in foliage, slope and chart distortion.
+Both sites fill the six available canopy slots in every 16 m plot.
+Raising the acceptance limit offline to 256 roots per plot
+increased the estimates to 70.44% and 7.14%. Most additional stems on
+the hillside were narrow poles. Increasing the budget alone would
+still leave an open hillside.
+
+In five other regions, including three near the cube corner on 17305/p2,
+the same calculation counted placement before checking the exact ground
+height at each root. One compact tree in the 5158/p3 waterfront region
+landed 12.4 cm below sea level. Excluding it brought the form counts
+into agreement with Ray in all seven regions. The journey checks that
+the two stands remain mixed and have different dominant forms. The area
+estimates are measurements for these revisions only.
+
+The 29 December replay passed 14 checks across five clips. Of 1,386
+video frames, two repeated a renderer ID and the other 1,384 matched
+frame timings. One transition still needs attention. In the shore clip,
+the jump from twilight to the overhead hillside briefly washes out the
+ground. With automatic exposure the central mean luma was 241 out of
+255 on arrival, 210 after 1.2 seconds and 90 after two seconds. The
+recording alone cannot separate exposure adaptation from arriving detail.
+
 ### Compare stands on one planet
 
 Run `./splat 5158 --with biosphere --no-session`. These controls share

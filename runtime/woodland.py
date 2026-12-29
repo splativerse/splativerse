@@ -1,4 +1,5 @@
 """Replay a cold forest approach and inspect mixed ground on a generated planet."""
+from collections import Counter
 import time
 
 from .coast_orbit import survey
@@ -7,6 +8,18 @@ from .fragments import light_surface
 from .home import settled_surface
 from .program_capture import recording_display
 from .recovery import rendered
+
+
+def canopy_forms(camera):
+    """Count accepted roots on the home page, independent of the visible tile count."""
+    page = camera['terrain']['surfaceStream']
+    counts = Counter()
+    if page['renderResident'] and not page['failures']:
+        for group in page['groups']:
+            properties = group['properties']
+            if properties.get('stratum') == 'canopy':
+                counts[properties['form']] += group['accepted']
+    return counts
 
 
 def woodland(app, folder, tmp):
@@ -54,7 +67,14 @@ def woodland(app, folder, tmp):
                 hold('island', '-43.1841835,-149.3774687,851.17,93.45,-2.20')
                 hold('twilight', '58.7649019,-91.2535204,9602.13,231.70,9.50')
                 hold('overhead', '22.6988859,-151.9988498,416.05,118.33,-85.94')
-                hold('sparse', '22.6988859,-151.9988498,416.05,147.30,-38')
+                sparse = hold('sparse', '22.6988859,-151.9988498,416.05,147.30,-38')
+                # These two sites can fill the same number of planting slots.
+                # Check for different mixtures, without pinning exact counts.
+                inland, hillside = canopy_forms(low), canopy_forms(sparse)
+                trip.check('Distinguish the two canopy mixtures',
+                           len(inland) > 1 and inland['compact'] > sum(inland.values()) / 2
+                           and len(hillside) > 1 and hillside['pole'] > sum(hillside.values()) / 2,
+                           inland=inland, hillside=hillside)
             with trip.film('stones'):
                 trip.send(f'ray goto {datum}@22.6991780,-151.9990597,0,0,-20 surface')
                 trip.settle()

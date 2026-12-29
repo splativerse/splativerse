@@ -1581,7 +1581,12 @@ during the session. They cannot identify individual trees.
 
 For a recorded comparison run `./splat journey woodland`. The route uses
 private settings and records an approach, shore, walking view, return
-and sterile ground. Pair the forest and revisit camera logs with
+and sterile ground. In `checks.jsonl` look for `Distinguish the two canopy
+mixtures`. The inland region should have mostly compact crowns and the
+open hillside mostly poles. Both should include other forms. Compare
+[the measured stands](../docs/reference/milestone-6.md#two-stands-with-384-trees-each)
+before interpreting tree counts as canopy cover.
+Pair the forest and revisit camera logs with
 `woodland.log` and the bare walk with `bare-ground.log`. Compare the
 [review results](../docs/reference/milestone-6.md#operator-review).
 To visit the bare control yourself launch `./splat 190 --with biosphere

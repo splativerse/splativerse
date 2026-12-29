@@ -136,3 +136,57 @@ property. Compare missed and extra positives. The final column of each
 method's record counts remaining discrepancies after replacing the
 24 closest calls per chart with their exact answers. These are simulated
 extra footprint queries with no timing claim. [Results](../../docs/reference/milestone-6.md#what-changes-with-gravity)
+
+## Turn the chart and repeat the transfer
+
+Reuse the pilot and transport outputs. Choose a new destination.
+
+```sh
+python3 tests/terrain_guide/orientation.py output/guide output/transport output/orientation
+```
+
+[Orientation](orientation.py) runs the unseen layer for 12 steps on all
+eight rotations and reflections of each held-out square. Reindexing the
+64 m grid keeps the same physical cells and 128 m parents. The test
+undoes each transform before comparing net transfer in metres. Positive
+values mean deposition. This checks coordinate consistency on one terrain.
+Independent projections and other worlds remain open.
+
+In `report.json`, `rmsChangeM` compares the seven other orientations with
+the original across all 15,376 cells. A reversal counts a cell once if the
+eight estimates include both erosion and deposition exceeding 0.10 m each.
+The original and eight-way mean errors use the full-grid solver as reference.
+The learned transfer reversed at 968 cells. Learned heights followed by the
+solver reversed at 199 and cubic interpolation followed by the solver at zero.
+
+`grids.npz` stores the original transfer, extrema, RMS change and reversal
+mask by method, chart, northward row and eastward column. The methods are
+the full solver (`reference`), solver on cubic or learned heights (`cubic`,
+`network`) and learned transfer (`joint`). `coords` gives chart centres in
+degrees of latitude and longitude. `heightM` holds the original elevations.
+
+## Learn a symmetric height stencil
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tests/terrain_guide/stencil.py output/guide output/stencil.json
+python3 tests/terrain_guide/scales.py output/other-heights.json --stencil output/stencil.json
+```
+
+[Stencil](stencil.py) fits five coefficients by least squares on the
+original 64 charts. It estimates the height halfway between two parent
+points from three symmetric groups of neighbours. The same three
+coefficients work across and down. Two more coefficients estimate the
+height at the centre of each parent square. A one-sample linear extension
+preserves planes at chart edges. Every original parent stays fixed.
+
+Run the 12 physical redistribution steps on each reconstructed surface.
+Check that turning or reflecting the grid and undoing the transform
+changes net transfer by less than a nanometre on this test set. The
+median timing covers reconstruction and redistribution on one chart.
+The solver still uses four neighbours. This test says nothing about
+arbitrary angles or different projections.
+
+The second command freezes the fit and tests only height on the ten
+coarser charts. It makes no assumptions about mobile material on other
+worlds. Compare `interpolationRmseM` within each chart. Error magnitudes
+vary with the physical spacing and relief.

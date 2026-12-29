@@ -1562,6 +1562,38 @@ This is a spherical reference. It does not replace the last selected
 ground site or move the observer. A geographic query such as
 `site p7 0 0` still requires ground.
 
+### Test ice saturation during ascent
+
+Start an isolated `./splat 5775 --terminal --no-session` and try the
+following controls. The first query leaves the reference unknown.
+The second has enough information for one level. The third adds a
+hypothetical dry carrier with molar mass 2.3 g/mol and a gas constant
+to heat capacity ratio of 0.28.
+
+```text
+site p5 column
+state p5.level-pressure 100000 Pa
+state p5.level-radius 65650000 m
+state p5.level-temperature-min 240 K
+state p5.level-temperature-max 250 K
+state p5.level-water-fraction-min 0.0001
+state p5.level-water-fraction-max 0.0002
+site p5 column
+state p5.level-molar-mass 2.3 g/mol
+state p5.level-dry-exponent 0.28
+site p5 column
+```
+
+At the reference the ratio is 0.132–0.733. The lift reports `above`
+because at least one higher sample has a lower bound greater than one.
+Set the lower fraction to zero for `possible`, then the upper fraction
+to zero for `dry`. With `--json` read the nine `levels` under
+`entry.details.column.fields["bodies.column-ice-lift"]`. Missing carrier
+properties leave this observation unknown. The
+[paired test](../tests/ice_lift.py) runs both worlds from temporary
+profiles and restores the original intervals after changing the water
+bounds. See the [comparison](../docs/reference/milestone-6.md#how-far-would-a-parcel-have-to-rise).
+
 The visible layer is at the model's bulk radius. Its pressure and local
 weather remain unknown. The estimated band spacing uses an assumed
 wind speed. Cloud colours and storms use a fixed map. Navigator offers

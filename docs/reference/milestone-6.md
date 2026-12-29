@@ -265,6 +265,29 @@ one CPU installation and exclude surveys and training. This is a test of
 a closed, synthetic layer. It cannot predict geological age, identify a
 material from elevation or validate a history of erosion.
 
+#### Does turning the map change the ground?
+
+[Reindex the same 16 charts](../../tests/terrain_guide/README.md#turn-the-chart-and-repeat-the-transfer)
+through all eight square symmetries. Undo each transform before comparing
+cells. Count a reversal only when the same cell both loses and gains
+more than 10 cm under different orientations. The joint model reversed
+968 of 15,376 cells. Running the physical solver on learned heights
+reduced this to 199. Cubic interpolation followed by the solver had zero.
+Averaging eight predictions improved joint transfer error from 0.905 to
+0.902 m. Cubic plus physics achieved 0.870 m.
+
+![On one held-out hillside, white marks cells where turning the map reverses the direction of material transfer.](figures/orientation.png)
+
+A [five-weight fit](../../tests/terrain_guide/README.md#learn-a-symmetric-height-stencil)
+shares weights across equivalent directions, preserves slopes on planes
+and hands heights to the physical solver. Maximum transfer change under
+reorientation was below 0.000000001 m. Transfer error improved to 0.848 m.
+Final height error was effectively tied at 2.370 m versus 2.369 m for
+cubic. The frozen fit improved interpolation on six of ten coarser
+charts, including both icy moon locations, and lost on the other four.
+These charts test height only. Keep the fit offline. An independent
+chart projection and material observations are still needed.
+
 At the equator, two longitudes per body yielded ten additional charts.
 The smallest supported spacing was 1.77 km for the icy moon 1/p5.m1,
 51.86 km for the airless mineral world 10/p9 and 55.29 km on 55/p2.
@@ -892,6 +915,26 @@ compares the independent bounds with the pure ice Ih sublimation
 pressure. At 100,000 Pa the inferred ratio spans 0 to 7.33. A lower mole
 fraction of 0.001 instead of zero raises the lower ratio to 1.32.
 No particle phase, opacity, wind or vertical structure follows yet.
+
+#### How far would a parcel have to rise?
+
+[Two controlled ascents](../../tests/ice_lift.py) use the same
+[weather calculation](https://github.com/splativerse/bodies/blob/main/sample/README.md#dry-ascent).
+Both start at 240–250 K with a dry exponent of 0.28. The first uses
+a stated pressure on a giant. The second uses the initial ground
+pressure on a body with seas. Gas properties and water bounds are
+scenario inputs in both. The vertical axis shows the midpoint of each
+height interval. At each pressure the coloured segment spans the
+permitted saturation ratios.
+
+![Pressure halves over nine samples. The first interval entirely above ice saturation occurs near 2.1 km on the giant and 4.2 km on the surface world.](figures/ice-lift.png)
+
+On 5775/p5 the first sampled interval wholly above equilibrium spans
+2,037–2,122 m of rise. On 276/p1 it spans 4,152–4,325 m. These heights
+describe sampled pressure levels, not measured cloud bases. The parcel
+retains all its vapour, so values beyond saturation show how far that
+assumption can take the estimate. A layer with moving, illuminated
+particles still needs evidence of inventory, cooling, depletion and wind.
 
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.

@@ -12,7 +12,7 @@ from transport import PITCH
 from catchments import query
 
 
-def measure(seed, body, expected):
+def measure(seed, body, expected, weights=None):
     local, = query(seed, body, [(0, 0, 960)], life=False)
     target = local["targets"][0]
     for name in ("landscape-spacing", "site-grade", "site-curvature"):
@@ -41,6 +41,11 @@ def measure(seed, body, expected):
         parent = height[:, ::2, ::2]
         errors = {name: rmse(method(parent), height) for name, method in
                   (("linear", linear), ("cubic", cubic))}
+        if weights is not None:
+            from stencil import reconstruct
+            estimate = reconstruct(parent, weights)
+            assert np.array_equal(estimate[:, ::2, ::2], parent)
+            errors["stencil"] = rmse(estimate, height)
         records.append(dict(longitudeDeg=lon, spacingM=spacing["value"],
                             reliefM=float(np.ptp(height)), interpolationRmseM=errors,
                             interface=material["value"], status=material["status"]))
@@ -51,10 +56,12 @@ def measure(seed, body, expected):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--stencil", type=Path, help="Test frozen interpolation weights from stencil.py")
     args = parser.parse_args()
+    weights = json.loads(args.stencil.read_text())["weights"] if args.stencil else None
     controls = [(1, "p5.m1", "ice"), (10, "p9", "mineral"), (55, "p2", "mineral"),
                 (6, "p4", None), (5158, "p6", None)]
-    result = {f"{seed}/{body}": measure(seed, body, expected)
+    result = {f"{seed}/{body}": measure(seed, body, expected, weights)
               for seed, body, expected in controls}
     with args.output.open("x") as out:
         json.dump(result, out, indent=2, allow_nan=False)

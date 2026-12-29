@@ -81,6 +81,8 @@ One repository can supply multiple independently selected modules.
 - For atmospheric references compare `site BODY column` with the
   independent provider samples in `./splat journey envelope`. Keep
   unknown bounds distinct from zero and groundless hosts orbit-only.
+  Run `python3 tests/ice_lift.py` for the controlled ascents on both
+  hosts. A saturation test cannot supply cloud opacity.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

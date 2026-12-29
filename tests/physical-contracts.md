@@ -35,7 +35,11 @@ survey is a fixed fixture for a 100 m footprint and 2 m filter.
 
 The JSON report must preserve the entire inspection. The HTML table
 for measured terrain appears only when evidence is available. Adding
-the optional survey must leave the graph facts, site identity and map
-unchanged. One wet sample out of five describes the fixture's sample
+the footprint supplies the centre elevation and six measurements of
+local shape. The fixture drops 2 m over 200 m going east. Expect a
+1% grade, downhill bearing of 90° and curvature of −0.0002 m⁻¹.
+Without the footprint these fields must report the missing dependency.
+The independent graph facts, site identity and map must stay unchanged.
+One wet sample out of five describes the fixture's sample
 count. For a real terrain and rendering comparison, run
 `./splat journey shoreline`.

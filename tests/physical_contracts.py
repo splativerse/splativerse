@@ -129,6 +129,21 @@ def observe(root, env, mode):
         assert [p['name'] for p in area['shoreline']['points'] if p['seaCovered']] == ['east']
     else:
         assert SHARE not in area['targets'][0] and 'shoreline' not in area
+    # The centre and three neighbours are at +1 m, the east sample at
+    # -1 m. Only the elevation uses the 2 m filter as its support. The
+    # derived quantities span the 200 m survey diameter.
+    terrain = area['targets'][0]
+    for suffix, value, unit in [('elevation', 1, 'm'), ('grade-east', -.01, '1'),
+                                ('grade-north', 0, '1'), ('grade', .01, '1'),
+                                ('aspect', 90, 'degree'), ('curvature', -.0002, '1/m'),
+                                ('relief', 2, 'm')]:
+        field = terrain.pop('bodies.site-' + suffix)
+        assert field['unit'] == unit
+        if mode == 'full':
+            assert field['status'] == 'available' and field['value'] == value, field
+            assert field['resolutionM'] == (2 if suffix == 'elevation' else 200), field
+        else:
+            assert field['status'] == 'missing' and field['value'] is None and SHARE in field['none'], field
     print(f'Passed {mode} terrain provider through site and site-report')
     return sites
 

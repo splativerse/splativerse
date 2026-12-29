@@ -1,11 +1,14 @@
 """Check fixed-rate recording alignment without a video decoder."""
+from contextlib import redirect_stdout
 from fractions import Fraction
+from io import StringIO
+from tempfile import TemporaryDirectory
 import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from runtime.review import check_timeline
+from runtime.review import check_timeline, review
 
 
 def check(rows):
@@ -25,3 +28,14 @@ for invalid in (frames[:2], frames[::-1], frames + frames[:1],
     except ValueError:
         continue
     raise AssertionError(invalid)
+
+# Spatial clips can have a selected body without a surface candidate.
+with TemporaryDirectory() as folder:
+    movie = Path(folder) / "spatial.mp4"
+    movie.touch()
+    log = movie.with_suffix(".jsonl")
+    log.write_text(json.dumps(dict(interface="Navigator", observer={}, timeMs=0,
+                                   step="select", scope="star", held="p4.m1")) + "\n")
+    with redirect_stdout(StringIO()) as output:
+        review([str(movie)])
+    assert "host=star  candidate=p4.m1  observer=pending" in output.getvalue()

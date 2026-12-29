@@ -82,8 +82,10 @@ def review(args):
             view = "pending" if pose.get("posePending") or "heightM" not in camera else (
                 f'{camera["body"]} {camera["latitudeDeg"]:.5f},{camera["longitudeDeg"]:.5f} '
                 f'{camera["heightM"]:.2f} m')
+            host = pose.get("host", pose.get("scope")) or "?"
+            candidate = pose.get("spot", pose.get("held")) or "none"
             print(f'{pose["timeMs"]/1000:8.3f}s  {pose["step"]}  '
-                  f'host={pose.get("host", "?")}  candidate={pose["spot"] or "none"}  observer={view}')
+                  f'host={host}  candidate={candidate}  observer={view}')
         else:
             location = pose.get("address") or pose["position"]
             active = pose.get("spectralMapping")

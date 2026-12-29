@@ -17,12 +17,12 @@ from runtime.program_capture import recording_display
 from runtime.recovery import rendered
 
 
-def hold(trip, label, address, *, fly=False):
+def hold(trip, label, address, *, fly=False, delay=4):
     if fly:
         trip.fly('ray fly-to ' + address)
     else:
         trip.send('ray goto ' + address)
-    time.sleep(4)
+    time.sleep(delay)
     v = rendered(trip)
     datum, pose = address.split('@')
     keys = ('latitudeDeg', 'longitudeDeg', 'heightM', 'headingDeg', 'pitchDeg')
@@ -70,6 +70,31 @@ def stand(trip, env, log):
                and (not used if local else any(r > 6000 and n for _, r, n in used)),
                localOnly=local, workerMsRadiusMPages=used, admission=decisions,
                innerRadiusMPages=max(inner, default=None))
+
+
+def crowns(trip, env, log):
+    """Cross the same stand boundaries twice without changing the lens or look direction."""
+    with trip.session(env, log, 'crowns', '--no-session', gui=True, seed='190'):
+        trip.ready()
+        trip.send('set exposure fixed 0.5\nray lens 24 6 0\nray hud off')
+        site = '1-plates-sea0.11@28.5144256,-57.6773183,'
+        start = site + '3800,140,-18.5'
+        # Retained detail depends on the direction of approach.
+        trip.send('ray goto ' + start)
+        time.sleep(6)
+        with trip.film('shade-crowns'):
+            first = rendered(trip)
+            trip.check('Start over the bend', abs(first['heightM'] - 3800) < 1 and
+                       trip.capture('start') > 8, camera=first)
+            high = hold(trip, 'high', site + '4900,140,-18.5', fly=True, delay=2)
+            back = hold(trip, 'return', start, fly=True, delay=2)
+            trip.check('Keep the same light, lens and framing on return',
+                       first['address'] == back['address'] and all(
+                           view['exposureMode'] == 'fixed' and abs(view['exposureStops'] - .5) < 1e-5
+                           and abs(view['verticalFovDeg'] - first['verticalFovDeg']) < 1e-5
+                           and max(abs(a-b) for a, b in zip(view['terrain']['primaryTowardWorld'],
+                                                            first['terrain']['primaryTowardWorld'], strict=True)) < 1e-6
+                           for view in (first, high, back)))
 
 
 def primary(site):
@@ -191,14 +216,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--launcher', type=Path, default=ROOT / 'splat')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--leg', choices=('stand', 'ridge', 'valley', 'both'), default='both')
+    parser.add_argument('--leg', choices=('stand', 'crowns', 'ridge', 'valley', 'both'), default='both')
     args = parser.parse_args()
     folder = args.output.resolve()
     folder.mkdir(mode=0o700, parents=True)
     with (tempfile.TemporaryDirectory() as tmp, recording_display(folder, tmp) as (env, log, _),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(RAY_LOG_FRAMES='1', RAY_LOG_LAND='1', PYTHONDONTWRITEBYTECODE='1')
-        legs = {'stand': stand, 'ridge': ridge, 'valley': valley}
+        legs = {'stand': stand, 'crowns': crowns, 'ridge': ridge, 'valley': valley}
         for name in (('stand', 'ridge') if args.leg == 'both' else (args.leg,)):
             trip = Trip(args.launcher.absolute(), folder, tmp, checks)
             legs[name](trip, env, log)

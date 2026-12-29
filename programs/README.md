@@ -1919,6 +1919,38 @@ number of pages contributing splats each time it builds a light map.
 The map follows existing detail, so the radius changes as pages arrive.
 The farthest stands can still change shape as the camera advances.
 
+### Follow a stand as individual crowns merge
+
+From the application checkout, record the same climb and descent
+without turning the camera. Use a new output directory for each run.
+
+```sh
+python3 tests/shadow_range.py --leg crowns --output output/crowns
+```
+
+Watch the lower half of `shade-crowns-*.mp4`. The two stands on
+opposite sides of the centre used to change abruptly on ascent near
+4,560 and 4,800 m. Check the return and the pauses too. The route
+holds exposure and the primary direction fixed. It checks camera
+positions and matches the film to GPU times. Visual continuity still
+needs frame comparison. Look for `mapped 1` in `crowns.log` between
+the recorded frame numbers if the whole patch changes together.
+
+To fly it by hand, start `./splat 190 --no-session`. Enter the first
+four commands and wait six seconds before the climb. Pause at the top
+for two seconds before the return.
+
+```text
+set exposure fixed 0.5
+ray lens 24 6 0
+ray hud off
+ray goto 1-plates-sea0.11@28.5144256,-57.6773183,3800,140,-18.5
+ray fly-to 1-plates-sea0.11@28.5144256,-57.6773183,4900,140,-18.5
+ray fly-to 1-plates-sea0.11@28.5144256,-57.6773183,3800,140,-18.5
+```
+
+[See the measured transition](../docs/reference/milestone-6.md#when-crowns-merge-into-stands).
+
 ### Compare mineral ground and frozen water
 
 Run `./splat journey fragments` to visit the preserved dry world 190/p5

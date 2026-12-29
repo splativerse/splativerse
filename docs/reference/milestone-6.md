@@ -1779,6 +1779,46 @@ device and shadows from objects after eviction remain open.
 
 [Reproduce the checks](../../programs/README.md#measure-distant-shadows).
 
+### When crowns merge into stands
+
+The [fixed-angle climb and return](../../programs/README.md#follow-a-stand-as-individual-crowns-merge)
+over 190/p12 isolates a visible change from individual crowns to
+groups of trees. Ray transfers projected area between already resident
+pages before computing opacity. It retains one set of casters. A fine
+page without a small-instance slot also stops contributing those
+instances to newly built shadow maps.
+
+![Peak patch brightness changes fall from 12.45 to 6.04 on ascent and from 22.10 to 7.66 on descent.](figures/stand-continuity.png)
+
+The comparison uses the same 800 × 600 framing and fixed exposure.
+An independent detail recording identifies forest interiors.
+Camera telemetry projects the samples onto a spherical shell 150 m
+above the reference radius and back into adjacent frames. For every
+pair we measure the largest absolute change in **mean** luma across
+24 × 24 pixel windows with at least 200 valid samples. This catches a
+whole patch changing together. Values are in display levels out of 255.
+
+| Measurement | Previous Ray b064aa25 | Area blend |
+| --- | ---: | ---: |
+| Largest patch change on ascent | 12.45 | 6.04 |
+| Largest patch change on descent | 22.10 | 7.66 |
+| Median per-pixel change on ascent | 2.77 | 2.97 |
+| Median per-pixel change on descent | 2.81 | 3.00 |
+| Distinct frames with GPU timing | 322 | 320 |
+| GPU time, 95th percentile | 6.12 ms | 5.90 ms |
+
+The pixel rows give the median across pairs of the mean absolute
+difference within the sampled forest. Fine detail fluctuated a little
+more. The small timing difference on a shared desktop does not establish
+a speedup. Neither recording replaced its shadow map during motion.
+
+A separate experiment refreshed the map whenever the set of active
+pages settled. The worst descent change reached 62.88 levels during
+a map update. We left that trigger out. Fixed-radius page replacement,
+camera turns, other detail boundaries and late arrivals still need
+independent checks. See [Ray #93](https://github.com/splativerse/ray/issues/93)
+and [Ray #133](https://github.com/splativerse/ray/issues/133).
+
 ### A ridge above the snow basin
 
 ![The same ridge on 5158/p3. At left the low sun lights the crest and leaves the snow basin blue. At right a higher sun reaches the basin.](figures/ridge-pair.jpg)

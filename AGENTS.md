@@ -269,6 +269,11 @@ One repository can supply multiple independently selected modules.
   `python3 tests/film_timing.py` for a delayed final frame. Keep the natural ridge
   at the generated height and check both survey visibility and the
   rendered return. Preserve standalone Cornell and the fragments journey.
+- For the visible crown transition, add `--leg crowns` to the shadow
+  check in a separate output folder. Compare both directions at fixed
+  exposure, including the pauses. Match brightness changes against
+  `mapped 1` in `crowns.log`. Camera and timing checks alone cannot
+  establish that a forest retained its appearance.
 - For epoch changes use `./splat journey epoch`. Compare graph offsets
   with the actual primary direction, verify restart, and keep explicit
   zero distinct from authored light and local animation time. For a crossing,

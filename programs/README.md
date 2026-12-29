@@ -1376,8 +1376,10 @@ page counts and the digest. The nearby search is independent of the
 Read `survey.terrain.surfaceStream.nearby` or the same field under
 `terrain` in the live `whereami` reply. Check `complete` first. An
 incomplete search can provide an ID but cannot rule out a closer
-placement. Compare `searched` with `required`, then check `cubeVertex`
-and `groupsOmitted`. Old renderers omit `nearby` entirely.
+placement. Compare `searched` with `required` and check `groupsOmitted`.
+At a cube corner, `cubeVertex` means three faces meet. A complete search
+requires all three regions. Old renderers can report incomplete coverage
+there or omit `nearby` entirely.
 
 - `nearest` gives the closest accepted result in the disk. With a complete
   search, an empty `groups` array means the disk has no accepted records.
@@ -1412,6 +1414,17 @@ by 90°. Check that both pages remain searchable after the crossing.
 ./splat journey revisit --seed 5158 --landing 2.1576240 -134.9999964 --walk-regions
 ./splat journey revisit --seed 5158 --landing -39.4213827 -124.7110233 --walk-regions
 ```
+
+To include the third face, walk just south of a cube corner on 17305/p2.
+
+```sh
+./splat journey revisit --seed 17305 --landing 35.2643357 45.0000031 --walk-regions
+```
+
+Compare the `home` of each group in the two surveys. The camera crosses
+from face 0 to 4. A tuft on face 2 stays in range on both sides. The
+shortest route to a placement may cross two edges even when its home
+shares an edge with the camera region.
 
 ### Revisit a surface entity through orbit
 

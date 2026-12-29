@@ -54,6 +54,10 @@ near = dict(complete=True, required=2, searched=2, radiusNominalM=16, nearest=a,
 hits = complete_hits(dict(nearby=near))
 assert list(hits) == ['a', 'b'] and 'distanceNominalM' not in hits['a']
 assert hits['a']['home'] != hits['b']['home']
+corner = dict(near, required=3, searched=3, cubeVertex=True)
+assert complete_hits(dict(nearby=corner)) == hits
+for change in [dict(complete=False), dict(searched=2), dict(groupsOmitted=1)]:
+    assert not complete_hits(dict(nearby={**corner, **change}))
 for change in [dict(groups=[]), dict(nearest=b), dict(searched=1), dict(groupsOmitted=1),
                dict(cubeVertex=True), dict(complete=False), dict(groups=[a, a]),
                dict(groups=[a, dict(b, distanceNominalM=.1)]), dict(radiusNominalM=.25)]:

@@ -9,7 +9,8 @@ def complete_hits(page):
     """Return immutable placement facts without observer-relative distances."""
     query = page.get('nearby', {})
     groups = query.get('groups', [])
-    if (query.get('complete') is not True or query.get('groupsOmitted') or query.get('cubeVertex')
+    if (query.get('complete') is not True or query.get('groupsOmitted')
+            or (query.get('cubeVertex') and query.get('required') != 3)
             or not 0 < query.get('required', 0) == query.get('searched')
             or not 0 < len(groups) <= 16 or groups[0] != query.get('nearest')):
         return {}

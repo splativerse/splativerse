@@ -234,6 +234,17 @@ rotate the displacement into the destination chart. A shoot belongs to
 the region of its root position and can refer to a parent in another
 region. The undefined fourth diagonal at a cube vertex has no owner.
 
+At a vertex the two neighboring faces also touch each other. When
+evaluating a borrowed root, the provider unfolds the soil samples
+around the root's own face. Planted resources declare this rule with
+`vertexHalo: 1`. Older resources keep the original sampling rule.
+
+Explicit inspections use the same three owners. For each accepted
+centre on another face, Ray compares the direct path across the shared
+edge with the path across the third face. It ranks the centre once by
+the shorter distance. Missing pages leave coverage partial. This query
+does not grow additional shoots or change the resident set.
+
 Separate the resource fingerprint from the identity of a living thing.
 The resource can change when the scene epoch, model files or catalogue
 encoding changes. Compare persistent IDs within the same reality,

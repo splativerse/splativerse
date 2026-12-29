@@ -1009,8 +1009,32 @@ interval was 17.21 ms and p95 GPU time was 7.58 ms.
 
 The first return frame is brighter than the settled image. Lighting
 during refinement remains open. A separate twilight crossing found the
-correct shoot but failed the image brightness check. Search completeness
-at cube vertices is also open.
+correct shoot but failed the image brightness check.
+
+### Walking past a cube corner
+
+On 17305/p2 a westward step takes the camera from face 0 onto face 4.
+The nearest shoot belongs to face 4 even before the step. A block on
+face 0 and a tuft on face 2 remain in both reports. All three regions
+are needed to answer the question. The camera can reach a centre by
+crossing one edge or by going around the corner through the third face.
+In a controlled case the direct path measured 19 nominal metres and
+the shorter path measured 15. Only the latter fits the 16 m search.
+
+The [recorded walk](../../programs/README.md#inspect-neighbours-across-a-boundary)
+passed 36 checks including eviction, orbital return and restart.
+Independent ranking around the 270° unfolded corner agreed on all
+eight group representatives at each of four observations across 20,828
+accepted centres. Identity in a report does not establish visibility in
+the image. The first image after restart was still brighter than the
+settled view.
+
+A separate provider test surrounded the three corner regions with wet
+ground. At all eight corners on each of two worlds, every shoot citing
+a root on another face had a matching parent. Before the correction,
+three references had no matching root. This covers eligibility of
+borrowed roots. Propagation beyond the sampled ring and competition
+between independent roots remain open.
 
 ### Native plants at close range
 

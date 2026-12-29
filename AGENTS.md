@@ -31,6 +31,9 @@ One repository can supply multiple independently selected modules.
   the flower and block IDs in both reports. Keep the single-region HUD
   result separate from the explicit search. Check `./splat journey sterile`
   independently. Provider candidates may exceed the accepted set.
+  For changes near cube corners run `./splat journey revisit --walk-regions
+  --seed 17305 --landing 35.2643357 45.0000031`. Check all three regions
+  and compare the third face's tuft before and after crossing.
   Use `python3 -m runtime.region_metrics` to match camera logs from one
   process to its frame timings. Prefer that session's structured events
   (`orbit.jsonl`). See `tests/region_metrics.py`. Inspect the

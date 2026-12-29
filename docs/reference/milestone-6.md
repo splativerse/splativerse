@@ -19,6 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
+| Where does the ice come from? | [Dry gas and ascent](#where-does-the-dry-gas-mass-come-from) · [Regional support](#which-latitudes-can-supply-ice-now) |
 | How does wind change a cloud? | [Depth and shadows](#does-redistributing-cloud-detail-through-depth-help) · [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
 | Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
@@ -1960,6 +1961,12 @@ at fixed pressure was unchanged. A hydrogen label on 5775/p5 leaves
 the mass unknown even with pressure and radius supplied. Supplying
 2.3 g/mol restored ascent. A vacuum makes the observation inapplicable.
 
+![Ocean descent with the generated dry carrier, from orbit through the cloud and below it](figures/parcel-derived.jpg)
+![Same five times after setting the dry gas molar mass explicitly](figures/parcel-equal.jpg)
+
+The top row uses the generated mass. The bottom row repeats the flight
+with an equal explicit input. The oblique streaks remain visible in both.
+
 Two recorded ocean descents at epoch zero used the wetter deck
 scenario (0.003–0.006 water mole fraction) and the two equal masses.
 Ray received identical optical inputs. Both measured 15.92% centre
@@ -2020,6 +2027,28 @@ The [replay test](../../tests/epoch_ice.py) checks the seasonal phase
 against exported orbital vectors, solar declination against the sampled
 star direction and recovery after rewind. These are coarse sea-level
 ascent trials. The visual cloud layers still require supplied optical data.
+
+#### Which latitudes can supply ice now?
+
+At 36,000 seconds, the [seasonal survey](../../tests/seasonal_ice.py)
+sampled 19 latitudes per world, from −90° to +90° in 10° steps.
+The table uses the current `bodies.column-epoch-ice` observation at each
+point. Annual peak ice would put clouds in the wrong season.
+
+| World | Positive estimates | Supported latitudes | Above 1% water vapour | Carbon dioxide frost |
+| --- | ---: | --- | ---: | ---: |
+| 276/p1 | 4 | −60° to −30° | 12 | 3 |
+| 528/p15 | 7 | 0° to 60° | 0 | 12 |
+| 663/p9 | 6 | −90° to −80° and 60° to 90° | 13 | 0 |
+| 704/p2 | 12 | −90° to −40° and 40° to 90° | 7 | 0 |
+
+These 29 positive samples and 47 unsupported samples describe the
+limits of the sea-level land model. The sample counts are unweighted.
+They cannot estimate global cloud cover. None of these samples gave a
+supported zero. The separate 70° probes gave an unknown result on
+685713/p2 and an inapplicable result on 10/p9 and 5775/p5. Knowing an
+initial dry mixture on 685713/p2 did not establish a seasonal water
+source. No survey activated an optical layer.
 
 #### Can one climate zone supply a visible layer?
 
@@ -2730,15 +2759,23 @@ route and sampling method, so these numbers establish a new baseline.
 **Follow-up.** [Two depth trials and a combined replay](#does-redistributing-cloud-detail-through-depth-help)
 kept the original renderer on main. The oblique streaks remain open.
 
-**Next integration cycle.** Derive one weather input from the initial dry
-mixture where the graph supports it. Compare the dry gas molar mass on
-276/p1 with an explicit input of the same value. Follow it from the
-registered observation through all nine ascent samples, retained ice
-and Navigator inspection. Preserve explicit overrides. With no supported
-mixture on 5775/p5, an omitted mass must stay unknown. Keep groundless
-supplied parcels and seasonal profiles independent. Repeat the deck and
-flow controls on compatible main builds before adding another input.
-This step alone cannot generate a cloud from a seed.
+**[Dry gas checkpoint #47](https://github.com/splativerse/splativerse/issues/47).**
+[Bodies 49464c3](https://github.com/splativerse/bodies/commit/49464c3),
+[Navigator 8b81e5f](https://github.com/splativerse/navigator/commit/8b81e5f) and
+[application c9df02f](https://github.com/splativerse/splativerse/commit/c9df02f)
+use the other revisions above. After the [equal mass comparison](#where-does-the-dry-gas-mass-come-from),
+ordinary `./splat journey deck` and `./splat journey flow` passed all
+38 checks. All 1,260 distinct recorded camera frames matched GPU timings.
+The original stated controls retained 99.86% and 99.90% overhead overlap
+with the previous replay. Measured centre transmission was 55.15% and
+15.89%. Both worlds returned to their previous wind phases. The maximum
+mean absolute rewind error stayed below 0.031 on an 8-bit channel scale.
+
+**Next integration cycle.** Use the [current seasonal evidence](#which-latitudes-can-supply-ice-now)
+to assemble a body-fixed supply field across the 19 zones. Compare it
+with independent site queries and rewind. Preserve unsupported zones
+and measure cost before feeding the resulting field to optics. Keep a
+supplied gas column as an independent control.
 
 ### Release criteria
 

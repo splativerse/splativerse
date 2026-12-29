@@ -294,8 +294,14 @@ roots. We flew to each one, looked down through a 44 mm lens, read
 `survey` and stepped back. The images are camera captures. Five live
 IDs matched the predicted flowers. At lower left the nearest accepted
 entity was a mineral fragment. That region accepted 6,944 of 18,539
-supplied entities. The CPU terrain samples also approximate the live
-grid. These observations leave the reason for the miss unresolved.
+supplied entities. The discrepancy arose before the renderer applied
+its budget. Changing one cell's estimated grade from 0.05686 to
+0.06795 removed the candidate. Restoring the earlier grade brought it
+back. Using normals from the terrain grid in place of the 8 m cardinal
+probe estimates reproduced the live digest, all supplied records by
+count, the accepted group counts and the nearest mineral. Use the
+actual placement footprint to identify individuals. A broader survey
+can help find likely habitat.
 
 [Life](https://github.com/splativerse/life#streamed-vegetation)
 selects the shape after establishment. A new model key shares the
@@ -343,6 +349,35 @@ samples, 718 matched frame timings. Median GPU time was 4.79 ms, p95
 The independent `./splat journey sterile` control on 9354/p6 reported
 255 accepted placements on the coast. The nearest was a 12 cm mineral
 chip. The region contained no trees.
+
+### Catching a late arrival on the display
+
+![Two display samples a quarter second apart, before the fix above and after it below. The upper left view lacks both the flower and grass.](figures/flower-reveal.jpg)
+
+A clean Release build showed bare terrain on restart. The first saved
+PNG already showed the flower. The desktop recording caught the gap.
+Counting from the first loading frame, the view opened at 1,531 ms
+and the first small meshes appeared at 1,729 ms. The 1.5 second
+fallback had expired. Ray needs all requested siblings before a terrain
+or scatter tile can split. Workers now prioritize those siblings along
+the branch under the walker until they are ready. The fallback remains
+unchanged. On the repeated flight the first visible frame had four
+small meshes at 505 ms. These intervals exclude application startup.
+
+The clean run on [Ray cf53f9c](https://github.com/splativerse/ray/commit/cf53f9cc29b2e0361c83855e479554a8adc693cd)
+passed 28 checks. All 792 video frames matched camera rows and GPU
+timings. Median GPU time was 4.78 ms and p95 was 8.12 ms. The longest
+interval in the matched sample was 32.9 ms. The captured region kept
+the same digest after both the provider and renderer rebuilt it.
+
+The earlier stalls coincided with saving three stills. Encoding two
+unchanged images with Qt's default PNG settings took 115 and 129 ms.
+Fast lossless compression took about 18 ms each, at the cost of
+15–18% larger files. Decoded pixels and frame numbers matched.
+Ray uses this setting for interactive PNG captures. Frame intervals
+immediately after the three captures fell from 129–143 ms in the
+earlier build to 33–34 ms in Release. The builds also differ in
+optimization, so use the encoder comparison to isolate compression cost.
 
 ### Native rock and ice shapes
 
@@ -645,6 +680,22 @@ Start with a sheet or plume that Ray already draws. Use it for a
 water-bearing atmosphere above land and for a layer in a deep envelope.
 Change the material, altitude, optical depth and motion through data.
 Use an envelope observation to decide whether a new shape is needed.
+
+![334/p3 at zero and 87,879.176 seconds. The visible bands are faint at both times.](figures/gas-orbit.jpg)
+
+The [orbit check](../../programs/README.md#inspect-a-gas-envelope)
+passed all 12 checks at 334/p3. At both epochs Ray received the same
+decoded map with a different orientation. Both samples report unknown
+column pressure, radius, gravity and mass. The visible radius in this
+image is a proxy. There is no measurement of the height of a cloud deck.
+
+The [pressure reference](https://github.com/splativerse/bodies/blob/main/sample/README.md#atmospheric-pressure-reference)
+allows a stated pressure and radius together. A scenario on 278/p7
+with 100,000 Pa at 64,000 km from the centre yields 284.73 m/s²
+and 351.21 kg/m² above that level. Halving the pressure halves
+the column mass. The estimate assumes a thin hydrostatic layer
+at constant gravity. Temperature, composition and motion still need
+independent support.
 
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.

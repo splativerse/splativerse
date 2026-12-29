@@ -1073,8 +1073,11 @@ regions appear, with a 90 second limit. The route uses ordinary movement
 and sidesteps obstructions. The later flight and return are independent
 of this check.
 
-Compare `return-first.png` with `return.png` and the restart in
-`display.mp4`. For an occupied region that was visible at save time,
+Review the transition out of the loading notice in `display.mp4`
+before comparing `return-first.png` and `return.png`. The first still
+can arrive after a brief gap. Match `recorded-frame` in `return.jsonl`
+with the end of `loading 1` and the first local mesh counts.
+For an occupied region that was visible at save time,
 the first camera sample must already show the home region and any
 previously resident small detail. Ray allows up to 1.5 seconds after
 the first miss before it reveals a partial view. The journey flags
@@ -1483,6 +1486,12 @@ also changes, so the scene's turn angle alone does not measure the
 spin. The journey compares the compiled and applied axis, angle,
 radius and scale at both times. It checks the RGBA digest against a
 separate compilation from the catalogue, then captures the result.
+
+In `checks.jsonl`, inspect the two reference samples under
+`sample.targets[0]`. The `bodies.column-*` observations describe one
+atmospheric level. On 334/p3 these stay unknown at both times.
+[Supplying a pressure reference](https://github.com/splativerse/bodies/blob/main/sample/README.md#atmospheric-pressure-reference)
+allows a column estimate without enabling a landing.
 
 The visible layer is at the model's bulk radius. Its pressure and local
 weather remain unknown. The estimated band spacing uses an assumed

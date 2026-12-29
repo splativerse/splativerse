@@ -34,7 +34,7 @@ def check(root):
     assert samples[0] == samples[-2], 'Rewind must recover the same observation'
     inland = [s['targets'][0] for s in samples[:-1]]
     for key in ('landscape-spacing', 'catchment-area', 'sky-view', 'horizon', 'drain-outlet',
-                'spill-depth', 'drain-length', 'depression-volume'):
+                'spill-depth', 'drain-length', 'depression-volume', 'bank-profile', 'bank-rise'):
         field = 'bodies.' + key
         assert inland[0][field]['status'] == 'available', inland[0][field]
         assert all(row[field] == inland[0][field] for row in inland), key
@@ -55,6 +55,7 @@ def check(root):
     assert 0 < near['bodies.liquid-depth']['value'] < 1 < far['bodies.liquid-depth']['value']
     assert near['bodies.bed-grade']['value'] > 0
     assert near['bodies.substrate-material']['status'] == 'unknown'
+    assert near['bodies.bank-rise']['status'] == 'inapplicable'
     assert set(near['bodies.liquid-edge']['value']) == {0,1}
     assert far['bodies.liquid-edge']['value'] == [1]*8
     report, wet = [e['details'] for e in entries if e.get('done') and e.get('command') == 'tool site-report']
@@ -62,10 +63,12 @@ def check(root):
     html = Path(report['reports'][0]).read_text()
     assert 'Terrain blocks the primary' in html and 'volume below spill' in html
     assert 'Estimated surface at the centre · solid mineral' in html
+    assert 'Connected uphill rise' in html
     assert 'Liquid depth' not in html
     assert json.loads(Path(wet['data']).read_text()) == sites[-2]
     chart = Path(wet['reports'][0]).read_text()
     assert 'Liquid depth' in chart and 'Potential drainage' not in chart
+    assert 'Connected uphill rise' not in chart
     assert chart.count('stroke-dasharray=') == sum(near['bodies.liquid-edge']['value'])
     assert 'Survey edge' in chart and 'Shore' in chart
     print('5158/p3 · light, rewind, coastal outlet, shelf, open water and saved reports passed')

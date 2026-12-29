@@ -493,6 +493,15 @@ atmospheric losses. A chevron means the star is outside the chart's
 vertical range. The grid and horizon stay fixed. Repeat the query after
 each clock change since the report uses the last completed observation.
 
+On exposed land, **Connected uphill rise** gives the greatest continuous
+climb from the dot along the four grid directions. Each search stops at
+the first level or downhill step, or after four steps. The raw observations
+are `bodies.bank-profile` and `bodies.bank-rise`. Zero means no uphill
+first step. The report omits the measurement under water.
+The [placement worker](https://github.com/splativerse/bodies/blob/main/modules/substrate/README.md#query-the-bank-and-the-proposed-fragments)
+uses the same rule on its finer cell grid. Use `survey` for the actual
+nearby fragments.
+
 For the shore, try `site p3 22.6957669 -151.4135428 within 960 filter 2 landscape`.
 Here a 128 m path reaches sea level. Both maps use a 2 m source filter
 and sample every 64 m. Smaller features can escape detection. See the

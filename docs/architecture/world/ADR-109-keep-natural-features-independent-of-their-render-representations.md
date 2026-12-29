@@ -136,6 +136,16 @@ visible in placement facts. Future faulting, folding or erosion providers
 can contribute evidence separately. A visually similar slope alone cannot
 establish which process produced it.
 
+Register reusable observations and placement results with Latentverse.
+For example, Bodies registers `bodies.bank-rise` against a terrain profile
+in metres. A landscape survey and a placement worker can supply profiles
+independently. The worker binds one measured cell to the survey point
+and asks for `bodies.fragment-count`. The same cached observation carries
+the immutable proposed fragments. The worker can release the page and
+later reproduce its IDs. Neither graph storage nor the renderer needs a
+rock type for each proposal. Keep the final accepted count separate so
+contact exclusions remain observable.
+
 A [terrain experiment](../../reference/milestone-6.md#learning-from-loose-material)
 also showed why predictions require explicit limits. A small model
 diverted a route even after every cell along its proposed corridor had

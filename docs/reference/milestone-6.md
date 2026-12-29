@@ -1325,6 +1325,15 @@ does not explain isolated glacial deposits, long talus runs or parent
 rock. The fitted display mesh can differ from the sampled axes.
 Ice retained its previous placement and still fades early on ascent.
 
+The [landscape report](../../programs/README.md#trace-a-potential-drainage-route)
+and the [placement worker](https://github.com/splativerse/bodies/blob/main/modules/substrate/README.md#query-the-bank-and-the-proposed-fragments)
+now query the same registered rise rule with their respective terrain
+profiles. Only the worker binds the cell needed for fragment proposals.
+Switching the worker to graph queries preserved all five survey tables
+byte for byte across 100 pages (6,400 cells), including candidate IDs
+and empty cells. The landscape test checks clock reversal and verifies
+that the submerged shelf has no exposed bank measurement.
+
 ### Where do boulders collect?
 
 This earlier edge-only comparison predates the profile. Each row

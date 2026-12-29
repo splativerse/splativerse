@@ -424,6 +424,12 @@ def landscape(target):
     phase = available(target, 'interface-phase').get('value')
     if isinstance(material, str) and isinstance(phase, str):
         notes.append(f'<p>Estimated surface at the centre · {cell(phase)} {cell(material)}</p>')
+    bank = available(target, 'bank-rise')
+    rise, pitch = bank.get('value'), bank.get('resolutionM')
+    if (bank.get('unit') == 'm' and number(rise) and rise >= 0 and number(pitch) and pitch > 0):
+        notes.append(f'<p>Connected uphill rise · {magnitude(rise)} m'
+                     f' for the largest uninterrupted climb sampled within {magnitude(4*pitch)} m'
+                     f' of the centre on the four grid axes.</p>')
     shelf_chart(target, side, spacing, tiles, notes)
     notes.append(slope_loads(target))
     notes.append(slope_mobility(target))

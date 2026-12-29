@@ -154,8 +154,11 @@ def valley(trip, env, log):
         trip.ready()
         survey(24000, 9.22)
         trip.send('ray lens 24 25 0\nray hud off')
-        higher = hold(trip, 'higher', near)
-        lit = hold(trip, 'lit', wide)
+        # Each epoch loads its own scene. Start a new clip after the
+        # handoff so timing records can use that scene's frame numbers.
+        with trip.film('sunlit-valley'):
+            higher = hold(trip, 'higher', near)
+            lit = hold(trip, 'lit', wide, fly=True)
 
         def patch(name, x, y, radius):
             with Image.open(trip.folder / (name + '.png')) as frame:
@@ -191,6 +194,8 @@ def main():
             trip = Trip(args.launcher.absolute(), folder, tmp, checks)
             legs[name](trip, env, log)
             timings(trip, name, prefix='shade-')
+            if name == 'valley':
+                timings(trip, name, prefix='sunlit-')
 
 
 if __name__ == '__main__':

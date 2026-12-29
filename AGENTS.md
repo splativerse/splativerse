@@ -27,6 +27,9 @@ One repository can supply multiple independently selected modules.
 - For landscape reports run `python3 tests/landscape.py` with the terrain
   probe installed. Check the geometric shadow against the primary bearing,
   retain unknown substrate evidence and verify the original sample on rewind.
+  Preserve native elevations on ridge flights. For shadow comparisons
+  [separate grouped crowns from ground](programs/README.md#measure-distant-shadows)
+  and record whether the casting pages are still present.
   Compare the sheltered and open liquid sites. Pair every directional
   distance with its edge flag before interpreting it as a shore.
   Run `python3 tests/regolith.py` for the paired relief check and

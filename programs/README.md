@@ -1801,7 +1801,25 @@ For a mesh and an analytic solid, run
 `python3 tests/distant_cast.py output/casters` from the Ray checkout
 on a Vulkan display with Pillow installed. Look for a blue strip east
 of each object where it blocks the red sun. The higher sun shortens
-both strips. [Compare the pictures](../docs/reference/milestone-6.md#shadows-from-placed-objects).
+both strips. In the moving sequence, the red sun must illuminate the
+previously covered patch when the box crosses the gap. Verify the
+opposite shadow from the blue light as well.
+
+Run two additional checks from Ray, each in a new output directory.
+
+```sh
+python3 tests/crown_receiver.py output/crowns
+python3 tests/shade_refusal.py output/refusal
+```
+
+The first needs NumPy and Pillow. Compare `mask.png` to `before.png`,
+`across.png` and `back.png`. The sampled centre stand should darken
+then recover. The control should stay lit. The second needs Pillow
+and enough memory for the outer shadow map. It simulates failure
+of the staging map, resizes the window, switches scenes and retries
+on the same device. Keep the logs and the three settled views.
+
+[Compare the pictures](../docs/reference/milestone-6.md#shadows-from-placed-objects).
 
 In `checks.jsonl`, compare frame interval and GPU time for distinct
 recorded frames. Each `workerMsRadiusMPages` triple reports background
@@ -1845,6 +1863,10 @@ new output folder for each flight.
 python3 tests/shadow_range.py --leg valley --output output/valley
 python3 tests/terrain_guide/valley.py output/valley --probe ../ray/build/wind_fetch
 ```
+
+The valley check records two clips. `shade-valley` descends to the
+snow at 20,000 seconds. `sunlit-valley` records the return at 24,000
+seconds. Each clip has its own camera log and timing check.
 
 To explore it yourself, launch `./splat 5158 --no-session --browse --with biosphere`.
 Set cloud cover to zero for this comparison. The generated cloud layer

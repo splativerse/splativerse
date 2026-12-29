@@ -1720,10 +1720,64 @@ helper now allows up to two seconds for the last measurement before
 leaving the scene. Missing results still fail the comparison.
 
 These are controlled checks on a Radeon RX 7900 XTX. The cap exercises
-the allocation decision. Actual driver exhaustion, moving occluders
-and long-range coverage of unresident objects remain unverified.
+the allocation decision. The following check exercises the failure path
+after admission.
 A central ray approximates scene shadows on distant splats and during
 the transition between the near shadow rays and the light map.
+
+### Moving shadows on distant crowns
+
+![A moving box casts across the centre of a grouped stand, then moves back. The lower right stand stays lit.](figures/stand-shadow.jpg)
+
+At 8,025 m altitude the view resolves stands of trees. A dark patch
+could be a clearing in shadow. To isolate crowns, a second pass marks
+each level of detail. The test keeps pixels whose entire 3 by 3
+neighbourhood belongs to the same grouped level. It samples the same
+two circles in the three ordinary frames at fixed exposure.
+
+| Receiver | Interior pixels | Before | Shadow across centre | Return |
+| --- | ---: | ---: | ---: | ---: |
+| Centre stand | 476 | 73.32 | 13.00 | 73.52 |
+| Control stand | 202 | 78.01 | 78.27 | 78.20 |
+
+The values are displayed luma on a scale of 0 to 255. The large
+analytic box isolates the response to an external shadow. This check
+cannot establish internal leaf shading or coverage past the last page.
+
+At 2.4 km the ground kept part of the previous shadow when a solid
+moved. Ray now changes the lookup key for stored visibility when a
+tracked solid changes shape or position. The primary red channel on
+the first patch measured 4, 116 and 3 as the shadow moved away and
+returned. The other patch measured 99, 2 and 99. A blue light on the
+opposite side checked the direction independently. Moving mesh tracks
+on landscape scenes remain unsupported.
+
+Dropped physics objects now affect the final estimate on distant splats
+as well as close ones. Their shadow tests still require resident geometry.
+The moving box tests exercise analytic geometry. The local box shadow returned after a 60 km round trip and disappeared
+on removal. A distant physics-body crossing remains to be measured.
+
+For generated stands the light grids use the leaf area supplied by
+the survey before the display opacity fit. A four-plot sample keeps
+72 m² at the grouped level. Previously it contributed 33.84 m².
+Legacy 190/p12 uses a different calibration and stays unchanged.
+A matched ascent on 17305/p2 showed only a small change and clouds
+obscured the highest view. Visible changes between distance levels
+remain under investigation.
+
+With [Ray b064aa25](https://github.com/splativerse/ray/commit/b064aa25)
+the forest and two unscaled ridge flights passed 23 checks. All 2,010
+distinct recorded frames had camera and GPU timing records. The valley
+flight now films both the descent and the return under the higher sun.
+Only cloud coverage was overridden to see the ridge.
+
+A controlled staging map refusal left 1,700 m of local support through
+a resize and a switch from forest to ridge. Loading the forest again
+on the same device restored 32,256 m of outer support across 494 pages.
+The test leaves the driver's memory available. Exhaustion on a low-memory
+device and shadows from objects after eviction remain open.
+
+[Reproduce the checks](../../programs/README.md#measure-distant-shadows).
 
 ### A ridge above the snow basin
 

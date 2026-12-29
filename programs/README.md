@@ -26,6 +26,8 @@ image. A person and an agent can collect the same evidence.
 | [Measure atmospheric transmission](#measure-atmospheric-transmission) | `./splat journey atmosphere` | Linux with virtual KWin and Xwayland |
 | [Inspect a debris belt](#inspect-a-debris-belt) | `./splat journey debris` | Linux with virtual KWin and Xwayland |
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
+| [Watch drifting ice](#watch-a-suspended-ice-layer) | `./splat journey layers` | Virtual KWin, Xwayland and Pillow |
+| [Fly through a cloud deck](#fly-through-a-cloud-deck) | `./splat journey deck` | Virtual KWin, Xwayland and Pillow |
 | [Follow a rotating body](#follow-a-rotating-body) | `./splat journey attachment` | Linux with virtual KWin and Xwayland |
 | [Compare two stars](#compare-two-stars) | `./splat journey binary` | Linux with virtual KWin and Xwayland |
 | [Check ground emission against reflected light](#check-ground-emission) | `./splat journey thermal` | Linux with virtual KWin and Xwayland |
@@ -1632,6 +1634,31 @@ the same epoch. The phase changes and the source mask stays fixed.
 Zero extinction removes the extra layer. Missing properties leave
 the estimate unknown. The same provider works for `go p1 globe` on
 276 with the [second set of inputs](../runtime/layers.py).
+
+### Fly through a cloud deck
+
+Run `./splat journey deck` to descend through ice above the ringed
+giant 5775/p5 and the ocean world 276/p1. Each flight starts with
+an unknown column. The journey supplies the missing parcel properties
+in a temporary profile and holds time at zero. It uses a wetter parcel
+on p1 than the drift test does so several pressure levels contain ice.
+
+Watch `ice-p5-*.mp4` alongside its camera log. Compare `p5-approach.png`
+and `p5-horizon.png` for the view along the top and underside.
+The flight stops above the reference sphere on both worlds. The giant
+has no landing site. Repeat with the p1 files to compare a different
+radius and a thinner band.
+
+To inspect the rotating field from the interactive example above, try
+`site p5 column 12.11435 52.10520`. The coordinates specify a direction
+in the body frame. This query leaves the camera in place. Without
+coordinates the probe uses zero latitude and longitude.
+
+In `checks.jsonl`, compare the inferred transmission from eight probes
+along the light path with the measured ratio between the shadowed
+and clear views. Both use the same camera, clock and fixed exposure.
+The comparison uses the central 8 × 8 pixels and allows six percentage
+points for filtering, compression and display quantisation.
 
 ## Compare two stars
 

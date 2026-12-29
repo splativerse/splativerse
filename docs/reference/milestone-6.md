@@ -320,6 +320,40 @@ spline for all three hypothetical material settings. Keep physical
 transport and leave the fitted model offline. The broad maps cannot
 establish which materials move on another world.
 
+#### Do neighbours predict the same slope?
+
+We sampled the same edge on [three independent charts](../../tests/terrain_guide/edges.py).
+Two charts estimate the terrain from either side. A third provides
+reference heights and slopes along their common meridian. Across five
+withheld worlds at 45° E, moving both chart centres half a grid step
+farther from the meridian raised the median RMS gap between the fitted
+heights from 0.71 to 14.71 m. Each side had three extra parent columns.
+
+![On 10/p9 the estimates diverge by 110.47 m. Both predict a descent to the east where the reference rises.](figures/terrain-edge.png)
+
+At the highlighted sample, interpolation using both full grids reduced
+the gap to 0.11 m. Each estimate still missed the reference by over
+20 m. A shared edge can look seamless while sending runoff in the
+wrong direction. These are independent projections of broad dry relief.
+The test does not measure cracks in Ray's live terrain.
+
+#### Can a preserved height still lose material?
+
+On nine coastal charts, we kept the same 1,764 interior heights and
+reconstructed their neighbours at 16 m spacing. We applied one
+[hypothetical exchange](../../tests/terrain_guide/exchange.py) to
+the full and reconstructed grids. Of 1,309 places with at least 1 mm
+of net change in the full survey, the spline reversed the sign by at
+least 1 mm at 186 places. The fitted estimate reversed it at 195.
+Each closed chart conserved mass under the assumed uniform density.
+
+![A hollow on 17305/p2. Rings mark gains that became losses or losses that became gains when only neighbouring heights changed.](figures/material-exchange.png)
+
+Keep physical slope probes independent of display resolution. A future
+learned guide must preserve the direction of transfer as well as height
+and total mass. These trials establish neither sediment supply nor
+erosion rates on the surveyed worlds.
+
 ### What changes with gravity?
 
 Bodies now resolves gravity along and into a surveyed solid surface.
@@ -984,9 +1018,38 @@ frames matched GPU timings on one AMD system.
 
 Both cases use stated inputs including a 150 m/s equatorial flow.
 The bright caps still obscure detail. The pattern rotates rigidly over
-the existing maps. There is no evolving circulation, vertical thickness,
-mutual shading with rings or matching local volumetric layer. The
-experiment does not establish natural cloud abundance on either world.
+the existing maps. These trials do not establish natural cloud abundance.
+
+#### Can the observer pass through the ice?
+
+Run [the deck journey](../../programs/README.md#fly-through-a-cloud-deck).
+When ice occupies several pressure samples, Bodies estimates the width
+of a uniform layer from the ice mass variance in height. It clips the
+width to keep both edges within the ascent. With just one occupied
+sample the spread is unresolved and the sheet stays thin. The second
+flight increases the p1 water fractions to 0.003 and 0.006 and uses
+20 m²/kg extinction to exercise a resolved layer there.
+
+![Ray looking across the top, down from the middle and up from below. The giant is on top, the ocean world below.](figures/ice-deck.jpg)
+
+| Host | Full width | Expected direct transmission | Measured in Ray |
+| --- | ---: | ---: | ---: |
+| 5775/p5 | 1,619 m | 57.6% | 57.7% |
+| 276/p1 | 948 m | 14.4% | 14.1% |
+
+For each shadow, eight directional queries sample the path from
+the reference sphere to the light. The check compares their integrated
+extinction with the central pixels in two fixed-exposure views. Each
+comparison covers one illuminated direction. Both flights stay above
+the reference sphere, including on the groundless host.
+
+Ray clips each viewing ray to the layer and integrates extinction
+and single scattering through the part in front of the eye. A second
+repeating mask adds structure up close. Vertical streaks are still
+visible near gaps because density is constant with height within each
+column. The black sky in gaps lacks a surrounding haze model. Evolving
+circulation, shared shadows with rings and a matching local terrain
+volume remain open.
 
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.

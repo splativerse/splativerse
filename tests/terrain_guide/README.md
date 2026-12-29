@@ -221,3 +221,45 @@ the same physical transport solver for each of three layer settings.
 Read `finalRmseM` for the pooled error after transport and
 `transferRmseM` for the error in material movement alone. These
 settings describe hypothetical loose layers on one terrain.
+
+## Compare independently projected edges
+
+Run from the application root with a built sibling Bodies sampler.
+Supply a fresh output path. No training archive or display is needed.
+
+```sh
+python3 tests/terrain_guide/edges.py output/edges.json
+```
+
+[Edges](edges.py) fits on four worlds at a time, then compares west and
+east charts with a third chart along a common meridian on the withheld
+world. Compare the two 45° E trials. The edge stays fixed while both
+chart centres move by half a sample. Read the difference between the two
+predictions separately from their errors against the central survey.
+Use `--sample PATH` to choose another sampler. To replay just the
+training charts, use `--charts output/controls` after the next study.
+The edge probes always come from the selected sampler.
+
+## Check changes at preserved heights
+
+Use the local weights from [the holdout trial](#withhold-a-world).
+The capture uses the ordinary launcher with isolated settings. Choose
+new directories for the three inputs and a new file for the results.
+
+```sh
+python3 tests/terrain_guide/exchange.py --capture output/points output/charts output/controls output/holdout.json output/exchange.json
+```
+
+To replay offline, omit `--capture` and choose another output filename.
+[Exchange](exchange.py) keeps every second location in both directions
+and fills the gaps on nine coastal surveys. At each retained interior
+location compare the change in thickness with the change from the
+original 16 m grid. Count opposite signs only where each magnitude
+reaches 1 mm. Compare those counts with total mass error.
+
+The hypothetical stock starts at 0.5 m on dry land and zero under water.
+At most one quarter of that stock can move toward each neighbour.
+The perimeter is closed. The mass check uses a uniform 1,600 kg/m³.
+Ten broad control charts lack evidence for this exchange. Preserve
+their unknown or unsupported results. None of these estimates drive
+live terrain or placement.

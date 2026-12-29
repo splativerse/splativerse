@@ -11,8 +11,9 @@ from .program_capture import recording_display
 from .recovery import rendered
 
 
-def column(trip, name):
-    trip.send(f'site {name} column')
+def column(trip, name, direction=None):
+    suffix = '' if direction is None else ' %.10f %.10f' % direction
+    trip.send(f'site {name} column' + suffix)
     event = trip.wait(lambda e: 'column' in e.get('entry', {}).get('details', {}))
     return event['entry']['details']['column']
 
@@ -27,10 +28,13 @@ def compare(trip, name, label):
     time.sleep(.6)
     camera = rendered(trip)
     loaded = sphere(camera, name).get('sheet', {})
+    fine = loaded.get('detail', {})
     trip.check('Match the provider field to the renderer at ' + label,
                point['frame'] == name and point['seconds'] == camera['epochSeconds']
                and fact['status'] == 'available' and loaded.get('status') == 'loaded'
                and loaded['rgbaSha256'] == fact['rgbaSha256']
+               and loaded.get('thicknessRatio') == fact.get('thicknessRatio')
+               and fine == (dict(fact['detail'], status='loaded') if 'detail' in fact else {})
                and math.isclose(loaded['depth'], fact['value'], rel_tol=1e-6)
                and all(math.isclose(loaded[k], fact[k], rel_tol=1e-6, abs_tol=1e-12)
                        for k in ('radiusRatio', 'driftRadPerSec', 'phaseRad')),
@@ -39,7 +43,7 @@ def compare(trip, name, label):
     return camera, fact
 
 
-def exercise(trip, name, place, carrier, amount, opacity):
+def open_control(trip, name, place, carrier, amount):
     trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
     trip.send('set exposure fixed -1\nclock set 0')
     unsupported = column(trip, name)['fields']['bodies.column-ice-sheet']
@@ -50,6 +54,10 @@ def exercise(trip, name, place, carrier, amount, opacity):
     trip.send('\n'.join(f'state {name}.level-{v}' for v in settings))
     trip.send(f'at {name}\ngo {name} {place}')
     trip.ready()
+
+
+def exercise(trip, name, place, carrier, amount, opacity):
+    open_control(trip, name, place, carrier, amount)
     # Use the same optical framing and fixed exposure for both images.
     # The ringed body's default scene leaves room for the entire ring.
     lens = 54 if place == 'orbit' else 23
@@ -122,22 +130,25 @@ def timings(trip, name):
                 _frame(frames, line)
     path, = trip.folder.glob('ice-'+name+'-*.jsonl')
     seen = set()
-    rows = 0
+    views = []
     with path.open() as clip:
         for view in map(json.loads, clip):
-            rows += 1
+            views.append(view)
             seen.add((view['sceneSerial'],view['lastRecordedFrame']))
     records = [frames[s][f] for s,f in seen]
     trip.check(name + ' pairs each distinct recorded frame with GPU timing',
-               rows > 10 and all('gpuMs' in r and 'intervalMs' in r for r in records),
-               rows=rows, distinct=len(seen),
+               len(views) > 10 and all('gpuMs' in r and 'intervalMs' in r for r in records),
+               rows=len(views), distinct=len(seen),
                intervalMs=_stats([r['intervalMs'] for r in records if 'intervalMs' in r]),
                gpuMs=_stats([r['gpuMs'] for r in records if 'gpuMs' in r]))
+    return views
+
+
+GIANT = (5775, 'p5', 'orbit', ['pressure 100000 Pa', 'radius 65650000 m', 'molar-mass 2.3 g/mol'], .0001, 6)
 
 
 def layers(app, folder, tmp):
-    cases = [(5775, 'p5', 'orbit', ['pressure 100000 Pa', 'radius 65650000 m', 'molar-mass 2.3 g/mol'], .0001, 6),
-             (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .001, 200)]
+    cases = [GIANT, (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .001, 200)]
     with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)

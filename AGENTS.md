@@ -85,6 +85,10 @@ One repository can supply multiple independently selected modules.
   hosts. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.
   Preserve the transparent control, rewind and absent inputs.
+  Run `./splat journey deck` for the finite band. Compare the recorded
+  boundary crossings and the fixed-exposure shadow against directional
+  `site BODY column LAT LON` probes on both worlds. Preserve the thin
+  layer when only one pressure sample carries ice.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

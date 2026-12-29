@@ -46,7 +46,7 @@ def position(centre, x, y):
     return math.degrees(phi), (math.degrees(lon + delta) + 180) % 360 - 180
 
 
-def sample(probe, sites, deadline):
+def sample(probe, sites, deadline, terrain=TERRAIN):
     """Read metres above sea level in request order before an absolute monotonic deadline."""
     if not 1 <= len(sites) <= 1024:
         raise ValueError("wind_fetch expects 1 to 1024 sites per batch")
@@ -55,7 +55,7 @@ def sample(probe, sites, deadline):
         raise TimeoutError("Terrain sampling budget exhausted")
     data = json.loads(
         subprocess.check_output(
-            [probe, "--footprints", TERRAIN, "2", "2"],
+            [probe, "--footprints", terrain, "2", "2"],
             input=json.dumps(sites, allow_nan=False),
             text=True,
             timeout=min(20, remaining),
@@ -69,7 +69,7 @@ def sample(probe, sites, deadline):
             centre["name"] != "center"
             or centre["referenceRadiusM"] != RADIUS
             or centre["cellM"] != 2
-            or centre["terrain"] != TERRAIN
+            or centre["terrain"] != terrain
             or not math.dist(actual, expected) < 1e-8
         ):
             raise ValueError(f"Unexpected terrain probe response for {expected}")

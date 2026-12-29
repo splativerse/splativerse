@@ -88,11 +88,23 @@ when evaluating learned compression.
 
 ## Consequences
 
-The first tests cover scale, optional Life registration, plant attachments
-and material expression. Generated placement, the cloud representation
-and optical handoffs still need end-to-end evidence. The laboratory
-references can evolve independently. A runtime never needs an external
-prototype checkout.
+The [flowering plant journey](../../reference/milestone-6.md#one-root-through-orbit-and-restart)
+exercises optional optical grouping. Life identifies coherent parts of
+the mesh. Bodies exports their triangle ranges when Ray advertises
+support. Ray measures the bent mesh once per representation and uses the
+same reduction rule for drawing and shadows. Grouping changes the drawing
+resource key. The placement record and individual identity survive.
+
+A [terrain experiment](../../reference/milestone-6.md#learning-from-loose-material)
+also showed why predictions require explicit limits. A small model
+diverted a route even after every cell along its proposed corridor had
+been sampled. Keep the authoritative drainage survey available. A
+partial survey can report a confirmed route only when its dependencies
+are known. It cannot establish upstream area.
+
+The optical transition under moving light and the cloud representation
+still need end-to-end measurements. Laboratory references can evolve
+independently. A runtime never needs an external prototype checkout.
 
 ## Alternatives considered
 

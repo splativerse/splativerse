@@ -68,3 +68,49 @@ comparing 28 × 28 overlapping raw predictions before shoreline locks.
 The fixed scale comes from the original chart's coarse samples. A matching
 overlap here cannot guarantee independent face replay, correct drainage,
 stable surface contact or equal results on another backend.
+
+## Train a model against a physical process
+
+Use the pilot directory above. Both destinations must be new. The
+first command compiles the two Bodies checks and fits the model. The
+second runs ordinary terminal surveys in temporary profiles.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tests/terrain_guide/evaluate.py output/guide output/transport
+python3 tests/terrain_guide/scales.py output/scales.json
+```
+
+- [Transport](transport.py) starts with a uniform loose layer, exchanges
+  material between adjacent cells and limits outgoing flux to the stock
+  at the start of each step. The sides are closed. The 12 steps describe
+  a numerical experiment. No calendar duration, liquid, age, density or
+  atmosphere is implied. The slip threshold is rise over run.
+- The model learns the height residual and net transfer from 64 entire
+  charts under five scenarios. The initial height uses a fixed material
+  input. Predict the transfer with the requested material, then project
+  the result onto nonnegative stock with the original total volume.
+  This global correction cannot establish local flux direction.
+- [Evaluation](evaluate.py) measures 16 separate sites and a sixth
+  combination of layer depth, slope threshold, slip and creep. Inspect
+  `report.json` for errors on all 961 cells, including the 256 known
+  parents. `transport.npz` shows the chart with the greatest mean absolute
+  transfer. Use `--weights output/transport/predictor.npz` to reuse a fit.
+  `--probe` and `--bodies` select other sibling builds.
+- Each route starts with 256 values. At most five rounds query missing
+  neighbours along the proposed path, up to 96 more values. Recompute
+  drainage after each round. A covered corridor can still have the
+  wrong spill height. `coveredWrong` counts those errors. The fixed
+  starts at x and y of 10 or 20 precede routing. They share one draw per
+  chart and are correlated. The full chart supplies the answer key.
+- [Descent](descent.cpp) uses a separate budget of 96 total reads with
+  no parents. The harness repeats the check after changing every
+  unread value. It also replays the three coastal read lists with
+  `wind_fetch --footprints`. Samples count requested centres. The probe
+  also computes ancillary footprint points that this comparison ignores.
+  A dry edge ends the chart and says nothing about the next region.
+- [Scale controls](scales.py) check elevation support at 960 m before
+  requesting the smallest supported 31 × 31 chart at two longitudes.
+  An absent sea datum stays absent. Compare only the two interpolation
+  controls on these grids. Do not train or predict a 64 m layer there.
+
+[Measurements, figures and decision](../../docs/reference/milestone-6.md#learning-from-loose-material)

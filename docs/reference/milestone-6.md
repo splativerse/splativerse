@@ -226,6 +226,77 @@ replace the cost of computing that surface. Test a fixed regional frame
 with independent face projections before relying on overlapping requests.
 Check feature placement, anchors and dry or icy worlds independently.
 
+### Learning from loose material
+
+**Keep the physical calculation as the baseline.** A network trained on
+Splativerse relief recovered broad patterns of movement. It smoothed the
+local deposits that could matter to a rock or plant. The strongest
+deposition on the example chart fell from 14.4 m to 6.1 m. Cubic
+interpolation followed by the same physical calculation gave 12.9 m.
+
+![Net erosion and accumulation in the most active held-out region under identical material assumptions.](figures/transport.png)
+
+The [reproducible CPU study](../../tests/terrain_guide/README.md#train-a-model-against-a-physical-process)
+trained 3,458 parameters on 64 sites and tested 16 others. Every chart
+spanned 1.92 km on the same generated terrain. The held-out scenario
+used 2 m of loose material with a slip threshold of 0.22, a slip
+coefficient of 0.04 and creep of 0.012. The target was 12 bounded
+redistribution steps on the full grid. Each method received every second
+sample in each direction. Errors are root mean square over all grid cells.
+
+| Method | Initial height | Net transfer | Final height | Median CPU per chart |
+| --- | ---: | ---: | ---: | ---: |
+| Bilinear and physical calculation | 3.10 m | 0.91 m | 2.63 m | 0.42 ms |
+| Cubic and physical calculation | 2.84 m | 0.87 m | 2.37 m | 0.48 ms |
+| Learned height and physical calculation | 2.90 m | 0.87 m | 2.44 m | 1.42 ms |
+| Learned height and transfer | 2.90 m | 0.91 m | 2.49 m | 2.02 ms |
+
+A zero transfer estimate missed by 1.16 m. Timings use 17 warm calls on
+one CPU installation and exclude surveys and training. This is a test of
+a closed, synthetic layer. It cannot predict geological age, identify a
+material from elevation or validate a history of erosion.
+
+At the equator, two longitudes per body yielded ten additional charts.
+The smallest supported spacing was 1.77 km for the icy moon 1/p5.m1,
+51.86 km for the airless mineral world 10/p9 and 55.29 km on 55/p2.
+High internal heating on 55/p2 does not establish volcanic landforms.
+6/p4 and 5158/p6 retained unknown material. Cubic interpolation improved
+on bilinear on all ten grids. None supported a 64 m model comparison.
+
+### How much of a basin must we measure?
+
+![A certified downhill route across a cube boundary and a wrong outlet after 95 extra measurements.](figures/routes.png)
+
+Starting from 256 coarse samples without a shoreline mask, measure up
+to 96 more heights beside a proposed route. The diffusion guide went
+from 2 to 95 exact paths in 96 draws across the three selected coasts.
+That counts repeated draws from just three starting points.
+
+Four fixed starts on each of 16 held-out charts exposed harder cases.
+All 64 starts were on dry land. The network produced more correct paths
+after resampling than either alternative here, at a higher median sample
+count than cubic interpolation.
+
+| Proposal | Exact at first | Exact after sampling | Wrong despite complete corridor | Median extra reads |
+| --- | ---: | ---: | ---: | ---: |
+| Cubic | 9 | 54 | 5 | 56 |
+| Learned height | 9 | 59 | 1 | 65 |
+| Diffusion | 5 | 55 | 0 | 64 |
+
+A separate [downhill check in Bodies](https://github.com/splativerse/bodies/blob/main/modules/drainage/descent.h)
+uses only measured neighbours. If every step descends strictly to sea
+or to a dry boundary with no lower neighbour, flooding cannot raise any
+point on the route. Other neighbours can only rise. The same slope
+comparison and tie order therefore give the full survey's path.
+A local minimum, unresolved flat or exhausted budget returns no path.
+
+With 96 total reads and no coarse grid, this check certified 19 of the
+64 routes, all correct. It declined 45. It also certified the selected
+5158 coast, 17305 coast and seam paths with 38, 47 and 58 reads.
+Replaying the requested centres against Ray reproduced each path. Keep
+full surveys for basins and contributing area. None of the experimental
+models changes terrain, observer contact or placement.
+
 ### Returning to a forest on foot
 
 ![Top row, coastal start, woods after two region crossings and open water. Bottom row, the bare restart before the fix, the restored forest and the settled light.](figures/region-return.jpg)
@@ -349,6 +420,28 @@ samples, 718 matched frame timings. Median GPU time was 4.79 ms, p95
 The independent `./splat journey sterile` control on 9354/p6 reported
 255 accepted placements on the coast. The nearest was a 12 cm mineral
 chip. The region contained no trees.
+
+#### Optical groups across a restart
+
+Life can partition a bent leaf or petal into up to three coherent
+pieces. Bodies emits optional ranges in the existing mesh when Ray
+advertises [support for these groups](https://github.com/splativerse/ray/blob/main/docs/scene-format.md).
+Ray computes their area, position, spread and facing from the deformed
+triangles for both visible levels and shadows. The full triangles
+remain available up close. Old renderers still get ordinary meshes.
+
+Across six herb meshes on 17305/p2, 300 groups covered 2,164 of 6,214
+faces. The finest optical level fell from 3,128 to 2,346 splats. The
+relative area difference stayed below one part per million per mesh.
+That measures representation size. It cannot establish a speedup.
+
+On a clean build the 5158/p3 flight passed 30 checks. All 792 recorded
+frames had matching camera rows. The 788 paired timing samples gave a
+median GPU time of 4.72 ms and a 95th percentile of 8.22 ms. Ray reported
+348 prepared groups covering 2,500 triangles at both landings, on the
+first rendered restart and after settling. The same flower returned in
+the recording. These counts describe mesh preparation. Measuring the
+transition of a single plant and its moving shadow remains open.
 
 ### Catching a late arrival on the display
 

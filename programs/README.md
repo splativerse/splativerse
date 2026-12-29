@@ -1153,6 +1153,18 @@ digest and nearest record in `checks.jsonl`. Compare `contact.png`,
 The test checks identity across visits. It accepts whichever supported
 entity was present at first contact.
 
+When Ray prepares grouped meshes, look for `opticalPieces` in the
+survey camera and in the restart checks. `groups` counts prepared
+parts and `triangles` counts the faces they cover, once per mesh.
+The counts must match on return and in the first and settled restart
+views. They say nothing about how many instances are on screen.
+A scene without these groups can still pass the identity checks.
+
+To measure how many terrain samples determine a drainage route, start
+with the [regional terrain study](../tests/terrain_guide/README.md).
+Its offline comparisons use the same terminal surveys without changing
+the terrain or the saved observer.
+
 To inspect the site manually, start `./splat 5158 --with biosphere`,
 open `go p3 orbit` and wait for Ray. Run these commands one at a time,
 waiting for the landing before surveying.

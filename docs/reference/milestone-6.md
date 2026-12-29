@@ -8,11 +8,11 @@ related:
 aliases: []
 ---
 
-# Milestone 6 proposal · Continuous detail and planetary weather
+# Milestone 6 · Continuous detail and planetary weather
 
 [Tracking issue #44](https://github.com/splativerse/splativerse/issues/44) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10) · [Baseline and limitations](milestone-5.md#acceptance-results--28-december-2026)
 
-**Status** · Proposed for review. The current opening and saved observers stay in place.
+**Status** · Active review. The current opening and saved observers stay in place.
 
 ## Goal
 
@@ -26,6 +26,81 @@ Keep ordinary `./splat` as the only exploration path. A journey may
 choose where to go and when to observe. Every supported location must
 work without a special scenery switch.
 
+## Operator review
+
+- [x] [Suppress legacy litter on explicitly bare ground](https://github.com/splativerse/ray/issues/131) at 190/p12 while retaining planted cover.
+- [x] [Show rocks and stones on ordinary suitable dry land](https://github.com/splativerse/splativerse/issues/45), including mixed coasts and planted terrain. Retain dry and frozen controls.
+- [x] [Keep connected signposts and a bottom body strip in Spatial](https://github.com/splativerse/navigator/issues/11). Select, double-click to frame, then return independently of Ray.
+
+For the bare-soil control, use the preserved 190/p12 scene at
+`1-plates-sea0.11@26.3638710,-47.3892361,135.39,90.46,-14.29`.
+The scene declares bare ground. A brown albedo alone cannot establish
+canopy cover. Compare a path through planted 5158/p3, an exposed slope,
+a shore and a sterile site. Inspect the accepted fragment type and scale
+and verify that stones catch light at walking height. Repeat the
+[existing dry and frozen controls](../../programs/README.md#compare-mineral-ground-and-frozen-water)
+before drawing conclusions from the mixed cases.
+
+### Recorded review on 28 December
+
+Use the [woodland journey and manual addresses](../../programs/README.md#find-forest-and-stones-on-the-same-planet).
+The review used Bodies `223e849`, Life `2dd8745`, Ray `0c872c0`,
+Navigator `1a257f5` and the application route `b88c34f`.
+The opening and saved observers are unchanged. The biological profile
+matters when comparing the preserved 190 system with other launches.
+
+| Observation | Result |
+| --- | --- |
+| 5158/p3 at 10°, −152° | Forest reached the visible horizon on first descent from 1,100 to 250 m and on return. The return reported 345 released pages, 2,569 completed canopy surveys and zero survey or page failures. |
+| Sparse hillside and grove | Gaps remained visible. The dense sample supplied 193 compact crowns among 384 woody placements, up from 105. The sparse sample still supplied 368 narrow poles. Local limits continue to constrain height. |
+| Planted ground | The page near 22.699178°, −151.9990597° accepted 15 mineral blocks and 439 chips alongside living forms. A stone was visible between tufts. |
+| Sterile 190/p12 | At the reported pose the page held 105 blocks and 504 chips. No trees or golden litter appeared. Both walking pages regenerated identical placement digests on a second launch. |
+| 5158/p3 island, overhead and dusk | Joining fine terrain edges removed the observed cuts. Fading soil detail locally removed the repeating page borders. Subdividing long low-sun intervals suppressed the alternating twilight bands in the preserved scene. |
+| Spatial | Single click selected a body. Double-click framed it. Back restored the prior scope. The moon check ran with Follow off and on. Six star labels fit across 8.845 light years and two fit at 163.5. |
+
+These are accepted counts for whole regions. Occlusion, distance and
+projection determine how many objects can be seen. The dry 190/p5,
+frozen 10/p13 and sterile 9354/p6 controls also passed.
+
+At 800 × 600 the woodland recording paired camera samples with renderer
+timings by scene and frame. Values give median and p95 in milliseconds.
+
+| Clip | Paired / sampled | GPU | Renderer interval |
+| --- | ---: | ---: | ---: |
+| Forest approach | 293 / 475 | 4.54 / 6.04 | 16.65 / 16.82 |
+| Shore and sparse hillside | 151 / 454 | 4.78 / 7.76 | 16.48 / 16.82 |
+| Mixed ground | 101 / 101 | 7.35 / 9.02 | 10.10 / 16.72 |
+| Forest return | 132 / 208 | 4.12 / 7.67 | 16.61 / 16.84 |
+
+For a visual and cost reference, launch `./splat 190 --no-session` with
+the legacy cover, then enter `go p12 orbit` and
+`ray goto 1-plates-sea0.11@26.3638710,-47.3892361,550,90.46,-9`.
+The same coordinates with the biological profile resolve to sterile
+ground. At 550 m above datum, 30 mm and 800 × 600, the legacy stand
+measured 5.84 / 11.76 ms GPU on 68 paired frames. Generated 5158/p3
+at 10°, −152° measured 4.42 / 4.60 ms on 32 paired frames in the
+550 m hold. These are different populations and sight lines.
+
+The [previous inland route](milestone-5.md#acceptance-results--28-december-2026)
+included walking and different views. These timings describe the clips
+above. Unpaired frames and physical display latency remain unmeasured.
+
+Far cover estimates sample 64 plots per tile. Exact stems and gaps
+resolve nearby. Check silhouette changes and shadow handoff on other
+approaches under [#40](https://github.com/splativerse/splativerse/issues/40).
+Fragments use a bounded palette of faceted shapes. Cross-region competition
+and broader geological variety remain open. The [terrain join](https://github.com/splativerse/ray/blob/main/docs/terrain-seams.md)
+changes displayed rims only. A separate dark patch on the right shore
+still warrants a shadow check. The [twilight comparison](https://github.com/splativerse/ray/blob/main/docs/atmosphere.md)
+uses the saved illumination and an estimated screenshot pitch.
+
+A separate 1,430 × 740 recording crossed 15 km and reversed the clock.
+All 680 movie slots matched their sidecar. The paused address and epoch
+matched the last of 25 applied updates. The middle of the paused image
+failed the brightness check. The horizon was visible but faint, with
+no alternating bands. Track that [exposure change](https://github.com/splativerse/splativerse/issues/34)
+separately from the depth sampling correction.
+
 ## Forest regression · Keep the far hillside populated
 
 In the hillside review, a sparse stand ends along a sharp line. Whole
@@ -34,8 +109,8 @@ turn blurry while their silhouettes are still easy to distinguish.
 Measure these two transitions separately.
 
 The [earlier dense forest](https://github.com/splativerse/ray/blob/081cce491a08114ec5bac1d26d299fc214f49a97/src/apps/ray/live_land.cpp#L434-L489)
-used stand Gaussians through level 9. The [streamed path](https://github.com/splativerse/ray/blob/3e58854d20a565321364923eade39d9788513fe5/src/apps/ray/live_land.cpp#L544-L548)
-stops at level 2. At that level [uncached cells are skipped](https://github.com/splativerse/ray/blob/3e58854d20a565321364923eade39d9788513fe5/src/parametric/land/planet.cpp#L1781-L1797).
+used stand Gaussians through level 9. The [previous streamed path](https://github.com/splativerse/ray/blob/3e58854d20a565321364923eade39d9788513fe5/src/apps/ray/live_land.cpp#L544-L548)
+stopped at level 2. At that level [uncached cells are skipped](https://github.com/splativerse/ray/blob/3e58854d20a565321364923eade39d9788513fe5/src/parametric/land/planet.cpp#L1781-L1797).
 Use the older stands as the reference for reach and cost. Preserve
 the population and gaps chosen by today's providers.
 

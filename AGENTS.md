@@ -5,7 +5,7 @@ Start with [the roadmap](docs/reference/integration-roadmap.md) and the
 the launcher, module selection, trusted resources and application programs.
 One repository can supply multiple independently selected modules.
 
-- Follow [Milestone 5](docs/reference/milestone-5.md) for new surface
+- Follow [Milestone 6](docs/reference/milestone-6.md) for new surface
   work. Use the ordinary launcher at arbitrary locations. Never add a
   journey-only generation path or a fixed demonstration region. Verify
   provider and renderer eviction independently before claiming regeneration.
@@ -46,6 +46,11 @@ One repository can supply multiple independently selected modules.
   Compare the observer in the selected frame, including orientation.
   Use `./splat journey flight-input` for focus rotation during key input
   and braking. Keep the live clock independent of operator input.
+- Run `./splat journey woodland` after changing canopy reach, mixed
+  placement, bare cover or terrain joins. Review the unvisited approach
+  and return, the sparse hillside, the island and the two walking sites.
+  Check accepted `groups` on the ground and survey failures in flight.
+  A placement count alone cannot establish visual continuity.
 - For mineral and ice controls use `./splat journey fragments`. Verify
   the no-Life build, lamp observations, grain footprint at 180 mm and
   detail during ascent. Use `./splat review MOVIE --verify` on Ray or

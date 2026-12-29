@@ -1047,6 +1047,36 @@ GPU measurements by scene serial and frame number. The delay from the
 oldest accepted event to the camera sample excludes device polling and
 physical scanout. A missing timing measurement has no value.
 
+### Find forest and stones on the same planet
+
+Run `./splat 5158 --with biosphere --no-session` with Life installed.
+Enter `go p3 orbit` and wait for the planet. Try each of these in order.
+The first view faces inland above a forest. The second looks over sparse
+woodland. The last lands a few metres from a stone among grass tufts.
+
+```text
+ray goto 1-plates-sea0.5@10,-152,550,225,-9
+ray goto 1-plates-sea0.5@22.6988859,-151.9988498,416.05,147.30,-38
+ray goto 1-plates-sea0.5@22.6991780,-151.9990597,0,0,-20 surface
+survey
+```
+
+In `terrain.surfaceStream`, check `renderResident` before interpreting
+`groups`. Each group counts accepted instances with the same provider
+labels. A nearby tuft can be the nearest item even with hundreds of chips
+on the page. Check for `layer` values `block` and `chip`. A missing
+receipt means this inspection is unavailable. At altitude
+`canopySurveys` and `canopyFailures` count requests completed and failed
+during the session. They cannot identify individual trees.
+
+For a recorded comparison run `./splat journey woodland`. The route uses
+private settings and records an approach, shore, walking view, return
+and sterile ground. Pair the forest and revisit camera logs with
+`woodland.log` and the bare walk with `bare-ground.log`. Compare the
+[review results](../docs/reference/milestone-6.md#operator-review).
+To visit the bare control yourself launch `./splat 190 --with biosphere
+--no-session` and enter `go p12 26.3638710 -47.3892361`.
+
 ### Compare mineral ground and frozen water
 
 Run `./splat journey fragments` to visit the preserved dry world 190/p5

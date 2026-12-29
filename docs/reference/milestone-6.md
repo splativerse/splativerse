@@ -513,6 +513,41 @@ for 96 passes on one CPU. Reducing the number of passes accounts for
 the speedup. Keep the fit offline. Even the reference needs evidence
 for the material response and the real duration of the process.
 
+### Does a slope-specific rate help?
+
+![A hillside with 21 circled sites where the eight-pass model predicts movement in the wrong direction.](figures/terrain-budget.png)
+
+[Repeat the comparison](../../tests/terrain_guide/README.md#choose-a-rate-from-the-initial-slope).
+On each chart the rule measures how much material the steepest parts
+would initially shed relative to their supply. It learned a first
+rate of 0.16 up to a ratio of 1.071 and 0.14 above it. A single
+rate of 0.14 learned on the same grid was nearly as accurate.
+
+| Method | RMS at 12.27 m/s² | RMS at 0.134 m/s² | Reversals | CPU per chart |
+| --- | ---: | ---: | ---: | ---: |
+| Eight equal steps | 237.1 mm | 50.9 mm | 286 | 0.285 ms |
+| Previous three-parameter fit | 213.8 mm | 48.4 mm | 270 | 0.286 ms |
+| Single rate from grid | 210.5 mm | 48.2 mm | 275 | 0.284 ms |
+| Rate per chart | 210.4 mm | 47.3 mm | 277 | 0.325 ms |
+| Four Heun steps | 558.4 mm | 139.7 mm | 752 | 0.288 ms |
+| 192 equal steps | 10.4 mm | 1.9 mm | 7 | 6.737 ms |
+
+Errors use 96 passes as the reference (3.373 ms). Reversals count
+sample locations where one calculation deposits material and the
+other removes it, both by at least 1 mm. The figure shows chart 72,
+the most active chart for the 2 m layer under stronger gravity.
+The trial applies two measured gravities to the same relief. All
+heights come from one terrain, with 63 training and 15 withheld
+dry charts. The three test materials are hypothetical.
+
+Of the 90 combinations, 45 had no initial transfer. On the active
+half, choosing a rate per chart improved nine, tied 18 and worsened
+18 compared with the single grid rate. Both missed the reference by
+as much as 4.71 m. Keep the rule offline. The added calculation buys
+little accuracy and can reverse a deposit. Even the two longer runs
+disagree at seven sites. These comparisons measure solver agreement,
+and lack independent evidence of real deposit depths.
+
 ### Which inputs does a slope model need?
 
 ![Hiding loose layer depth raises RMS thickness error to 858 mm. Hiding friction misclassifies 14.14% of sites.](figures/terrain-inputs.png)

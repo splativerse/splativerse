@@ -428,6 +428,37 @@ first test condition, excluding training and terrain sampling.
 
 [Compare thickness changes and error](../../docs/reference/milestone-6.md#can-we-learn-a-shorter-solver).
 
+## Choose a rate from the initial slope
+
+After [varying gravity](#hold-the-slope-fixed-and-vary-gravity), run
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tests/terrain_guide/budget.py \
+    output/guide output/loads.json output/budget.json
+```
+
+[This trial](budget.py) keeps the previous training split and loss. It
+uses a fixed donor share of one. Try first rates from 0.01 to 0.23 in
+0.01 steps. Use the best single rate as a control. Fit a second rule
+with one split and at least eight training charts per branch. The input
+is the 95th percentile of requested outgoing thickness at rate 0.12,
+divided by initial depth. Include stationary cells. A narrow strip of
+activity can leave this statistic at zero. Reuse the first set of
+requests by rescaling before applying the donor limit. After four
+passes switch to 0.24 minus the chosen rate.
+
+The four Heun steps each average the starting stock with the result of
+two successive capped Euler steps at 0.24. This keeps all four fast
+Euler variants and the Heun control at eight evaluations per edge.
+All use the same closed boundary. Report the 96 and 192 pass controls
+separately. The trial checks the volume balance, minimum stock and
+rotation by 90 degrees. The CPU medians include rate selection over
+20 calls after warmup on one chart, excluding training and sampling.
+
+Each row in `scores` follows the order in `scenarios`. The `quiet`
+flags mark charts with zero initial requests. Compare `rmsMm` by paired
+chart, counting differences below 1e-8 mm as ties. [Results and limits](../../docs/reference/milestone-6.md#does-a-slope-specific-rate-help).
+
 ## Check which inputs the model needs
 
 ```sh

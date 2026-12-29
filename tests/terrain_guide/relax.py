@@ -19,28 +19,37 @@ REFERENCE = [(.01, 1.)]*96
 EVEN = [(.12, 1.)]*8
 
 
+def propose(h, friction, resistance_g, rate):
+    """Requested export per donor and signed transfers before stock limits."""
+    request = np.zeros_like(h)
+    fluxes = []
+    for a, b in PAIRS:
+        slope = (h[a]-h[b])/PITCH
+        # Downslope load minus both resisting terms, divided by gravity.
+        excess = (np.abs(slope)-friction)/np.sqrt(1+slope*slope) - resistance_g
+        flux = np.copysign(rate*PITCH*np.maximum(0., excess), slope)
+        request[a] += np.maximum(0., flux)
+        request[b] += np.maximum(0., -flux)
+        fluxes.append((a, b, flux))
+    return request, fluxes
+
+
+def apply_flux(stock, share, request, fluxes):
+    """Apply the feasible part of each transfer to both cells in place."""
+    factor = np.minimum(1., np.divide(share*stock, request,
+                                     out=np.ones_like(stock), where=request > 0))
+    for a, b, flux in fluxes:
+        moved = flux*np.where(flux > 0, factor[a], factor[b])
+        stock[a] -= moved
+        stock[b] += moved
+
+
 def relax(z, depth, friction, resistance_g, schedule):
     """Exchange stock across each edge once per pass, with closed boundaries."""
     stock = np.full_like(z, depth)
     bed = z - depth
     for rate, share in schedule:
-        h = bed + stock
-        request = np.zeros_like(z)
-        fluxes = []
-        for a, b in PAIRS:
-            slope = (h[a]-h[b])/PITCH
-            # Downslope load minus both resisting terms, divided by gravity.
-            excess = (np.abs(slope)-friction)/np.sqrt(1+slope*slope) - resistance_g
-            flux = np.copysign(rate*PITCH*np.maximum(0., excess), slope)
-            request[a] += np.maximum(0., flux)
-            request[b] += np.maximum(0., -flux)
-            fluxes.append((a, b, flux))
-        factor = np.minimum(1., np.divide(share*stock, request,
-                                         out=np.ones_like(z), where=request > 0))
-        for a, b, flux in fluxes:
-            moved = flux*np.where(flux > 0, factor[a], factor[b])
-            stock[a] -= moved
-            stock[b] += moved
+        apply_flux(stock, share, *propose(bed + stock, friction, resistance_g, rate))
     return stock - depth
 
 

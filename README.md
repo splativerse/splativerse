@@ -1,13 +1,13 @@
 # Splativerse
 
-Splativerse aims to let you travel from a leaf to a whole planet and on to the stars at their real relative scales. The smallest world you can open today is a camera, a sphere and a light.
+Splativerse is a prototype universe simulator. Start in a meadow, climb into orbit, and fly to a moon in another star system. The goal is to keep distances and sizes consistent from individual leaves to entire planets.
 
-This repository holds the [example worlds](worlds/showcase.jsonl), [resource catalog](resources/README.md), launcher and shared architecture. The prototype uses separate sibling checkouts. Follow the [build and checkout instructions](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) first.
+This repository contains the launcher, [example worlds](worlds/showcase.jsonl), [resource catalog](resources/README.md), and shared architecture. The renderer, navigation tools, and world generators live in separate repositories. The [setup guide](docs/reference/scene-nodes-and-renderer-resources.md#interface-boundaries) shows how to build them side by side.
 
 ## Walk from the meadow to a star flight
 
 Follow [From the Cornell meadow to another system](docs/tutorials/meadow-to-moon.md)
-to build the five siblings and try the trip by hand. On Linux,
+to build the five projects and fly the route yourself. On Linux,
 `./splat journey exploration` records the walk, Navigator visit, interrupted
 crossing, restart, moon landing and field report on private displays.
 

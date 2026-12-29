@@ -143,7 +143,17 @@ class Registry(unittest.TestCase):
         target["bodies.regolith-out"] = fact(.04, unit="m")
         target["bodies.regolith-rooting"] = fact(.92, unit="1")
         trial = render()
-        self.assertIn("460.00 mm", trial)
+        self.assertIn("460 mm", trial)
+        self.assertIn("Absolute uncertainty unknown", trial)
+        depth = target["bodies.regolith-depth"]
+        depth.update(uncertainty=0, method="mobility <limit>")
+        bounded = render()
+        self.assertIn("Absolute uncertainty 0 mm", bounded)
+        self.assertIn("mobility &lt;limit&gt;", bounded)
+        for bad in (-1, True, "1"):
+            depth["uncertainty"] = bad
+            self.assertIn("Invalid loose layer uncertainty", self.invoke(request)["error"])
+        depth["uncertainty"] = None
         self.assertIn("Potential rootable fraction 92.00%", trial)
         self.assertIn("test &lt;limit&gt;", trial)
         target["bodies.regolith-rooting"]["value"] = True

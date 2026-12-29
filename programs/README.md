@@ -566,6 +566,28 @@ receive material but has no land rooting estimate. The live
 `bodies.regolith-rooting` to inspect the alternative. Leave off
 `--with biosphere` to examine the exchange independently.
 
+**Absolute uncertainty** gives the largest change in depth if the
+material moves less readily. The provider varies integrated mobility
+from 0 to 8 m² with the same five elevations and starting stock.
+The terminal uses metres and the report uses millimetres. Zero means
+this change has no effect on depth. Unknown means no bound was supplied.
+Neither tells us how much loose material actually exists.
+
+To see why the survey size matters, start `./splat 5158 --terminal --no-session`.
+
+```text
+clock set 36000
+site p3 2.151630100181 -134.994618263594 within 8 filter 2 landscape
+tool site-report
+site p3 2.151630100181 -134.994618263594 within 32 filter 2 landscape
+tool site-report
+```
+
+At 8 m, the peak loses as much as 345 mm. At 32 m, some surrounding
+ground is higher and feeds material back. The net loss drops to 49 mm.
+Run `python3 tests/uncertainty.py` to compare the terminal and both
+report formats against the original measurements.
+
 Keep the radius fixed when comparing sites. The four neighbours move
 when you change it. [See the two-world comparison](../docs/reference/milestone-6.md#what-might-move-downhill)
 or run `python3 tests/regolith.py` with Life built and `wind_fetch` beside Ray.
@@ -1948,6 +1970,8 @@ points covered by the sea. Total wet area remains unknown. A point
 property such as `bodies.sea-covered` reports `unsupported` for this
 footprint. Check each field's status before reading its value. A
 null uncertainty means the provider supplied no error estimate.
+For a numerical bound, read the field's `method` and `validity`.
+The bound uses the same unit as the field.
 Compare measurements only after matching the reality, catalogue
 revision, body, coordinates, seconds, radius and filter.
 

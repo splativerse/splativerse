@@ -101,8 +101,12 @@ def observation(sample, body):
     if status != "available":
         assert all(f["value"] is None for f in fields)
         return dict(status=status, reason=fields[0]["none"], exchangeM=None)
+    # Depth revision 2 adds a scenario bound without changing the nominal
+    # exchange. Retain the original reports for comparison.
+    assert all(f["revision"] == "1" for f in fields[:2])
+    assert fields[2]["revision"] in ("1", "2")
     assert all(f["unit"] == "m" and f["resolutionM"] == 2*sample["radius"] and
-               f["revision"] == "1" and f["value"] >= 0 for f in fields)
+               f["value"] >= 0 for f in fields)
     return dict(status=status, exchangeM=[f["value"] for f in fields])
 
 

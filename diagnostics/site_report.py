@@ -186,9 +186,16 @@ def loose_layer(target):
     for field in (depth, incoming, outgoing):
         if field.get('unit') != 'm' or not number(field.get('value')) or field['value'] < 0:
             raise ValueError('Invalid loose layer thickness.')
+    bound = depth.get('uncertainty')
+    if bound is not None and (not number(bound) or bound < 0):
+        raise ValueError('Invalid loose layer uncertainty.')
+    uncertainty = 'unknown' if bound is None else f'{bound*1000:.6g} mm'
     text = (f'<h3>Loose layer experiment</h3><p>{incoming["value"]*1000:.2f} mm in, '
-            f'{outgoing["value"]*1000:.2f} mm out. Thickness after one step '
-            f'{depth["value"]*1000:.2f} mm.</p>')
+            f'{outgoing["value"]*1000:.2f} mm out.</p>'
+            f'<p>Thickness after one step <strong>{depth["value"]*1000:.6g} mm</strong>'
+            f' · Absolute uncertainty {uncertainty}</p>')
+    if bound is not None and depth.get('method'):
+        text += f'<p>{cell(depth["method"])}</p>'
     if roots:
         value = roots.get('value')
         if roots.get('unit') != '1' or not number(value) or not 0 <= value <= 1:

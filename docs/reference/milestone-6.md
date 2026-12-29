@@ -154,6 +154,28 @@ reversed between 32 and 64 m. A future placement model must set the
 transport distance in physical units independently of camera detail,
 tile spacing and inspection radius.
 
+#### How much does mobility matter?
+
+The [two surveys](../../programs/README.md#compare-a-crest-with-a-hollow)
+on that peak give 155 mm and 451 mm of loose material at the nominal
+mobility of 8 m². For each survey, Bodies holds its five heights and
+starting stock fixed, then asks how far depth can depart from that
+estimate if mobility drops anywhere down to zero.
+
+![On the peak the 8 m survey is more sensitive to mobility than the 32 m survey. On the slope, depth peaks at 510.8 mm and returns to 500 mm.](figures/loose-depth.png)
+
+On the steep slope above, both endpoints give 500 mm. At 1.668 m²
+one edge hits its transfer limit and depth reaches 510.825 mm.
+Revision 2 of `bodies.regolith-depth` checks every such limit as
+well as the endpoints. Its absolute uncertainty covers this one
+assumption. Terrain error, actual sediment supply, age and the
+validity of this transport law remain open questions.
+
+The [integration test](../../tests/uncertainty.py) compares the
+sampler, Navigator and saved report at 36,000 s. Open water shows
+zero change with rooting inapplicable. A replacement sampler with
+the same depth and no bound shows unknown uncertainty.
+
 This measures sensitivity to shape under an assumed starting layer and
 mobility. Actual deposits, elapsed time and species establishment remain
 unknown. Live placement still uses the original soil model.

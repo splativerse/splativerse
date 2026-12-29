@@ -127,7 +127,8 @@ def valley(trip, env, log):
         trip.send('state p3.cloud 0')
         trip.wait(lambda e: e.get('changed') == 'stated' and e['to'].get('p3.cloud') == '0')
         wide = '1-plates-sea0.5@0.8393631,-138.4440155,11769.51,42.845,-17.944'
-        near = '1-plates-sea0.5@1.0472127,-138.3657052,2850.80,132.847,2.5'
+        # A direct goto within 30 m of the ground starts in walking mode.
+        near = '1-plates-sea0.5@1.0472127,-138.3657052,2880.80,132.847,2.5'
 
         def survey(seconds, elevation):
             command = 'site p3 1.0472127399 -138.3657052496 within 2880 filter 2 landscape'

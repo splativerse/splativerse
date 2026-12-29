@@ -1,4 +1,4 @@
-"""Measure a stand from above and a natural ridge under two sun angles."""
+"""Measure shadows on a forest and two natural ridges under changing viewpoints and light."""
 import argparse
 import json
 from pathlib import Path
@@ -119,22 +119,75 @@ def ridge(trip, env, log):
                    meanBrightness=values)
 
 
+def valley(trip, env, log):
+    # This ridge lies beyond the 2,880 m site survey. The local horizon
+    # stays open at both epochs. See the two 40 km terrain profiles.
+    with trip.session(env, log, 'valley', '--no-session', '--browse', '--with', 'biosphere', gui=True, seed='5158'):
+        trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
+        trip.send('state p3.cloud 0')
+        trip.wait(lambda e: e.get('changed') == 'stated' and e['to'].get('p3.cloud') == '0')
+        wide = '1-plates-sea0.5@0.8393631,-138.4440155,11769.51,42.845,-17.944'
+        near = '1-plates-sea0.5@1.0472127,-138.3657052,2840.80,132.847,2.5'
+
+        def survey(seconds, elevation):
+            command = 'site p3 1.0472127399 -138.3657052496 within 2880 filter 2 landscape'
+            trip.send(command)
+            event = trip.wait(lambda e: e.get('entry', {}).get('command') == command and e['entry'].get('done'))
+            sample = event['entry']['details']['site']['sample']
+            site = sample['targets'][0]
+            sun = site['bodies.slope-incidence']['primary']
+            trip.check(f'Check the local horizon at {seconds} s',
+                       sample['seconds'] == seconds and sun['visibility'] == 'lit'
+                       and abs(sun['elevationDeg'] - elevation) < .05
+                       and abs(site['bodies.site-elevation']['value'] - 2837.8) < 1, primary=sun)
+
+        trip.send('clock set 20000')
+        survey(20000, 1.7)
+        trip.send('at p3\ngo p3 orbit')
+        trip.ready()
+        trip.send('set exposure fixed 0\nray lens 24 25 0\nray hud off')
+        with trip.film('shade-valley'):
+            low = hold(trip, 'wide', wide)
+            floor = hold(trip, 'floor', near, fly=True)
+        trip.send('clock set 24000')
+        trip.ready()
+        survey(24000, 9.22)
+        trip.send('ray lens 24 25 0\nray hud off')
+        higher = hold(trip, 'higher', near)
+        lit = hold(trip, 'lit', wide)
+
+        def patch(name, x, y, radius):
+            with Image.open(trip.folder / (name + '.png')) as frame:
+                assert frame.size == (800, 600)
+                return frame.convert('L').crop((x-radius, y-radius, x+radius+1, y+radius+1))
+
+        # Predicted disc centres in the two ground views and the same
+        # receiving slope projected in both oblique views.
+        peaks = [patch('floor', 400, 308, 6).getextrema()[1], patch('higher', 409, 229, 6).getextrema()[1]]
+        slope = [ImageStat.Stat(patch(label, 172, 337, 4)).mean[0] for label in ('wide', 'lit')]
+        trip.check('Watch the primary clear the distant ridge',
+                   low['epochSeconds'] == floor['epochSeconds'] == 20000
+                   and higher['epochSeconds'] == lit['epochSeconds'] == 24000
+                   and peaks[0] < 150 and peaks[1] > 190 and slope[1] - slope[0] > 60,
+                   discPeak=peaks, slopeMean=slope)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--launcher', type=Path, default=ROOT / 'splat')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--leg', choices=('stand', 'ridge', 'both'), default='both')
+    parser.add_argument('--leg', choices=('stand', 'ridge', 'valley', 'both'), default='both')
     args = parser.parse_args()
     folder = args.output.resolve()
     folder.mkdir(mode=0o700, parents=True)
     with (tempfile.TemporaryDirectory() as tmp, recording_display(folder, tmp) as (env, log, _),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(RAY_LOG_FRAMES='1', RAY_LOG_LAND='1', PYTHONDONTWRITEBYTECODE='1')
-        for name, run in [('stand', stand), ('ridge', ridge)]:
-            if args.leg in ('both', name):
-                trip = Trip(args.launcher.absolute(), folder, tmp, checks)
-                run(trip, env, log)
-                timings(trip, name, prefix='shade-')
+        legs = {'stand': stand, 'ridge': ridge, 'valley': valley}
+        for name in (('stand', 'ridge') if args.leg == 'both' else (args.leg,)):
+            trip = Trip(args.launcher.absolute(), folder, tmp, checks)
+            legs[name](trip, env, log)
+            timings(trip, name, prefix='shade-')
 
 
 if __name__ == '__main__':

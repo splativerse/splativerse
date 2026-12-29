@@ -1746,6 +1746,37 @@ on the Radeon. The terrain probe establishes occlusion. Pixel values
 also depend on clouds, surface angle and atmospheric scattering.
 This route tests local relief. It leaves horizon coverage open.
 
+### A ridge beyond the local survey
+
+![The valley from above and three metres above the snow. The left column shows the low sun behind the ridge. The right column shows sunlight crossing the slope.](figures/valley-sun.jpg)
+
+[Replay the flight](../../programs/README.md#watch-the-sun-clear-a-ridge-19-km-away)
+on 5158/p3. Along the first bearing, the valley drops to 2,290 m
+and the ridge rises to 4,770 m. The difference of 2,480 m comes from
+the generated terrain. The original 43% cloud cover hid the ridgeline
+from above. This comparison sets cloud cover to zero in an isolated
+session and holds the lens and exposure fixed.
+
+The observation point sits at 2,838 m. The 2,880 m site survey reports
+direct light at both times. The first obstruction is well outside that
+search radius. We sampled two 40 km profiles along the primary's bearing
+with Ray's terrain probe, every 2 m near the observer and every 10 m
+beyond 256 m. The profiles include curvature and use the same scale
+on both axes. The figure shows the first 26 km.
+
+![A 1.70 degree centre ray meets terrain at 13.47 km. A 9.22 degree ray clears the ridge.](figures/valley-profile.png)
+
+At 20,000 s the primary stands 1.70° above horizontal. Its centre ray
+first meets ground at 13,466 m. The ridge reaches 5.82° at 18,666 m.
+At 24,000 s the bearing has shifted by 0.91°. The primary at 9.22°
+clears the 5.71° skyline. The disc appears above the ridge in the low
+camera. From above, the 9 × 9 patch around the projected observer at
+(172, 337) brightened from 85 to 197 on a 0–255 scale. The flight
+paired 398 frames with GPU timings. The profile tests geometric
+visibility independently of brightness, which also depends on the air
+and incidence angle. This comparison does not establish shadow range
+for objects absent from memory.
+
 ### Following a shadow around a bend
 
 ![Three views of the same forest. On the left shadows stop near the observer. On the right shadows follow the outside of the bend.](figures/forest-shade.jpg)
@@ -2066,6 +2097,26 @@ The faint bands changed orientation. Ray received the same decoded
 map at both times. Both samples report unknown
 column pressure, radius, gravity and mass. The visible radius in this
 image is a proxy. There is no measurement of the height of a cloud deck.
+
+#### Exposure between the two orbit recordings
+
+![Held frame, first changed sample, four samples later and the final hold. The upper row flashes at replacement. The lower row retains the metered exposure.](figures/orbit-exposure.jpg)
+
+The two settled clips missed a flash during the direct change from zero
+to 87,879.176 s. In the [full display recording](../../programs/README.md#inspect-a-gas-envelope),
+a 60 × 60 patch on the lit side peaked at 236.54 before settling near
+139.21. With Navigator a779766 and Ray 6b044017 the same patch peaked
+at 141.21 and settled near 141.02. These are 8-bit measurements at
+six samples per second. Shorter transients may go unseen.
+
+Navigator sends the sampled pose and lens with the new orbital scene.
+Ray can reuse the previous metered gain once, on the first frame,
+when the same decoded map turns under matching lighting and camera
+settings. Normal adaptation resumes on the next frame. Fixed exposure,
+changed targets, rings, relief, moving layers and fresh devices bypass
+this direct handoff. Cold startup still has no exposure history.
+
+#### Pressure and radius
 
 The [pressure reference](https://github.com/splativerse/bodies/blob/main/sample/README.md#atmospheric-pressure-reference)
 allows a stated pressure and radius together. A scenario on 278/p7

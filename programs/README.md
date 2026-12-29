@@ -1835,6 +1835,40 @@ now clears the ridge. [Compare the two views](../docs/reference/milestone-6.md#a
 Check the terrain independently at either epoch with
 `site p3 -20.7216197354 -117.7297489049 within 2880 filter 2 landscape`.
 
+### Watch the sun clear a ridge 19 km away
+
+Run the optional flight and compare its images with a terrain profile.
+The second command needs NumPy and Ray's `wind_fetch` target. Use a
+new output folder for each flight.
+
+```sh
+python3 tests/shadow_range.py --leg valley --output output/valley
+python3 tests/terrain_guide/valley.py output/valley --probe ../ray/build/wind_fetch
+```
+
+To explore it yourself, launch `./splat 5158 --no-session --browse --with biosphere`.
+Set cloud cover to zero for this comparison. The generated cloud layer
+can obscure the entire valley from above. The terrain keeps its natural
+height. The session uses the same body as the previous ridge.
+
+```text
+state p3.cloud 0
+clock set 20000
+at p3
+go p3 orbit
+wait ready
+set exposure fixed 0
+ray lens 24 25 0
+ray goto 1-plates-sea0.5@0.8393631,-138.4440155,11769.51,42.845,-17.944
+```
+
+Look across the valley, then descend with
+`ray fly-to 1-plates-sea0.5@1.0472127,-138.3657052,2840.80,132.847,2.5`.
+The camera is about three metres above the snow. Run `clock set 24000`
+and wait for Ray. The sun appears above the ridge. Repeat the overhead
+`ray goto` to see which slopes now catch direct light. Use `undo` to
+restore the generated cloud cover. [Compare the views and both profiles](../docs/reference/milestone-6.md#a-ridge-beyond-the-local-survey).
+
 ### Follow a forest shadow from above
 
 Start `RAY_LOG_LAND=1 ./splat 190 --no-session` with the preserved p12
@@ -2093,6 +2127,24 @@ separate compilation from the catalogue, then captures the result.
 Look for the two `initial-envelope` and `later-envelope` clips and their
 camera logs. The journey checks each recorded scene and pairs its
 distinct frames with GPU timings.
+
+Check the interval between clips on 334/p3 from the application checkout.
+Give each run a new output directory.
+
+```sh
+RAY_LOG_DEVICE=1 ./splat journey envelope --output output/orbit
+python3 tests/envelope_exposure.py output/orbit
+```
+
+The checker locates both settled views in `display.mp4` by matching
+the planet texture against the two Ray recordings. It measures a patch
+on the lit side and reports the first changed frame, the peak and the
+settled value. It fails above 20 levels of overshoot on a 0–255 scale.
+Add `--baseline PATH` to compare another recording at the same camera,
+light and epochs. Keep the full output directories. The display samples
+six frames per second and can miss shorter transients. A compatible
+jump on a retained device logs `Retained focus exposure gain` in
+`envelope.jsonl`. A cold launch has no prior gain.
 
 In `checks.jsonl`, inspect the two reference samples under
 `sample.targets[0]`. The `bodies.column-*` observations describe one

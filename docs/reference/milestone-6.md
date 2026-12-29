@@ -1776,8 +1776,14 @@ on landscape scenes remain unsupported.
 
 Dropped physics objects now affect the final estimate on distant splats
 as well as close ones. Their shadow tests still require resident geometry.
-The moving box tests exercise analytic geometry. The local box shadow returned after a 60 km round trip and disappeared
-on removal. A distant physics-body crossing remains to be measured.
+The local box shadow returned after a 60 km round trip and disappeared
+on removal. In a [separate physics test](https://github.com/splativerse/ray/blob/5dd4283e/docs/physics.md#how-far-does-a-falling-box-cast-a-shadow)
+the crown darkened by 41.0–42.6 luma levels at four distances from
+245 to 300 m. It recovered to within two levels before the box was
+removed. The test keeps the projected size fixed. It also exposed a
+weak-gravity sleep error. Ray 5dd4283e keeps the unsupported box
+falling until it reaches the ground. Generated stand self-shadowing
+and eviction of the last casting page remain open.
 
 For generated stands the light grids use the leaf area supplied by
 the survey before the display opacity fit. A four-plot sample keeps

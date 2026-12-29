@@ -1841,6 +1841,15 @@ and enough memory for the outer shadow map. It simulates failure
 of the staging map, resizes the window, switches scenes and retries
 on the same device. Keep the logs and the three settled views.
 
+For a physics body, run `python3 tests/body_receiver.py output/crossing`
+from Ray with NumPy, Pillow and Vulkan. The camera holds one crown at
+the same apparent size at 245, 250, 255 and 300 m. Compare the coloured
+pixels in `detail-255.png` with the blue map samples in `rays-255.png`.
+The falling cube should darken the crown and move on. Each row in
+`lit-255.jsonl` brackets one numbered capture with two body positions.
+Run the same command with `--review` to check the saved series offline.
+[See all four distances](https://github.com/splativerse/ray/blob/5dd4283e/docs/physics.md#how-far-does-a-falling-box-cast-a-shadow).
+
 [Compare the pictures](../docs/reference/milestone-6.md#shadows-from-placed-objects).
 
 In `checks.jsonl`, compare frame interval and GPU time for distinct

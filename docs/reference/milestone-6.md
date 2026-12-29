@@ -1179,6 +1179,53 @@ column. The black sky in gaps lacks a surrounding haze model. Evolving
 circulation, shared shadows with rings and a matching local terrain
 volume remain open.
 
+#### Does extra sampling remove the streaks?
+
+Two experimental builds replayed the same poses, light and mask as the
+deck journey. Each row below shows the ordinary renderer on the left,
+denser integration in the middle and a different vertical distribution
+on the right. The top row looks across 5775/p5. The bottom row looks up
+through an opening on 276/p1.
+
+![Streaks remain in the middle column. The right column breaks up their edges but introduces horizontal bands.](figures/ice-profile.jpg)
+
+| Trial | View steps | Outward light steps per scattering sample | GPU p95 in ms, giant / ocean | Transmission, giant / ocean |
+| --- | ---: | ---: | ---: | ---: |
+| Main | 4 | 1 | 0.55 / 0.53 | 57.7% / 14.1% |
+| Denser integration | 24 | 4 | 2.04 / 2.01 | 57.6% / 14.1% |
+| Tapered profile | 8 | 2 | 0.99 / 0.99 | 63.2% / 14.4% |
+
+Timings cover the whole frame on AMD at 800 × 600, one descent per
+case. Each trial paired every recorded frame with telemetry. The three
+pairs of movies contained 998, 996 and 996 frames respectively. Ground
+shadows used eight light steps throughout. Across 12 fixed views the
+first two builds differed by 1.95 RMS luma levels on a 0–255 display
+scale. Denser integration left the main vertical streaks in place.
+
+The third trial redistributed each resolved column's extinction inside
+the layer. For detail value `d` and a second sample `q` shifted by
+(0.37, 0.71) tile periods, set `s = 0.5 (1 − d)`. Measured from the top,
+the interval begins at `0.04 + s q` and spans `0.92 − s` of the layer.
+Within that interval the fraction of extinction above relative depth
+`t` is `3t² − 2t³`. Each step takes the difference at the endpoints.
+This illustrative shape conserves the vertical integral. It changes
+the path through neighboring columns when the light comes in at an angle.
+
+An independent integration using the original uncompressed tile and
+eight provider directions predicted 64.0% transmission on the giant
+and 14.6% on the ocean world for that shape. Increasing to 8,192 points,
+with the slow field interpolated between the eight probes, gave 64.7%
+and 14.5%. These are estimates for one bearing per world. Filtering,
+compression and the finite camera patch can affect the comparison.
+
+**Decision.** Keep both trials offline. The new shape introduces bands
+and has no measured vertical source. A future provider should declare
+the profile so an independent graph query can predict the same shadow.
+Evaluate any learned representation against oblique light paths,
+openings and moving views as well as total column depth.
+
+#### What can a visitor inspect?
+
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.
 For an envelope, report radius at a stated reference pressure and

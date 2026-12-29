@@ -11,7 +11,8 @@ One repository can supply multiple independently selected modules.
   Use `tests/provider_survey.py` with two separate Bodies builds. Keep
   omitted, unselected and sterile distinct. For the [paired landings](programs/README.md#check-a-flower-and-a-nearby-gap),
   compare the worker census to the accepted page and submitted detail
-  with `tests/stand_field/compare.py`. Check light and occlusion on film.
+  with `tests/stand_field/compare.py`. Build `wind_fetch` beside Ray for
+  the coastal survey. Check light and occlusion on film.
 - Follow [Milestone 6](docs/reference/milestone-6.md) for new surface
   work. Use the ordinary launcher at arbitrary locations. Never add a
   journey-only generation path or a fixed demonstration region. Verify

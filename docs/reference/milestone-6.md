@@ -13,7 +13,7 @@ aliases: []
 
 [Tracking issue #44](https://github.com/splativerse/splativerse/issues/44) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10) · [Baseline and limitations](milestone-5.md#acceptance-results--28-december-2026)
 
-**Status** · [Shared main checkpoint](#shared-main-checkpoint) verified. Final acceptance remains open. The current opening and saved observers stay in place.
+**Status** · [Regional weather, a living return and standalone geometry](#weather-and-land-on-one-build) verified together on main. Final acceptance remains open. The current opening and saved observers stay in place.
 
 ## Review the evidence
 
@@ -2887,13 +2887,62 @@ passed 27 checks. The existing deck and flow routes passed 38 more
 with 1,259 paired frames. Both older descents still show oblique
 streaks. Those are separate from the rounding artifacts above.
 
-**Next integration cycle.** [Checkpoint #48](https://github.com/splativerse/splativerse/issues/48)
-brings the new weather path together with a known living landing,
-the independent gas deck and standalone geometry on clean main
-checkouts. Compare the recorded paths to #46. Resolve regressions
-before extending the providers. Then measure reuse within a climate
-step and continuity across the boundary in both directions. Keep the
-final independent routes in reserve.
+### Weather and land on one build
+
+[Checkpoint #48](https://github.com/splativerse/splativerse/issues/48)
+used fresh local clones of the main revisions listed below, with the
+same Bullet and Jolt dependencies as #46. The ordinary launcher found
+the siblings without path overrides. Each run used isolated settings.
+The existing opening and independent release routes remain untouched.
+
+[latentverse 25fa8365](https://github.com/splativerse/latentverse/commit/25fa8365decbf0cc4111c4e8611dca69bad9553e) · [life 37d5ef87](https://github.com/splativerse/life/commit/37d5ef8701a115fb86eaf629e51445b4fc2382c8) · [structures 74944eab](https://github.com/splativerse/structures/commit/74944eab2c03cde93da674c3fe984d34e2d92614) · [events af2bd72f](https://github.com/splativerse/events/commit/af2bd72f05ea57c7f91fb3ab99e46cc861d82395) · [bodies 958475ff](https://github.com/splativerse/bodies/commit/958475ff8e9de08d9651d31e1a354f0823c71694) · [navigator 7248ba79](https://github.com/splativerse/navigator/commit/7248ba79de0546395b2b2a246b81b495443f9bd9) · [ray ce80cb0e](https://github.com/splativerse/ray/commit/ce80cb0ea976a6f20f4a14af75478fa975b0eacb) · [splativerse b3514f1b](https://github.com/splativerse/splativerse/commit/b3514f1ba319397cf8c00811663c77ba585b83d9)
+
+Fourteen focused tests passed across Bodies, Navigator and Ray.
+Selecting regional weather on one planet left its neighbour alone.
+The seasonal survey reproduced the 29 positive and 47 unsupported
+estimates, the opposite season and the separate absence controls.
+An older renderer declaration reported the omitted optical layer.
+
+The first living replay opened the orbit but could not resolve
+seasonal cover. This build lacked Ray's terrain probe. Building
+`wind_fetch` supplied the coastal wet fraction. The [replay
+instructions](../../programs/README.md#check-a-flower-and-a-nearby-gap)
+now include it. The climate estimate only needs the seasonal model.
+Life at this site also needs a local terrain reading.
+
+| Route | Checks | Recorded result |
+| --- | ---: | --- |
+| Standalone Cornell and saved systems | 5 | Both wall colours, reflections and highlights present. Three orbits and the coast opened. |
+| 704/p2, three matched flights | 27 | 536 paired frames. Transmission 54.93% against 55.84% predicted. Rewind error 0.035 per channel. |
+| Supplied cloud descents | 12 | 1,004 paired frames. GPU p95 of 0.876 and 0.894 ms. Both retained oblique streaks. |
+| 5158/p3 flower and nearby gap | 35 | 1,062 paired frames. Same flowering root, submitted groups and nearby gap after independent eviction. Observer and placement restored on restart. |
+
+![The original flower, orbital detour, empty patch after returning and restored landing on 5158/p3.](figures/checkpoint-return.jpg)
+
+The worker supplied 11,654 placements at the flower and Ray accepted
+6,944. The closest accepted centre remained 2.883 nominal metres from
+the gap. The 20 m approach used splats and the 6 m approach used a mesh.
+The landing used 4,012 MiB peak resident memory, 4,975 MiB peak resident
+VRAM and 66.3 MiB of evidence. Across 3,969 renderer intervals, p95
+rose from 18.08 to 20.39 ms and the maximum fell from 46.17 to
+43.61 ms. GPU p95 went from 6.05 to 6.54 ms. The slowest interval
+had 9.46 ms of GPU work. Keep handoff timing under review in [#40](https://github.com/splativerse/splativerse/issues/40).
+
+Cornell GPU p95 was 5.87 ms on the first run against 3.70 ms in #46.
+A second comparison alternated the two preserved binaries on one
+display, old, new, new, old. Their p95 values were 4.98, 3.69, 5.26
+and 5.38 ms. Median GPU times ranged from 3.00 to 3.19 ms. This
+comparison found no consistent slowdown. Physical display latency
+remains unmeasured.
+
+**Decision.** Keep regional ice opt-in. The four clean runs passed 79
+checks with 2,602 distinct frames paired to GPU timings. The separate
+wind replay above covered reversal. The field is costly to rebuild and
+the current wind moves a fixed supply pattern between explicit updates.
+Next, measure reuse within a climate step and changes across a boundary
+in both directions. Verify clock seeks, a cold reload and an input
+change against uncached observations, including refusal reasons.
+Replay the affected controls before adding another weather source.
 
 ### Release criteria
 

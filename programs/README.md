@@ -1524,10 +1524,14 @@ A nearby shoot can have the same lineage without the flower.
 ### Check a flower and a nearby gap
 
 Build [Bodies with Life](#discover-and-pin-a-generated-coast) and Ray
-with the surface selection diagnostic. From the application checkout,
-choose unused output directories and run the flights one at a time.
+with the surface selection diagnostic. The coastal survey also needs
+Ray's terrain probe. Without `wind_fetch`, the application can open
+the orbit but cannot resolve the local wet fraction for seasonal cover.
+From the application checkout with Ray configured, choose unused output
+directories and run the flights one at a time.
 
 ```sh
+cmake --build ../ray/build --target ray planet_models wind_fetch
 sh tests/stand_field/run.sh output/stand-survey ../ray
 ./splat journey revisit --seed 5158 --landing 22.7011208 -151.4149915 \
   --gap 22.7011581123 -151.4146900177 2.5 --output output/stand-5158

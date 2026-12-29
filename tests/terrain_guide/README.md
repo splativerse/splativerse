@@ -428,6 +428,33 @@ first test condition, excluding training and terrain sampling.
 
 [Compare thickness changes and error](../../docs/reference/milestone-6.md#can-we-learn-a-shorter-solver).
 
+## Check which inputs the model needs
+
+```sh
+python3 tests/terrain_guide/inputs.py output/guide output/loads.json output/inputs.json
+```
+
+[This control](inputs.py) uses the 15 held-out dry charts and the two
+gravity samples from the preceding run. Hold the initial top surface
+fixed. Put the bed either 0.25 or 4 m below it. Cross these depths with
+friction coefficients 0.04 and 0.18, extra resisting accelerations 0 and
+0.04 m/s², and both gravities. Run all 16 combinations on each chart
+using the 96-pass schedule. Each run checks volume balance and stock.
+At zero extra resistance changing gravity alone must have no effect.
+
+Give each combination and grid cell equal weight. For each hidden input,
+pair responses at the same site with the other three inputs fixed.
+The best single prediction under squared error is the pair mean.
+Its RMS error is half the RMS difference between paired thickness
+changes. For classification, count net changes of at least 1 mm in
+either direction as active. When the two labels disagree, one must be
+wrong. Also hide all three material inputs together, then all four
+inputs. Average the responses and choose the more frequent label within
+each group. These lower bounds describe this finite set of controls.
+They depend on the chosen ranges, threshold and weights.
+
+[Read the results](../../docs/reference/milestone-6.md#which-inputs-does-a-slope-model-need).
+
 ## Predict obstruction by terrain
 
 Run with the sibling Bodies build or pass `--sample PATH`.

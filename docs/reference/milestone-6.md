@@ -513,6 +513,33 @@ for 96 passes on one CPU. Reducing the number of passes accounts for
 the speedup. Keep the fit offline. Even the reference needs evidence
 for the material response and the real duration of the process.
 
+### Which inputs does a slope model need?
+
+![Hiding loose layer depth raises RMS thickness error to 858 mm. Hiding friction misclassifies 14.14% of sites.](figures/terrain-inputs.png)
+
+We asked what the graph has to supply before training can help.
+[Repeat the experiment](../../tests/terrain_guide/README.md#check-which-inputs-the-model-needs)
+on 15 dry charts. Each of the 16 combinations of gravity, initial
+loose layer depth, friction and extra resistance starts with exactly
+the same surface on a given chart. We hide an input from the predictor
+and give it the best possible answer averaged over the remaining
+possibilities. This measures ambiguity even with perfect terrain data.
+
+Hiding friction causes the most errors in deciding where net change
+reaches 1 mm. Hiding the amount of loose material changes few of those
+decisions but leaves the largest uncertainty in thickness. Given only
+height and gravity, the minimum RMS thickness error reaches 1.016 m
+and the minimum classification error reaches 16.90%. We cannot add
+the individual errors because processes interact. With no extra
+resistance, gravity cancels in this calculation.
+
+The two gravities come from provider samples. The material values and
+their frequencies are experimental choices. These percentages describe
+the trial alone. Keep the terrain geometry reusable and ask material
+providers for available depth and resistance separately. Where those
+inputs are unknown, retain the alternatives. A height-only fit could
+put a deposit at a site where the underlying calculation is unresolved.
+
 ### Which hills hide a low light?
 
 ![Curvature eliminates 1,559 false obstructions. At equal cost a fitted selector and sampling near the light threshold both give 59 errors.](figures/terrain-skyline.png)

@@ -1528,6 +1528,22 @@ a temperature range and 0 to 200 Pa water vapour partial pressure.
 A zero lower bound is meaningful. Omit either endpoint to leave that
 range unknown. No condensation or wind follows from these values alone.
 
+At 240 to 250 K the ice saturation ratio spans 0 to 7.33. This crosses
+one, so the available evidence allows gas on either side of equilibrium.
+Try changing one input at a time.
+
+```text
+state p7.level-water-fraction-min 0.001
+site p7 column
+state p7.level-temperature-max 280 K
+site p7 column
+```
+
+The first edit raises the lower ratio to 1.32. The second places part
+of the interval outside the [ice curve](https://github.com/splativerse/bodies/blob/main/sample/README.md#ice-saturation-at-one-reference-level).
+The comparison becomes unsupported. The vapour pressure range remains
+100 to 200 Pa.
+
 With `--json`, read `entry.details.column.fields`. The enclosing
 `column` records the host, frame, time, reality and catalogue revision.
 This is a spherical reference. It does not replace the last selected

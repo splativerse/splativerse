@@ -802,8 +802,11 @@ at constant gravity. A [bounded scenario](../../programs/README.md#inspect-a-gas
 also supplied 240 to 250 K and a water vapour mole fraction between
 0 and 0.002. The graph returned 0 to 200 Pa partial pressure at that
 level, then 0 to 100 Pa with half the reference pressure. The original
-intervals survived a saved catalogue replay. Other gases, motion,
-saturation and vertical temperature gradients remain unresolved.
+intervals survived a saved catalogue replay. The [ice equilibrium check](https://github.com/splativerse/bodies/blob/main/sample/README.md#ice-saturation-at-one-reference-level)
+compares the independent bounds with the pure ice Ih sublimation
+pressure. At 100,000 Pa the inferred ratio spans 0 to 7.33. A lower mole
+fraction of 0.001 instead of zero raises the lower ratio to 1.32.
+No particle phase, opacity, wind or vertical structure follows yet.
 
 The first eligibility question is whether a provider can supply an
 atmospheric column. A body classification alone cannot answer it.

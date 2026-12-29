@@ -1122,6 +1122,28 @@ and session time preserves the climate trial. A groundless giant and
 an airless world have no applicable land parcel. The uncertain methane
 case stays unknown.
 
+#### When does the model predict the most ice?
+
+![Clock-aligned and original ice estimates on two worlds. On 276/p1 the highest supported estimate shifts from step 2 to 13. Orange crosses mark unsupported steps.](figures/epoch-ice.png)
+
+The [orbital replay](https://github.com/splativerse/bodies/blob/main/climate/README.md#ice-at-a-simulation-time)
+aligns northern spring with the sky and converts annual mean light to
+irradiance at the semimajor axis before varying distance. We changed
+both together. The original climate year remains available for comparison.
+
+On **276/p1 at 70° north**, six of 24 steps support each calculation.
+The window changes. Step 3 becomes available and step 12 drops out.
+The highest supported ice estimate moves from step 2 at 68 g/m² to
+step 13 at 201 g/m². At session time zero, step 6 exceeds the vapour
+limit. A peak from another season would give an answer where we have none.
+
+On **704/p2 at 80° north**, all 24 steps work. The peak moves from
+348 g/m² at step 9 to 331 g/m² at step 10. Steps here start at 1.
+The [replay test](../../tests/epoch_ice.py) checks the seasonal phase
+against exported orbital vectors, solar declination against the sampled
+star direction and recovery after rewind. These are coarse sea-level
+ascent trials. The visual cloud layers still require supplied optical data.
+
 #### What changes when ice stays in the column?
 
 Run [the layers journey](../../programs/README.md#watch-a-suspended-ice-layer).

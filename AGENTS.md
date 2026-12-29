@@ -85,7 +85,8 @@ One repository can supply multiple independently selected modules.
   independent provider samples in `./splat journey envelope`. Keep
   unknown bounds distinct from zero and groundless hosts orbit-only.
   Run `python3 tests/seasonal_ice.py` for the latitude survey without
-  state edits. Keep model steps separate from session time. Check
+  state edits. Run `python3 tests/epoch_ice.py` for the separate
+  orbital replay. Keep the original annual trial independent of time. Check
   rejected parcels, water conservation and unknown optical depth.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
   hosts. For added optical layers run `./splat journey layers`. Match

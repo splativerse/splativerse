@@ -1561,6 +1561,23 @@ With `--json`, read `entry.details.column.fields["bodies.column-seasonal-ice"]`.
 The climate solver supplies its own pressure for these trials. Its
 seasonal steps have no session timestamps. [Compare four worlds](../docs/reference/milestone-6.md#can-generated-climate-supply-the-parcel).
 
+For the **Epoch ice** row, stay on 704 and change the clock.
+
+```text
+clock set 0
+site p2 column 80 0
+clock set 12957624
+site p2 column 80 0
+clock set 0
+site p2 column 80 0
+```
+
+Expect 0.331 kg/m² at step 10, 0.078 kg/m² at step 22 and then the
+first result again. This [separate calculation](../docs/reference/milestone-6.md#when-does-the-model-predict-the-most-ice)
+aligns the climate year with the primary star's direction. A rejected
+step stays unavailable. The JSON field `bodies.column-epoch-ice` counts
+steps from zero. Run `python3 tests/epoch_ice.py` for both planets.
+
 To try a bounded scenario, start a separate `./splat 278 --terminal --no-session`.
 These edits are inputs for an experiment. They are not observations of
 the generated planet.

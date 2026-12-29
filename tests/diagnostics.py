@@ -129,6 +129,7 @@ class Registry(unittest.TestCase):
         self.assertIn("2 upstream samples", html)
         self.assertNotIn("Loose layer experiment", html)
         self.assertNotIn("Gravity on the slope", html)
+        self.assertNotIn("Declared slope experiment", html)
         target["bodies.slope-downhill"] = fact(0, unit="m/s2", resolutionM=8)
         self.assertNotIn("Gravity on the slope", render())
         target["bodies.slope-normal"] = fact(.7, unit="m/s2", resolutionM=8)
@@ -145,6 +146,38 @@ class Registry(unittest.TestCase):
         trial = render()
         self.assertIn("460 mm", trial)
         self.assertIn("Absolute uncertainty unknown", trial)
+        # Independently declared material support can exceed the terrain
+        # footprint. Preserve partial observations and the supplied decision.
+        target["bodies.loose-depth"] = fact(.1, unit="m", resolutionM=100)
+        target["bodies.loose-active"] = dict(status="unknown", value=None, none="Missing <friction>")
+        partial = render()
+        self.assertIn("Potential mobility · unknown · Missing &lt;friction&gt;", partial)
+        self.assertNotIn("Excess acceleration", partial)
+        target["bodies.loose-depth"]["value"] = 0
+        target["bodies.loose-active"] = fact(0, unit="1", resolutionM=8)
+        self.assertIn("Potential mobility no", render())
+        target["bodies.loose-depth"]["value"] = .25
+        target["bodies.loose-friction"] = fact(.04, unit="1", resolutionM=100)
+        target["bodies.loose-resistance"] = fact(0, unit="m/s2", resolutionM=100)
+        target["bodies.slope-excess"] = fact(.35, unit="m/s2", resolutionM=8)
+        target["bodies.loose-active"]["value"] = 1
+        complete = render()
+        self.assertIn("Survey disk · 100 m across<br>Loose depth 0.25 m", complete)
+        self.assertIn("Friction coefficient 0.04 · Added resistance 0 m/s²", complete)
+        self.assertIn("Terrain footprint · 8 m across<br>Excess acceleration 0.35 m/s² · Potential mobility yes", complete)
+        self.assertIn("separate starting layer", complete)
+        self.assertIn("460 mm", complete)
+        target["bodies.loose-friction"]["resolutionM"] = 12
+        self.assertIn("Survey disk · 12 m across<br>Friction coefficient 0.04", render())
+        for field, key, value in [("loose-friction", "resolutionM", 0), ("loose-depth", "unit", "mm"),
+                                  ("loose-resistance", "value", -1), ("loose-active", "value", 2),
+                                  ("loose-active", "value", True), ("slope-excess", "resolutionM", 100)]:
+            observation = target["bodies." + field]
+            old, observation[key] = observation[key], value
+            self.assertIn("slope mobility", self.invoke(request)["error"])
+            observation[key] = old
+        for key in ("loose-depth", "loose-friction", "loose-resistance", "loose-active", "slope-excess"):
+            del target["bodies." + key]
         depth = target["bodies.regolith-depth"]
         depth.update(uncertainty=0, method="mobility <limit>")
         bounded = render()

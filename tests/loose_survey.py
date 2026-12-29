@@ -1,0 +1,145 @@
+"""Inspect a declared loose layer across a coast and on a dry ice moon."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+from catchments import ROOT
+
+FIELDS = ('loose-depth', 'loose-friction', 'loose-resistance', 'slope-excess', 'loose-active')
+UNITS = ('m', '1', 'm/s2', 'm/s2', '1')
+COAST = (5158, 'p3', 22.697889051517, -151.416038245810, 680, 32)
+MOON = (1, 'p5.m1', 0, 0, 30000, 26582)
+
+
+def inspect(world, commands, life, output):
+    seed, body, lat, lon, disk, radius = world
+    sequence = ['clock set 36000']
+    for command in commands:
+        # Station numbers count thousandths of a degree north of the disk centre.
+        if isinstance(command, int):
+            sequence.append(f'site {body} {lat+command*.001:.12f} {lon:.12f} within {radius} filter 2 landscape')
+        elif command == 'report':
+            sequence.append('tool site-report')
+        else:
+            sequence.append(f'state {body}.loose-{command}')
+    sequence.append('quit')
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, SPLATIVERSE_SETTINGS=tmp, SPLATIVERSE_OUTPUT=tmp,
+                   SPLATIVERSE_PLATES=tmp, PYTHONDONTWRITEBYTECODE='1', QT_QPA_PLATFORM='offscreen')
+        args = [ROOT/'splat', str(seed), '--terminal', '--json', '--no-session', '--no-prefetch',
+                '--socket', tmp+'/s']
+        if life:
+            args.extend(['--with', 'biosphere'])
+        raw = subprocess.check_output(args, cwd=ROOT, env=env, input='\n'.join(sequence)+'\n',
+                                      text=True, timeout=150)
+        done = [e['entry'] for e in map(json.loads, raw.splitlines()) if e.get('entry', {}).get('done')]
+        assert [e['command'] for e in done] == sequence
+        rows = []
+        for entry in done:
+            if entry['command'] == 'tool site-report':
+                report = entry['details']
+                assert json.loads(Path(report['data']).read_text()) == site
+                html = Path(report['reports'][0]).read_text()
+                for text in ('Declared slope experiment', f'Survey disk · {2*disk} m across',
+                             f'Terrain footprint · {2*radius} m across', 'Potential mobility yes'):
+                    assert text in html, text
+                if output:
+                    (output/'site.html').write_text(html)
+                    (output/'site.json').write_text(json.dumps(site, indent=2))
+            elif entry['command'].startswith('site '):
+                site = entry['details']['site']
+                sample = site['sample']
+                assert site['system'] == str(seed) and site['body'] == body and sample['seconds'] == 36000
+                assert ('biosphere' in site.get('systemParts', [])) == life
+                assert sample['radius'] == radius and sample['resolutionM'] == 2
+                target = sample['targets'][0]
+                # Verify disk distance independently along this meridian.
+                anchor = sample['anchor']
+                grid = target['bodies.landscape-spacing']['grid']
+                north = grid['referenceRadiusM'] * math.radians(anchor['latitudeDeg'] - lat)
+                assert math.isclose(anchor['longitudeDeg'], lon, abs_tol=1.e-10)
+                fields = {k: target['bodies.'+k] for k in FIELDS}
+                for i, (key, fact) in enumerate(fields.items()):
+                    assert fact['unit'] == UNITS[i]
+                    if fact['status'] == 'available':
+                        assert fact['resolutionM'] == 2*(disk if i < 3 else radius), (key, fact)
+                        if i < 3:
+                            survey = fact['survey']
+                            assert (survey['latitudeDeg'], survey['longitudeDeg'], survey['radiusM']) == (lat, lon, disk)
+                            assert math.isclose(survey['distanceM'], abs(north), abs_tol=1.e-7)
+                            assert abs(north) + radius <= disk
+                    else:
+                        assert fact['value'] is None and fact['none']
+                rows.append(dict(seed=seed, body=body, northM=north, radiusM=radius, diskRadiusM=disk,
+                                 **anchor, seaLevelM=grid['seaLevelM'], fields=fields,
+                                 **{k: target['bodies.'+k]['value'] for k in
+                                    ('site-elevation', 'site-grade', 'interface-phase', 'interface-material',
+                                     'slope-downhill', 'slope-normal', 'regolith-depth')}))
+    return rows
+
+
+def disk_at(world):
+    _, _, lat, lon, disk, _ = world
+    return [f'latitude {lat} degree', f'longitude {lon} degree', f'radius {disk} m']
+
+
+def check(row, depth, friction, resistance):
+    facts = row['fields']
+    excess = max(0., row['slope-downhill'] - friction * row['slope-normal'] - resistance)
+    for key, value in zip(FIELDS, (depth, friction, resistance, excess, int(depth > 0 and excess > 0)), strict=True):
+        assert facts[key]['status'] == 'available' and math.isclose(facts[key]['value'], value, abs_tol=1e-12), facts
+    return facts['loose-active']['value']
+
+
+def absent(row, status, keys=FIELDS):
+    assert all(row['fields'][k]['status'] == status for k in keys), row
+
+
+def run(output):
+    material = [*disk_at(COAST), 'depth 0.25 m', 'friction 0.04', 'resistance 0.04 m/s2']
+    coast = inspect(COAST, [*material, *range(-5, 1), 'report', *range(1, 8)], True, output)
+    wet, *dry, partial, outside = coast
+    assert wet['interface-phase'] == 'liquid'
+    absent(wet, 'inapplicable')
+    assert partial['northM'] < partial['diskRadiusM'] < partial['northM'] + partial['radiusM']
+    assert outside['northM'] - outside['radiusM'] > outside['diskRadiusM']
+    for r in (partial, outside):
+        absent(r, 'unsupported')
+    active = [check(r, .25, .04, .04) for r in dry]
+    assert set(active) == {0, 1}
+    print('5158/p3', sum(active), 'of', len(active), 'solid sites potentially mobile under the same inputs')
+
+    baseline, zero, missing, same, thick, high, depleted = controls = inspect(COAST, [
+        0, *disk_at(COAST), 'depth 0 m', 0, 'depth 0.25 m', 'friction 0.04', 0, 'resistance 0.04 m/s2', 0,
+        'depth 4 m', 0, 'friction 0.18', 0, 'friction 0.04', 'depth 0 m', 0], False, output)
+    absent(baseline, 'unknown')
+    absent(zero, 'unknown', FIELDS[1:4])
+    assert zero['fields']['loose-active']['value'] == 0
+    absent(missing, 'unknown', FIELDS[2:])
+    assert same == coast[5]  # Same declared site after edits and with Life omitted.
+    assert check(thick, 4, .04, .04) == 1 and check(high, 4, .18, .04) == 0
+    assert check(depleted, 0, .04, .04) == 0 and depleted['fields']['slope-excess']['value'] > 0
+    for key in ('site-elevation', 'site-grade', 'regolith-depth'):
+        assert all(r[key] == baseline[key] for r in controls)
+
+    ice, resisted = moon = inspect(MOON, [*disk_at(MOON), 'depth 0.25 m', 'friction 0',
+                                         'resistance 0 m/s2', 0, 'resistance 0.04 m/s2', 0], False, output)
+    assert ice['interface-material'] == 'ice' and ice['regolith-depth'] is None
+    assert check(ice, .25, 0, 0) == 1 and check(resisted, .25, 0, .04) == 0
+    print('1/p5.m1', 'zero and positive resistance give different outcomes on ice')
+    if output:
+        for name, rows in [('coast', coast), ('controls', controls), ('moon', moon)]:
+            (output/f'{name}.jsonl').write_text(''.join(json.dumps(r, allow_nan=False)+'\n' for r in rows))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, help='Create a new directory for site reports and transect data')
+    folder = parser.parse_args().output
+    if folder:
+        folder.mkdir(parents=True)
+    run(folder)

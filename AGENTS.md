@@ -82,6 +82,9 @@ One repository can supply multiple independently selected modules.
 - For slope changes check the solid, liquid, unknown and unsupported
   cases in Bodies. Run `tests/regolith.py` with the Life build and verify
   that a full `tool site-report` preserves the original observation.
+  Run `python3 tests/loose_survey.py` for a declared layer. Check partial
+  coverage, zero versus unknown stock and the same site without Life.
+  Keep these assumed values separate from generated surface evidence.
   For offline controls follow [the formation](tests/formation/README.md)
   and [volume](tests/volume_study/README.md) studies. Keep external inputs,
   weights, generated scenes and recordings outside the checkout.

@@ -176,6 +176,52 @@ def slope_loads(target):
             '<p>These components alone cannot tell us whether material moves.</p>')
 
 
+def slope_mobility(target):
+    # The declared disk and the terrain footprint have different support.
+    # Keep the provider's decision even when some controls are unknown.
+    def groups(fields):
+        readings = {}
+        for key, label, unit in fields:
+            fact = available(target, key)
+            if not fact:
+                continue
+            value, span = fact.get('value'), fact.get('resolutionM')
+            if (fact.get('unit') != unit or not number(value) or value < 0
+                    or not number(span) or span <= 0):
+                raise ValueError('Invalid slope mobility observation.')
+            if key == 'loose-active':
+                if value not in (0, 1):
+                    raise ValueError('Invalid slope mobility decision.')
+                reading = 'yes' if value else 'no'
+            else:
+                reading = f'{value:.4g}' + {'1': '', 'm': ' m', 'm/s2': ' m/s²'}[unit]
+            readings.setdefault(span, []).append(f'{label} {reading}')
+        return readings
+
+    controls = groups([('loose-depth', 'Loose depth', 'm'), ('loose-friction', 'Friction coefficient', '1'),
+                       ('loose-resistance', 'Added resistance', 'm/s2')])
+    result = groups([('slope-excess', 'Excess acceleration', 'm/s2'),
+                     ('loose-active', 'Potential mobility', '1')])
+    if not controls and not result:
+        return ''
+    text = '<h3>Declared slope experiment</h3>'
+    for disk, readings in controls.items():
+        text += f'<p>Survey disk · {disk:.5g} m across<br>{" · ".join(readings)}</p>'
+    if result:
+        span, readings = next(iter(result.items()))
+        if len(result) != 1 or any(available(target, key).get('resolutionM', span) != span
+                                   for key in ('slope-downhill', 'slope-normal')):
+            raise ValueError('Inconsistent slope mobility support.')
+        text += f'<p>Terrain footprint · {span:.5g} m across<br>{" · ".join(readings)}</p>'
+    if not available(target, 'loose-active'):
+        decision = target.get('bodies.loose-active')
+        if isinstance(decision, dict):
+            text += f'<p>Potential mobility · {cell(decision.get("status"))} · {cell(decision.get("none"))}</p>'
+    if available(target, 'regolith-depth'):
+        text += '<p>The one-step exchange below uses a separate starting layer.</p>'
+    return text
+
+
 def loose_layer(target):
     depth = available(target, 'regolith-depth')
     if not depth:
@@ -252,6 +298,7 @@ def landscape(target):
         notes.append(f'<p>Estimated surface at the centre · {cell(phase)} {cell(material)}</p>')
     shelf_chart(target, side, spacing, tiles, notes)
     notes.append(slope_loads(target))
+    notes.append(slope_mobility(target))
     notes.append(loose_layer(target))
     if route is not None:
         def point(i):

@@ -592,6 +592,39 @@ Keep the radius fixed when comparing sites. The four neighbours move
 when you change it. [See the two-world comparison](../docs/reference/milestone-6.md#what-might-move-downhill)
 or run `python3 tests/regolith.py` with Life built and `wind_fetch` beside Ray.
 
+### Survey a loose layer
+
+Launch `./splat 5158 --terminal --no-session --with biosphere` to test
+whether material could start sliding on a particular slope. These commands
+declare a uniform layer within 680 m of one point on p3. The values are
+experimental assumptions. Leave the session unsaved to discard them.
+
+```text
+clock set 36000
+state p3.loose-latitude 22.697889051517 degree
+state p3.loose-longitude -151.416038245810 degree
+state p3.loose-radius 680 m
+state p3.loose-depth 0.25 m
+state p3.loose-friction 0.04
+state p3.loose-resistance 0.04 m/s2
+site p3 22.697889051517 -151.416038245810 within 32 filter 2 landscape
+tool site-report
+state p3.loose-friction 0.18
+site p3 22.697889051517 -151.416038245810 within 32 filter 2 landscape
+site p3 22.703889051517 -151.416038245810 within 32 filter 2 landscape
+```
+
+Read **Declared slope experiment** in the first report. The survey disk
+is 1,360 m across. Each terrain estimate covers 64 m. Raising friction
+reduces excess acceleration from 0.2736 m/s² to zero. At the last site
+the centre lies inside the disk but part of the footprint falls outside.
+The terminal reports unsupported. The JSON keeps the reason for each
+missing value. A new declaration replaces the previous disk on that body.
+
+Run `python3 tests/loose_survey.py --output output/loose` with a new
+output directory to save the [13 sites and the ice moon comparison](../docs/reference/milestone-6.md#where-can-loose-material-start-to-move).
+The replay isolates the session and checks the same coast with Life omitted.
+
 ### Return to a pinned home
 
 Launch `./splat` without a destination. An explicit launch takes priority.

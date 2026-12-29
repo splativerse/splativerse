@@ -540,6 +540,38 @@ providers for available depth and resistance separately. Where those
 inputs are unknown, retain the alternatives. A height-only fit could
 put a deposit at a site where the underlying calculation is unresolved.
 
+### Where can loose material start to move?
+
+![Coastal survey with six sites exceeding resistance, four held, one underwater and two without sufficient survey coverage.](figures/loose-survey.png)
+
+[Try a stated layer in the terminal](../../programs/README.md#survey-a-loose-layer).
+We held the material fixed across a coast on 5158/p3. The plot follows
+a meridian. Each bar measures gravity **down the local slope**, which
+can point away from that line. The white mark gives friction times
+the normal component of gravity plus a fixed resisting acceleration.
+
+Six of ten supported sites exceeded that threshold. One more site lay
+underwater. The last two lacked coverage. At +667 m the query centre
+was still inside the 680 m disk, but the 32 m radius carried part of the
+query beyond the declared region.
+
+At the centre, increasing loose depth from 0.25 m to 4 m left the
+excess acceleration at 0.2736 m/s². Raising friction from 0.04 to 0.18
+stopped onset. With the original friction and zero depth, the excess
+remained positive but there was nothing to move. Omission of Life
+left the original observations unchanged.
+
+On the exposed ice of 1/p5.m1, a 53,164 m footprint with zero friction
+gave 0.000796 m/s² downhill. Adding 0.04 m/s² of resistance was enough
+to hold the same layer. The footprint sizes differ, so this comparison
+cannot isolate the effect of gravity.
+
+Both experiments use **declared** material properties. Generated terrain
+supplies the slope. The [static test](https://github.com/splativerse/bodies/blob/main/modules/regolith/README.md#survey-a-loose-layer)
+estimates possible onset only. We still need independent evidence for
+local strength and available material before predicting transport,
+training a placement model or changing what Ray draws.
+
 ### Which hills hide a low light?
 
 ![Curvature eliminates 1,559 false obstructions. At equal cost a fitted selector and sampling near the light threshold both give 59 errors.](figures/terrain-skyline.png)

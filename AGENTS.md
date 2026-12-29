@@ -72,6 +72,12 @@ One repository can supply multiple independently selected modules.
   detail during ascent. Use `./splat review MOVIE --verify` on Ray or
   Navigator clips with a matching sidecar. Preserve
   the distinction between the physical and displayed frozen radii.
+- For slope changes check the solid, liquid, unknown and unsupported
+  cases in Bodies. Run `tests/regolith.py` with the Life build and verify
+  that a full `tool site-report` preserves the original observation.
+  For offline controls follow [the formation](tests/formation/README.md)
+  and [volume](tests/volume_study/README.md) studies. Keep external inputs,
+  weights, generated scenes and recordings outside the checkout.
 - For atmospheric references compare `site BODY column` with the
   independent provider samples in `./splat journey envelope`. Keep
   unknown bounds distinct from zero and groundless hosts orbit-only.

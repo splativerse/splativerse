@@ -272,6 +272,38 @@ High internal heating on 55/p2 does not establish volcanic landforms.
 6/p4 and 5158/p6 retained unknown material. Cubic interpolation improved
 on bilinear on all ten grids. None supported a 64 m model comparison.
 
+### What changes with gravity?
+
+Bodies now resolves gravity along and into a surveyed solid surface.
+The [site report](../../programs/README.md#compare-a-crest-with-a-hollow)
+uses the same measurement for exposed mineral and ice. Surface strength,
+available material and age remain independent questions.
+
+We held the same 2,940 slopes fixed and substituted the reference
+gravity of 5158/p3 (12.2659 m/s²) or 1/p5.m1 (0.134319 m/s²).
+With a friction coefficient of 0.12, 763 positions exceeded the
+resisting force in both cases. Both components scale together in this
+[simple friction model](https://openstax.org/books/physics/pages/5-section-summary).
+Adding an illustrative constant resistance of 0.02 N per kilogram changed
+the counts to **754 and 366**. Only the gravity came from the two bodies.
+These are hypothetical thresholds on the same dry relief.
+
+The [held-out comparison](../../tests/terrain_guide/README.md#hold-the-slope-fixed-and-vary-gravity)
+counts answers that changed when we estimated the slopes. The two
+numbers in each cell give errors before and after measuring the 24 most
+marginal predictions on each chart.
+
+| Resistance | Bilinear | Cubic | Learned height |
+| --- | ---: | ---: | ---: |
+| Friction only, either gravity | 136 → 69 | 122 → 65 | 124 → 70 |
+| Added resistance, planet gravity | 133 → 68 | 118 → 64 | 122 → 67 |
+| Added resistance, moon gravity | 85 → 51 | 72 → 42 | 84 → 41 |
+
+Even with extra measurements the best case still disagreed at 41 points.
+Keep direct terrain samples for decisions about individual contacts.
+A future model needs examples where the actual material response is
+known independently of the relief.
+
 ### How much of a basin must we measure?
 
 ![A certified downhill route across a cube boundary and a wrong outlet after 95 extra measurements.](figures/routes.png)
@@ -522,6 +554,30 @@ its resource and placement digest. It still uses a substitute display
 radius. The combined fragment journey passed ten checks. Of 627 distinct
 recorded frames, 625 matched renderer timings. Neither this grade estimate
 nor the images establish where loose material travelled.
+
+### When a height field fills a shelter
+
+![Ray under identical light. A filled height envelope, an undercut and a resistant pedestal.](figures/formations.jpg)
+
+The same cap and light give three different results. At the left,
+one height per point fills the entire volume below the cap. In the
+middle, more wear in the lower beds leaves space to walk underneath.
+The resistant control on the right blocks the route again. The
+[formation study](../../tests/formation/README.md) checks all 6,336
+faces of each outcrop and every grounded fragment against the floor.
+
+![Five frames from the Ray track showing approach, shelter and return.](figures/shelter.jpg)
+
+The sand floor, rock underside at 3.226 m and roof at 4.384 m share
+one horizontal location. The cap blocks direct sunlight at the sheltered
+point. All 322 frames matched camera records. The camera crossed the
+reference boundary between frames 58–59 and 261–262, reaching 3 cm
+from the local Z origin during the pause.
+
+**Keep a closed solid for the undercut.** This was a standalone Ray
+scene with a scripted camera and no collision response. The reference
+line did not trigger tile eviction. Defer generated placement until
+a walking observer and shadow queries agree through streaming.
 
 ## Operator review
 
@@ -775,6 +831,35 @@ The script checks nine finite segments against numerical integration.
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 tests/atmos_transmission.py "$ATMOS_ROOT/examples/convective-complex.zip"
 ```
+
+### Can a learned update replace four cloud fitting passes?
+
+![Direct transmission through the same Atmos field with the largest learned error circled.](figures/cloud-fit.png)
+
+The highlighted path transmits 93% of incident light through the voxel
+field. The learned fit transmits 44%. This is its largest error on this
+view of seed 509. The view alone makes that miss easy to overlook.
+
+The [offline comparison](../../tests/volume_study/README.md) held out
+a marine layer at two seeds and a dry control. It measured 21,312 cloudy
+and 6,480 clear paths per method. Errors below are mean absolute
+differences in transmitted light, in percentage points.
+
+| Probe | Two passes | Two plus prediction | Six passes |
+| --- | ---: | ---: | ---: |
+| Front view | 1.895 | 1.909 | 1.769 |
+| Toward the sun | 1.340 | 1.297 | 1.192 |
+| 48 distributed lamps | 0.476 | 0.427 | 0.360 |
+| Moving sun | 1.345 | 1.359 | 1.252 |
+| Moving embedded lamp | 4.662 | 3.751 | 3.073 |
+
+**Defer the learned update.** The 280 fitted coefficients helped the
+moving lamp relative to stopping early. Six direct passes still led
+on every probe group. The shorter fits both took about 35–41 ms
+on one CPU thread, versus 97–111 ms for six passes in the repeated
+test. All stored the same 995 or 1,075 kernels per cloudy field.
+These measurements cover direct attenuation in a static field.
+Scattered radiance, evolving weather and Ray frame time remain open.
 
 ### Compare a terrestrial layer with a deep envelope
 

@@ -545,6 +545,18 @@ site p2 39.272800402517 -70.9218431 within 32 filter 2 landscape
 tool site-report
 ```
 
+**Gravity on the slope** shows the components along and into the
+surveyed plane. At the hollow the report gives 0.2612 m/s² downhill
+and 9.238 m/s² into the slope, measured across 64 m. The crest has
+almost the same pull. Neither measurement tells us how strongly the
+surface holds together. At the liquid centre these fields are inapplicable.
+
+Try `./splat 1 --terminal --no-session`, then
+`site p5.m1 0 0 within 26582 filter 2 landscape` and `tool site-report`
+to see the same calculation on solid ice. The terrain source sets
+a much coarser minimum survey size. Inspect `bodies.slope-downhill`,
+`bodies.slope-normal` and their `resolutionM` in the saved JSON.
+
 Look for **Loose layer experiment**. Under the same assumptions the
 hollow gains 37.87 mm and the crest loses 39.01 mm. The final point can
 receive material but has no land rooting estimate. The live

@@ -128,6 +128,16 @@ class Registry(unittest.TestCase):
         self.assertIn("M50,50L50,70L50,90", html)
         self.assertIn("2 upstream samples", html)
         self.assertNotIn("Loose layer experiment", html)
+        self.assertNotIn("Gravity on the slope", html)
+        target["bodies.slope-downhill"] = fact(0, unit="m/s2", resolutionM=8)
+        self.assertNotIn("Gravity on the slope", render())
+        target["bodies.slope-normal"] = fact(.7, unit="m/s2", resolutionM=8)
+        self.assertIn("0 m/s² downhill · 0.7 m/s² into the slope", render())
+        target["bodies.slope-normal"]["resolutionM"] = 4
+        self.assertIn("different survey widths", self.invoke(request)["error"])
+        target["bodies.slope-normal"]["unit"] = "m/s"
+        self.assertIn("Invalid gravity component", self.invoke(request)["error"])
+        del target["bodies.slope-normal"], target["bodies.slope-downhill"]
         target["bodies.regolith-depth"] = fact(.46, unit="m", validity="test <limit>")
         target["bodies.regolith-in"] = fact(0, unit="m")
         target["bodies.regolith-out"] = fact(.04, unit="m")

@@ -26,6 +26,15 @@ def check(seed, body, sites):
         for name in ('depth', 'in', 'out', 'rooting'):
             field = 'bodies.regolith-' + name
             assert row[field] == other[field] and row[field]['resolutionM'] == 2*samples[i][2]
+        along, normal = ('bodies.slope-downhill', 'bodies.slope-normal')
+        for field in (along, normal):
+            assert row[field] == other[field] and row[field]['unit'] == 'm/s2'
+            if i == 2:
+                assert row[field]['status'] == 'inapplicable'
+            else:
+                assert row[field]['resolutionM'] == 2*samples[i][2]
+        if i != 2:
+            assert math.isclose(row[along]['value']/row[normal]['value'], row['bodies.site-grade']['value'])
         if i >= len(sites):
             assert row['bodies.soil-rooting']['value'] == 1
             peak.append(row['bodies.regolith-rooting']['value'])

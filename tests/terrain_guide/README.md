@@ -114,3 +114,25 @@ python3 tests/terrain_guide/scales.py output/scales.json
   controls on these grids. Do not train or predict a 64 m layer there.
 
 [Measurements, figures and decision](../../docs/reference/milestone-6.md#learning-from-loose-material)
+
+## Hold the slope fixed and vary gravity
+
+After the two training runs, use the same sibling builds and terrain probe.
+
+```sh
+python3 tests/terrain_guide/loads.py output/guide output/transport output/loads.json
+```
+
+The [test](loads.py) reads two pairs of gravity components through ordinary
+terminal landscape queries and recovers the reference magnitudes. It applies
+both to identical relief on the 15 fully dry held-out charts. At each of
+196 interior parent centres the four 64 m neighbours are hidden from the
+estimator. The full grid supplies the slope used as the answer key.
+
+A hypothetical block exceeds resistance when the downhill component
+is greater than 0.12 times the normal component plus a stated offset.
+The second trial adds 0.02 N/kg. Neither input is a measured material
+property. Compare missed and extra positives. The final column of each
+method's record counts remaining discrepancies after replacing the
+24 closest calls per chart with their exact answers. These are simulated
+extra footprint queries with no timing claim. [Results](../../docs/reference/milestone-6.md#what-changes-with-gravity)

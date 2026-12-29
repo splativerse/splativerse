@@ -160,6 +160,22 @@ def shelf_chart(target, side, spacing, tiles, notes):
                  'of water in the survey. Narrow features between samples can be missed.</p>')
 
 
+def slope_loads(target):
+    down = available(target, 'slope-downhill')
+    normal = available(target, 'slope-normal')
+    if not down or not normal:
+        return ''
+    for fact in (down, normal):
+        if (fact.get('unit') != 'm/s2' or not number(fact.get('value')) or fact['value'] < 0
+                or not number(fact.get('resolutionM')) or fact['resolutionM'] <= 0):
+            raise ValueError('Invalid gravity component or survey width.')
+    if down['resolutionM'] != normal['resolutionM']:
+        raise ValueError('Gravity components use different survey widths.')
+    return (f'<h3>Gravity on the slope · {down["resolutionM"]:.5g} m across</h3>'
+            f'<p>{down["value"]:.4g} m/s² downhill · {normal["value"]:.4g} m/s² into the slope</p>'
+            '<p>These components alone cannot tell us whether material moves.</p>')
+
+
 def loose_layer(target):
     depth = available(target, 'regolith-depth')
     if not depth:
@@ -228,6 +244,7 @@ def landscape(target):
     if isinstance(material, str) and isinstance(phase, str):
         notes.append(f'<p>Estimated surface at the centre · {cell(phase)} {cell(material)}</p>')
     shelf_chart(target, side, spacing, tiles, notes)
+    notes.append(slope_loads(target))
     notes.append(loose_layer(target))
     if route is not None:
         def point(i):

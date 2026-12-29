@@ -83,6 +83,19 @@ def measure(folder):
     # Allow compression noise, but require an unambiguous closer match.
     before, after = [np.abs(film - ref).mean(axis=(1, 2)) for ref in (first, last)]
 
+    separation = float(np.abs(first - last).mean())
+    if separation <= .3:
+        raise ValueError(f'{folder} indistinguishable Ray holds')
+
+    def matches(near, far):
+        # A low-contrast rotation may move the two references by barely
+        # more than the usual 0.3-level margin. Accept a smaller margin
+        # only if it covers half that separation and the competing view
+        # has more than twice the matching error.
+        margin = far - near
+        return (near < 2) & ((margin > .3) |
+                            ((margin > separation / 2) & (margin > near)))
+
     def span(matches, label):
         count = math.ceil(fps / 2)
         runs = np.flatnonzero(np.convolve(matches, np.ones(count), 'valid') == count)
@@ -90,9 +103,9 @@ def measure(folder):
             raise ValueError(f'{folder} no half-second display hold matching {label}')
         return int(runs[0]), int(runs[-1]) + count
 
-    held = (before < 2) & (before + .3 < after)
+    held = matches(before, after)
     start, change = span(held, 'initial')
-    settled, end = span((after < 2) & (after + .3 < before), 'later')
+    settled, end = span(matches(after, before), 'later')
     if not held[start:change].all() or change > settled or end - change < fps:
         raise ValueError(f'{folder} missing or unordered display transition')
 

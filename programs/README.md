@@ -2186,12 +2186,14 @@ Look for the two `initial-envelope` and `later-envelope` clips and their
 camera logs. The journey checks each recorded scene and pairs its
 distinct frames with GPU timings.
 
-Check the interval between clips on 334/p3 from the application checkout.
+Check the interval between clips on 334/p3 and the ringed 1224/p5 from the application checkout.
 Give each run a new output directory.
 
 ```sh
 RAY_LOG_DEVICE=1 ./splat journey envelope --output output/orbit
 python3 tests/envelope_exposure.py output/orbit
+RAY_LOG_DEVICE=1 ./splat journey envelope --seeds 1224 10542 --output output/ring
+python3 tests/envelope_exposure.py output/ring
 ```
 
 The checker locates both settled views in `display.mp4` by matching
@@ -2203,6 +2205,13 @@ light and epochs. Keep the full output directories. The display samples
 six frames per second and can miss shorter transients. A compatible
 jump on a retained device logs `Retained focus exposure gain` in
 `envelope.jsonl`. A cold launch has no prior gain.
+
+A ring can stay in the scene across a clock change if its radii and
+decoded texture are unchanged. The pole and incident light direction
+can drift by about 0.057° each. A different light strength, camera or
+map needs a new exposure. If the two reference frames look too similar
+to identify both holds, the checker reports inconclusive evidence and
+exits with an error. Keep the original film for inspection.
 
 In `checks.jsonl`, inspect the two reference samples under
 `sample.targets[0]`. The `bodies.column-*` observations describe one

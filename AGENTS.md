@@ -15,7 +15,8 @@ One repository can supply multiple independently selected modules.
   Compare the provider with the terminal using `tests/column_delivery.py`
   and check both orbit recordings with `./splat journey envelope`.
   Run `python3 tests/envelope_exposure.py OUTPUT` on the full recording
-  to catch a flash between those holds on the 334/p3 route. Keep
+  on both [334/p3 and ringed 1224/p5](programs/README.md#inspect-a-gas-envelope).
+  The individual holds can pass even if the clock change flashes. Keep
   omitted, unselected and sterile distinct. For the [paired landings](programs/README.md#check-a-flower-and-a-nearby-gap),
   compare the worker census to the accepted page and submitted detail
   with `tests/stand_field/compare.py`. Build `wind_fetch` beside Ray for

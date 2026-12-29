@@ -2208,7 +2208,7 @@ Navigator sends the sampled pose and lens with the new orbital scene.
 Ray can reuse the previous metered gain once, on the first frame,
 when the same decoded map turns under matching lighting and camera
 settings. Normal adaptation resumes on the next frame. Fixed exposure,
-changed targets, rings, relief, moving layers and fresh devices bypass
+changed targets, changed rings, relief, moving layers and fresh devices bypass
 this direct handoff. Cold startup still has no exposure history.
 
 #### Pressure and radius

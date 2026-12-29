@@ -2351,6 +2351,34 @@ and optical depth. The calculation holds lateral depth constant.
 Use `--derive-missing` only to estimate fractions from archived
 observations that predate the profile.
 
+## Compare cloud openings and shadows
+
+Record the controls with the ordinary launcher in separate output
+directories. Repeat with the candidate build using new directory names.
+Keep the two worlds, epoch and exposure fixed.
+
+```sh
+./splat journey deck --output output/base-deck
+./splat journey flow --output output/base-flow
+# After recording the candidate deck and flow
+python3 tests/deck_contrast.py output/base-deck output/new-deck
+python3 tests/deck_openings.py output/base-deck output/new-deck
+```
+
+Both scripts need NumPy, Pillow and SciPy. The first measures stripe
+contrast at two scales. The second requires matching source maps,
+camera holds and clear images. It reports the overlap of the darkest
+tenth of the reference overhead image with the candidate at the same
+cutoff. Dark patches approximate openings on these bright decks.
+Transmission errors are fractions of clear light. Check the full
+shadow alongside the centre reading, then review motion and rewind in
+the flow recordings. [See the two depth trials](../docs/reference/milestone-6.md#does-redistributing-cloud-detail-through-depth-help).
+
+If the candidate stopped at the second world's transmission discrepancy
+after recording both descents, append `--diagnose-shadow` to inspect
+the measurements. The command still exits with a failure status.
+Use a complete passing run as the baseline.
+
 ## Compare two stars
 
 Run `./splat journey binary`. The journey searches systems 406 and 16

@@ -185,6 +185,11 @@ One repository can supply multiple independently selected modules.
   For a change to the detail tile, use `python3 tests/deck_contrast.py
   BASELINE CANDIDATE` on two complete deck journeys. Compare vertical
   and horizontal contrast and inspect the overhead detail and motion.
+  For shader changes with identical source maps, also run
+  `python3 tests/deck_openings.py BASELINE CANDIDATE`. Check the full
+  shadow and the centre probe. A diagnostic run after a failed shadow
+  check cannot count toward acceptance. Replay `./splat journey flow`
+  to check motion and rewind before changing the next input.
 - For site changes compare the point and footprint examples in the
   programming guide. Keep the filter independent of footprint radius.
   Check identity, epoch and field status before comparing values.

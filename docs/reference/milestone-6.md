@@ -19,7 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
-| How does wind change a cloud? | [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
+| How does wind change a cloud? | [Depth and shadows](#does-redistributing-cloud-detail-through-depth-help) · [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
 | Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
@@ -2432,6 +2432,55 @@ difference between Gaussian smoothings at 1.5 and 6 pixels. Changes
 in large edges also affect these scores. Inspect the openings and
 motion in the films before drawing conclusions about quality.
 
+#### Does redistributing cloud detail through depth help?
+
+**Keep the existing cloud profile.** Neither trial reduced the visible
+streaks under the deck. The finer pattern moved the shadow enough that
+an observer inspecting the graph would get a different answer from Ray.
+
+| Ocean world 276/p1, fixed exposure | 64 cells per tile edge | 8 cells per tile edge |
+| --- | --- | --- |
+| ![Reference shadow under the ice](figures/deck-shadow-main.png) | ![The finer redistribution brightens the centre](figures/deck-shadow-split.png) | ![The coarser trial resembles the reference](figures/deck-shadow-wide.png) |
+
+We kept the [shared main builds](#shared-main-checkpoint), horizontal
+maps, seven camera holds per world and clear controls fixed. Two isolated
+shader trials split each pressure quarter in half. A separate periodic
+field per quarter shifted extinction between its halves in the moving
+cloud frame. Opposite changes conserve the radial total at each point.
+The filter fades unresolved changes on long slanted paths. Across the
+eight oblique views, the 41-pixel vertical stripe measure changed by
+−0.05% to +0.67% for the fine pattern and −0.07% to +0.20% for the
+coarse one. The streaks remain visible in both recordings.
+
+| Run | Centre transmission | Overhead overlap | Shadow RMS change | GPU p95 in ms |
+| --- | --- | --- | --- | --- |
+| Fresh main | 55.15% / 15.89% | 100% / 100% | 0 / 0 | 0.876 / 0.878 |
+| 64 cells | 61.08% / **25.56%** | 96.46% / 98.06% | 3.77 / 4.86 pp | 1.158 / 1.007 |
+| 8 cells | 56.91% / 16.15% | 98.64% / 99.46% | 1.60 / 0.64 pp | 1.188 / 1.161 |
+| Ordinary launcher replay | 55.15% / 15.90% | 99.85% / 99.91% | 0.09 / 0.11 pp | 0.894 / 0.876 |
+
+Each pair gives 5775/p5 then 276/p1. GPU timing covers the whole frame
+at 800 × 600 on the Radeon. The [opening comparison](../../tests/deck_openings.py)
+measures the intersection over union of the darkest overhead regions
+at a fixed threshold. Shadow change is in percentage points across the
+interior image relative to fresh main.
+
+The graph predicted 55.90% and 16.46% transmission. The fine ocean
+trial failed the six percentage point tolerance. Its timing came from
+matching the saved camera and GPU logs after the journey stopped.
+An offline calculation applied the trial distribution to the eight
+logged light samples and predicted 26.50% on the ocean world. A slanted
+ray crosses different columns, so preserving a vertical integral alone
+leaves room for a large difference. Future changes must expose the same
+density distribution to inspection and rendering.
+
+Both experimental wind replays passed. We then repeated
+[the deck and flow journeys](../../programs/README.md#compare-cloud-openings-and-shadows)
+through ordinary `./splat` with the original shaders. All 38 checks passed.
+All 1,258 distinct recorded frames matched GPU timings. Both decks moved
+and returned to their original wind phases. These two routes still use
+explicit parcel inputs.
+
 #### What can a visitor inspect?
 
 The first eligibility question is whether a provider can supply an
@@ -2650,13 +2699,18 @@ Temporary scene storage and short allocation spikes remain unbounded
 by this measurement. The earlier inland interval used a different
 route and sampling method, so these numbers establish a new baseline.
 
-**Next comparison.** Keep the current cloud outline as the control.
-Test independent fine structure over a bounded depth at the two
-existing oblique views. Check [directional contrast](#does-smoothing-the-detail-tile-help),
-overhead detail, fixed-exposure transmission, rewind and GPU cost
-together. Retain the current path if reducing streaks costs the
-openings or changes the measured shadow. Repeat the affected routes
-before another change.
+**Follow-up.** [Two depth trials and a combined replay](#does-redistributing-cloud-detail-through-depth-help)
+kept the original renderer on main. The oblique streaks remain open.
+
+**Next integration cycle.** Derive one weather input from the initial dry
+mixture where the graph supports it. Compare the dry gas molar mass on
+276/p1 with an explicit input of the same value. Follow it from the
+registered observation through all nine ascent samples, retained ice
+and Navigator inspection. Preserve explicit overrides. With no supported
+mixture on 5775/p5, an omitted mass must stay unknown. Keep groundless
+supplied parcels and seasonal profiles independent. Repeat the deck and
+flow controls on compatible main builds before adding another input.
+This step alone cannot generate a cloud from a seed.
 
 ### Release criteria
 

@@ -17,7 +17,7 @@ CAMERA = ("body position forward up horizontalFovDeg verticalFovDeg pixels epoch
           "exposureMode exposureStops spectralMapping").split()
 
 
-def registration(folder, world):
+def registration(folder, world, *, diagnose_shadow=False):
     sidecar, = folder.glob(f"ice-{world}-*.jsonl")
     with sidecar.open() as log:
         holds = [list(group) for mode, group in groupby(map(json.loads, log), lambda c: c["navigation"])
@@ -34,7 +34,18 @@ def registration(folder, world):
         result[view] = camera
     with (folder / "checks.jsonl").open() as log:
         checks = list(map(json.loads, log))
-    if len(checks) != 12 or not all(check["passed"] for check in checks):
+    if diagnose_shadow:
+        # Both movies exist when the second body's shadow stops the journey.
+        # Only inspect that specific failure, never a truncated capture.
+        if not (len(checks) == 10 and all(c["passed"] is True for c in checks[:-1])
+                and checks[-1]["passed"] is False
+                and checks[-1]["step"] == "Measure the shadow under the band at fixed exposure"
+                and checks[-1]["camera"]["body"] == "p1"
+                and len(checks[-1]["probes"]) == 8
+                and checks[-1]["measured"] is not None
+                and abs(checks[-1]["measured"] - checks[-1]["expected"]) >= .06):
+            raise ValueError(f"{folder} expected a final p1 transmission discrepancy")
+    elif len(checks) != 12 or not all(check["passed"] is True for check in checks):
         raise ValueError(f"{folder} requires a complete passing deck journey")
     inside, = (r["within"] for r in checks if "within" in r and r["within"]["body"] == world)
     result["sphere"], = (s for s in inside["distant"]["spheres"] if s["id"] == world)
@@ -69,13 +80,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument("--diagnose-shadow", action="store_true",
+                        help="Inspect a candidate stopped at the final p1 shadow failure")
     parser.add_argument("--profile", action="store_true",
                         help="Compare a uniform fallback with a profiled band at identical camera holds")
     args = parser.parse_args()
     folders = (args.baseline, args.candidate)
     rows = []
     for world in ("p5", "p1"):
-        a, b = (registration(folder, world) for folder in folders)
+        a = registration(args.baseline, world)
+        b = registration(args.candidate, world, diagnose_shadow=args.diagnose_shadow)
         if args.profile:
             # Only the radial distribution and support may change. In
             # particular, require identical images for the global and fine maps.
@@ -105,6 +119,8 @@ def main():
     writer.writerow(["pose", *(n+"_"+r for n in names for r in ("base", "test")),
                      "detail_gain", "luma_rmse", "mean_shift"])
     writer.writerows(rows)
+    if args.diagnose_shadow:
+        raise SystemExit("Diagnostic only. The candidate failed the p1 shadow check.")
 
 
 if __name__ == "__main__":

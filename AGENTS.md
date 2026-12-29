@@ -9,6 +9,9 @@ One repository can supply multiple independently selected modules.
   work. Use the ordinary launcher at arbitrary locations. Never add a
   journey-only generation path or a fixed demonstration region. Verify
   provider and renderer eviction independently before claiming regeneration.
+- For landscape reports run `python3 tests/landscape.py` with the terrain
+  probe installed. Check the geometric shadow against the primary bearing,
+  retain unknown substrate evidence and verify the original sample on rewind.
 - Use `./splat journey regions` and `--seed 5158` to compare two generated
   coasts. Use `--walk-regions` for two crossings on foot. Confirm the
   same accepted ID, measurements and digest after independent page

@@ -43,12 +43,16 @@ def check(root):
         'below-horizontal', 'terrain', 'lit', 'lit', 'below-horizontal']
     assert light[0]['value'] == light[1]['value'] == 0 < light[2]['value'] < light[3]['value']
     coast = samples[-1]['targets'][0]
+    assert coast['bodies.interface-material']['value'] == 'mineral'
+    assert coast['bodies.interface-phase']['value'] == 'solid'
+    assert coast['bodies.substrate-material']['status'] == 'unknown'
     assert coast['bodies.drain-outlet']['value'] == 'sea'
     assert coast['bodies.depression-volume']['value'] == coast['bodies.drain-fill']['value'] == 0
     report, = [e['details'] for e in entries if e.get('done') and e.get('command') == 'tool site-report']
     assert json.loads(Path(report['data']).read_text()) == sites[1]
     html = Path(report['reports'][0]).read_text()
     assert 'Terrain blocks the primary' in html and 'volume below spill' in html
+    assert 'Estimated surface at the centre · solid mineral' in html
     print('5158/p3 · night, terrain shadow, direct light, rewind, coastal outlet and saved report passed')
 
 

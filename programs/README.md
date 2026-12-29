@@ -493,6 +493,11 @@ Here a 128 m path reaches sea level. Both maps use a 2 m source filter
 and sample every 64 m. Smaller features can escape detection. See the
 [sampling limits](https://github.com/splativerse/bodies/blob/main/sample/README.md#survey-the-horizon-and-potential-drainage).
 
+The centre estimate is separate from the broader substrate observation.
+On a rocky coast with liquid water, a centre above sea level can show
+solid mineral support even when wet neighbours rule out placing a block.
+At or below sea level the estimate describes the liquid interface.
+
 From the application checkout, `python3 tests/landscape.py` checks these
 two sites, the saved report and exact recovery on clock rewind in a
 temporary session. It requires `wind_fetch` beside your Ray executable.
@@ -1163,6 +1168,11 @@ Compare the light, grain and ascent movies with `checks.jsonl`.
 for the current cell. Compare the 1.5 mm grain diameter with the
 estimated pixel footprint. Grains are filtered material. Blocks and
 chips have geometry and the underlying surface supports the walker.
+The scene receipt's `fragmentShape` field identifies the Lithos form and
+its assumptions. On a repeat visit compare the first accepted ID, nearest
+dimensions and `terrain.surfaceStream.digest`. Changing the meshes should
+change `terrain.scatter.id` while keeping the placement records stable.
+See the [matched frames](../docs/reference/milestone-6.md#native-rock-and-ice-shapes).
 The frozen ocean still uses a substitute Earth-sized display sphere.
 The separate command `./splat journey sterile` visits 9354/p6, requests the biological profile and checks
 that an explicitly sterile liquid coast has no generated vegetation.

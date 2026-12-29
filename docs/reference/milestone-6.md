@@ -47,7 +47,10 @@ describes the handoff from independent providers to Ray.
   Native growth covers 24 controls and 23 studies. Native material and
   wear evaluation covers 15 controls and 24 studies. Native Lithos geometry
   now covers six resolutions with dimensional and vertex checks on 137
-  specimens. Both libraries still await integration with visible populations.
+  specimens. The new plant growth library still awaits world placement.
+- [x] [Use native rock and ice shapes](#native-rock-and-ice-shapes) on
+  dry worlds, frozen seas and suitable coasts. Use the same rocky shore
+  contact rule for placement and local inspection.
 - [x] [Measure potential drainage and terrain shadow](../../programs/README.md#trace-a-potential-drainage-route).
   Sample a bounded height grid once for both providers. On 5158/p3,
   distinguish night from a low primary behind a ridge, then direct light.
@@ -59,6 +62,31 @@ describes the handoff from independent providers to Ray.
   features separately across regions and seeds. Include sparse stands,
   dense stands, exposed material and genuine gaps. Check stable IDs and
   shadows across refinement, eviction and restart.
+
+### Native rock and ice shapes
+
+Both frames look at the same 179 blocks and 1,152 chips on 190/p5.
+Compare the upper right block and the chips casting long shadows.
+
+| Earlier hulls | Lithos fresh fractures |
+| --- | --- |
+| ![Earlier blocks with straight rims](figures/fragments-hulls.png) | ![Jointed blocks with irregular facets](figures/fragments-lithos.png) |
+
+The [fragment journey](../../programs/README.md#compare-mineral-ground-and-frozen-water)
+also placed 384 blocks and 1,152 chips on 10/p13. Both visits changed
+the mesh resource ID and preserved the starting address, placement digest,
+first ID, nearest fragment and fine cover. Six camera recordings covered
+a lamp, a turn, a close inspection and ascent. Of 608 distinct recorded
+frames with surface data in the new run, 606 matched renderer timings.
+The 95th percentile GPU time ranged from 2.13 to 5.08 ms across those
+clips. These are single-run observations at 800 × 600.
+
+On ascent the dark marks disappear abruptly in both versions. The matched
+frames show a shift from meshes to small splats, with no recorded field
+splats. Continuous distant coverage remains open. The frozen surface
+still uses a substitute display radius. The planted coast walk restored
+the same placement after restart. The sterile control showed stones
+without vegetation.
 
 ## Operator review
 

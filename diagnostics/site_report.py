@@ -152,6 +152,10 @@ def landscape(target):
              else '<p>Uniform height across this survey.</p>']
     if sea is not None:
         notes.append(f'<p><span class="sea">■</span> At or below sea level ({sea:.6g} m)</p>')
+    material = available(target, 'interface-material').get('value')
+    phase = available(target, 'interface-phase').get('value')
+    if isinstance(material, str) and isinstance(phase, str):
+        notes.append(f'<p>Estimated surface at the centre · {cell(phase)} {cell(material)}</p>')
     if route is not None:
         def point(i):
             return f'{20*(i % side)+10},{size-20*(i//side)-10}'

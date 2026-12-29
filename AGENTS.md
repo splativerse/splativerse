@@ -157,6 +157,10 @@ One repository can supply multiple independently selected modules.
   Run `./splat journey shear` for independent drift. Compare absent,
   stationary and westward upper winds. Match both phases, sample the
   original mask at both longitudes and verify the shadow after rewind.
+  Run `./splat journey flow` against shear at matched times and poses.
+  Check coarse depth agreement, evolving outline, shadows, rewind and
+  per-frame GPU timing. Use `./splat journey haze` for clear, absorbing,
+  scattering and combined layers. Serialize each live scene edit.
   For ascent, run `./splat journey slip` and `python3 tests/ice_slip.py`.
   Check the two radii against the full year's profiles, the phase across
   an orbital boundary and the refusal of competing wind inputs.

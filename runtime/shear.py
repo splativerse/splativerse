@@ -41,7 +41,7 @@ def aligned(a, b):
                                            'pixels', 'epochSeconds', 'spectralMapping')))
 
 
-def exercise(trip, name, opacity, upper_speed, seconds, speed):
+def exercise(trip, name, opacity, upper_speed, seconds, speed, coupled=False):
     trip.send(f'state {name}.level-ice-extinction {opacity} m2/kg')
     trip.ready()
     trip.wait(lambda e: e.get('changed') == 'session'
@@ -123,6 +123,24 @@ def exercise(trip, name, opacity, upper_speed, seconds, speed):
                and pair(rigid, shifted, mixed) and changed > 1,
                shifted=shifted, meanAbsoluteDifference=changed, input=change)
 
+    comparison = 'shear'
+    if coupled:
+        trip.send(f'state {name}.level-ice-deformation 1')
+        trip.ready()
+        reference, original = camera, mixed
+        comparison = 'flow'
+        camera, mixed = hold(comparison)
+        layer = sphere(camera, name)['sheet']
+        probe = mixed['probe']
+        changed = difference(trip.folder, name+'-shear', name+'-flow')
+        trip.check(name+' shares one moving outline at both heights',
+                   aligned(camera, reference) and 'flow' not in original
+                   and all(original[k] == mixed[k] for k in ('rgbaSha256','detail','profile','value',
+                                                              'driftRadPerSec','upperDriftRadPerSec'))
+                   and layer['flow'] == mixed['flow']
+                   and probe['lowerOpticalDepth'] == probe['upperOpticalDepth'] == probe['opticalDepth']
+                   and changed > 1, meanAbsoluteDifference=changed)
+
     steps = []
     with trip.film('ice-'+name):
         trip.send(f'clock speed {speed}\nclock play')
@@ -135,7 +153,7 @@ def exercise(trip, name, opacity, upper_speed, seconds, speed):
     trip.send(f'clock set {seconds}')
     trip.ready()
     back, restored = hold('rewind')
-    residual = difference(trip.folder, name+'-shear', name+'-rewind')
+    residual = difference(trip.folder, name+'-'+comparison, name+'-rewind')
     trip.check(name+' returns to the same wind phases and pixels',
                aligned(camera, back) and restored == mixed and sphere(back, name)['sheet'] == layer
                and residual < 1, afterRewind=residual)
@@ -146,12 +164,15 @@ def exercise(trip, name, opacity, upper_speed, seconds, speed):
     return layer, steps
 
 
+# Giant has a calm upper half. The smaller world's upper half moves westward.
+WINDS = [(0, 14400, 3600), (-90, 1800, 480)]
+
+
 def shear(app, folder, tmp):
-    # Giant has a calm upper half. The smaller world's upper half moves westward.
-    return compare_winds(app, folder, tmp, [(0, 14400, 3600), (-90, 1800, 480)])
+    return compare_winds(app, folder, tmp, WINDS)
 
 
-def compare_winds(app, folder, tmp, winds):
+def compare_winds(app, folder, tmp, winds, coupled=False):
     with recording_display(folder, tmp) as (env, log, _), (folder/'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
@@ -159,9 +180,15 @@ def compare_winds(app, folder, tmp, winds):
             seed, name, place, carrier, amount, opacity = case
             with trip.session(env, log, name, '--browse', '--no-session', gui=True, seed=seed):
                 open_control(trip, name, place, carrier, amount, exposure=-2.5)
-                layer, steps = exercise(trip, name, opacity, *wind)
+                layer, steps = exercise(trip, name, opacity, *wind, coupled=coupled)
             views = timings(trip, name)
             epochs = [v['epochSeconds'] for v in views]
+            if coupled:
+                motions = [s['flow'] for _,_,s in steps]
+                trip.check(name+' changes shape during playback',
+                           len({m['phaseRad'] for m in motions}) > 5
+                           and len({(m['sineRad'], m['cosineRad']) for m in motions}) > 5,
+                           first=motions[0], last=motions[-1])
             rates = (('phaseRad', 'driftRadPerSec'), ('upperPhaseRad', 'upperDriftRadPerSec'))
             trip.check(name+' advances both halves without reloading the scene',
                        len(set(epochs)) > 5 and epochs == sorted(epochs)

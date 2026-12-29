@@ -19,7 +19,7 @@ aliases: []
 
 | Question | Findings |
 | --- | --- |
-| How does wind change a cloud? | [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
+| How does wind change a cloud? | [Shared outline and measured cost](#can-two-winds-move-one-cloud-outline) · [Independent haze](#can-haze-exist-without-a-cloud) · [Ascent and rotation](#how-fast-does-the-upper-layer-fall-behind) · [Two stated winds](#what-changes-when-the-upper-wind-differs) |
 | Can I try the original studies? | [Interactive laboratories and reference checks](#replay-the-four-studies) |
 | What can I see in Ray? | [Block sizes](#what-fits-below-a-bank) · [Boulder placement](#where-do-boulders-collect) · [Two forests](#two-stands-with-384-trees-each) · [Exposure after a jump](#daylight-after-an-instant-jump) · [Ice particles](#does-particle-size-change-the-view) · [Inside a cloud deck](#what-is-inside-the-cloud-deck) |
 | What survives travel? | [One root through orbit and restart](#one-root-through-orbit-and-restart) · [A walk under a cloud](#restoring-a-walk-under-a-cloud) |
@@ -2148,7 +2148,7 @@ Ray clips each viewing ray to the layer and integrates extinction
 and single scattering through the part in front of the eye. A second
 repeating mask adds structure up close. Vertical streaks are still
 visible near gaps. The horizontal pattern repeats at each height.
-The black sky in gaps lacks a surrounding haze model. Evolving
+The control leaves a black sky in gaps. A [separate haze trial](#can-haze-exist-without-a-cloud) adds scattered light. Evolving
 circulation, shared shadows with rings and a matching local terrain
 volume remain open.
 
@@ -2337,6 +2337,73 @@ after 100 orbits. Rewind restored the entire field. The separate
 [rigid control](../../tests/zonal_flight.py) matched 358 frames. No
 pixel exceeded the 16-level change threshold at that boundary.
 
+#### Can two winds move one cloud outline?
+
+![Matched central crops on the giant and ocean world. In the middle column the dark openings are washed out. The right column restores their edges at the same exposure.](figures/deck-flow.jpg)
+
+The lower row reproduces the ghosting in the westward 90 m/s example.
+At 1,800 seconds the same shape appears at two longitudes 3.56° apart.
+The lower half contributes 26.55% of the depth and the upper half
+73.45%. A rewind reproduces the blur. It comes from combining displaced
+copies within the same frame.
+
+The [flow comparison](../../programs/README.md#bend-a-shared-cloud-outline)
+keeps both winds, the original maps, optical inventory, camera and light.
+Each latitude carries one outline at the mean wind with a bounded
+east–west displacement. The displacement changes with the speed
+difference. Translation around a closed latitude preserves its coarse
+depth integral. Only the small wisps follow separate winds. The upper
+half samples the same detail tile rotated 180°. All coefficients follow
+directly from the epoch. Skipping or reversing time needs no simulation
+history. Ray reads the coarse map once per horizontal sample and
+skips unresolved detail.
+
+| View | Mean horizontal RGB change, one wind / two copies / shared | GPU median and p95, two copies | GPU median and p95, shared |
+| --- | --- | --- | --- |
+| 5775/p5 at 14,400 s | 1.098 / 0.914 / 1.105 | 0.434 / 0.740 ms | 0.458 / 0.701 ms |
+| 276/p1 at 1,800 s | 1.842 / 1.466 / 1.842 | 0.446 / 0.716 ms | 0.416 / 0.670 ms |
+
+The [comparison script](../../tests/wind_comparison.py) measures the
+absolute change between adjacent pixels in each channel, averaged
+over the central 400 × 300 pixels on a 0–255 scale. It measures contrast.
+Inspect the openings as well. The two-copy column fills some of them
+with the displaced edge of the other copy.
+
+One playback per case on a Radeon RX 7900 XTX at 800 × 600 paired
+130 distinct frames per original clip and 129 per shared clip with
+whole-frame GPU times. Median frame intervals were 16.66–16.68 ms.
+The largest interval was 22.40 ms. These observations support a
+comparable cost on these views. They cannot establish a speedup.
+Rewinding the shared model changed the central images by 0.024 and
+0.078 levels on average. Measured slanted transmission through the
+moving deck was 0.380 and 0.908 against predictions of 0.373 and 0.915.
+
+Keep the shared model opt-in. It bends in longitude only and repeats
+over time. Rotating one detail tile still reuses its structures.
+Close oblique views remain streaky. The next useful comparison is
+a periodic horizontal flow field with bounded altitude and independently
+generated fine detail. A stateful pressure solve would also need a
+policy for skipped time, rewind and regenerated regions.
+
+#### Can haze exist without a cloud?
+
+![Giant above and ocean world below. An absorbing layer on the left, the same layer with scattering in the centre, and haze above the moving ice in orbit on the right.](figures/veil.jpg)
+
+[Haze](../../programs/README.md#measure-aerosol-scattering) has its
+own inventory. At 7 km above the pressure reference the observer looks
+below an 8–20 km shell. The incoming beam crosses it before reaching
+the surface. The measured transmission was 0.608 on the giant and
+0.615 on the ocean world against expectations of 0.608 and 0.609.
+Allowing scattering lit the sky at the same extinction without ice.
+Both moving ice recordings retained the overlying haze and rewound
+to their starting holds. Each matched 129 distinct frames to GPU times.
+
+This is a stated, uniform mass fraction with grey extinction and
+single scattering. The solid body can shadow the veil. Rings and ice
+cannot shadow it yet. It requires a resolved sphere and no overlap
+with the ice. Automatic aerosol sources, weather evolution and local
+terrain integration remain open.
+
 #### Does smoothing the detail tile help?
 
 ![Main on the left and filtered on the right, looking across 5775/p5 and up through 276/p1. The openings move and widen.](figures/deck-filter.jpg)
@@ -2477,6 +2544,21 @@ against a measured shoreline before considering a new decoder.
 | [Inspection](https://github.com/splativerse/splativerse/issues/29) and [persistence](https://github.com/splativerse/splativerse/issues/13) | The [mixed boundary walk](#which-plant-is-closest) checks accepted records and their owners. Store explicit changes separately from regenerated data. Release unused scene files after the last reader exits. | Repeat on a cube face edge in flight. Verify one explicit change and one untouched control. Measure temporary disk use through repeated clock pauses. |
 
 ## Delivery and review
+
+**29 December checkpoint.** The seven physical controls and living
+landscape have repeatable surveys. Native reference ranges are covered.
+One flowering form, geologically conditioned fragments and two weather
+hosts run through the launcher. The next integration check follows
+a living stand and a real gap through approach, orbit, eviction and
+return. Match the provider's full population, accepted entities and
+visible detail. Include a sterile control.
+
+Open work includes broader generated mixtures across seeds, ecological
+competition across seams, material supply and wear, weather sources,
+continuity under motion and explicit edit persistence. The terrain
+guide and learned volume fitting stay offline. A closed overhang still
+needs collision and streaming checks. Earlier clean replays cover
+individual routes. The final combined release check remains open.
 
 Use independent provider and renderer reviews before integration. Keep
 the current opening, prior saves, historical builds and experiments.

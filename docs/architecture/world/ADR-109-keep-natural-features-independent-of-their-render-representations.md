@@ -207,6 +207,20 @@ just the angular rates, profile and maps. The browser
 [studies](https://github.com/splativerse/studies) remain independent
 references for evaluating the native implementations.
 
+A wind can move fine structure without carrying a second copy of a
+storm. Keep both interpretations inspectable. For a shared outline
+Bodies supplies the transport coefficients and point depths. Ray
+evaluates the same displacement on view and light paths at the
+requested epoch. A clock jump requires no intermediate timesteps.
+Preserve the independent drift mode as the control.
+
+An aerosol provider may consume column mass and pressure reference
+without a condensate provider. Keep unknown, explicitly clear and
+positive optical depth distinct. Looks checks that the requested
+layer fits outside any rendered sheet. Ray receives only spherical
+bounds, optical depth and scattering albedo. The first approximation
+does not support overlapping layers or multiple scattering.
+
 [Projected fragment area](../../reference/milestone-6.md#how-much-ground-could-fragments-cover)
 precedes occupation and rendering budgets. Record the footprint, grade
 source and exclusions. An area and a count of visible stones cannot

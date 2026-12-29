@@ -28,6 +28,8 @@ image. A person and an agent can collect the same evidence.
 | [Inspect a gas envelope](#inspect-a-gas-envelope) | `./splat journey envelope` | Linux with virtual KWin and Xwayland |
 | [Watch drifting ice](#watch-a-suspended-ice-layer) | `./splat journey layers` | Virtual KWin, Xwayland and Pillow |
 | [Compare two winds](#compare-winds-at-two-heights) | `./splat journey shear` | Virtual KWin, Xwayland and Pillow |
+| [Bend a shared cloud outline](#bend-a-shared-cloud-outline) | `./splat journey flow` | Virtual KWin, Xwayland and Pillow |
+| [Measure aerosol scattering](#measure-aerosol-scattering) | `./splat journey haze` | Virtual KWin, Xwayland and Pillow |
 | [Estimate the upper wind from ascent](#let-a-parcel-rise) | `./splat journey slip` | Virtual KWin, Xwayland and Pillow |
 | [Compare particle sizes](#compare-particle-sizes) | `./splat journey particles` | Virtual KWin, Xwayland and Pillow |
 | [Fly through a cloud deck](#fly-through-a-cloud-deck) | `./splat journey deck` | Virtual KWin, Xwayland and Pillow |
@@ -2134,6 +2136,59 @@ four fractions run from low to high. Each pair shares one wind.
 Check `whereami` for `upperPhaseRad` in the loaded sheet. A thin
 sheet or an older renderer can use only the lower wind. Read the
 adapter's `shearReason` when the requested split cannot be drawn.
+
+### Bend a shared cloud outline
+
+Run `./splat journey flow` for the [two wind cases](#compare-winds-at-two-heights).
+Compare `p1-shear.png` with `p1-flow.png` and their `-across.png` views.
+The first moves two copies of the map. The second moves one outline,
+letting the winds sweep fine structure through it. The movie records
+the second mode. Rewind must restore the same outline and shadow.
+
+After setting both winds in the preceding example, try
+
+```text
+state p5.level-ice-deformation 1
+site p5 column 12 52
+whereami
+```
+
+The setting ranges from zero (rigid shared outline) to one (full
+bend). Leaving it unset retains independent motion of both copies.
+Check the applied sphere's `sheet.flow` against the column observation.
+An older renderer can fall back to the two copies.
+
+### Measure aerosol scattering
+
+Run `./splat journey haze`. The first comparison holds the observer
+one kilometre below a layer that extends from 8 to 20 km above the
+pressure reference. Compare `p5-clear.png` and `p5-absorbing.png`.
+The slanted sunlight crosses the layer once. Compare the measured
+and expected transmission in `checks.jsonl`. Next, compare the two
+`p5-limb-*.png` views labelled absorbing and scattering. The extinction
+stays fixed. The movie adds moving ice below the haze and the journey
+checks both layers after rewind. The same sequence runs on p1.
+
+To reproduce the scattering case after supplying the pressure and
+radius in the [giant session](#watch-a-suspended-ice-layer), set
+
+```text
+state p5.level-haze-base 8000 m
+state p5.level-haze-top 20000 m
+state p5.level-haze-extinction 3.5 m2/kg
+state p5.level-haze-red 0.5
+state p5.level-haze-green 0.75
+state p5.level-haze-blue 1
+state p5.level-haze-fraction 0.0001
+site p5 column
+whereami
+```
+
+Allow each live scene change to finish. The fraction gives suspended
+mass divided by atmospheric column mass. The last three colour inputs
+give single-scattering albedo. Inspect `bodies.column-haze` and the
+sphere's `veil`. Setting the fraction to zero explicitly clears the
+layer. Missing inputs leave its presence unknown.
 
 ### Let a parcel rise
 

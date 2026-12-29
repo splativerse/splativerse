@@ -251,6 +251,11 @@ One repository can supply multiple independently selected modules.
   the light on each moving frame and compare attached and detached poses
   at the same epoch. Watch the recording through the pause for a lens
   or exposure jump. Check the save after restarting.
+- For terrain and scatter shadows run `python3 tests/shadow_range.py
+  --output output/shadows` with a fresh folder. Compare the same
+  `--leg stand` with `RAY_LOCAL_SHADE_ONLY=1`. Keep the natural ridge
+  at the generated height and check both survey visibility and the
+  rendered return. Preserve standalone Cornell and the fragments journey.
 - For epoch changes use `./splat journey epoch`. Compare graph offsets
   with the actual primary direction, verify restart, and keep explicit
   zero distinct from authored light and local animation time. For a crossing,

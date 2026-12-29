@@ -1653,6 +1653,42 @@ out across water and showed little visible change. The results leave
 open shadow continuity and changes in individual locations as surveyed
 cover gives way to exact placements.
 
+### Distant shadows
+
+![Local and extended shadows on the same routes. The upper row shows the baseline. Below, the forest casts beyond the bend and the terrain shades more of the distant valley floors.](figures/shadow-pair.jpg)
+
+[Repeat the comparison](../../programs/README.md#measure-distant-shadows).
+On the left, watch the shore and the small stand in front of the forest.
+On the right, look at the gullies above the central summit. The upper
+and lower holds use the same address and exposure. Clouds can drift
+between runs.
+
+**Scatter.** Ray projects the same resident aggregates into a second
+light map. It blends the two estimates of direct transmission, counting
+each shadow once. The 4,096² near grid keeps its resolution. The outer
+2,048² grid has 32 m cells and leaves a margin for filtering. It reached
+32.26 km on the p12 climb, with a fade over the last 6%. The horizon
+can lie farther away. Nothing requests missing pages to fill the grid.
+Low cover without distant aggregates retains its shorter shadow range.
+
+On one Radeon RX 7900 XTX the local-only flight had 727 distinct
+recorded frames and the extended flight had 703. Frame interval p95
+went from 17.06 to 17.29 ms. GPU p95 was 9.69 and 9.60 ms respectively.
+The extra map took 67–75 ms of background work on three populated
+updates. Allocating it costs 32 MiB each for staging and display plus
+temporary worker storage. These runs cannot establish a GPU speedup.
+Page arrivals and a moving sun can still outrun the map.
+
+**Terrain.** The right pair uses a 112 mm lens aimed at the basin
+from 150 km along the surface. The outermost height grid fades near
+its edge. Its clamped height could still prevent a shadow ray. Ray now
+consults the terrain ray cache where that estimate fades or the height
+is missing. This lets a ridge cast onto another slope as long as both
+remain in the resident mesh. The atmospheric approximation still fades.
+In the 60, 100 and 150 km comparison, frame interval p95 was 17.35 ms
+before and 17.31 ms after. Farther terrain remains approximate. Local
+solid geometry keeps its own shadow rays.
+
 ### A ridge above the snow basin
 
 ![The same ridge on 5158/p3. At left the low sun lights the crest and leaves the snow basin blue. At right a higher sun reaches the basin.](figures/ridge-pair.jpg)

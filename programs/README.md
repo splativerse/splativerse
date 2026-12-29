@@ -1773,6 +1773,30 @@ ray fly-to 1-plates-sea0.5@22.6955622,-151.4135693,65,90,-21
 ray fly-to 1-plates-sea0.5@22.6955622,-151.4255693,715,90,-24
 ```
 
+### Measure distant shadows
+
+Run the [automated flight](../tests/shadow_range.py) in the application
+checkout with the same private display and recording tools as the
+other GPU journeys. Choose a new output directory for each run.
+
+```sh
+python3 tests/shadow_range.py --output output/shadows
+RAY_LOCAL_SHADE_ONLY=1 python3 tests/shadow_range.py --leg stand --output output/local
+```
+
+The first flight climbs from 845 m to 5,200 m on 190/p12. Compare the
+`horizon.png` views and then check the return to the bend in both films.
+The second leg checks the two terrain sites on 5158/p3 before flying
+over the ridge. Use `--leg ridge` to run that leg alone.
+
+In `checks.jsonl`, compare frame interval and GPU time for distinct
+recorded frames. Each `workerMsRadiusMPages` triple reports background
+work in milliseconds, supported radius in metres and contributing
+pages. The wide comparison expects a device that can allocate the outer
+map. If only local shadows are available, use the local control. A large
+radius alone cannot tell you whether a given object casts a visible
+shadow. [See the comparison](../docs/reference/milestone-6.md#distant-shadows).
+
 ### Watch a ridge shade the valley
 
 Start `./splat 5158 --terminal --no-session --with biosphere`. Run

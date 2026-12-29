@@ -141,7 +141,7 @@ def exercise(trip, name, place, carrier, amount, opacity, subdivide=None):
                before=field['probe'], later=later['probe'], restored=restored['probe'])
 
 
-def timings(trip, name):
+def timings(trip, name, *, prefix="ice-"):
     frames = defaultdict(lambda: defaultdict(dict))
     # Playback suppresses high-frequency text in the terminal. The structured
     # session log retains each handoff, including delayed GPU measurements.
@@ -150,7 +150,7 @@ def timings(trip, name):
             line = event.get('ray')
             if isinstance(line, str) and line.startswith('frame '):
                 _frame(frames, line)
-    path, = trip.folder.glob('ice-'+name+'-*.jsonl')
+    path, = trip.folder.glob(prefix+name+'-*.jsonl')
     seen = set()
     views = []
     with path.open() as clip:

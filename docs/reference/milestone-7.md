@@ -44,14 +44,30 @@ establish what is available.
 | Ray | Which observations reach the actual scene, sound and detail levels? | 5 |
 | Integration | Can independent queries recover the same causes, IDs and omissions after eviction? | All |
 
-**A seed describes a geological snapshot.** Formation, uplift, erosion,
-deposition and accumulated soil development can be inferred or generated
-in bounded steps. Record the revision, assumptions and stable causes needed
-to reconstruct them. Advancing or reversing the clock must leave the
-ridge, channels, deposits and established roots in place. Evaluate orbital
-motion, lighting, wind, waves and weather at the requested time. A storm
-can change today's surface wetness. A permanent change to a deposit would
-need separate persistence. Live geological evolution is outside M7.
+### What the clock changes
+
+M7 covers days, weeks and years of motion. Bodies rotate and orbit,
+shadows travel, cloud fronts move and water shifts. A storm can wet a
+valley floor and raise the water over a gravel bar. When the water
+recedes, the same stones should be there.
+
+The seed and generation rules describe a geological snapshot. Providers
+can infer past uplift, erosion, deposition and soil development in bounded
+steps. Record the assumptions and revision needed to reconstruct them.
+Even a jump across thousands of years leaves ridges, channels, deposits
+and established roots in place. Clock speed never selects a different
+world or triggers geological or biological evolution.
+
+At high multipliers, providers can skip intermediate steps and evaluate
+the requested epoch directly. Keep the playback rate out of generation
+keys. Each provider should declare which observations depend on time
+and which fine motions use a separate local clock.
+
+For review, revisit one shore after a day, a week and a year. Compare
+a direct jump with accelerated playback to the same epoch, then rewind
+and reload. Check the declared time-dependent observations at each stop
+and the identities and locations of the underlying features throughout.
+Compare water extent separately from the phase of individual ripples.
 
 ### Regional registration trial
 

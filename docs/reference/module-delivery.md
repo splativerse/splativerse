@@ -18,6 +18,13 @@ question without opening Ray. If a flower is missing, did a provider fail
 to load or did the ground exclude the plant? A recorded viewer census
 can then show whether the display budget left it out.
 
+**Any module can supply a material.** A leaf can carry a generated vein
+pattern and an authored building can bring its own glass. [Materia](#materia-and-material-origins)
+is the proposed graph provider that resolves how those materials interact
+with their surroundings. The same observation should explain a wet leaf
+to an inspector, supply its optical response to Ray and inform a sound
+provider about a raindrop striking it.
+
 [Integration roadmap](integration-roadmap.md) · [M7 field tests](milestone-7.md#five-review-points) · [Optional providers #33](https://github.com/splativerse/splativerse/issues/33) · [Diagnostics #17](https://github.com/splativerse/splativerse/issues/17)
 
 ## Delivery order
@@ -31,8 +38,8 @@ Each step ends with an integration review against the last working build.
 | 1 · Inventory and checks | Add read-only discovery to the application. Use the existing local, atlas and region profiles. Start with a scene, a living region and a profile without Life. | Resolve an authored asset headlessly. Show the provider, revision and evidence for each claim. Detect an intentionally broken claim. Explain a missing input and a measured zero differently. |
 | 2 · Lifecycle and replay | Select trusted local packages, validate changes and record the resolved profile for a session. | Disable a provider in a copy of the profile, inspect dependants and restore it. Reject an incompatible update without changing the working session. Reopen a pinned world and reproduce its observations. |
 | 3 · Establish the control | Reconcile the Life and Bodies population branches, regional queries and the application checks. Review Navigator command chaining separately. | A clean build can trace a flower, an opening, a chip and an empty region across eviction. Compare the saved worker manifest and the optional habitat profile. Confirm the same scene works with no generator. |
-| 4 · First Rust providers | Port a Lithos fragment family and a Plantae tuft and flower. Let Botanist place them on the same surveyed ground. Use the existing substrate and material observations first. | Demonstrate the [shared patch](#one-patch-three-independent-providers), compare each provider with its reference, then substitute or remove each independently. Publish coverage gaps per study. |
-| 5 · Extend the world | Complete the remaining generator families. Extend the same contract to Orbis, Materials, Atmos, Hydros and Sonus. Connect formation and inventory to Astra, Cosmos and Nebulae as evidence becomes available. | Repeat on contrasting sites, including exposed rock, frozen ground, vacuum and a non-water medium. Explain missing formation inputs. Verify the moving weather and audible signal at the requested epoch. |
+| 4 · First Rust providers | Port Lithos, Plantae and Botanist samples alongside a first Materia resolver. Use existing substrate and moisture observations and an authored Structures asset. | Compare the [shared patch](#one-patch-four-independent-providers) with enrichment on and off. Run the [ice boulder check](#ice-boulder-check) headlessly. Substitute each provider independently and publish parity gaps. |
+| 5 · Extend the world | Complete the remaining generator families. Connect Orbis, Atmos, Hydros and Sonus to the same material queries. Trace inventory to Astra, Cosmos and Nebulae as evidence becomes available. | Repeat on exposed rock, frozen ground, vacuum and a non-water medium. Explain missing formation inputs. Verify moving weather, local buoyancy and audible response independently at the requested epoch. |
 | 6 · Review and retire | Compare ordinary flights, actual page budgets and clean restores. Remove superseded paths individually. | Each removal passes the [retirement test](#when-code-can-leave). A new checkout reproduces the supported routes with the old path absent. |
 
 A verified step can ship independently. Keep experimental changes to
@@ -66,6 +73,13 @@ accepts the placement. The adapter can export its augmented graph separately.
 Keep simultaneous groups, persistent catalogue edits and per-instance picks
 open under [#15](https://github.com/splativerse/splativerse/issues/15).
 
+The [survey marker](https://github.com/splativerse/structures/blob/8c476d9/examples/marker/marker.inc)
+uses its mesh's own materials. Ray already supports [named materials, inheritance
+and patterns](https://github.com/splativerse/ray/blob/6f5abefc/docs/materials.md)
+and a [local terrain grid](https://github.com/splativerse/ray/blob/6f5abefc/docs/scene-format.md#local-material-on-a-solid-surface)
+with two overlapping cover fractions, fines and organic mat. Preserve both
+paths as controls. Neither establishes support for arbitrary material layers.
+
 ## Responsibilities and registration
 
 Follow [ADR-105](../architecture/world/ADR-105-select-modules-independently-of-repository-boundaries.md).
@@ -81,8 +95,12 @@ flowchart LR
   Host[Splativerse profile and trusted packages] --> Resolver[Latentverse registrations]
   Providers[Independent providers] -->|offers and requirements| Resolver
   Resolver -->|selected observations| Query[Headless query and explanation]
+  Resolver -->|origins, conditions and rules| Materia[Optional Materia provider]
+  Materia -->|effective properties and reasons| Query
+  Materia -->|contact and medium properties| Sound[Sonus]
   Resolver -->|resolved inputs| Generator[Provider generation]
-  Generator -->|local representations| Adapter[Scene or audio adapter]
+  Generator -->|local representations| Adapter[Scene adapter]
+  Materia -->|resolved material| Adapter
   Engine[Ray forms and limits] --> Adapter
   Adapter -->|supported inputs| Ray[Ray]
   Navigator[Navigator and CLI] --> Host
@@ -100,9 +118,13 @@ flowchart LR
   representation choices and bounded verification cases. Each result can
   explain its source, seed lineage and omissions. A capability may have
   several implementations. Resolve ambiguity in the selected profile.
-- **Ray** advertises supported forms, handles representation cost and renders
-  local geometry, materials, optical media and light. The audio path consumes
-  resolved listener inputs. Neither path infers a biome from a module name.
+- **Materia** evaluates registered interaction rules on demand. Providers
+  retain their original definitions. A consumer may request the source,
+  the enriched result or both.
+- **Ray** advertises supported forms, handles representation cost, simulates
+  local motion and renders geometry, materials, optical media and light.
+  The audio path consumes resolved listener inputs. Neither path infers
+  a biome from a module name.
 
 Keep the installation record small. It identifies a trusted entry point,
 package revision and supported contract versions. Discover the actual
@@ -145,6 +167,12 @@ returns 100 tufts and the viewer admits 60, the report should identify the
 40 omissions and the relevant budget. If no presentation evidence exists,
 leave presentation unknown. A valid fallback verifies only the path exercised.
 
+For materials, distinguish supplying a recipe, resolving an interaction,
+producing a map and consuming it. The proposed command
+`splat module explain materia --at ADDRESS` should show the source IDs, applicable and rejected rules,
+effective properties with units, and any unsupported channels or fallback.
+A headless check can verify buoyancy without asserting that a body moved.
+
 ### Lifecycle rules
 
 1. Inspect a local candidate and its origin before enabling it. Reject
@@ -168,26 +196,122 @@ registrations where that preserves an identity. The [Studies](https://github.com
 programs supply experiments and reference cases. Production rules and
 assumptions belong in versioned providers.
 
-| Module | Owns | Starting point or control |
+Each module can register a source, environmental inputs, interaction rules
+or a consumer of material properties. A source can be as simple as a constant.
+Only request textures where they convey spatial detail.
+
+| Module | Owns | Example contribution or use |
 | --- | --- | --- |
-| Cosmos | Periodic large-scale structure, voids, walls, filaments, clusters and galaxies | Bodies atlas and T³ seam queries |
-| Nebulae | Diffuse matter, dust distribution and stellar nursery environments | Seeded column and obscuration cases |
-| Astra | Stellar populations, spectra, evolution and radiation | Bodies stars and companion controls |
-| Orbis | Planetary inventory, regional geology, landforms and environmental constraints | Bodies system, landform, drainage and exposure |
-| Atmos | Gas columns, pressure layers, fronts, clouds and precipitation | Weather and column providers, vacuum and deep gas |
-| Hydros | Liquid and ice properties, phases, shoreline and wave conditions | Liquid and ice providers, water and methane cases |
-| Lithos | Fracture, wear, source-scaled debris, deposits and stone footprints | Bodies Lithos and mineral regions |
-| Materials | Surface response and mixtures of exposed material at a footprint | Substrate, regolith, soil and material studies |
-| Plantae | Growth, branching, organs, morphology and decomposable representations | Life generation, growth and plant geometry |
-| Botanist | Establishment, competition, shade, clonal patches and communities | Life placement, regional admission and the prairie pilot |
-| Sonus | Environmental sound sources, propagation and listener observations | Sonus and acoustics studies, existing wind and contact controls |
-| Structures | Local authored assets and optional construction generators | Scene adapter and survey marker |
-| Events | Time-dependent occurrences and their consequences | Epoch and replay controls, future generators |
+| Cosmos | Periodic web, voids, walls, filaments, clusters and galaxies | Birth environment and constraints on elemental abundance |
+| Nebulae | Diffuse matter, dust and stellar nurseries | Grain mixtures, spatial density and scattering |
+| Astra | Stellar populations, evolution and radiation | Emission spectra, disk inventory and irradiance at a site |
+| Orbis | Planetary inventory, geology, terrain and local conditions | Bedrock strata, regolith, exposure and gravity |
+| Atmos | Gas columns, layers, fronts, clouds and precipitation | Pressure, temperature, suspended particles and deposition |
+| Hydros | Liquids, ice, phases, shorelines and waves | Liquid composition, density, films and foam |
+| Lithos | Fracture, wear, debris, deposits and stone footprints | Mineral fabric, fresh breaks, pore space and grain beds |
+| Plantae | Growth, branching, organs and decomposable forms | Bark, leaf veins, cuticles, petals and litter recipes |
+| Botanist | Establishment, competition, shade and communities | Distribution of litter, thatch and exposed substrate |
+| Structures | Authored scenes and optional construction generators | Named glass, metal, paint, procedural patterns and imported maps |
+| Events | Time-dependent occurrences and consequences | A dated deposit, scorch mark or break exposing a lower layer |
+| Sonus | Sound sources, propagation and listening conditions | Contact response, absorption and the audible effect of a wet surface |
+| Materia | Composition, compatibility and effective properties at a footprint | Resolve coverage, layer order, wetting and buoyancy with an explanation |
 
 The observable universe is the widest query scale. A local request can
 start at any resolved frame. Trace formation evidence where available
 without forcing a galaxy simulation to inspect a rock. Use local conditions
 within each body. A single planet label cannot select all of its habitats.
+
+## Materia and material origins
+
+**Proposed contract.** Materia replaces the working name *Materials* in this
+plan. Keep the [Materials study](https://github.com/splativerse/studies/tree/aa54ea8/materials)
+as a reference for deriving aligned maps from specimens and ground surveys.
+Preserve registered IDs and saved references when changing display names.
+
+### What a provider supplies
+
+- **Origin.** Record the owning module, stable material ID, revision, seed
+  lineage or asset digest and the local frame. Allow constant properties,
+  measured data, authored image sets, imported libraries, procedural recipes
+  and combinations of these. Resolve assets through the trusted host.
+- **Properties.** Declare units, applicable conditions and available evidence
+  for each value. Density, porosity, friction, thermal response and acoustic
+  absorption can be queried without generating an image. A colour map alone
+  supplies no evidence about mass.
+- **Appearance.** Offer supported physically based rendering (PBR) channels
+  such as base colour, roughness, metalness, normal, height and occlusion.
+  Record colour space, channel conventions, coordinates, physical scale and
+  orientation so the maps stay aligned. Preserve explicit optical properties
+  such as refraction, dispersion, transmission and emission.
+- **Interactions.** Any provider can register a rule with required
+  observations, validity ranges, affected properties and a revision.
+  Match rules by properties such as porosity and liquid phase so a new
+  material can participate without editing Materia. A source can allow
+  specific environmental changes or lock its authored finish. Keep the
+  original definition available in either case.
+
+Structures can supply Ray's diffuse, metal and glass definitions, inherited
+patterns or a mesh's own library even in a profile with no world generators.
+For example, keep a locked glass lens unchanged while allowing dust on its
+metal frame. Test the same asset standalone and attached to a planet.
+
+### Resolving a request
+
+1. Resolve the object or surface, footprint, frame and epoch. Gather the
+   selected sources and local conditions. Use exposed substrate as an input
+   to placement, then resolve the cover added by accepted occupants. Avoid
+   feeding the resulting litter back into the same placement decision.
+2. Distinguish adjacent patches, stacked layers and changes to a property.
+   A stone can displace soil at the surface, lichen can cover part of the
+   stone and rain can wet both. Preserve what lies beneath. Combine competing
+   area fractions only within the same layer.
+3. Apply declared dependencies and precedence. Report ambiguous exclusive
+   rules or cycles independent of registration order. Record skipped rules
+   and missing evidence. A missing moisture observation cannot prove dryness.
+   If Materia is disabled, expose the original sources and mark enrichment
+   unavailable. A required unresolved interaction must remain visible.
+4. Return effective properties and their provenance. An adapter requests
+   only the representations a consumer supports. Keep recipes and resource
+   references in the graph. Generate tiles or maps on demand and allow
+   eviction. Key cached maps by source and rule revisions, relevant input
+   values, frame, footprint and sampling resolution. Reproduce the same
+   observation from pinned inputs after restart.
+
+### Ice boulder check
+
+Use two controlled liquid states, each at appropriate temperature and
+pressure. Lithos supplies a compact water-ice boulder with known mass and
+displacement at full immersion. Given local conditions from Atmos, Hydros
+supplies the fluid state and density. Orbis supplies local gravity. Start
+with pinned inputs and repeat with live providers when the corresponding
+observations are available.
+
+For a freely floating body in still liquid under nonzero gravity, compare
+mass with the mass of liquid displaced at full immersion. Ignore surface
+tension and air buoyancy in this check. The maximum buoyant force is
+`fluid density × displaced volume × gravity`. For a rigid sealed body the
+ratio of bulk density to fluid density gives the fraction submerged at
+equilibrium when that ratio is below one.
+
+| Input | Expected headless result |
+| --- | --- |
+| Compact water ice in fresh water near freezing | Floats with most of its volume immersed |
+| Compact water ice in liquid methane | Sinks when released without support |
+| Equal bulk and fluid density | Neutral buoyancy when submerged |
+| Unknown fluid density or unknown flooding of open pores | Report the missing evidence and withhold an unsupported prediction |
+
+Use effective displaced volume for sealed cavities and flooded pores.
+Check a hollow Structures vessel with the same rule. A heavy hull material
+alone cannot predict whether the vessel floats. Predict bottom support only
+when depth, terrain and contact evidence justify it. A generated world can
+start in a supported state without simulating the preceding fall.
+
+Ray's [existing buoyancy path](https://github.com/splativerse/ray/blob/6f5abefc/src/apps/ray/fall.cpp#L404-L428)
+uses mass, submerged hull volume and fluid density. Compare the direction
+of initial acceleration from rest at full immersion and the settled waterline
+of the floating case using the same hull and inputs. Leave drag, torque,
+contacts and time integration to Ray. Keep this dynamic check separate from
+the graph prediction.
 
 ## Porting a study
 
@@ -226,6 +350,7 @@ of parameter, reference revision, probe, expected result, tolerance and status.
 | Lithos | Fresh fracture and transported clast at the same source scale | Bedding and joint directions, rounding, size distribution, burial, footprint, exposed material and fine cover |
 | Plantae | A single shoot and a flower rising through tall grass | Branching and sweep axes, roots, leaf and petal geometry, pigmentation, maturity, wind response and decomposition across distance |
 | Botanist | A clear patch and the same patch beneath a canopy | Parent and clump IDs, exclusion by substrate and stones, protected bases, shade tolerance and a reproducible order for increasing density |
+| Materia | Dry and wet stone, a locked authored finish and an ice boulder in two liquids | Source identity, layer coverage, aligned maps, interaction evidence and independent physical predictions |
 | Atmos | A cold front and a pressure-limited gas deck | Spatial extent, activation at saturation, layer phase, shadow position and repeatability over time |
 
 For example, record one flower's parameters, parent ID, height, stem tip
@@ -233,11 +358,15 @@ and visible coverage at each camera hold. A passing silhouette comparison
 cannot cover a missing growth control. A matching plant count cannot cover
 a change in which roots survived.
 
-## One patch, three independent providers
+<a id="one-patch-three-independent-providers"></a>
+
+## One patch, four independent providers
 
 Start with one square metre of exposed ground and its surrounding contacts
 on 5158/p3. Record the same frame, epoch, survey footprint and terrain
-revision for all queries.
+revision for all queries. Hold the existing terrain, placement budgets and
+lighting fixed for the first comparison. Use the ordinary Structures adapter
+to add a small authored object with glass and metal as a control.
 
 1. Lithos supplies stone positions, sizes, burial and occupied areas.
    Saturated ground can reject fine candidates before allocating geometry.
@@ -245,15 +374,33 @@ revision for all queries.
    those observations, moisture and free ground to place related clumps.
    Protect bases across layers, allow suitable understory in shade and
    preserve established IDs as density rises.
-3. Inspect the same patch without Life, without minerals and on a sterile
-   or frozen control. Change request order across a page seam. Trace one
-   accepted shoot and one refusal to their inputs. Confirm that optional
-   omissions cannot be mistaken for measured empty ground.
-4. Account for each contribution once across geometry, grouped splats and
-   surface material. Compare the patch to a full enumeration, then widen
-   to neighbouring pages, a rolling prairie and a forest opening. Fly out,
-   evict, return and restart. Keep the first material and budget changes
-   independent of the generation comparison.
+3. Materia resolves exposed mineral, soil, litter and moisture. Compare
+   a dry and a wet sample at the same footprint. Trace a surface change
+   back to its rule and confirm the locked finish survives. Disable Materia
+   and verify that source materials, object IDs and placements survive.
+4. Substitute or disable each provider in a copied profile. Check missing
+   dependencies, a sterile site and frozen ground. Reverse request order
+   across a page seam. Explain one admitted shoot and one refusal. Compare
+   with a full enumeration of the square metre.
+5. Compare source materials alone, the enriched surface alone and the
+   complete patch. Inspect direct and grazing light. Check alignment at a
+   page edge and repeat after eviction and restart. Record unsupported
+   channels, texture memory and frame costs separately from placement.
+
+### Follow a blade to the horizon
+
+Trace the same contribution as detail changes. A near blade can show veins
+and a waxy surface. Grouped splats retain coverage, colour and directional
+response. At larger footprints the unresolved share contributes to the
+terrain material and eventually regional reflectance. Keep plant identity
+and placement independent of the camera.
+
+Widen the check to a rolling prairie and a forest opening. Fly out and
+return at two display resolutions. Compare projected cover, shadow and
+brightness on both sides of each transition. Verify that resolved objects
+and their surface contribution never count the same cover or shadow twice.
+Preserve truly bare ground. Use the [existing surface comparison](milestone-7.md#continuous-surface-materials-and-object-to-material-decomposition)
+as the baseline before changing renderer defaults.
 
 ## When code can leave
 
@@ -266,6 +413,7 @@ assets, saved data and unmerged work.
 | --- | --- |
 | Hardcoded provider choices in `runtime/profiles.py` and launcher wiring | Extract trusted resolution into the host registry. Remove duplicated selection only after local, atlas, region and omitted-provider profiles agree, including rejection of untrusted paths. |
 | Repeated placement and geometry rules across Life, Bodies and study adapters | Assign one production owner per decision. Keep C++ as a comparison until Rust passes the same manifests, seam cases, identity checks and cost review. Retain a reader or explicit migration for old saves. |
+| Duplicated material mixing rules and hardcoded terrain channels | Retire a path only after replaying legacy surface grids, native Ray materials and imported scenes with enrichment disabled. Verify equivalent coverage, physical inputs and cost with the replacement enabled. |
 | Prairie-only build wiring, shape overrides and private environment switches | Replace with a selected, revisioned community provider. Require the ordinary launcher to reproduce the site and replay archived manifests. Keep the experimental control. |
 | Fixed renderer assumptions about repeated meshes and trial LOD switches | Compare per-asset eligibility with cheap exact geometry. Keep light ownership, occlusion and the attached-scene return route stable before removing a heuristic. |
 | Temporary tracing, duplicate launch scripts and generated outputs | Separate diagnostics from runtime, check callers and prove clean regeneration. Archive unique recordings and keep unmerged trees intact. |

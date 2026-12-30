@@ -23,8 +23,10 @@ Use the local scene, atlas and region profiles. Then exercise disabling a
 provider and restoring the pinned selection. These are the first two steps
 in the [module plan](module-delivery.md#delivery-order).
 
-**First port comparison** · [Place a stone, a tuft and a flower](module-delivery.md#one-patch-three-independent-providers)
-using independently selectable Lithos, Plantae and Botanist providers.
+**First port comparison** · [Place a stone, a tuft and a flower](module-delivery.md#one-patch-four-independent-providers)
+using Lithos, Plantae and Botanist. Resolve their material contributions
+with Materia and repeat with enrichment disabled. Check an authored finish
+and the [ice boulder's buoyancy](module-delivery.md#ice-boulder-check) independently.
 Use the [habitat review](#habitat-and-admission-review) and the
 [continuous surface comparison](#continuous-surface-materials-and-object-to-material-decomposition)
 as controls. Compare generation and rendering separately.

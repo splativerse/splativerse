@@ -18,11 +18,11 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
 
-**Queued for review.** The [flower and gap](graph-first-generation.md#shared-ground-results)
+**Goal 1 started.** The [seed 190 baseline](#seed-190-baseline)
+pairs light and sound. The [woodland review](graph-first-generation.md#woodland-review)
 and [rock silhouettes](graph-first-generation.md#fracture-variety-review)
-give us measured controls. The next check in [#51](https://github.com/splativerse/splativerse/issues/51)
-is the ordinary meadow and forest edge flight. Keep that review separate
-from the five M7 goals below. Track each result in [#50](https://github.com/splativerse/splativerse/issues/50).
+remain controls for later integration. Keep the open [#51](https://github.com/splativerse/splativerse/issues/51)
+findings separate from the five review points tracked in [#50](https://github.com/splativerse/splativerse/issues/50).
 
 ### Sparse checks by default
 
@@ -107,6 +107,63 @@ Hold the light and camera fixed before testing automatic exposure.
 Pair optical and acoustic telemetry with the observer pose. A silent
 movie cannot verify wind. Measure the isolated output of the synthesizer
 and check transitions for residual sound. Test contact sounds separately.
+
+### Seed 190 baseline
+
+At epoch zero, ask for the column at each saved landing. The heights
+below start at the scene reference sphere. Terrain height and observer
+height above ground are different quantities.
+
+```text
+clock set 0
+site p5 column -7.3377269 -28.3366886
+site p12 column 26.3638710 -47.3892361
+```
+
+On p5 the pressure provider reported **inapplicable** because no gas
+was retained. Bodies emitted `(air 0)`. On p12 the graph supplied
+4,166.32 Pa, 9.9974 m/s² and 416.74 kg/m² above the surface.
+Temperature was **unknown**. The scalar scene used `(air 0.040333844)`
+from (pressure in bar / 1.01325) × (9.80665 / gravity). That is a
+relative column mass. It cannot tell us local air density without
+additional assumptions. The graph radius was 6,588,378.52 m, while
+the p12 scene used 6,371,000 m. The p5 scene used 2,095,517 m.
+
+Use [the offline control](../../tests/medium_baseline.cpp) with
+Ray 88e6061b and its C++17 headers. It uses the emitted scalar values
+and haze 0.000025 per metre. For each height it queries Ray's optical
+tables and renders one second of stereo samples with a fresh Sonus
+synthesizer. The input reproduces the scalar branch in `smooth.cpp`
+using an assumed 8 km scale height and the 100 km cutoff. A zero liquid
+input isolates wind. No audio device or window is needed.
+
+```sh
+survey=$(mktemp -d)
+c++ -O2 -std=c++17 -I../ray/src/apps/ray tests/medium_baseline.cpp -o "$survey/medium"
+"$survey/medium" > "$survey/medium.csv"
+```
+
+| Body | Height (km) | Zenith transmission at 550 nm | Horizontal transmission at 550 nm | Wind RMS at 90 m/s |
+| --- | ---: | ---: | ---: | ---: |
+| p5 | 0, 8, 40, 100 | 1 | 1 | 0 |
+| p12 | 0 | 0.993477 | 0.758450 | 0.000586 |
+| p12 | 8 | 0.997424 | 0.931190 | 0.000215 |
+| p12 | 40 | 0.999969 | 0.998828 | 0.00000392 |
+| p12 | 100 | 1 | 1 | 0 |
+
+Zero relative speed gave zero wind throughout. The saved Ray ground
+zenith diagnostics match the control in all three bands. An abrupt
+switch from p12 surface air to vacuum at 90 m/s left a fading signal.
+Successive one-second RMS values were 0.000112, 2.54 × 10⁻¹¹ and zero.
+These are digital sample amplitudes. This run exercises the tables and
+synthesizer directly. It leaves live mixer delivery, perceived loudness,
+limb brightness, liquid impacts and synchronized ascents unverified.
+
+**Decision for goal 1.** First expose the reference radius, altitude,
+column source and assumed scale height alongside the actual audio input.
+Compare the two sites through a recorded ascent and reversal before
+changing pressure, wind gain or fallback behavior. Keep missing
+observations distinct from vacuum. Goals 2 through 5 await review.
 
 ### Wet optics in motion
 

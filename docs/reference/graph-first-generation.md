@@ -487,3 +487,104 @@ generation time and cache limits against the unchanged build. Repeat on
 AMD and NVIDIA where available. Report any loss of ground cover or
 identity even when the new image looks better. Review the results
 before changing defaults or starting M7.
+
+### Woodland review
+
+The ordinary 5158/p3 route reproduces a flowering opening in woodland.
+It does **not** demonstrate the metre-high prairie. The atlas entries
+Meadow blooms and Prairie grass use stature 0.55 and 1.1 m respectively.
+Native [Plantae](https://github.com/splativerse/life/tree/20ecca5/plantae)
+assigns a terminal flower to some established primary tufts. Secondary
+shoots stay tufts. Across the nine supplied pages, 1,775 flowering herbs
+had median height 0.281 m. Both those herbs and the 105,824 ordinary
+tufts reached at most 0.821 m. The atlas controls describe examples,
+independent of this world's establishment and supported height.
+
+Repeat the [stand survey](#repeatable-baseline) first. Use the same
+Bodies build for the headless predictions and launcher. The three
+sample centres were fixed before visiting. This short transect crosses
+a page boundary and deliberately favours a large canopy contrast.
+
+```sh
+export BLOCK_FIELD_OUTPUT="$survey/a"
+python3 -B tests/stand_field/edge.py ../bodies/build/bin
+./splat journey revisit --seed 5158 --landing 22.7011208 -151.4149915 \
+  --gap 22.7011581123 -151.4146900177 2.5 --output "$survey/flight"
+python3 -B tests/stand_field/compare.py "$survey/a/stand.json" "$survey/flight"
+python3 -B tests/stand_field/arrival.py "$survey/flight"
+python3 -B -m runtime.region_metrics "$survey/flight/orbit.jsonl" "$survey/flight"/revisit-*.jsonl
+```
+
+| Sample | Latitude | Longitude | Supplied canopy ≥8 m | Supplied flowers | Nearest accepted group representatives checked |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Opening | 22.7023773 | −151.4161062 | 6 | 9 | 12 |
+| Edge | 22.7024106 | −151.4162779 | 10 | 11 | 12 |
+| Wood | 22.7024439 | −151.4164495 | 19 | 3 | 11 |
+
+Counts use overlapping 16 nominal metre disks. Visit the positions
+in order, rise 50 m above the edge and return to the opening. Each
+nearest accepted representative matched its supplied ID, parent where
+present, page, location and traits. The opening recovered
+`shoot-1-17612976264250858124`. To check saved survey reports use
+`edge.py BIN --reports DIR` with `open.json`, `edge.json`, `wood.json`
+and `return.json` containing the terrain stream and nearby groups.
+
+On the flower route, `growth-1-3516140522879324627` appeared as splats
+20 m above walking height and a mesh at 6 m and contact. The flower
+page accepted 6,944 of 11,605 placements. The gap page accepted 6,944
+of 14,468. Its nearest accepted centre was 2.883 nominal metres away
+versus 2.720 supplied. Both cleared the 2.5 m disk. The Radeon runs
+recovered the same identities after eviction and restart. Worker
+omissions, limited pages and reported failures stayed zero in the
+sampled records. Acceptance and visual coverage are separate checks.
+
+The edge flight showed tree shadows, litter, isolated tufts and large
+smooth intervals under the canopy. In frames 97 and 141 of the fixed
+opening view, blade positions changed slightly as wind time advanced.
+The clips leave open how much motion comes from each plant layer and
+whether shadows remain continuous at distance. They show no dense
+seed-head layer. The next plant decision is how to carry tall and
+short cohorts through Life's support and occupancy budgets while
+preserving genuine gaps.
+
+#### Costs and delivery
+
+The application at 196652b used Ray 88e6061b and Life 20ecca5. Only
+the Bodies executable `looks` changed between 68791cc and b0dd13d.
+The 800 × 600 Radeon RX 7900 XTX films included movement and holds.
+Each run reached 320 resident pages and 24 pending. Both reported
+small detail 120 ms before arrival in the recorded approach.
+
+| Bodies | Paired samples | Frame handoff median / p95 (ms) | GPU median / p95 (ms) | Peak Ray RSS / resident VRAM (GiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Previous | 1,164 | 10.33 / 17.95 | 4.21 / 7.40 | 3.67 / 4.90 |
+| Candidate | 1,187 | 10.41 / 17.99 | 4.19 / 7.45 | 4.32 / 4.90 |
+
+Single-page worker medians were 130.25 and 130.58 ms across five
+processes after warmup, including launch, resource loading, transfer
+and JSON decoding. The candidate peak RSS was 0.65 GiB higher in the
+sampled orbit session. One run each cannot establish a persistent
+increase. These observations leave desktop resolution costs open.
+
+#### NVIDIA restart finding
+
+On a GeForce RTX 4060 Ti the live footprint query exceeded its two-second
+limit during rendering. Both diagnostic replays used the portable build
+of the same Ray revision under headless Sway with lower renderer CPU
+priority. They reused two exact `wind_fetch` responses computed on that
+host for the contact surveys. Placement, the terrain renderer and camera
+selection still ran live. These runs cannot validate live survey latency.
+
+| Bodies | Paired samples | Frame handoff median / p95 (ms) | GPU median / p95 (ms) | Peak Ray RSS (GiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Previous | 785 | 18.85 / 33.87 | 2.39 / 7.64 | 5.19 |
+| Candidate | 775 | 19.15 / 35.46 | 2.45 / 7.55 | 5.42 |
+
+Both 800 × 600 runs **failed** the first walking view readiness check.
+At frames 83 and 81 respectively the restored page already had the
+expected digest, accepted count and flower ID. Both `renderResident`
+and `smallResident` were false. By frames 182 and 177 both flags
+were true and the mesh was present. The later screenshot cannot
+establish what the first presented frame showed. VRAM readings were
+unavailable. Track this timing issue with [arrival #36](https://github.com/splativerse/splativerse/issues/36)
+and retain the live probe timeout as a separate failure.

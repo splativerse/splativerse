@@ -24,9 +24,31 @@ give us measured controls. The next check in [#51](https://github.com/splativers
 is the ordinary meadow and forest edge flight. Keep that review separate
 from the five M7 goals below. Track each result in [#50](https://github.com/splativerse/splativerse/issues/50).
 
-### What every region must explain
+### Sparse checks by default
 
-Pick two contrasting places on one body and a comparison on another.
+Use the tables as a menu of contrasts across the milestone. For an
+ordinary change, pick one known regression for the affected process and
+one rotating seed or region. Scan inexpensive graph summaries first.
+Bias some visits toward a boundary such as a cliff toe, frost line,
+cloud base or forest edge. Keep occasional unfiltered draws so surprising
+cases have a chance to appear. Record how the sample was chosen.
+
+Trace one result and a neighbouring gap deeply. For example, follow a
+block to its source and explain why adjacent gravel was excluded. Revisit
+after eviction. Render that pair only when appearance or delivery is in
+question. Save a short lead-in, movement and hold for visible changes.
+Record the seed, address, epoch, provider revisions and the smallest
+query that can reproduce the result.
+
+Run cheap contract checks for changed code. Expand around a mismatch,
+a seam or a cost regression, then keep the smallest failing case as a
+fixed control. Reserve broader comparisons for shared contracts and
+integration reviews. Report the sample size and what remains untested.
+A small sample cannot establish how common a feature is across worlds.
+
+### What a sampled region must explain
+
+Across a review point, compare two places on one body and a site on another.
 Trace the available evidence from the large-scale environment through
 stellar history, material inventory, orbit, spin and gravity to the
 local medium, terrain, water and habitat. Vary one input at a time.
@@ -55,7 +77,7 @@ budget or camera must leave the survey intact.
 | 5. Integration and cost | [Detail selection](https://github.com/splativerse/splativerse/issues/40), [arrival](https://github.com/splativerse/splativerse/issues/36) and [time](https://github.com/splativerse/splativerse/issues/42) across all providers. | Fly from the front over the ridge to the fan and grove. Hold and resume, reverse time, evict and return. Compare cached parent refinement, near geometry, grouped splats, horizon shadows and local lighting at small and desktop viewports. Repeat with a provider missing and from a clean restart. |
 
 Goals 3a and 3b share the same [placement rules](#placement-in-the-gaps).
-Test their combination against a full small-area enumeration. Compare
+Check their combination against a full enumeration of one small patch. Compare
 generated and avoided work, resident bytes, first useful frame, median
 and p95 frame time, visible coverage and shadow across transitions.
 Retain the camera log, inputs, synchronized sound and matched images.

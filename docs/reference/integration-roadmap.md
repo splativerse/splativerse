@@ -16,6 +16,13 @@ aliases: []
 
 # Integration roadmap
 
+**Before M7** · [Query a world before rendering it](graph-first-generation.md).
+The registered graph describes possibilities. Trace one realized flower
+and a neighbouring gap first, then check the same rules on shared
+ground and through a change of scale. The ordinary meadow flight is the
+visual test. [Ray #134](https://github.com/splativerse/ray/issues/134)
+closed with a recommendation to defer a general curved primitive.
+
 [Seventh milestone proposal · Atmosphere, landforms and living cover](milestone-7.md)
 
 [Sixth milestone · Continuous detail and planetary weather](milestone-6.md) · [Shared main checkpoint](milestone-6.md#shared-main-checkpoint)

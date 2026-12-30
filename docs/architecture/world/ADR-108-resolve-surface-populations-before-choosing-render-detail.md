@@ -73,6 +73,10 @@ The adapter can thin a proxy set against mesh width and available slots. It pres
 
 ### What the scheduler may forget
 
+The [flower and gap baseline](../../reference/graph-first-generation.md#repeatable-baseline)
+checks what can be reconstructed today. A later explanation of absence
+will need access to the decisions before a candidate was discarded.
+
 A generated entity needs a stable identity within its reality, revision
 and host. Its current representation can change independently. Providers
 must be able to rebuild an unchanged sample from its fixed inputs. A saved

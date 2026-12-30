@@ -162,6 +162,21 @@ physical film model remain outside this approximation. A quantitative
 moving-edge sweep remains open. [Local sound](ADR-110-observe-local-sound.md)
 can use the same contact estimate with the visual effect disabled.
 
+## Deferred proposal for close focus
+
+The prairie experiment let an observer inspect a flower and pull focus
+to the hills. Keep the clear view available. A future design could
+offer manual distance in metres and optional tracking of a selected
+subject. Hold the last valid depth during occlusion or eviction. Reacquire
+the same identity or wait for an explicit new target. Keep aperture,
+focus, exposure and field of view separately controllable.
+
+The sandbox used a depth-aware filter. Compare it with broadening
+projected splats outside the focal plane only if this work resumes.
+Check brightness, halos, foreground occlusion and frame pacing at full
+resolution. A focus change must preserve identity, picking, the clock
+and physical shadows. This experiment adds no production controls.
+
 ## Consequences
 
 Profiles and wetting can evolve independently. Aim to avoid extra allocation,

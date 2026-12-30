@@ -150,6 +150,11 @@ and [Ray cache contract](https://github.com/splativerse/ray/blob/main/docs/shade
 
 ## Graph profiles
 
+Use the [graph inventory and repeatable baseline](graph-first-generation.md#what-works-today)
+to distinguish an exported schema, an authored placement path, a
+calculated property and a bounded population. Each answers a different
+question about the world.
+
 `splat graph` starts a resolver for one query. It needs Python 3 and the selected graph executable. It runs without the terminal editor, Navigator or a display. Add `--with-ray` to register the configured engine's forms.
 
 | Profile | Resolver | Modules | Default world for queries |

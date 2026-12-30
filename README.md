@@ -121,6 +121,10 @@ This session still uses the generated system model. The general graph browser, i
 
 ## Inspect a graph without a window
 
+[Query a world before rendering it](docs/reference/graph-first-generation.md)
+walks through the current checks from the atlas to a flower and a gap.
+It also records what a single query cannot yet explain.
+
 ```sh
 ./splat graph --resolve cornell
 ./splat graph --profile planet --schema

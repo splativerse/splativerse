@@ -14,8 +14,10 @@ aliases: []
 
 The first journey tests atmosphere through sight and sound. The second
 asks how weather, landforms and plants organize a region across scales.
-The [Ray interlude](#proposed-ray-interlude-before-m7) is a separate
-proposal for evaluating curved Gaussians before the milestone starts.
+The [Ray study](#curved-gaussian-study-results) is complete.
+[Graph registration and procedural diversity](graph-first-generation.md)
+is the next planning checkpoint. Its flower and gap comparison supplies
+a control for living cover. The five M7 goals remain queued.
 
 ## Proposed first journey
 
@@ -154,28 +156,19 @@ deposition, seam continuity, disk and memory cost and regeneration time.
 Keep shorelines, protected anchors and contact reproducible. Keep the
 model offline until it improves on the procedural control.
 
-## Proposed Ray interlude before M7
+## Curved Gaussian study results
 
-Can one curved optical primitive preserve a blade's taper, silhouette
-and shadow at less cost than a chain of splats? The
-[Cosmos spatial study](https://github.com/splativerse/studies/blob/main/cosmos/BEZIER.md)
-distributes Gaussian density along a cubic Bézier curve. The motion
-study below moves a centre through time. Evaluate the spatial case first.
+[Ray #134](https://github.com/splativerse/ray/issues/134) compared
+geometry, ellipsoids, tapered cubic Bézier and rational sweeps in a
+metre-high prairie, with twig, leaf and landscape controls. The
+[measurements and reproduction instructions](https://github.com/splativerse/ray/tree/88e6061b/tools/curves)
+cover the RTX 4060 Ti and RX 7900 XTX in a separate OpenGL study.
 
-Use the same curved blade, twig and bent leaf in four representations.
-Compare close geometry, current ellipsoids, a cubic Bézier sweep and
-a rational B-spline (NURBS) sweep. Start with a clamped cubic with equal
-weights as an equivalence check. Vary weights and knots only where the
-shape needs them. Separate curve weights from optical depth. Test a
-tapered, oriented cross-section so an edge-on blade can look thin.
-Check total extinction when resampling by arc length.
-
-Then fly across a fixed meadow and forest floor with identical placement.
-Compare silhouette, transmitted light, shadow and wind motion through
-the change to distant groups. Record frame time, bytes per visible
-feature and close tracing cost at two viewport sizes. Keep the simplest
-representation that earns its cost. The experiment can proceed without
-a new graph type or a change to the default Ray scene format.
+Keep curve controls in providers and geometry for near petals. Plain
+ribbons were faster in the tested stand. Defer a general Ray primitive.
+Switching directly to grouped cover visibly closed gaps. Check the
+transition in motion when testing living cover. These timings describe
+the study on those devices. Production Vulkan performance remains open.
 
 ## Existing limits
 

@@ -35,6 +35,11 @@ The [three schema exports](../../reference/scene-nodes-and-renderer-resources.md
 
 ### Compose a reality from registered modules
 
+See [the registration and query plan](../../reference/graph-first-generation.md)
+for the current inventory, conditional draws and proposed checks. Schema
+inspection, spatial search and explaining an individual decision can
+each run at a different level of detail.
+
 A reality is one graph instance. Latentverse supplies identity, relationships, evaluation and provenance. Its local scene vocabulary needs only the implicit `world` frame and named scenes. A universe needs no additional root node. A scene can name an authored resource or a generator. The same asset can serve many instances.
 
 A repository may supply several independently selectable modules. Each declares its requirements and contributes kinds, relationships, properties or providers. Validate required kinds, parent edges, properties with units and engine forms before installation. Reject an unsatisfied extension without partially changing the graph. Report the missing requirement to its dependents and keep unrelated queries usable. A module that supplies only facts can run without Ray. Export the assembled schema from the registered declarations. Keep the formulas in code and inspect actual evaluations to see which inputs they used.

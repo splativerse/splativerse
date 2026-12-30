@@ -16,14 +16,18 @@ aliases: []
 
 # Integration roadmap
 
-**Before M7** · [Query a world before rendering it](graph-first-generation.md).
-The registered graph describes possibilities. Trace one realized flower
-and a neighbouring gap first, then check the same rules on shared
-ground and through a change of scale. The ordinary meadow flight is the
-visual test. [Ray #134](https://github.com/splativerse/ray/issues/134)
-closed with a recommendation to defer a general curved primitive.
+**Current priority** · [Independent modules and verification](module-delivery.md).
+Begin with a read-only inventory of the existing graph and renderer contracts.
+A developer should be able to distinguish an absent provider, a failed
+observation, an empty patch and a display limit. The [delivery order](module-delivery.md#delivery-order)
+covers lifecycle changes, Rust ports and retiring redundant code.
 
-[M7 goal register](milestone-7.md#m7-goal-register) · Atmosphere, landforms, liquid transport, deposits, living cover, weather and integration. The five review points remain queued after the meadow flight.
+The [M7 goal register](milestone-7.md#m7-goal-register) retains the field
+checks for atmosphere, terrain, deposits, living cover and regional weather.
+[Query a world before rendering it](graph-first-generation.md) supplies
+the flower, neighbouring gap and shared ground controls.
+[Ray #134](https://github.com/splativerse/ray/issues/134) closed with a
+recommendation to defer a general curved primitive.
 
 [Sixth milestone · Continuous detail and planetary weather](milestone-6.md) · [Shared main checkpoint](milestone-6.md#shared-main-checkpoint)
 
@@ -44,7 +48,7 @@ Group related implementations under a repository's `modules/<name>/` where usefu
 | [Latentverse](https://github.com/splativerse/latentverse) | Generic graph evaluation, schema export and registration. Shared scene, frame and place vocabulary. |
 | [Bodies](https://github.com/splativerse/bodies) | Space, galaxies, systems, stars, planets, debris and history in the atlas. Surface, atmosphere, liquid and mineral providers, with placement and scene adapters. |
 | [Life](https://github.com/splativerse/life) | Optional native plant lineages, growth forms, placement evidence and optical detail. See the [flowering stand](../../programs/README.md#check-a-flower-and-a-nearby-gap). |
-| [Structures](https://github.com/splativerse/structures) | Planned modules for built entities, from stromatolites to orbital habitats. Authored assets and generative rules can have separate requirements. |
+| [Structures](https://github.com/splativerse/structures) | Rust adapter for one geographically anchored asset group. A future construction generator can require a builder population independently. |
 | [Events](https://github.com/splativerse/events) | Planned modules for occurrences and consequences over simulation time |
 | [Ray](https://github.com/splativerse/ray) | Local rendering and simulation, including geometry, materials, lighting, dynamics, splats and shaders |
 | [Navigator](https://github.com/splativerse/navigator) | Replaceable terminal, graphical browser, in-view overlays, program browser and reports |
@@ -55,7 +59,7 @@ Group related implementations under a repository's `modules/<name>/` where usefu
 - **Meadow.** Add a surface and local environmental properties. A vegetation module can ask for light, temperature, water and gravity at the placement. An authored building can share that frame without depending on plant generation.
 - **Settlement.** Add a generator requiring a suitable site and a builder population. Withhold the population provider and check that the generator reports the missing input while an authored building remains inspectable. A vegetation provider alone supplies no evidence of builders.
 
-These examples illustrate selection. The [Bodies atlas](https://github.com/splativerse/bodies/blob/1e9d12c/atlas/main.cpp) already selects several modules from one binary. [Latentverse](https://github.com/splativerse/latentverse/blob/8d90657/graph.cpp) checks extension requirements before publishing a contribution. The first [graph profiles](scene-nodes-and-renderer-resources.md#graph-profiles) select extensions for headless queries. Applying the same selection to a running interactive session remains planned.
+These examples illustrate selection. The [Bodies atlas](https://github.com/splativerse/bodies/blob/1e9d12c/atlas/main.cpp) already selects several modules from one binary. [Latentverse](https://github.com/splativerse/latentverse/blob/8d90657/graph.cpp) checks extension requirements before publishing a contribution. The first [graph profiles](scene-nodes-and-renderer-resources.md#graph-profiles) select extensions for headless queries. Changing a running session’s provider selection remains planned. Follow the [lifecycle rules](module-delivery.md#lifecycle-rules) for staged updates and replay.
 
 ## A. Converge on main
 

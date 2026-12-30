@@ -12,18 +12,31 @@ aliases: []
 
 [Proposal #50](https://github.com/splativerse/splativerse/issues/50) · [Work tree](https://github.com/splativerse/splativerse/issues/10) · [M6 flight review](milestone-6.md#final-flight-review)
 
-The first journey tests atmosphere through sight and sound. The second
-asks how weather, landforms and plants organize a region across scales.
+[Independent modules and verification](module-delivery.md) sets the delivery
+order. The field checks here define what those modules must explain together.
 The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
 
-**Goal 1 started.** The [seed 190 baseline](#seed-190-baseline)
-pairs light and sound. The [live flights](#live-ascent-and-return) and
-[shore replay](#shore-replay) are the first integration checks. The [woodland review](graph-first-generation.md#woodland-review)
+**Next** · Inventory and verify existing capabilities through the application.
+Use the local scene, atlas and region profiles. Then exercise disabling a
+provider and restoring the pinned selection. These are the first two steps
+in the [module plan](module-delivery.md#delivery-order).
+
+**First port comparison** · [Place a stone, a tuft and a flower](module-delivery.md#one-patch-three-independent-providers)
+using independently selectable Lithos, Plantae and Botanist providers.
+Use the [habitat review](#habitat-and-admission-review) and the
+[continuous surface comparison](#continuous-surface-materials-and-object-to-material-decomposition)
+as controls. Compare generation and rendering separately.
+
+**Field evidence** · The [seed 190 baseline](#seed-190-baseline),
+[live flights](#live-ascent-and-return) and [shore replay](#shore-replay)
+cover part of goal 1. The [woodland](graph-first-generation.md#woodland-review)
 and [rock silhouettes](graph-first-generation.md#fracture-variety-review)
-remain controls for later integration. Keep the open [#51](https://github.com/splativerse/splativerse/issues/51)
-findings separate from the five review points tracked in [#50](https://github.com/splativerse/splativerse/issues/50).
+supply additional controls. Track module independence in
+[#33](https://github.com/splativerse/splativerse/issues/33), procedural
+decisions in [#51](https://github.com/splativerse/splativerse/issues/51)
+and [five field reviews](#five-review-points) in [#50](https://github.com/splativerse/splativerse/issues/50).
 
 ### Register a world before depicting it
 
@@ -40,7 +53,7 @@ establish what is available.
 | Geography | Which seeded structures, material resistance and wear explain this valley? | 2 |
 | Hydros | Where can liquid collect, freeze, drain or leave sediment? | 2 |
 | Lithos | Which source and transport path explain the clasts or exposed bed here? | 3a |
-| Plantae | Which lineages fit the available space, moisture and support? | 3b |
+| Plantae and Botanist | Which forms can grow here, and which individuals establish given available space, moisture and support? | 3b |
 | Regional weather | Where are the fronts, cloud layers and precipitation at this epoch? | 4 |
 | Ray | Which observations reach the actual scene, sound and detail levels? | 5 |
 | Integration | Can independent queries recover the same causes, IDs and omissions after eviction? | All |
@@ -172,7 +185,9 @@ page digest matched. Trace contact and display selection before increasing
 ground density. Keep the profile optional and the learned relief guide
 offline pending partition-independent drainage checks.
 
-### Next · Continuous surface materials and object-to-material decomposition
+<a id="next--continuous-surface-materials-and-object-to-material-decomposition"></a>
+
+### Continuous surface materials and object-to-material decomposition
 
 First compare soil, thatch and mineral grit on native terrain while keeping
 the same plants, stones and display budgets. Use the habitat profile on
@@ -244,9 +259,9 @@ budget or camera must leave the survey intact.
 | Goal | Scope and owners | Evidence for review |
 | --- | --- | --- |
 | 1. Atmosphere, light and sound | Bodies, Latentverse, Ray, Sonus and Navigator share a vertical reference. Include wet optics and impacts. | [Matched ascents](#proposed-first-journey) from vacuum to deep gas, including missing inputs. Measure transmission, limb brightness, wind amplitude and streak direction through reversal, exit and restart. |
-| 2. Landforms and transport | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) tracks liquid and phase exchange. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, mass balance, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Record a decision even if the procedural control wins. |
+| 2. Landforms and phase boundaries | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) reports liquid identity, phase and boundaries on fixed terrain. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Defer moving runoff. Record a decision even if the procedural control wins. |
 | 3a. Deposits and ground detail | [Lithos and substrate](https://github.com/splativerse/bodies/issues/8) connect source scale and exposure to deposit extent, size, shape, burial and wear. | Follow a scarp through a talus fan to sorted fines. Compare ice debris, exposed slabs beneath sand and dunes. Check size distributions by distance from source, repeat rates, open pockets and generation skipped under dense blocks. |
-| 3b. Living cover | Life resolves [local communities](https://github.com/splativerse/life/issues/2) from planet lineages and [growth limits](https://github.com/splativerse/life/issues/3) from transport, gravity and wind. | On one planet compare a patchy meadow, an opening and a dense stand. Inspect short grass below tall blades, flowers, shrubs, mixed canopy heights, litter and clear soil. Repeat the water and shelter changes on a second body and retain sterile controls. |
+| 3b. Living cover | Compare Plantae and Botanist against Life. Resolve [local communities](https://github.com/splativerse/life/issues/2) from planet lineages and [growth limits](https://github.com/splativerse/life/issues/3) from transport, gravity and wind. | On one planet compare a patchy meadow, an opening and a dense stand. Inspect short grass below tall blades, flowers, shrubs, mixed canopy heights, litter and clear soil. Repeat the water and shelter changes on a second body and retain sterile controls. |
 | 4. Regional weather | [Atmos and Bodies](https://github.com/splativerse/bodies/issues/9) connect moving fronts, moisture, lift, shear and pressure layers. | Track one front across pages and over the ridge. Reverse wind, inspect cloud shadows, check for doubled layers and compare a dry control with an independent gas deck. Rewind without relocating established plants or rocks. |
 | 5. Integration and cost | [Detail selection](https://github.com/splativerse/splativerse/issues/40), [arrival](https://github.com/splativerse/splativerse/issues/36) and [time](https://github.com/splativerse/splativerse/issues/42) across all providers. | Fly from the front over the ridge to the fan and grove. Hold and resume, reverse time, evict and return. Compare cached parent refinement, near geometry, grouped splats, horizon shadows and local lighting at small and desktop viewports. Repeat with a provider missing and from a clean restart. |
 
@@ -373,7 +388,7 @@ with an explicit vertical profile to one with missing temperature.
 Trace the reference radius, column source, scale height and local
 wind through the graph and the actual scene. Preserve unknowns.
 Use the same epoch and location to join the point to the regional
-survey before testing moving water over fixed terrain.
+survey and explain changes in available growing space. Moving water over terrain remains deferred.
 
 ### Wet optics in motion
 
@@ -486,7 +501,7 @@ coverage before choosing a training subset or downloading checkpoints.
 Test held-out regions, including dry fracture and ice processes where
 liquid erosion would be inappropriate. Measure relief, drainage,
 deposition, seam continuity, disk and memory cost and regeneration time.
-Keep shorelines, protected anchors and contact reproducible. Keep the
+Model a seeded snapshot of prior erosion. Keep shorelines, protected anchors and contact reproducible. Keep the
 model offline until it improves on the procedural control.
 
 ## Curved Gaussian study results

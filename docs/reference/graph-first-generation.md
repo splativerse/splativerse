@@ -23,7 +23,7 @@ Track [the three milestones in #51](https://github.com/splativerse/splativerse/i
 on [the work tree](https://github.com/splativerse/splativerse/issues/10).
 The [baseline](#what-works-today) uses existing tools. Review the
 [shared ground results](#shared-ground-results) before the meadow flight.
-[Milestone 7](milestone-7.md) remains queued.
+These checks feed [M7](milestone-7.md) and the [module verification plan](module-delivery.md).
 
 ## One small schema, many possible worlds
 
@@ -486,7 +486,7 @@ Record actual viewport, frame-time median and p95, CPU and GPU memory,
 generation time and cache limits against the unchanged build. Repeat on
 AMD and NVIDIA where available. Report any loss of ground cover or
 identity even when the new image looks better. Review the results
-before changing defaults or starting M7.
+before changing defaults or retiring the reference path.
 
 ### Woodland review
 

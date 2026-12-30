@@ -12,6 +12,17 @@ aliases: []
 
 The default graph resolves an authored scene in a local frame. The host registers the selected Ray build's rendering and simulation forms. Bodies is optional. The prototype opens each scene with its own camera and lighting. The [meadow trip](../tutorials/meadow-to-moon.md) combines one local assembly with generated terrain and changes scenes for the crossing. General composition and uninterrupted rendering between frames remain future work.
 
+## Geographic attachment
+
+The optional [Structures adapter](https://github.com/splativerse/structures/tree/8c476d9)
+can resolve a geographic scene with Bodies and compose one fixed asset
+group with a surface. The host selects a trusted manifest and the adapter
+appends a placement and local include. The asset can use the ordinary
+surface camera and lighting. See the [survey marker](https://github.com/splativerse/structures/tree/8c476d9/examples/marker)
+and [verification plan](module-delivery.md#what-exists-today). The augmented
+graph is available for inspection separately from the session catalogue.
+Multiple simultaneous placements and independent picks remain open.
+
 ## Scene entry
 
 A world is JSON Lines. These two entries have everything the graph needs to locate a box and a second scene ten metres away.

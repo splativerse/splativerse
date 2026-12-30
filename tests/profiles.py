@@ -4,9 +4,15 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import sys
 import unittest
+from unittest.mock import patch
 
 app = Path(__file__).resolve().parents[1]
+
+
+sys.path.insert(0, str(app))
+from runtime.profiles import paired_sample
 
 
 def graph(*args, reject=False, parts=None):
@@ -25,6 +31,24 @@ def graph(*args, reject=False, parts=None):
 
 
 class Profiles(unittest.TestCase):
+    def test_paired_sampling_rejects_mismatches(self):
+        point = dict(frame='spot', parent='p3', anchor={'heightM': 1}, targets=[dict(id='p3')],
+                     metres=[0, 0, 0], radius=0, resolutionM=None, seconds=60, reality='5158', revision='r')
+        for change in (dict(seconds=61), dict(anchor={'heightM': 2}), dict(revision='s'),
+                       dict(metres=[0, 0, 1]), dict(targets=[dict(id='p2')])):
+            region = dict(point, radius=960, resolutionM=2)
+            region.update(change)
+            results = [subprocess.CompletedProcess([], 0, json.dumps(r)) for r in (point, region)]
+            with self.subTest(change=change), patch('subprocess.run', side_effect=results):
+                with self.assertRaisesRegex(ValueError, 'sampler returned'):
+                    paired_sample([], b'world', 'spot', ['0', '0', '0', '60', '960'], 'p3',
+                                  dict(reality='5158', revision='r', resolution='2'))
+
+    def test_paired_sampling_needs_a_region(self):
+        self.assertIn('requires --sample', graph('--include-point', '--schema', reject=True))
+        self.assertIn('positive survey radius', graph('--profile', 'region', '--world', app / 'worlds/showcase.jsonl',
+                      '--sample', 'spot', '0', '0', '0', '0', '0', 'p3', '--include-point', reject=True))
+
     def test_scene_without_bodies_navigator_or_ray(self):
         checkout = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent))
         with tempfile.TemporaryDirectory() as d:

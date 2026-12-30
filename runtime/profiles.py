@@ -1,5 +1,7 @@
 """Resolve a graph selection using trusted host adapters and executable schemas."""
 import argparse
+import hashlib
+import math
 import json
 import os
 from pathlib import Path
@@ -42,12 +44,49 @@ def selection(name, parts):
     return command
 
 
+def paired_sample(command, source, frame, point, target, options):
+    """Ask one resolver at two scales, keeping the complete observations separate."""
+    x, y, z, seconds, radius = point
+    if not math.isfinite(float(radius)) or float(radius) <= 0:
+        raise ValueError('--include-point needs a positive survey radius')
+    revision = options['revision']
+    if options['reality'] is not None and revision is None:
+        revision = hashlib.sha256(source).hexdigest()
+    if revision is not None and options['reality'] is None:
+        raise ValueError('--revision requires --reality')
+
+    def sample(width, resolution):
+        args = [*command, frame, x, y, z, seconds, width]
+        if options['reality'] is not None:
+            args.extend(['--reality=' + options['reality'], '--revision=' + revision])
+        if resolution is not None:
+            args.append('--resolution=' + resolution)
+        proc = subprocess.run([*args, target], input=source, stdout=subprocess.PIPE)
+        if proc.returncode:
+            raise SystemExit(proc.returncode)
+        result = json.loads(proc.stdout)
+        expected = dict(frame=frame, metres=list(map(float, (x, y, z))), seconds=float(seconds),
+                        radius=float(width), reality=options['reality'], revision=revision,
+                        resolutionM=float(resolution) if resolution is not None else None)
+        if any(result[key] != value for key, value in expected.items()) or (
+                [row['id'] for row in result['targets']] != [target]):
+            raise ValueError('sampler returned a different request identity or footprint')
+        return result
+
+    centre = sample('0', None)
+    region = sample(radius, options['resolution'])
+    if any(centre.get(key) != region.get(key) for key in ('parent', 'anchor', 'asset', 'generator')):
+        raise ValueError('sampler returned different frame origins')
+    return dict(point=centre, region=region)
+
+
 def query(parts, argv):
     parser = argparse.ArgumentParser(prog='splat graph', description='Inspect a graph without starting a UI.',
                                      allow_abbrev=False)
     parser.add_argument('--profile', default='local', help='local, planet, atlas, region or a profile JSON file')
     parser.add_argument('--world', type=Path, help='read instances from this JSON Lines file')
     parser.add_argument('--with-ray', action='store_true', help='include forms from the configured Ray build')
+    parser.add_argument('--include-point', action='store_true', help='pair a positive-radius sample with its centre')
     parser.add_argument('--resolution', help='requested sample spacing in metres')
     parser.add_argument('--reality', help='sample reality identifier')
     parser.add_argument('--revision', help='sample world revision')
@@ -69,6 +108,8 @@ def query(parts, argv):
             if argv[i].startswith('-') and argv[i][1:2].isdigit():
                 argv[i] = ' ' + argv[i]
     args = parser.parse_args(argv)
+    if args.include_point and not args.sample:
+        parser.error('--include-point requires --sample')
     if args.near:
         args.near = [value.strip() for value in args.near]
     if args.schema and args.world:
@@ -84,6 +125,10 @@ def query(parts, argv):
         frame, *point, target = args.sample
         if not frame or not target or frame.startswith('--') or target.startswith('--'):
             parser.error('expected a sample frame and target ID')
+        if args.include_point:
+            pair = paired_sample(command, args.world.read_bytes(), frame, point, target, options)
+            print(json.dumps(pair, separators=(',', ':')))
+            return 0
         command.extend([frame, *point])
         command.extend(f'--{k}={v}' for k, v in options.items() if v is not None)
         with args.world.open('rb') as source:

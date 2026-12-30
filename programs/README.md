@@ -88,6 +88,20 @@ zero and omit resolution. For a footprint check each observation's reported
 resolution and units. The provider may use a different working scale.
 Supply `--reality ID` and `--revision ID` to carry the caller's identifiers.
 
+Add `--include-point` to a positive-radius sample to read one world
+snapshot at both scales. The point has radius zero and no requested
+spacing. The region keeps the requested radius and spacing. With `--reality`, both carry
+the supplied revision or, if omitted, the SHA-256 of the input bytes.
+Without either identifier both labels stay null.
+The launcher verifies the frame, target, epoch, offsets and footprint
+before returning either result. The two sets of observations stay separate.
+
+```sh
+./splat graph --profile region --world "$work/world.jsonl" --reality 5158 \
+  --sample spot 0 0 0 0 960 p3 --resolution 2 --include-point > "$work/pair.json"
+jq '[.point,.region][] | {radius,pressure:.targets[0]["bodies.column-pressure"].status,wet:.targets[0]["ray.terrain.wet-share"].value}' "$work/pair.json"
+```
+
 Inspect `targets[0]["bodies.column-pressure"]` at the point and
 `targets[0]["life.cover"]` in the region. Unsupported pressure at a given
 radius cannot establish vacuum. Missing terrain cannot establish bare ground.

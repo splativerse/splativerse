@@ -56,11 +56,21 @@ def check(folder):
     point = sample(0)
     assert set(point) == names | {'id'}
     assert point['bodies.column-pressure']['status'] == 'available'
+    pair = graph('--world', world, '--sample', 'spot', '0', '0', '0', '0', '960', 'p3',
+                 '--resolution', '2', '--include-point', '--reality', '5158')
+    assert pair['point']['targets'] == [point]
+    assert pair['point']['revision'] == pair['region']['revision'] == revision
+    assert pair['point']['resolutionM'] is None and pair['region']['resolutionM'] == 2
+    anonymous = graph('--world', world, '--sample', 'spot', '0', '0', '0', '0', '8', 'p3',
+                      '--include-point', terrain=False)
+    assert all(row['reality'] is None and row['revision'] is None for row in anonymous.values())
+    assert anonymous['region']['targets'][0]['life.cover']['status'] == 'missing'
     patch = sample(8)
     assert patch['bodies.column-pressure']['status'] == 'unsupported'
     assert patch['life.cover']['status'] == 'available'
     assert patch['life.growth']['value'] > 0
     region = sample(960)
+    assert pair['region']['targets'] == [region]
     later = sample(960, 43200)
     for field in ('bodies.site-relief', 'bodies.catchment-area', 'bodies.regolith-depth', 'life.pool'):
         assert region[field]['status'] == 'available' and later[field] == region[field], field

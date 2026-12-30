@@ -12,11 +12,14 @@ aliases: []
 
 # Independent modules and verification
 
-**M7 delivery plan · 30 December 2026.** Start by showing which modules
-a session can actually use. The first release should answer a concrete
-question without opening Ray. If a flower is missing, did a provider fail
-to load or did the ground exclude the plant? A recorded viewer census
-can then show whether the display budget left it out.
+## M7.1 · Independent modules and material foundations
+
+**Goal.** Bring first-party generators into one modules repository. Give
+each provider a versioned Latentverse contract and a way to inspect, verify
+and select it through the CLI. Prefer Rust for new generators. From a clean
+build, generate a world, explain a flower, a stone and a gap without opening
+Ray, then compare the graph with what Ray actually presents. Disable a
+provider and restore the pinned selection to reproduce the observations.
 
 **Any module can supply a material.** A leaf can carry a generated vein
 pattern and an authored building can bring its own glass. [Materia](#materia-and-material-origins)
@@ -27,6 +30,37 @@ provider about a raindrop striking it.
 
 [Integration roadmap](integration-roadmap.md) · [M7 field tests](milestone-7.md#five-review-points) · [Optional providers #33](https://github.com/splativerse/splativerse/issues/33) · [Diagnostics #17](https://github.com/splativerse/splativerse/issues/17)
 
+### Choosing a test world
+
+M7.1 can change the generated universe. Choose sites by the conditions
+needed for the question. The current seeds, system and body names, landing
+coordinates, profile names and checkout layout are replaceable examples.
+Keep old runs as evidence. A new generator need not put the same prairie
+on 5158/p3 or even produce that planet.
+
+Use a bounded graph search to find suitable cases. Record the selection
+criteria and the chosen seed, body, frame, footprint, epoch, provider
+revisions and configuration. Reuse that record for a matched comparison.
+If a revision changes the site, report the change and select a new case
+for the field test. Keep the original record for replay with its own build.
+
+### What should stay stable
+
+Establish a reproducible baseline when M7.1 passes. Pin the seed scheme,
+provider revisions, inputs and resources together. After that, aim to
+limit changes to observations that depend on the revised input.
+
+| Change | Check |
+| --- | --- |
+| Renderer, display budget or texture resolution | The same stars, terrain samples and plant IDs resolve before and after the change. Presentation may differ. |
+| Add an unrelated provider or reorder registrations | Existing decisions retain their identities and random draws. Key random streams by stable entity and decision IDs. |
+| Change a physical material rule | Trace the affected observations, such as flotation or substrate suitability. Verify an unrelated observation remains stable. |
+| Revise formation, terrain or the seed scheme | Version the change, identify downstream effects and record a new baseline. Report unavailable revisions when opening an older world. |
+
+Check a few representative paths through the graph. A failed replay with
+identical pinned inputs is a regression. A deliberate change across generator
+versions needs an explanation and a comparison of the affected paths.
+
 ## Delivery order
 
 The steps below are proposed. Start with the existing providers in place. The [field tests](milestone-7.md) describe
@@ -35,7 +69,7 @@ Each step ends with an integration review against the last working build.
 
 | Step | Work | Evidence needed to advance |
 | --- | --- | --- |
-| 1 · Inventory and checks | Add read-only discovery to the application. Use the existing local, atlas and region profiles. Start with a scene, a living region and a profile without Life. | Resolve an authored asset headlessly. Show the provider, revision and evidence for each claim. Detect an intentionally broken claim. Explain a missing input and a measured zero differently. |
+| 1 · Inventory and checks | Add read-only discovery to the application. Start with an authored scene, a catalogue, a living region and a selection without Life. | Resolve an authored asset headlessly. Show the provider, revision and evidence for each claim. Detect an intentionally broken claim. Explain a missing input and a measured zero differently. |
 | 2 · Lifecycle and replay | Select trusted local packages, validate changes and record the resolved profile for a session. Resolve programs and assets independently of the source checkout. | Disable a provider in a copy of the profile, inspect dependants and restore it. Reject an incompatible update without changing the working session. Reopen a pinned world and reproduce its observations. |
 | 3a · Establish the control | Reconcile the Life and Bodies population branches, regional queries and the application checks. Review Navigator command chaining separately. | A clean build can trace a flower, an opening, a chip and an empty region across eviction. Compare the saved worker manifest and the optional habitat profile. Confirm the same scene works with no generator. |
 | 3b · Consolidate providers | Move the reviewed providers into [one modules repository](#one-modules-repository). Coordinate build, host and contract changes on migration branches. | Restore a clean build from the new layout, compare the step 3a observations and verify that partial profiles still work. |
@@ -133,15 +167,15 @@ restore the integrated build before promoting the new layout.
    its destination. Retain unmerged work and independent experiments.
 2. Replace checkout-relative assumptions in the host, including
    `runtime/profiles.py` lookups for `bodies/build/bin` and atlas resources.
-   Resolve them from trusted installation records. Keep `bodies.atlas`,
-   `bodies.sample` and existing selectors valid in old profiles.
+   Resolve them from trusted installation records. Document replacements
+   for any retired selectors such as `bodies.atlas` and `bodies.sample`.
 3. Move Structures first to exercise the Rust workspace, then bring Bodies
    and Life across together with their build dependencies. Update launchers,
    CI, fixtures and clean-build instructions. Track each broken target,
    the affected consumer and the check that restores it.
 4. Build from fresh checkouts without the old sibling directories. Compare
-   local, atlas and region schemas by identity and units, replay a pinned
-   world, run with Life absent and reopen the authored marker. Reject an
+   scene, catalogue and region schemas by identity and units, replay a pinned
+   world, run with Life absent and reopen an authored asset. Reject an
    incompatible provider without disturbing other valid registrations.
    Verify rollback to the recorded build. Keep the old repositories
    available until a separate [retirement review](#when-code-can-leave).
@@ -195,8 +229,8 @@ package revision and supported contract versions. Discover the actual
 vocabulary from executable registrations. Worlds and profiles carry logical
 IDs. Only the host maps IDs to programs. Record a resolved selection beside
 the world, including provider and generator revisions, configuration,
-resource digests and seed scheme. Keep existing IDs and random streams
-stable through a rename or port.
+resource digests and seed scheme. Preserve identities and random streams
+through source moves. Version intentional changes to generation separately.
 
 ## Proposed CLI
 
@@ -426,9 +460,9 @@ a change in which roots survived.
 
 ## One patch, four independent providers
 
-Start with one square metre of exposed ground and its surrounding contacts
-on 5158/p3. Record the same frame, epoch, survey footprint and terrain
-revision for all queries. Hold the existing terrain, placement budgets and
+Find a [test site](#choosing-a-test-world) with exposed mineral, usable
+soil and flowering ground cover. Start with one square metre and its
+surrounding contacts. Hold the terrain revision, placement budgets and
 lighting fixed for the first comparison. Use the ordinary Structures adapter
 to add a small authored object with glass and metal as a control.
 
@@ -475,10 +509,10 @@ assets, saved data and unmerged work.
 
 | Candidate | Action and proof |
 | --- | --- |
-| Hardcoded provider choices in `runtime/profiles.py` and launcher wiring | Extract trusted resolution into the host registry. Remove duplicated selection only after local, atlas, region and omitted-provider profiles agree, including rejection of untrusted paths. |
-| Repeated placement and geometry rules across Life, Bodies and study adapters | Assign one production owner per decision. Keep C++ as a comparison until Rust passes the same manifests, seam cases, identity checks and cost review. Retain a reader or explicit migration for old saves. |
+| Hardcoded provider choices in `runtime/profiles.py` and launcher wiring | Extract trusted resolution into the host registry. Verify scene, catalogue, region and omitted-provider configurations, including rejection of untrusted paths. |
+| Repeated placement and geometry rules across Life, Bodies and study adapters | Assign one production owner per decision. Compare Rust with the reference on seam cases, identity, replay and cost. Record deliberate generation changes and a recovery path for historical runs. |
 | Duplicated material mixing rules and hardcoded terrain channels | Retire a path only after replaying legacy surface grids, native Ray materials and imported scenes with enrichment disabled. Verify equivalent coverage, physical inputs and cost with the replacement enabled. |
-| Prairie-only build wiring, shape overrides and private environment switches | Replace with a selected, revisioned community provider. Require the ordinary launcher to reproduce the site and replay archived manifests. Keep the experimental control. |
+| Prairie-only build wiring, shape overrides and private environment switches | Find a prairie through the selected community provider. Revisit it through the ordinary launcher with pinned inputs. Keep the historical experiment and its manifests for comparison. |
 | Fixed renderer assumptions about repeated meshes and trial LOD switches | Compare per-asset eligibility with cheap exact geometry. Keep light ownership, occlusion and the attached-scene return route stable before removing a heuristic. |
 | Temporary tracing, duplicate launch scripts and generated outputs | Separate diagnostics from runtime, check callers and prove clean regeneration. Archive unique recordings and keep unmerged trees intact. |
 

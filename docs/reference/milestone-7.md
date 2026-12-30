@@ -18,8 +18,12 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
 
+**M7.1** · [Independent modules and material foundations](module-delivery.md#choosing-a-test-world).
+The named worlds and routes below document earlier runs. Choose equivalent
+conditions in the current universe and pin each comparison to its inputs.
+
 **Next** · Inventory and verify existing capabilities through the application.
-Use the local scene, atlas and region profiles. Then exercise disabling a
+Cover scene, catalogue and regional queries. Then exercise disabling a
 provider and restoring the pinned selection. These are the first two steps
 in the [module plan](module-delivery.md#delivery-order).
 

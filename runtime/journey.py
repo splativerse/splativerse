@@ -274,6 +274,8 @@ def journey(args):
     parser.add_argument('--cold', action='store_true', help='Use fresh cache directories for --program or startup')
     parser.add_argument('--taper', type=float, metavar='FRACTION',
                         help='deck only, contract thin columns by up to this fraction (0 to 0.75)')
+    parser.add_argument('--wind-source', choices=('ascent',),
+                        help='deck only, estimate drift from ascent instead of prescribing 150 m/s')
     parser.add_argument('--generation-delay', type=int, choices=range(1, 11), metavar='SECONDS',
                         help='Hold the first generator call for 1 to 10 seconds in the startup journey')
     parser.add_argument('--seed', type=int, metavar='SEED', help='Generated system for expedition or a search match for home, regions or revisit')
@@ -312,6 +314,8 @@ def journey(args):
             parser.error("Choose 2 to 12 distinct positive seeds below 2^53, excluding the saved systems 190, 278 and 1797")
     if opt.taper is not None and (opt.route != 'deck' or not 0 <= opt.taper <= .75):
         parser.error("--taper requires deck and a fraction from 0 to 0.75")
+    if opt.wind_source and opt.route != 'deck':
+        parser.error("--wind-source requires deck")
     if opt.generation_delay and opt.route != 'startup':
         parser.error("--generation-delay requires startup")
     if opt.cold and not opt.program and opt.route != 'startup':
@@ -369,8 +373,8 @@ def journey(args):
         name = opt.route.replace('-', '_')
         run = getattr(import_module('.' + name, __package__), name)
         with tempfile.TemporaryDirectory() as tmp:
-            if opt.taper is not None:
-                return run(APP, folder, tmp, taper=opt.taper)
+            if opt.route == 'deck':
+                return run(APP, folder, tmp, taper=opt.taper, wind_source=opt.wind_source)
             return run(APP, folder, tmp)
     if opt.route in HOME_ROUTES:
         from importlib import import_module

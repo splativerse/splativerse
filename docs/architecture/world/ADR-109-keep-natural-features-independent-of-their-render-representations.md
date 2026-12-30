@@ -180,6 +180,14 @@ a stable reference frame. Using the current radius for the entire time
 since the epoch would rewrite the path already travelled. The same rule
 applies to the spacing of features that persist across a boundary.
 
+For [drift from ascent](../../reference/milestone-6.md#how-fast-does-the-whole-layer-drift),
+Bodies estimates the angular rate from host spin and the change in
+radius of rising ice. Seasonal estimates use the same year of supported
+mass at every query. A change in local supply can change the image
+without resetting the phase. Choose either this model or a stated speed.
+Preserve the choice and its evidence on the graph observation and scene
+receipt. Ray consumes the rate in both cases.
+
 The [radial profile](../../reference/milestone-6.md#what-is-inside-the-cloud-deck)
 separates the retained pressure samples from their optical approximation.
 Bodies integrates suspended mass and supplies normalized depth fractions.

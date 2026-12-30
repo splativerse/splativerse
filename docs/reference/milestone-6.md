@@ -2501,6 +2501,41 @@ scene, camera and clock. All 1,001 distinct recorded frames matched
 GPU timings. The water bounds, temperatures, exponent, extinction and
 wind remain explicit in this comparison.
 
+#### How fast does the whole layer drift?
+
+Use `./splat journey deck --wind-source ascent` for a pair of descents
+with wind estimated from the host's rotation and the height of the ice.
+In this model a parcel starts at rest relative to the pressure reference
+and rises without external torque at fixed latitude. It falls behind the
+rotating body. The speed quoted here is the equatorial equivalent.
+
+![Ringed giant and ocean world from orbit, under the deck, looking down in shadow and with the extra layer removed](figures/ascent-wind.jpg)
+
+The top row shows 5775/p5 and the bottom row 276/p1. From left to right
+the views show the orbital approach, the horizon under the cloud and two
+views looking straight down from below it. Compare the last two columns
+at fixed exposure. The last column removes only the added ice. The giant
+has no solid surface.
+
+| World | Rise to ice centroid | Westward speed | Predicted transmission | Measured |
+|---|---:|---:|---:|---:|
+| 5775/p5 | 3,238 m | 0.496 m/s | 7.00% | 7.05% |
+| 276/p1 | 3,860 m | 0.852 m/s | 70.62% | 72.54% |
+
+The descents hold the clock at zero to isolate the optical effect.
+For [a seasonal replay](../../programs/README.md#estimate-wind-from-ascent),
+704/p2 supplied 24 steps with ice. Weighting by mass over the supported
+area gave a mean rise of 5,183 m and a westward speed of 0.973 m/s.
+Changing the clock from 36,000 to 12,957,624 s changed the map while
+keeping the angular rate fixed. Rewinding restored the map digest,
+phase and depth at 80°N, 0°. The equator still reported unsupported
+supply. Below the northern deck the measured transmission was 60.43%
+against 60.21% predicted.
+
+These checks establish agreement between the graph and the renderer.
+The optional estimate omits horizontal circulation and drag. It cannot
+predict prevailing winds or supply missing ice or extinction.
+
 #### How does the gas change ascent?
 
 At half the starting pressure, a parcel on the carbon-dioxide-rich

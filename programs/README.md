@@ -2825,6 +2825,41 @@ The reported peak belongs to the coarse map. A local probe can be clear
 even when the mean is positive. Missing retention or particle count
 leaves positive supply unresolved. A zero fraction alone removes all ice.
 
+### Estimate wind from ascent
+
+Start `./splat 704 --terminal --no-session` with fresh settings and enter
+
+```text
+clock set 36000
+state p2.level-ice-source regional
+state p2.level-ice-extinction 0.25 m2/kg
+state p2.level-wind-source ascent
+site p2 column 80 0
+site p2 column 0 0
+at p2
+go p2 globe
+```
+
+Compare the northern ice with the gap at the equator. Look for
+`ascentWind` under `bodies.column-ice-sheet`. The estimate assumes
+co-rotation at the pressure reference and conserves angular momentum
+as the parcel rises. East is positive. To repeat the flight with a
+stated wind, replace the source line with `state p2.level-east-wind
+SPEED m/s` using the signed `speedMps`. Supplying both is ambiguous.
+With neither, positive ice depth lacks a wind. Use `0 m/s` for still air.
+
+With no graphics device, run `python3 tests/column_delivery.py` to
+compare the terminal with direct sampling. It checks the airless
+10/p9 control and distinguishes a stated westward speed from an estimate
+on 704/p2 and 5775/p5. When also using `level-ice-slip`, inspect
+`driftRadiusM` for the height where the two lift calculations meet.
+
+Run `python3 tests/ascent_wind.py --output wind-replay` from the
+application checkout with an unused output directory to compare both
+sources. It changes season, rewinds, measures a shadow and starts
+a separate session for the stated speed. Compare `ascent.png`,
+`restored.png` and `stated.png` with the readings in `checks.jsonl`.
+
 ### Fly through a cloud deck
 
 Run `./splat journey deck` to descend through ice above the ringed
@@ -2832,6 +2867,10 @@ giant 5775/p5 and the ocean world 276/p1. Each flight starts with
 an unknown column. The journey supplies the missing parcel properties
 in a temporary profile and holds time at zero. It uses a wetter parcel
 on p1 than the drift test does so several pressure levels contain ice.
+
+For [a comparison using ascent](../docs/reference/milestone-6.md#how-fast-does-the-whole-layer-drift)
+run `./splat journey deck --wind-source ascent --output wind-deck`.
+The original route still uses 150 m/s eastward on both worlds.
 
 In each recorded column, open `fields["bodies.column-ice-stock"].cases`.
 Each case reports nine adjusted levels. Read `pressurePa`, `riseM`,

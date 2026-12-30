@@ -221,6 +221,10 @@ One repository can supply multiple independently selected modules.
   boundary crossings and the fixed-exposure shadow against directional
   `site BODY column LAT LON` probes on both worlds. Preserve the thin
   layer when only one pressure sample carries ice.
+  Check optional transport with `./splat journey deck --wind-source ascent`
+  and `python3 tests/ascent_wind.py --output wind-replay`. Verify that
+  changing seasons preserves the inferred angular rate and that stating
+  the same speed reproduces the map, phase and probe.
   Run `python3 tests/deck_profile.py DECK_DIRECTORY` against the actual
   descent. Check both the inferred pressure integrals and Ray's loaded
   fractions. A successful fallback can otherwise hide a missed profile.

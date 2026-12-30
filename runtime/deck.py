@@ -202,14 +202,22 @@ GROUND = (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .003, 20)
 DECKS = (GIANT, GROUND)
 
 
-def deck(app, folder, tmp, taper=None):
+def deck(app, folder, tmp, taper=None, wind_source=None):
     with recording_display(folder, tmp) as (env, log, _), (folder/'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'
         trip = Trip(app, folder, tmp, checks)
         for seed, name, place, carrier, amount, opacity in DECKS:
             with trip.session(env, log, name, '--browse', '--no-session', gui=True, seed=seed):
-                open_control(trip, name, place, carrier, amount)
+                open_control(trip, name, place, carrier, amount, wind_source=wind_source)
                 body, fields = approach(trip, name, opacity, taper)
+                sheet = fields['bodies.column-ice-sheet']
+                wind = sheet.get('ascentWind', {})
+                trip.check('Confirm the requested wind reached the rendered cloud',
+                           wind.get('method') == wind_source
+                           and math.isclose(body['sheet']['driftRadPerSec'], sheet['driftRadPerSec'])
+                           and (not wind_source or math.isclose(sheet['driftRadPerSec'],
+                                                              wind['speedMps']/wind['speedRadiusM'])),
+                           wind=wind, driftRadPerSec=sheet['driftRadPerSec'])
             check_crossing(trip, name, body, fields)
 
 

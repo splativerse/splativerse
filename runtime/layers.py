@@ -57,7 +57,7 @@ def compare(trip, name, label):
     return camera, fact
 
 
-def open_control(trip, name, place, carrier, amount, *, particles=False, exposure=-1, exponent=.28):
+def open_control(trip, name, place, carrier, amount, *, particles=False, exposure=-1, exponent=.28, wind_source=None):
     trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
     trip.send(f'set exposure fixed {exposure}\nclock set 0')
     unsupported = column(trip, name)['fields']['bodies.column-ice-sheet']
@@ -65,7 +65,8 @@ def open_control(trip, name, place, carrier, amount, *, particles=False, exposur
     cooling = [] if exponent is None else [f'dry-exponent {exponent}']
     settings = [*carrier, 'temperature-min 240 K', 'temperature-max 250 K', *cooling,
                 f'water-fraction-min {amount}', f'water-fraction-max {2*amount}',
-                'east-wind 150 m/s', 'ice-retained 0' if particles else 'ice-extinction 0 m2/kg']
+                f'wind-source {wind_source}' if wind_source else 'east-wind 150 m/s',
+                'ice-retained 0' if particles else 'ice-extinction 0 m2/kg']
     trip.send('\n'.join(f'state {name}.level-{v}' for v in settings))
     trip.send(f'at {name}\ngo {name} {place}')
     trip.ready()

@@ -55,7 +55,7 @@ def coarse_depth(layer, pixels, latitude, longitude):
         for a in (i, i+1) for b in (j, j+1))
 
 
-def inspect(trip, name, camera, seconds, longitude):
+def inspect(trip, name, camera, seconds, longitude, *, speed=25):
     body = sphere(camera, 'p2')
     point = column(trip, 'p2', (80, longitude))
     fields = point['fields']
@@ -83,7 +83,7 @@ def inspect(trip, name, camera, seconds, longitude):
                and layer['detail'] == dict(fact['detail'], status='loaded') and matches_span(layer, fact)
                and math.isclose(layer['depth'], fact['value']) and fact['value'] > 0
                and math.isclose(layer['driftRadPerSec'], fact['driftRadPerSec'])
-               and math.isclose(radius * fact['driftRadPerSec'], 25, rel_tol=1e-5)
+               and math.isclose(radius * fact['driftRadPerSec'], speed, rel_tol=1e-5)
                and math.isclose(fact['phaseRad'], math.remainder(seconds*fact['driftRadPerSec'], math.tau))
                and math.isclose(layer['phaseRad'], fact['phaseRad'])
                and math.isclose(probe['latitudeDeg'], 80) and math.isclose(probe['longitudeDeg'], longitude)
@@ -138,7 +138,7 @@ def measure_shadow(trip, camera, pixels):
     shadow(trip, 'p2', body, normal, below)
 
 
-def replay(trip, start, initial, longitude):
+def replay(trip, start, initial, longitude, *, speed=25, initial_label='regional-sunward'):
     tropics = column(trip, 'p2', (0, longitude))['fields']
     outside = tropics[SHEET]
     probe = outside['probe']
@@ -153,16 +153,17 @@ def replay(trip, start, initial, longitude):
         trip.send('ray overlay navigation off\nray hud off')
         end = route(sphere(rendered(trip), 'p2'))[1]
         camera = pose(trip, *end)
-        fact, pixels = inspect(trip, 'regional', camera, seconds, longitude)
+        fact, pixels = inspect(trip, 'regional', camera, seconds, longitude, speed=speed)
         trip.capture(label)
         return camera, fact, pixels
 
     _, later, _ = visit(LATER, 'opposite')
     back, restored, pixels = visit(NOW, 'restored')
-    residual = difference(trip.folder, 'regional-sunward', 'restored')
+    residual = difference(trip.folder, initial_label, 'restored')
     trip.check('Change seasons and restore the field, phase, probe and held view on rewind',
                initial['regional']['step'] != later['regional']['step']
                and initial['rgbaSha256'] != later['rgbaSha256'] and initial['phaseRad'] != later['phaseRad']
+               and later.get('ascentWind') == initial.get('ascentWind')
                and later['driftRadPerSec'] == initial['driftRadPerSec'] and restored == initial
                and matching(start, back) and sphere(start, 'p2') == sphere(back, 'p2') and residual < 1,
                meanAbsRgb=residual)

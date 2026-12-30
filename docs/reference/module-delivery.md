@@ -522,7 +522,37 @@ It floats 91.7% submerged in the water fixture and sinks in the methane
 fixture. The pilot uses a reference granite and two meadow forms. It
 does not establish species or rock identity for this planet. Neighbour
 ownership, canopy shade, material layers, glass and metal, live fluid
-inputs and renderer comparisons are still open.
+inputs and streamed viewer comparisons are still open.
+
+### Trace the pilot into Ray
+
+Use the same local modules branch and the preparation commands above.
+From the modules directory, export the verified sample into a fresh
+directory and inspect its named objects.
+
+```sh
+review=$(mktemp -d)
+python3 patch/review.py --splat ../splativerse/splat --terrain ../ray/build/wind_fetch --json > "$review/sample.json"
+cargo run --locked -p patch --example scene -- "$review/scenes" < "$review/sample.json"
+../ray/build/scenecheck "$review/scenes/patch.scene" --dump
+../ray/build/ray --view --scene "$review/scenes/patch.scene"
+```
+
+The first check reproduced three admitted identities and all 29 refusals.
+Candidate `12204295040070548706` drew 0.588 against probability 0.120
+and received no geometry. The scene loader accepted 1,866 flower triangles,
+1,152 grass triangles and 440 stone triangles. The isolated scene uses a
+flat plane and illustrative static meshes. The live planet still uses its
+existing surface renderer.
+
+At 800 × 600, removing the instances changed 4,879 pixels by more than
+eight levels in at least one 8-bit RGB channel. Changing only the requested
+ground roughness changed ten pixels by that criterion. Repeating the same
+scene changed eleven. This comparison cannot demonstrate visible wetting
+on Ray's [diffuse noise finish](https://github.com/splativerse/ray/blob/6f5abefc/docs/materials.md).
+Vulkan validation also reported presentation semaphore reuse in the control
+scene and the patch. Keep presentation reliability and material response
+as separate follow-ups.
 
 ### Full patch acceptance
 

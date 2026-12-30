@@ -7,6 +7,7 @@ related:
   - "[[ADR-106]]"
   - "[[ADR-108]]"
   - "[[ADR-109]]"
+  - "[[ADR-112]]"
 aliases: []
 ---
 
@@ -253,6 +254,21 @@ through source moves. Version intentional changes to generation separately.
 
 ## Module CLI
 
+**Proposed first integration.** Use the [session scripting contract](../architecture/world/ADR-112-share-one-session-scripting-contract.md)
+to move useful routes and tools into the application. Keep the profile
+choice outside the route. Run [prairie](../../programs/prairie.splat) on
+5158 with the biosphere selected, then use [wind-study](../../programs/wind-study.splat)
+on the kept 190 coast to check command and tool composition.
+
+**Startup reporting.** Navigator reports the requested profile, selected
+generator parts, system load, tool registration and the first scene Ray
+acknowledges. Graph and sampler counts arrive on existing schema requests.
+Use `--startup-report verbose` to see individual schema entries and
+`--startup-report quiet` for silence. The report starts no additional
+workers. JSON and unattended runs default to quiet. Reporting individual
+worker activation, skipped dependencies and the request that used each
+provider remains open. A registered capability can stay unused.
+
 **Available for review.** The [read-only commands](../../programs/README.md#check-selected-modules)
 inspect the current graph selection and run bounded headless checks.
 [Isolated profiles](../../programs/README.md#try-a-profile-change) support
@@ -437,6 +453,15 @@ contacts and time integration to Ray. Keep this dynamic check separate from
 the graph prediction.
 
 ## Porting a study
+
+First check whether the ordinary product already supplies the capability.
+Compare behaviour even when commit IDs differ. Split the useful pieces by
+owner. A route becomes an installed program, analysis a registered tool,
+world rules a provider and reusable rendering work a Ray change. Apply
+the steps below to generator work. Keep a useful comparison as a test.
+Once a clean main build passes without the experimental path, switch the
+callers and retire duplicate wiring. Record the replacement and the last
+reproducible comparison. Keep independent work and original evidence.
 
 1. Pin a study revision. Inventory every generative input, range, interaction,
    default, random stream and output family, including controls the graph

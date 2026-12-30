@@ -67,6 +67,19 @@ Try `at p12`, then `why water`. Use `go p12 coast` to move Ray to the coast. In 
 
 `--terminal` skips the initial Navigator window. `--log FILE` records events in a new file. `--session-help` lists the session options. Use `SPLATIVERSE_PARTS` for an alternate directory of sibling builds, or `--ray FILE` and `--scenes DIRECTORY` for a separate engine. The launcher requests up to 24 MiB of shader file read-ahead when supported. Disable it with `--no-prefetch`. Ray builds Vulkan pipelines when it opens the scene.
 
+With a current Navigator, interactive startup shows the graph profile,
+generator parts, tool registrations and the first scene Ray acknowledges.
+Graph and sampler counts appear when the session reads their schemas.
+Use `--startup-report quiet` to hide these messages or
+`--startup-report verbose` for names and provider revisions. Piped and
+JSON sessions are quiet by default. Explicit verbose output for these
+sessions goes to standard error. Registration alone does not establish
+that a provider has answered a query.
+
+For the prairie route, run `./splat 5158 --with biosphere --run prairie`.
+The [four commands](programs/prairie.splat) leave the viewer at the second
+stop. The selected surface provider determines the vegetation.
+
 To explore a generated binary, run `./splat 406 --with companions`.
 Select `s1` in System or Spatial and open Light to examine its spectrum.
 Use `clock set 7500` and `site p1.m1 5 12` to inspect irradiance from each

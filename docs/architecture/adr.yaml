@@ -46,6 +46,7 @@ capabilities:
   entities: Compose, locate and sample graph entities independently of rendering
   navigation: Resolve observer poses and travel between them across reference frames
   presentation: Attach a replaceable user interface to a running session
+  scripting: Compose session commands and registered tools in saved programs
   rendering: Prepare and render local views within a bounded work budget
   process: Conventions, documentation and the development process that belong to no product capability
   adr: Decision records, their contract and the adr tool

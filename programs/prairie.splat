@@ -1,0 +1,4 @@
+at p3
+go p3 -1.7747275 -169.9358368
+ray goto 1-plates-sea0.5@-1.7747275,-169.9358368,0,85,-6 surface
+ray goto 1-plates-sea0.5@-1.7743606,-169.9354110,0,270,-31 surface

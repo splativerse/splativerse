@@ -1827,6 +1827,53 @@ after admission.
 A central ray approximates scene shadows on distant splats and during
 the transition between the near shadow rays and the light map.
 
+### Did the same trees cast the returning shadow?
+
+A flight over 5158/p3 exposed an intermittent mismatch. The original
+6,944 accepted placements and their digest came back after eviction.
+Ray drew individual trees but its last installed map still used their
+level-one parent. The mismatch persisted for the final 150 sampled
+frames. The map covered the same distance, so coverage alone missed it.
+
+Ray now remembers when the map centre used a coarse page. Once the
+same page resolves under the observer and pending work settles, Ray
+can refresh that map once. It keeps the previous lighting while the
+new map builds. Changes to distant neighbors alone do not trigger
+this refresh.
+
+![Woodland, western shore, altitude and return, with both shadow maps above and only the local map below](figures/forest-return.jpg)
+
+[Repeat the flight](../../programs/README.md#follow-a-casting-page-after-eviction)
+with fixed exposure. Read the two rows from left to right. Each cell
+shows a frame from the end of a hold. The trace follows the original
+terrain tile through every stop.
+
+| View | Selected level | With both maps | Local map only |
+| --- | ---: | --- | --- |
+| 250 m above datum | 0 | Both | Local |
+| 7.7 km west, 450 m above datum | 3 | Wide | Neither |
+| 44 km above datum | 6 | Neither | Neither |
+| Return to 250 m | 0 | Both | Local |
+
+Each map entry records inclusion of this page in the caster inputs.
+A particular shadow can still be hidden by terrain or other objects.
+At the western stop the visual difference is subtle. On the last
+approach with only the local grid, the new rule requested a map at
+frame 2,774 and the copy occurred at frame 2,792. Every stop had
+150 consecutive frames with stable page and inclusion readings.
+
+| Run at 800 × 600 | Distinct frames with GPU timings | p95 frame interval | p95 GPU |
+| --- | ---: | ---: | ---: |
+| Both grids | 1,025 | 17.16 ms | 9.15 ms |
+| Local only | 1,005 | 16.98 ms | 9.15 ms |
+
+One frame repeated in the local recording. At the final stationary
+hold the largest mean absolute change between adjacent movie frames
+was 0.63 levels out of 255 in both runs, using the central 560 × 400
+crop reduced to 140 × 100 grayscale. This test covers one occupied
+page. Empty neighbors, self-shadowing within a crown and long
+oblique views still need separate checks.
+
 ### Moving shadows on distant crowns
 
 ![A moving box casts across the centre of a grouped stand, then moves back. The lower right stand stays lit.](figures/stand-shadow.jpg)

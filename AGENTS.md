@@ -30,7 +30,10 @@ One repository can supply multiple independently selected modules.
   retain unknown substrate evidence and verify the original sample on rewind.
   Preserve native elevations on ridge flights. For shadow comparisons
   [separate grouped crowns from ground](programs/README.md#measure-distant-shadows)
-  and record whether the casting pages are still present.
+  and record whether the casting pages are still present. Use
+  [the return after eviction](programs/README.md#follow-a-casting-page-after-eviction)
+  to compare visible pages with the installed light map at each hold.
+  Check the recorded frames around the replacement for a brightness jump.
   Compare the sheltered and open liquid sites. Pair every directional
   distance with its edge flag before interpreting it as a shore.
   Run `python3 tests/regolith.py` for the paired relief check and

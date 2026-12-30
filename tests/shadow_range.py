@@ -212,18 +212,87 @@ def valley(trip, env, log):
                    discPeak=peaks, slopeMean=slope)
 
 
+def installed_sources(folder, cameras):
+    """Join the last published map to the recorded frame, never to a worker completion."""
+    snapshots = {}
+    installed = {}
+    with (folder / 'revisit.jsonl').open() as log:
+        for event in map(json.loads, log):
+            line = event.get('ray')
+            if not isinstance(line, str) or not line.startswith('frame ') or ' shade-visible ' not in line:
+                continue
+            words = line.split()
+            def value(key):
+                return int(words[words.index(key)+1])
+            scene, frame = value('scene-serial'), value('recorded-frame')
+            if value('mapped'):
+                installed[scene] = dict(level=value('shade-level'), local=value('shade-local'),
+                                        wide=value('shade-wide'), copied=frame, lag=value('shade-lag'))
+            if scene in installed:
+                snapshots[scene, frame] = dict(visible=value('shade-visible'), **installed[scene])
+    results = []
+    for camera in cameras:
+        end = camera['lastRecordedFrame']
+        window = [snapshots.get((camera['sceneSerial'], n)) for n in range(end-149, end+1)]
+        if not all(window):
+            raise ValueError('Need 150 contiguous frames with RAY_LOG_SHADE_TILE and RAY_LOG_FRAMES')
+        last = window[-1]
+        stable = sum(all(s[key] == last[key] for key in ('visible', 'level', 'local', 'wide')) for s in window)
+        results.append(dict(last, matched=stable, frame=end))
+    return results
+
+
+def revisit(trip, env, log):
+    """Follow a generated source tile across retirement and regeneration."""
+    from runtime.surface_regions import regenerated
+    env['RAY_LOG_SHADE_TILE'] = '5,53156,24544'
+    with trip.session(env, log, 'revisit', '--no-session', '--browse', '--with', 'biosphere',
+                      gui=True, seed='5158'):
+        trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
+        trip.send('at p3')
+        trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == 'p3')
+        trip.send('go p3 orbit')
+        trip.ready()
+        trip.send('set exposure fixed 0.5\nray lens 24 6 0\nray hud off')
+        start = '1-plates-sea0.5@10,-152,250,90,-65'
+        with trip.film('shade-revisit'):
+            first = hold(trip, 'inland', start, delay=6)
+            middle = hold(trip, 'west', '1-plates-sea0.5@10,-152.07,450,90,-4', fly=True, delay=6)
+            high = hold(trip, 'aloft', '1-plates-sea0.5@10,-152.07,44000,90,-80', fly=True)
+            last = hold(trip, 'inland-return', start, fly=True, delay=6)
+    original, away, back = (v['terrain']['surfaceStream'] for v in (first, middle, last))
+    trip.check('Recover the same generated woodland after eviction',
+               original['home'] == [5, 53156, 24544] and away['home'] != original['home']
+               and original['renderResident'] and back['renderResident'] and regenerated(original, back)
+               and first['address'] == last['address']
+               and all(v['terrain']['primaryTowardWorld'] == first['terrain']['primaryTowardWorld']
+                       and v['exposureStops'] == first['exposureStops'] for v in (middle, high, last)))
+    sources = installed_sources(trip.folder, (first, middle, high, last))
+    home, west, above, returned = sources
+    wide = home['wide']
+    trip.check('Track the woodland from standing geometry to grouped shadows and back',
+               all(s['matched'] == 150 for s in sources)
+               and all(s['visible'] == s['level'] == 0 and s['local'] and s['wide'] == wide
+                       for s in (home, returned))
+               and west['visible'] > 0 and not west['local'] and west['wide'] == wide
+               and (not wide or west['level'] == west['visible'])
+               and not above['local'] and not above['wide']
+               and (not wide or 'RAY_LOCAL_SHADE_ONLY' not in env)
+               and returned['copied'] > above['frame'], sources=sources)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--launcher', type=Path, default=ROOT / 'splat')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--leg', choices=('stand', 'crowns', 'ridge', 'valley', 'both'), default='both')
+    parser.add_argument('--leg', choices=('stand', 'crowns', 'ridge', 'valley', 'revisit', 'both'), default='both')
     args = parser.parse_args()
     folder = args.output.resolve()
     folder.mkdir(mode=0o700, parents=True)
     with (tempfile.TemporaryDirectory() as tmp, recording_display(folder, tmp) as (env, log, _),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(RAY_LOG_FRAMES='1', RAY_LOG_LAND='1', PYTHONDONTWRITEBYTECODE='1')
-        legs = {'stand': stand, 'crowns': crowns, 'ridge': ridge, 'valley': valley}
+        legs = {'stand': stand, 'crowns': crowns, 'ridge': ridge, 'valley': valley, 'revisit': revisit}
         for name in (('stand', 'ridge') if args.leg == 'both' else (args.leg,)):
             trip = Trip(args.launcher.absolute(), folder, tmp, checks)
             legs[name](trip, env, log)

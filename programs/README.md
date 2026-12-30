@@ -1882,6 +1882,35 @@ map. If only local shadows are available, use the local control. A large
 radius alone cannot tell you whether a given object casts a visible
 shadow. [See the comparison](../docs/reference/milestone-6.md#distant-shadows).
 
+### Follow a casting page after eviction
+
+Use the [shadow test prerequisites](#measure-distant-shadows) and
+the generated biosphere provider. Run the same flight twice.
+
+```sh
+python3 tests/shadow_range.py --leg revisit --output output/revisit
+RAY_LOCAL_SHADE_ONLY=1 python3 tests/shadow_range.py --leg revisit --output output/revisit-local
+```
+
+Both runs start over 5158/p3, fly west, climb to 44 km and return.
+The test tracks the starting terrain page `5,53156,24544`
+using Ray's [page trace](https://github.com/splativerse/ray/blob/main/docs/scene-format.md#follow-one-page-into-the-shadow-maps).
+In `checks.jsonl`, compare the four entries under `sources`.
+
+* `visible` is the current page level and `level` supplied the installed
+  map. Zero means individual instances. A larger level groups a wider area.
+* `local` and `wide` show which maps received the page. A wide map is
+  optional. If both runs report zero for `wide` throughout, check the
+  memory budget in `revisit.jsonl` before drawing conclusions.
+* `copied` identifies the rendered frame that installed the map.
+  `lag` counts land updates since submission. The test checks 150
+  consecutive rendered frames ending at each observation.
+
+The [recorded example](../docs/reference/milestone-6.md#did-the-same-trees-cast-the-returning-shadow)
+compares these observations with the movie. The check also requires
+the original page digest and newly generated provider and renderer
+pages. A matching picture alone cannot establish eviction.
+
 ### Watch a ridge shade the valley
 
 Start `./splat 5158 --terminal --no-session --with biosphere`. Run

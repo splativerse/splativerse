@@ -91,12 +91,36 @@ longer-term history so reversing a gust cannot relocate a forest.
    Under trees, use the remaining light and ground to let shrubs, grass
    and debris compete or coexist according to their requirements.
 
+Before expanding a patch, ask the provider for a conservative bound
+on eligible space and expected cover at the requested scale. Skip a
+whole branch when exclusion is certain. If the detail is too small to
+resolve, use a surface or aggregate that preserves coverage, shadow and
+transmission. Keep the fine query available for contact and inspection.
+Count avoided generation work separately from avoided draws. Compare
+time, peak memory and resolved results against a full small-area query.
+
 Keep candidate density per unit area stable across subdivisions. Count
 shared footprints once. Resolve neighbours across page edges with a
 stable priority. A zero chance should avoid generating child detail.
 An unknown observation should remain inspectable. Keep generated
 identities discoverable after eviction. A renderer dropping detail under
 load must never change what the next survey finds.
+
+### When the material becomes the surface
+
+Follow a fractured slab into a sand sheet formed from weathered rock.
+Keep the slab continuous beneath the deposit. Represent sand as one
+textured surface with a smooth windward slope and a distinct crest
+where transport supports dunes. Resolve grain detail in the material.
+Reserve individual objects for exposed fragments large enough to matter.
+
+At a fixed site vary sediment supply from bare rock to partial burial
+to complete cover and back. The same outcrop should emerge with the
+same identity if only the sand changed. Survey height, walking contact,
+visible material and shadow should agree at the boundary. Buried area
+cannot seed loose stones on the exposed slab. A deposit with its own
+source of transported stones may support them independently. Verify
+that deeper sand does not increase the number of grain instances.
 
 ### One connected survey
 

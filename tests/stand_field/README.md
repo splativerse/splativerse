@@ -180,3 +180,29 @@ Each axis is scaled independently to exclude changes in size or aspect
 alone. These views include the buried base. The test measures variety in
 the available palette. Placement frequency, rotation, lighting and
 occlusion still affect the user's view.
+
+## Compare placement diversity
+
+Use the output from the stand survey above. Run from the application checkout.
+
+```sh
+BLOCK_FIELD_OUTPUT=/tmp/stands python3 -B tests/stand_field/diversity.py > /tmp/diversity.json
+```
+
+The six sites include four regions of 5158/p3, a second living world
+and a sterile coast. Each site uses nine full pages of 64 cells each.
+The script asks a fresh worker for the same pages in reverse order,
+checks every response, then removes only the mineral edge and profile
+measurements. It checks the decoded plants against the original response.
+A changed stone retains its ID but has a different decoded record.
+The report counts primary lineages and forms separately from shoots.
+Each layer lists occupied cells, a histogram over occupied cells and
+the 5th, 50th and 95th percentiles of height in metres. For minerals
+this is exposed thickness after burial. Occupancy measures the presence
+of centres, independent of projected crown area or rendered visibility.
+
+On the reviewed sites 2,509 of 2,515 occupied canopy cells supplied
+six stems, the limit passed to Life. Of 2,770 occupied chip cells,
+1,807 supplied eight chips. These selected stands and coasts cannot
+establish a global frequency. Before changing placement, compare
+uncapped demand, the admitted count and projected cover separately.

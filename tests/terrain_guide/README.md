@@ -745,3 +745,37 @@ closed tiles, insufficient margins and stale margins.
 [Interpret the results](../../docs/reference/milestone-6.md#can-tiles-advance-independently).
 Each survey defines its own closed surface. We never transfer material
 between shifted survey origins in this comparison.
+
+## Limit detail where downhill routes compete
+
+After running the local training study above, use a fresh output directory.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tests/terrain_guide/shore_detail.py output/guide output/detail
+```
+
+For each cell on a 64 m grid, compare the steepest downhill drop to
+the next best, allowing for the longer diagonal step. Include zero
+as an alternative to a downhill route. Give each height in the local
+3 × 3 neighbourhood at most 24% of this difference, using the smallest
+allowance from all overlapping neighbourhoods. Each drop can change
+by twice the allowance. This leaves a margin for two competing drops.
+Dry depressions and flats can route through distant spill points.
+Always recheck with the full Bodies flood.
+
+Two draws per chart on two coasts and one seam changed 804 downstream
+links with the local diffusion model, 987 with energy-matched noise
+and 512 with linear interpolation. A uniform ±25 cm cap on the
+diffusion change left 254 differences. The local limit preserved
+every tested link with either noise or diffusion. The limited learned
+changes had RMS 2.3–5.5 cm on the coasts and 31.7–32.3 cm on the seam
+over eligible samples. These tests use the saved native fine heights.
+They establish a way to constrain detail after terrain generation.
+They give no evidence of a speedup over native subdivision.
+
+Split charts shared noise coordinates, parent alignment and normalization.
+Raw predictions disagreed by up to 13.76 m on their common column.
+Holding two columns at each edge preserved the join and its first
+differences. Interior disagreement with a single chart still reached
+1.40 m. Keep this study offline until spatial identity survives changing
+the partition and a matched comparison demonstrates a useful advantage.

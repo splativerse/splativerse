@@ -123,6 +123,36 @@ remain separate checks. Structures and Events have design notes only.
 Keep provider-specific measurements out of the host and the renderer
 independent of graph evaluation.
 
+### Integration review across four goals
+
+1. The [paired graph query](../../programs/README.md#query-a-region-before-rendering)
+   checks a common world, frame and epoch while preserving two footprints.
+   At the test shore, point pressure was 136,648 Pa and temperature was
+   unknown. The 960 m survey reported 60% wet taps and unsupported pressure.
+2. On 16/p3 the optical provider supplied a 5,684.93 m scale height even
+   with unknown point temperature. Ground transmission at 550 nm was
+   0.664586, matching the 64 interval integration. The analytic value was
+   0.664391. At 8 km Sonus used a unit base scaled to 0.24482. The scene
+   template supplied 9 m/s wind. A measured local density and wind source
+   remain open. Keep those assumptions visible alongside the
+   [scalar comparison](#live-ascent-and-return).
+3. The [diffusion comparison](../../tests/terrain_guide/README.md#limit-detail-where-downhill-routes-compete)
+   preserved the tested drainage links under a local height limit. Noise
+   passed the same test. Partition changes still moved internal heights.
+   Keep the learned guide offline.
+4. The [placement survey](../../tests/stand_field/README.md#compare-placement-diversity)
+   found 10–12 primary lineages per living site and zero on the sterile
+   coast. On 5158/p3 median canopy height ranged from 3.94 m on the
+   hillside to 13.56 m inland. Most occupied canopy cells reached the
+   six-stem limit. Removing fine mineral relief inputs preserved the
+   tested plants while changing stone placement.
+
+Next measure proposed and admitted density independently in the population
+provider. Compare a dominant patch and a nearby opening on the same planet.
+Retain deterministic identities and coarse cover. Check whether the
+observed repetition originates in habitat, candidate counts or admission
+before changing density or renderer budgets.
+
 ### Sparse checks by default
 
 Use the tables as a menu of contrasts across the milestone. For an

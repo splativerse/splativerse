@@ -23,7 +23,7 @@ ground and through a change of scale. The ordinary meadow flight is the
 visual test. [Ray #134](https://github.com/splativerse/ray/issues/134)
 closed with a recommendation to defer a general curved primitive.
 
-[Seventh milestone proposal · Atmosphere, landforms and living cover](milestone-7.md)
+[M7 goal register](milestone-7.md#m7-goal-register) · Atmosphere, landforms, liquid transport, deposits, living cover, weather and integration. The five review points remain queued after the meadow flight.
 
 [Sixth milestone · Continuous detail and planetary weather](milestone-6.md) · [Shared main checkpoint](milestone-6.md#shared-main-checkpoint)
 

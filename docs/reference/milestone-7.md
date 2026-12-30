@@ -15,9 +15,53 @@ aliases: []
 The first journey tests atmosphere through sight and sound. The second
 asks how weather, landforms and plants organize a region across scales.
 The [Ray study](#curved-gaussian-study-results) is complete.
-[Graph registration and procedural diversity](graph-first-generation.md)
-is the next planning checkpoint. Its flower and gap comparison supplies
-a control for living cover. The five M7 goals remain queued.
+
+## M7 goal register
+
+**Queued for review.** The [flower and gap](graph-first-generation.md#shared-ground-results)
+and [rock silhouettes](graph-first-generation.md#fracture-variety-review)
+give us measured controls. The next check in [#51](https://github.com/splativerse/splativerse/issues/51)
+is the ordinary meadow and forest edge flight. Keep that review separate
+from the five M7 goals below. Track each result in [#50](https://github.com/splativerse/splativerse/issues/50).
+
+### What every region must explain
+
+Pick two contrasting places on one body and a comparison on another.
+Trace the available evidence from the large-scale environment through
+stellar history, material inventory, orbit, spin and gravity to the
+local medium, terrain, water and habitat. Vary one input at a time.
+Keep missing links visible. A planet-wide class cannot answer a local
+question about shade, moisture or a deposit. Use study atlases to
+choose test cases and let registered providers supply the observations.
+
+Each module owns its kinds, relationships, distributions and physical
+responses. Latentverse checks the registrations. Query the same bounded
+region before rendering, after subdivision and after eviction. Record
+the source, revision, units, extent, epoch, stable IDs, chances, draws,
+exclusions and unknowns. Separate current weather from accumulated
+history. Preserve a way to address individual generated objects later.
+Ray consumes the resulting geometry and fields. Changing a mesh, display
+budget or camera must leave the survey intact.
+
+### Five review points
+
+| Goal | Scope and owners | Evidence for review |
+| --- | --- | --- |
+| 1. Atmosphere, light and sound | Bodies, Latentverse, Ray, Sonus and Navigator share a vertical reference. Include wet optics and impacts. | [Matched ascents](#proposed-first-journey) from vacuum to deep gas, including missing inputs. Measure transmission, limb brightness, wind amplitude and streak direction through reversal, exit and restart. |
+| 2. Landforms and transport | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) tracks liquid and phase exchange. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, mass balance, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Record a decision even if the procedural control wins. |
+| 3a. Deposits and ground detail | [Lithos and substrate](https://github.com/splativerse/bodies/issues/8) connect source scale and exposure to deposit extent, size, shape, burial and wear. | Follow a scarp through a talus fan to sorted fines. Compare ice debris, exposed slabs beneath sand and dunes. Check size distributions by distance from source, repeat rates, open pockets and generation skipped under dense blocks. |
+| 3b. Living cover | Life resolves [local communities](https://github.com/splativerse/life/issues/2) from planet lineages and [growth limits](https://github.com/splativerse/life/issues/3) from transport, gravity and wind. | On one planet compare a patchy meadow, an opening and a dense stand. Inspect short grass below tall blades, flowers, shrubs, mixed canopy heights, litter and clear soil. Repeat the water and shelter changes on a second body and retain sterile controls. |
+| 4. Regional weather | [Atmos and Bodies](https://github.com/splativerse/bodies/issues/9) connect moving fronts, moisture, lift, shear and pressure layers. | Track one front across pages and over the ridge. Reverse wind, inspect cloud shadows, check for doubled layers and compare a dry control with an independent gas deck. Rewind without relocating established plants or rocks. |
+| 5. Integration and cost | [Detail selection](https://github.com/splativerse/splativerse/issues/40), [arrival](https://github.com/splativerse/splativerse/issues/36) and [time](https://github.com/splativerse/splativerse/issues/42) across all providers. | Fly from the front over the ridge to the fan and grove. Hold and resume, reverse time, evict and return. Compare cached parent refinement, near geometry, grouped splats, horizon shadows and local lighting at small and desktop viewports. Repeat with a provider missing and from a clean restart. |
+
+Goals 3a and 3b share the same [placement rules](#placement-in-the-gaps).
+Test their combination against a full small-area enumeration. Compare
+generated and avoided work, resident bytes, first useful frame, median
+and p95 frame time, visible coverage and shadow across transitions.
+Retain the camera log, inputs, synchronized sound and matched images.
+Record remaining defects before moving on. The M6 carryovers remain
+linked below. Camera focus, a general curved Ray primitive, animal life
+and exotic biochemistry stay outside this delivery plan.
 
 ## Proposed first journey
 

@@ -206,3 +206,26 @@ six stems, the limit passed to Life. Of 2,770 occupied chip cells,
 1,807 supplied eight chips. These selected stands and coasts cannot
 establish a global frequency. Before changing placement, compare
 uncapped demand, the admitted count and projected cover separately.
+
+## Compare habitat admission
+
+Use a paired Bodies and Life build from `feature/habitat-populations`.
+Start with the stand survey above with the surface profile unset. Reuse
+its terrain sampler. To select isolated providers set `SPLATIVERSE_PARTS`
+to the parent directory of the candidate Bodies checkout.
+
+```sh
+BLOCK_FIELD_OUTPUT=/tmp/stands python3 -B tests/stand_field/habitat.py > /tmp/habitat.json
+SPLATIVERSE_SURFACE_PROFILE=habitat-v1 ./splat 5158 --no-session --browse --with biosphere
+```
+
+In the application, use `at p3` then `go p3 22.7011208 -151.4149915`.
+Compare the hillside at `22.6989145 -151.9992828`. Repeat with the
+profile unset. Record the approach and pause before reading the census.
+
+The four-site check compares default and candidate canopy counts. Each
+pair under `established` gives the median for resolved plots. For `chips`
+and `fullChipCells` the comparison holds the new plant population fixed
+and changes only chip supply. The survey also requests the same candidate
+pages in reverse order with canopy inspection off, checks the registered
+population and verifies the sterile control.

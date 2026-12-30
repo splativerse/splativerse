@@ -147,11 +147,30 @@ independent of graph evaluation.
    six-stem limit. Removing fine mineral relief inputs preserved the
    tested plants while changing stone placement.
 
-Next measure proposed and admitted density independently in the population
-provider. Compare a dominant patch and a nearby opening on the same planet.
-Retain deterministic identities and coarse cover. Check whether the
-observed repetition originates in habitat, candidate counts or admission
-before changing density or renderer budgets.
+### Habitat and admission review
+
+The [paired survey](../../tests/stand_field/README.md#compare-habitat-admission)
+found that a fixed admission limit masked existing variation. The opt-in
+`habitat-v1` profile keeps the native terrain, pool, root keys and number
+of prototype slots. It adds cover-dependent canopy capacity, lineage
+variation in grass, crowns and flowers, and surveyed chip supply.
+
+| 5158/p3 sample | Median canopy per 16 m square, default → trial | Accepted canopy on the landing page, default → trial |
+| --- | ---: | ---: |
+| Flower stand | 6 → 9 | 384 → 573 |
+| Hillside | 6 → 1 | 384 → 64 |
+
+Each survey used nine pages. A separate return flight held each landing
+page's digest through descent, ascent and return. Four private 800 × 600
+recordings gave median GPU times of 5.56 → 5.71 ms in the stand and
+5.33 → 4.99 ms on the hillside. These timings include recording overhead.
+They do not predict display-resolution performance.
+
+The stand supplied 11,481 entities on the trial page. Ray accepted 7,133.
+Some requested flowers were absent at their coordinates even though the
+page digest matched. Trace contact and display selection before increasing
+ground density. Keep the profile optional and the learned relief guide
+offline pending partition-independent drainage checks.
 
 ### Sparse checks by default
 

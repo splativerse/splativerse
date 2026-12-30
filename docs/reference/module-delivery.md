@@ -36,8 +36,9 @@ Each step ends with an integration review against the last working build.
 | Step | Work | Evidence needed to advance |
 | --- | --- | --- |
 | 1 · Inventory and checks | Add read-only discovery to the application. Use the existing local, atlas and region profiles. Start with a scene, a living region and a profile without Life. | Resolve an authored asset headlessly. Show the provider, revision and evidence for each claim. Detect an intentionally broken claim. Explain a missing input and a measured zero differently. |
-| 2 · Lifecycle and replay | Select trusted local packages, validate changes and record the resolved profile for a session. | Disable a provider in a copy of the profile, inspect dependants and restore it. Reject an incompatible update without changing the working session. Reopen a pinned world and reproduce its observations. |
-| 3 · Establish the control | Reconcile the Life and Bodies population branches, regional queries and the application checks. Review Navigator command chaining separately. | A clean build can trace a flower, an opening, a chip and an empty region across eviction. Compare the saved worker manifest and the optional habitat profile. Confirm the same scene works with no generator. |
+| 2 · Lifecycle and replay | Select trusted local packages, validate changes and record the resolved profile for a session. Resolve programs and assets independently of the source checkout. | Disable a provider in a copy of the profile, inspect dependants and restore it. Reject an incompatible update without changing the working session. Reopen a pinned world and reproduce its observations. |
+| 3a · Establish the control | Reconcile the Life and Bodies population branches, regional queries and the application checks. Review Navigator command chaining separately. | A clean build can trace a flower, an opening, a chip and an empty region across eviction. Compare the saved worker manifest and the optional habitat profile. Confirm the same scene works with no generator. |
+| 3b · Consolidate providers | Move the reviewed providers into [one modules repository](#one-modules-repository). Coordinate build, host and contract changes on migration branches. | Restore a clean build from the new layout, compare the step 3a observations and verify that partial profiles still work. |
 | 4 · First Rust providers | Port Lithos, Plantae and Botanist samples alongside a first Materia resolver. Use existing substrate and moisture observations and an authored Structures asset. | Compare the [shared patch](#one-patch-four-independent-providers) with enrichment on and off. Run the [ice boulder check](#ice-boulder-check) headlessly. Substitute each provider independently and publish parity gaps. |
 | 5 · Extend the world | Complete the remaining generator families. Connect Orbis, Atmos, Hydros and Sonus to the same material queries. Trace inventory to Astra, Cosmos and Nebulae as evidence becomes available. | Repeat on exposed rock, frozen ground, vacuum and a non-water medium. Explain missing formation inputs. Verify moving weather, local buoyancy and audible response independently at the requested epoch. |
 | 6 · Review and retire | Compare ordinary flights, actual page budgets and clean restores. Remove superseded paths individually. | Each removal passes the [retirement test](#when-code-can-leave). A new checkout reproduces the supported routes with the old path absent. |
@@ -80,15 +81,78 @@ and a [local terrain grid](https://github.com/splativerse/ray/blob/6f5abefc/docs
 with two overlapping cover fractions, fines and organic mat. Preserve both
 paths as controls. Neither establishes support for arbitrary material layers.
 
+## One modules repository
+
+**Proposed home for first-party providers · `splativerse/modules`.** Bring
+Bodies, Life and Structures together. Include the Events design and give
+its future implementation the same home. One change can then update a
+producer, its consumers and their shared fixtures. A user can still choose
+Structures alone or inspect a sterile world without installing Life.
+
+Keep five other repositories independent.
+
+| Repository | Responsibility |
+| --- | --- |
+| `latentverse` | Define the versioned graph and registration contract, validation rules and conformance examples. |
+| `splativerse` | Resolve trusted installations, profiles and saved selections. Run the CLI and integration checks. |
+| `navigator` | Present the world, controls and module status through the application. |
+| `ray` | Advertise rendering and simulation forms. Consume resolved scene resources. |
+| `studies` | Preserve independent experiments, controls and reference implementations for comparison. |
+
+Use a Cargo workspace for Rust providers. Give each independently selectable
+module its own crate, tests and manifest. Keep shared code small and
+limited to bindings, adapters and test utilities where possible. A crate
+that needs another provider's observations declares that requirement
+through Latentverse. For example, Botanist can consume a stone footprint
+without linking to Lithos internals. Run the same conformance checks
+against a substitute provider built outside the workspace.
+
+| Current source | First destination in `modules` | Preserve during the move |
+| --- | --- | --- |
+| Structures | `structures/` with the existing Rust `scene-attach` adapter | Standalone authored assets, geographic attachments, lights and material libraries |
+| Bodies | `bodies/` with the C++ atlas, system, sampler, providers and Looks adapter | Graph IDs, selected extensions, sampling frames, terrain and region results |
+| Life | `life/` with the existing C++ generation and placement controls | Standalone habitat queries, plant identities and optional integration with Bodies |
+| Events | `events/` with its design notes | Keep implementation status explicit. Notes confer no executable capability. |
+
+Add the first Rust ports under `lithos/`, `plantae/`, `botanist/` and
+`materia/`. Keep CMake targets available while each port earns parity.
+The source move and a change to a generator's behaviour need separate
+comparisons. Each installed module records its own ID, revision, supported
+contract versions and artifact digest alongside the shared source commit.
+Profiles select capabilities independently of workspace membership.
+
+### Migration and build recovery
+
+**Temporary build failures are expected during the move.** Coordinate
+the changes on migration branches. Intermediate commits can break the
+combined build. Keep a runnable pre-move reference for comparisons and
+restore the integrated build before promoting the new layout.
+
+1. Record source revisions, open branches, licences, saved selections
+   and baseline results. Preserve Git history and map each old path to
+   its destination. Retain unmerged work and independent experiments.
+2. Replace checkout-relative assumptions in the host, including
+   `runtime/profiles.py` lookups for `bodies/build/bin` and atlas resources.
+   Resolve them from trusted installation records. Keep `bodies.atlas`,
+   `bodies.sample` and existing selectors valid in old profiles.
+3. Move Structures first to exercise the Rust workspace, then bring Bodies
+   and Life across together with their build dependencies. Update launchers,
+   CI, fixtures and clean-build instructions. Track each broken target,
+   the affected consumer and the check that restores it.
+4. Build from fresh checkouts without the old sibling directories. Compare
+   local, atlas and region schemas by identity and units, replay a pinned
+   world, run with Life absent and reopen the authored marker. Reject an
+   incompatible provider without disturbing other valid registrations.
+   Verify rollback to the recorded build. Keep the old repositories
+   available until a separate [retirement review](#when-code-can-leave).
+
 ## Responsibilities and registration
 
 Follow [ADR-105](../architecture/world/ADR-105-select-modules-independently-of-repository-boundaries.md).
 A module has an independently selectable identity, contract, tests and
-release revision. A repository can supply several modules. Start with a
-Rust library and a small executable adapter for a new generator. Split
-repositories when ownership or release schedules warrant it. Existing
-C++ providers can implement the same contract. A stable dynamic library
-ABI and live unloading are separate decisions.
+release revision. Start with a Rust library and a small executable adapter
+for a new generator. Existing C++ providers can implement the same contract.
+A stable dynamic library ABI and live unloading are separate decisions.
 
 ```mermaid
 flowchart LR

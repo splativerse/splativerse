@@ -3884,6 +3884,50 @@ requested sample. Uploading changed pixels waits on the graphics queue.
 This trial covers one mapped globe. Local weather, neighbouring bodies,
 generated optical inputs and continuous interpolation remain separate.
 
+### From the grove to orbit and back
+
+The [coast route](../../programs/README.md#walk-rewind-fly-and-return)
+on 17305/p2 climbed from the grove to 5,000 km and returned to the
+original shoreline within 2.3 cm. Restart restored the saved walking
+pose. All 68 checks passed. This run paired application `68a593a` with
+Bodies `383fae3`, Life `a40866a`, Ray `88ba46e4`, Navigator `3b6d574`,
+Latentverse `25fa836`, Structures `74944ea` and Events `af2bd72`.
+
+![Twelve frames from the grove through the canopy, cloud and atmosphere to orbit](figures/walk-departure-17305.jpg)
+
+Follow the rows from left to right. The first four frames span 16 to
+184 m above the datum. At 297 m the renderer still submitted individual
+trees. At 467 m it used the distant representation. Frame 41 at 870 m
+shows a veil over the view and records zero submitted vegetation.
+Submissions resume on the next frame. This crossing alone cannot
+establish whether any visible trees were dropped.
+
+![Coast before departure and after landing above the first and settled restart views](figures/walk-return-17305.jpg)
+
+The upper row shows the starting point and landing. The tree positions
+agree but grass and lighting differ. Wind time advanced from 3.71 to
+13.57 s. Three pages were pending at the first survey and none at
+landing. Both reported 3,185 trees and 66,183 small placements. The
+bottom row compares the first and settled restart views. The saved
+region's digest, 300 optical groups and 2,164 triangles survived restart.
+
+The four 800 × 600 clips matched their camera logs. The table gives
+intervals between recorded timestamps in milliseconds. Repeated Ray
+frame IDs carried the same position. These rows count towards the
+video length and cannot establish the rate of distinct presentations.
+
+| Clip | Frames | Repeated IDs | Median | p95 | Longest |
+|---|---:|---:|---:|---:|---:|
+| Shore walk | 1,497 | 0 | 39 | 52 | 57 |
+| Grove lamp | 64 | 0 | 40 | 55 | 58 |
+| Ascent | 321 | 57 | 47 | 70 | 79 |
+| Descent | 357 | 5 | 40 | 56 | 69 |
+
+The same builds passed the [two cloud descents](#how-fast-does-the-whole-layer-drift)
+and matched 20 column and seven envelope readings on ten worlds at
+two epochs. Run `python3 tests/column_delivery.py` to repeat those
+540 comparisons and the wind controls.
+
 ### Independent landing and orbit
 
 We replayed the same flight after rebuilding all eight main checkouts.

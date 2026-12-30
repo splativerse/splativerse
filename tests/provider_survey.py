@@ -1,4 +1,4 @@
-"""Compare the physical survey with Life omitted, available and selected."""
+"""Compare physical observations across independent Life and regional ice selections."""
 import argparse
 import json
 import math
@@ -12,8 +12,63 @@ WET = 'ray.terrain.wet-share'
 POINT = 'ray.terrain.sea-covered'
 AREA = 'bodies.shore-fragment-area'
 COVER = 'life.cover'
+REGIONAL = 'bodies.column-regional-ice'
+EPOCH = 'bodies.column-epoch-ice'
 BANK = {'elevation': -1, 'grade-east': .125, 'grade-north': 0, 'grade': .125,
         'aspect': 270, 'curvature': .03125, 'relief': 2}
+
+
+def regional_ice(sample, selected):
+    """Adding regional estimates must preserve the entire ordinary south-pole query."""
+    results = {}
+    env = dict(os.environ, SPLATIVERSE_TERRAIN_PROBE='')
+    profile = ['--with=biosphere'] if selected else []
+    for seed, body in SITES:
+        host = seed, body
+        world = json.dumps(dict(id='star', seed=seed)) + '\n'
+        args = [body, '0', '-1', '0', '36000', '0', f'--reality=generated-{seed}', '--revision=1', body]
+
+        def run(*options):
+            return json.loads(subprocess.check_output([sample, *profile, *options, *args],
+                                                      input=world, text=True, env=env, timeout=15))
+
+        plain = run()
+        expanded = run('--with=regional-ice')
+        target, = expanded['targets']
+        field = target.pop(REGIONAL)
+        assert plain == expanded, host
+        assert plain['reality'] == f'generated-{seed}' and plain['revision'] == '1', host
+        assert plain['frame'] == target['id'] == body and plain['metres'] == [0, -1, 0], host
+        assert plain['seconds'] == 36000 and plain['radius'] == 0 and (COVER in target) == selected, host
+        point = target[EPOCH]
+        results[host] = {REGIONAL: field, EPOCH: point}
+        for name, unit in ((REGIONAL, ''), (EPOCH, 'kg/m2')):
+            fact = results[host][name]
+            assert fact['provider'] == name and fact['revision'] and fact['unit'] == unit, (host, fact)
+            if fact['status'] == 'available':
+                assert fact['validity'] and fact['resolutionM'] > 0, (host, fact)
+            else:
+                assert fact['value'] is None and fact['none'], (host, fact)
+
+        # A supported count of zero still describes a surveyed field.
+        if host in ((5158, 'p3'), (17305, 'p2'), (9354, 'p6')):
+            assert field['status'] == 'available' and type(field['value']) is int, host
+            zones = field['zones']
+            assert [z['latitudeDeg'] for z in zones] == list(range(-90, 91, 10)), host
+            assert field['value'] == sum(z['status'] == 'available' for z in zones), host
+            pole = zones[0]
+            assert pole['status'] == point['status'], host
+            if host == (5158, 'p3'):
+                assert field['value'] == 0 and point['status'] == 'unsupported', host
+                assert pole['none'] == point['none'] and 'iceKgM2' not in pole, host
+            else:
+                assert point['status'] == 'available' and point['latitudeDeg'] == -90, host
+                assert 0 < point['value'] == pole['iceKgM2'] <= pole['waterKgM2'], host
+                assert field['resolutionM'] == point['resolutionM'], host
+        else:
+            expected = 'unknown' if host in ((10, 'p13'), (685713, 'p2')) else 'inapplicable'
+            assert field['status'] == point['status'] == expected and 'zones' not in field, host
+    return results
 
 
 def survey(sample, selected, probe=None):
@@ -135,7 +190,7 @@ if __name__ == '__main__':
         life, = (line.split('=', 1)[1] for line in cache if line.startswith('LIFE:PATH='))
         assert bool(life) == (build == args.enabled), f'Unexpected Life setting in {build}'
         sample = build.resolve() / 'bin/sample'
-        runs = {'native': survey(sample, selected, probe)}
+        runs = {'regional-ice': regional_ice(sample, selected), 'native': survey(sample, selected, probe)}
         if probe:
             runs['bank'] = survey(sample, selected, Path(__file__).resolve().with_name('survey_bank.py'))
             check_bank(runs['native'], runs['bank'], selected)

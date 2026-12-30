@@ -174,7 +174,7 @@ def approach(trip, name, opacity, taper=None):
                    for v in (within, low)), within=within, below=low)
 
     shadow(trip, name, body, normal, low)
-    return body, field['probe']
+    return body, point['fields']
 
 
 def shadow(trip, name, body, normal, low):
@@ -198,7 +198,8 @@ def shadow(trip, name, body, normal, low):
                shadow=a, clear=b, expected=expected, measured=ratio, probes=samples, camera=control)
 
 
-DECKS = (GIANT, (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .003, 20))
+GROUND = (276, 'p1', 'globe', ['molar-mass 28 g/mol'], .003, 20)
+DECKS = (GIANT, GROUND)
 
 
 def deck(app, folder, tmp, taper=None):
@@ -208,24 +209,28 @@ def deck(app, folder, tmp, taper=None):
         for seed, name, place, carrier, amount, opacity in DECKS:
             with trip.session(env, log, name, '--browse', '--no-session', gui=True, seed=seed):
                 open_control(trip, name, place, carrier, amount)
-                body, probe = approach(trip, name, opacity, taper)
-            views = timings(trip, name)
-            layer = body['sheet']
-            heights = [(math.dist(v['position'],body['center'])/body['radius']-layer['radiusRatio'])
-                       /layer['thicknessRatio'] for v in views]
-            # All descent poses follow the same radial column at a frozen
-            # epoch. Count frames inside the local cloud, even if its top
-            # and base both fall between two full-profile interfaces.
-            lo, hi = -.5, .5
-            if 'taper' in layer:
-                lo, hi = ((r-layer['radiusRatio'])/layer['thicknessRatio']
-                          for r in local_span(layer, probe))
-            inside = sum(lo < h < hi for h in heights)
-            # Count the largest recorded step during entry, passage and
-            # exit, including any jump that skips a whole boundary.
-            steps = [a-b for a,b in zip(heights, heights[1:]) if min(a,b) <= .75]
-            trip.check('Record a continuous pass through both boundaries',
-                       heights[0] > 1 and heights[-1] < -.5 and inside >= 15
-                       and min(steps) >= -1e-6 and max(steps) < .25*(hi-lo)
-                       and min(heights) > (1-layer['radiusRatio'])/layer['thicknessRatio'],
-                       inside=inside, largestStepWidths=max(steps)/(hi-lo))
+                body, fields = approach(trip, name, opacity, taper)
+            check_crossing(trip, name, body, fields)
+
+
+def check_crossing(trip, name, body, fields):
+    views = timings(trip, name)
+    layer = body['sheet']
+    heights = [(math.dist(v['position'],body['center'])/body['radius']-layer['radiusRatio'])
+               /layer['thicknessRatio'] for v in views]
+    # All descent poses follow the same radial column at a frozen
+    # epoch. Count frames inside the local cloud, even if its top
+    # and base both fall between two full-profile interfaces.
+    lo, hi = -.5, .5
+    if 'taper' in layer:
+        lo, hi = ((r-layer['radiusRatio'])/layer['thicknessRatio']
+                  for r in local_span(layer, fields['bodies.column-ice-sheet']['probe']))
+    inside = sum(lo < h < hi for h in heights)
+    # Count the largest recorded step during entry, passage and
+    # exit, including any jump that skips a whole boundary.
+    steps = [a-b for a,b in zip(heights, heights[1:]) if min(a,b) <= .75]
+    trip.check('Record a continuous pass through both boundaries',
+               heights[0] > 1 and heights[-1] < -.5 and inside >= 15
+               and min(steps) >= -1e-6 and max(steps) < .25*(hi-lo)
+               and min(heights) > (1-layer['radiusRatio'])/layer['thicknessRatio'],
+               inside=inside, largestStepWidths=max(steps)/(hi-lo))

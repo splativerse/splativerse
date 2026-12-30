@@ -191,7 +191,11 @@ One repository can supply multiple independently selected modules.
   Run `python3 tests/ice_lift.py` for the controlled ascents on both
   hosts. Use `--controls FILE` to retain the unknown, derived and stated
   observations. Compare the nine levels and both inventories at equal
-  mass before changing the carrier. Verify the observer before and after
+  mass before changing the carrier. Use `--mixtures FILE` for the four
+  generated exponents. Run `./splat journey carrier --output DIR` and
+  `python3 tests/ice_carrier.py DIR` for the equal-input replay. Keep
+  the pressure reference and gas provenance in the comparison.
+  Verify the observer before and after
   column inspection in the deck journey. For added optical layers run `./splat journey layers`. Match
   the source mask, applied phase and movie frame timings on both hosts.
   Preserve the transparent control, rewind and absent inputs.

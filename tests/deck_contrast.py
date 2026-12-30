@@ -26,7 +26,7 @@ def same_except_taper(a, b):
     return dict(a, sphere=dict(a['sphere'], sheet=dict(old, taper=new['taper']))) == b
 
 
-def registration(folder, world, *, diagnose_shadow=False, frames=None):
+def held_cameras(folder, world, frames=None):
     sidecar, = folder.glob(f"ice-{world}-*.jsonl")
     with sidecar.open() as log:
         holds = [list(group) for mode, group in groupby(map(json.loads, log), lambda c: c["navigation"])
@@ -44,6 +44,11 @@ def registration(folder, world, *, diagnose_shadow=False, frames=None):
         result[view] = camera
         if frames is not None:
             frames[view] = hold[len(hold) // 2]["frameNumber"]
+    return result
+
+
+def registration(folder, world, *, diagnose_shadow=False, frames=None):
+    result = held_cameras(folder, world, frames)
     with (folder / "checks.jsonl").open() as log:
         checks = list(map(json.loads, log))
     if diagnose_shadow:

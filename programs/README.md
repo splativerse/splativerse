@@ -2441,8 +2441,8 @@ scene supplies that scale. A loaded sphere can be outside the frame.
 
 ### Inspect a generated dry mixture
 
-In a fresh `./splat 276 --terminal --no-session` session, hold the
-clock and compare the ground reference with an equal explicit input.
+Start with `./splat 276 --terminal --no-session`. Set the water and
+temperature bounds, then inspect the gas, ascent and retained ice.
 
 ```text
 clock set 36000
@@ -2450,24 +2450,39 @@ state p1.level-temperature-min 240 K
 state p1.level-temperature-max 250 K
 state p1.level-water-fraction-min 0.001
 state p1.level-water-fraction-max 0.002
-state p1.level-dry-exponent 0.28
 site p1 column
 state p1.level-molar-mass 28.0164 g/mol
 site p1 column
+state p1.level-dry-exponent 0.2853967980905571
+site p1 column
 ```
 
-The first report shows **derived** and the second **stated**. In the
-structured column, read `bodies.column-molar-mass`. Its `origin` is
-`follows` or `stated`. Its `validity` states where the answer applies.
-A pressure level supplied separately needs its own composition.
-The initial mixture excludes seasonal adjustments. Older providers
-can omit the field.
+The first report derives both gas readings from the initial ground
+mixture. Stating just the mass leaves the exponent unknown. Different
+mixtures can have the same mass. The third report states both readings
+at full precision and reproduces the first ascent.
 
-Run `python3 tests/ice_lift.py --controls controls.json` from the
-application checkout to compare all nine levels, two retained ice
-estimates and the unsupported mixture on 5775/p5. The test changes
-the ocean world's mass to 28 g/mol to verify a response. See the
-[measured differences](../docs/reference/milestone-6.md#where-does-the-dry-gas-mass-come-from).
+In structured output, check `origin` and `validity` on
+`bodies.column-molar-mass` and `bodies.column-dry-exponent`.
+The origins are `follows` for derived readings and `stated` for supplied
+ones. A separate pressure level needs its own composition. Older
+providers can omit either field.
+
+Run `python3 tests/ice_lift.py --controls controls.json --mixtures mixtures.json`
+to check the [mass controls](../docs/reference/milestone-6.md#where-does-the-dry-gas-mass-come-from)
+and four generated mixtures. To see the optical result, use the deck
+journey prerequisites and a new output directory.
+
+```sh
+./splat journey carrier --output carrier-run
+python3 tests/ice_carrier.py carrier-run
+```
+
+The two [recorded descents](../docs/reference/milestone-6.md#how-does-the-gas-change-ascent)
+use a wetter parcel at epoch zero. The journey checks that the same
+ice, optical maps and local reading reach Ray. The comparison registers
+seven camera holds and reports pixel differences for the stills and
+decoded movies. The clear control has only a still.
 
 ### Render regional ice
 

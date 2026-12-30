@@ -2413,6 +2413,50 @@ scene, camera and clock. All 1,001 distinct recorded frames matched
 GPU timings. The water bounds, temperatures, exponent, extinction and
 wind remain explicit in this comparison.
 
+#### How does the gas change ascent?
+
+At half the starting pressure, a parcel on the carbon-dioxide-rich
+231/p2 stays about 6 K warmer than the same starting parcel on
+nitrogen-rich 276/p1. Bodies uses the initial dry mixture to estimate
+the exponent *k* in the dry temperature ratio *(p/p₀)ᵏ*. The model
+uses fixed heat capacities near 250 K. It excludes seasonal changes
+to the gas mixture. The [four comparisons](../../tests/ice_lift.py)
+hold the initial temperature at 240–250 K and the water mole fraction
+at 0.001–0.002.
+
+| World | Dry exponent | Temperature at half pressure |
+| --- | ---: | ---: |
+| 276/p1 | 0.285397 | 196.92–205.13 K |
+| 231/p2 | 0.239544 | 203.28–211.75 K |
+| 47/p7 | 0.280528 | 197.59–205.82 K |
+| 65/p8.m7 | 0.284442 | 197.05–205.26 K |
+
+On every world, supplying the mass alone left the exponent unknown.
+Restating both readings at full precision reproduced the nine levels
+and both retained ice estimates. Changing only the exponent to 0.28
+changed the result. Airless ground has no applicable dry ascent.
+
+![Paired oblique, inside, horizon and underside views from the two ocean descents](figures/parcel-carrier.jpg)
+
+The [carrier journey](../../programs/README.md#inspect-a-generated-dry-mixture)
+uses the wetter 276/p1 crossing above. The upper row derives both
+gas readings. The lower row supplies them explicitly. Water, initial
+temperature, extinction and wind are still controlled. The views
+share the same ice histories, optical maps and local depth.
+Transmission at the centre was 93.15% on both passes against 95.64%
+predicted. Compare only within each pair. The earlier 0.28 control
+gave 15.92% transmission. The fine texture has the same pixels but
+its period scales with slab width. It now repeats 1,400 times around
+the equator instead of 1,440. This shifts the gaps along the light
+path, so the difference cannot isolate the effect of ice mass.
+The supplied parcel stays fixed during each flight. Varying the
+parcel continuously would require a stable spatial reference.
+
+All 996 distinct frames matched their GPU timings. At seven matched
+camera holds the largest mean absolute channel difference was 0.065
+of 255 in the captures and 0.72 in the decoded movies. Streaks
+remain visible under the cloud in both runs.
+
 #### Can generated climate supply the parcel?
 
 On some rotating worlds, yes. We queried 19 latitude bands on four

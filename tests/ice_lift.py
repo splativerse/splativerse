@@ -1,4 +1,4 @@
-"""Compare derived and stated dry gas masses through ordinary application commands."""
+"""Compare derived and stated dry gas properties through ordinary application commands."""
 import argparse
 import json
 import math
@@ -6,22 +6,24 @@ from pathlib import Path
 from column_session import columns as inspect_columns
 
 MASS = "bodies.column-molar-mass"
+EXPONENT = "bodies.column-dry-exponent"
 LIFT = "bodies.column-ice-lift"
 STOCK = "bodies.column-ice-stock"
 
 
-def check_mass(result, expected, origin):
-    mass = result["column"]["fields"][MASS]
-    assert mass["provider"] == MASS and mass["unit"] == "g/mol"
-    assert mass["value"] == expected, mass
+def check_gas(result, field, expected, origin):
+    title, unit = ("Dry gas molar mass", "g/mol") if field == MASS else ("Dry gas exponent", "")
+    fact = result["column"]["fields"][field]
+    assert fact["provider"] == field and fact["unit"] == unit
+    assert fact["value"] == expected, fact
     if expected is None:
-        assert mass["status"] == "unknown" and "origin" not in mass and mass["none"]
-        label = f"unknown · {mass['none']}"
+        assert fact["status"] == "unknown" and "origin" not in fact and fact["none"]
+        label = f"unknown · {fact['none']}"
     else:
-        assert mass["status"] == "available" and mass["origin"] == origin and mass["validity"]
+        assert fact["status"] == "available" and fact["origin"] == origin and fact["validity"]
         source = "derived" if origin == "follows" else "stated"
-        label = f"{expected} g/mol · {source} · {mass['validity']}"
-    assert f"Dry gas molar mass · {label}" in result["text"].splitlines()
+        label = f"{expected} {unit}".strip() + f" · {source} · {fact['validity']}"
+    assert f"{title} · {label}" in result["text"].splitlines()
 
 
 def compare_carrier(controls, derived):
@@ -29,7 +31,7 @@ def compare_carrier(controls, derived):
     before = omitted["column"]["fields"]
     if derived is None:
         # The giant has a pressure reference and a complete parcel except for its carrier.
-        check_mass(omitted, None, None)
+        check_gas(omitted, MASS, None, None)
         assert before["bodies.column-pressure"]["value"] == 100000
         assert before["bodies.column-radius"]["value"] == 65650000
         assert before["bodies.column-ice-ratio"]["status"] == "available"
@@ -37,8 +39,8 @@ def compare_carrier(controls, derived):
         assert before[STOCK]["status"] == "unknown" and "cases" not in before[STOCK]
         return
 
-    check_mass(omitted, derived, "follows")
-    check_mass(stated, derived, "stated")
+    check_gas(omitted, MASS, derived, "follows")
+    check_gas(stated, MASS, derived, "stated")
     after = stated["column"]["fields"]
     assert len(before[LIFT]["levels"]) == 9 and len(before[STOCK]["cases"]) == 2
     assert all(len(case["levels"]) == 9 for case in before[STOCK]["cases"])
@@ -75,8 +77,10 @@ def survey(seed, body, level, mass, low, high, *, derived=None):
         c = result["column"]
         assert (c["frame"], c["system"], c["seconds"]) == (body, str(seed), 36000)
     initial, incomplete, omitted, *equal, control, possible, dry, restored = results
-    check_mass(incomplete, mass, "stated")
-    check_mass(control, mass, "stated")
+    check_gas(incomplete, MASS, mass, "stated")
+    check_gas(control, MASS, mass, "stated")
+    check_gas(incomplete, EXPONENT, None, None)
+    check_gas(omitted, EXPONENT, .28, "stated")
     controls = [omitted, *equal, control]
     compare_carrier(controls, derived)
     columns = [d["column"] for d in (initial, incomplete, control, possible, dry, restored)]
@@ -91,7 +95,7 @@ def survey(seed, body, level, mass, low, high, *, derived=None):
     assert levels[-1]["pressurePa"] == 0.5*fields["bodies.column-pressure"]["value"]
     stock = [c['fields'][STOCK] for c in columns]
     assert all(r['status'] == 'unknown' and 'cases' not in r for r in stock[:2])
-    assert stock[2] == stock[-1] and stock[2]['revision'] == '2'
+    assert stock[2] == stock[-1] and stock[2]['revision'] == '3'
     assert all(row['iceKgM2'] == 0 for c in stock[-2]['cases'] for row in c['levels'])
     for c in stock[2]['cases']:
         adjusted = c['levels']
@@ -106,14 +110,54 @@ def survey(seed, body, level, mass, low, high, *, derived=None):
     return columns[2], controls
 
 
+def mixture(seed, body):
+    """Supply a common trace parcel, then replay only the two gas readings."""
+    site = f"site {body} column"
+    inputs = ["clock set 36000", *(f"state {body}.level-{v}" for v in
+              ("temperature-min 240 K", "temperature-max 250 K",
+               "water-fraction-min 0.001", "water-fraction-max 0.002"))]
+    generated, = inspect_columns(seed, [*inputs, site, "quit"])
+    fields = generated["column"]["fields"]
+    m, k = (fields[key]["value"] for key in (MASS, EXPONENT))
+    check_gas(generated, MASS, m, "follows")
+    check_gas(generated, EXPONENT, k, "follows")
+    assert m > 0 and 0 < k < 1
+    partial, replay, changed = inspect_columns(seed, [
+        *inputs, f"state {body}.level-molar-mass {m} g/mol", site,
+        f"state {body}.level-dry-exponent {k}", site,
+        f"state {body}.level-dry-exponent 0.28", site, "quit"])
+    check_gas(partial, EXPONENT, None, None)
+    check_gas(replay, MASS, m, "stated")
+    check_gas(replay, EXPONENT, k, "stated")
+    for key in (LIFT, STOCK):
+        assert partial["column"]["fields"][key]["status"] == "unknown"
+        assert replay["column"]["fields"][key] == fields[key]
+        assert fields[key]["status"] == "available"
+    assert fields[LIFT]["revision"] == "2" and fields[STOCK]["revision"] == "3"
+    top = fields[LIFT]["levels"][-1]
+    assert all(math.isclose(t, t0*2**(-k)) for t, t0 in zip(top["temperatureK"], (240, 250), strict=True))
+    control = changed["column"]["fields"]
+    assert top["temperatureK"] != control[LIFT]["levels"][-1]["temperatureK"]
+    assert fields[STOCK]["value"] != control[STOCK]["value"]
+    print(f"{seed}/{body}  exponent {k:.6f}  half pressure {top['temperatureK'][0]:.2f}–{top['temperatureK'][1]:.2f} K")
+    return generated, partial, replay, changed
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Write both successful column observations as JSON")
     parser.add_argument("--controls", type=Path, help="Write the mass comparisons including terminal text")
+    parser.add_argument("--mixtures", type=Path, help="Save generated and replayed dry gas comparisons")
     args = parser.parse_args()
+    if not __debug__:
+        raise SystemExit("Run without -O to enable the physical checks.")
     giant, supplied = survey(5775, "p5", ["pressure 100000 Pa", "radius 65650000 m"], 2.3, 0.0001, 0.0002)
     # Use the initial air-weight exported by the generated catalogue, before climate adjustments.
     retained, ground = survey(276, "p1", [], 28, 0.001, 0.002, derived=28.0164)
+    mixtures = [mixture(*place) for place in [(276, "p1"), (231, "p2"), (47, "p7"), (65, "p8.m7")]]
+    assert len({r[0]["column"]["fields"][EXPONENT]["value"] for r in mixtures}) == len(mixtures)
+    if args.mixtures:
+        args.mixtures.write_text(json.dumps(mixtures, indent=2)+"\n")
     if args.output:
         args.output.write_text(json.dumps([giant, retained], indent=2)+"\n")
     if args.controls:

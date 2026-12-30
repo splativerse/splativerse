@@ -80,7 +80,7 @@ def compare(seed, body, sea, home, binaries):
 
 
 if __name__ == '__main__':
-    binaries = Path(os.environ.get('SPLATIVERSE_PARTS', measure.BODIES.parent)) / 'bodies/build/bin'
+    binaries = measure.body_tools(Path(os.environ.get('SPLATIVERSE_PARTS', measure.APP.parent)))[1]
     results = {}
     for seed, (body, sea, home, _, _) in SITES.items():
         results[seed] = compare(seed, body, sea, home, binaries)

@@ -154,8 +154,30 @@ query. To accept a new sampler, preview `./splat module update bodies.sample
 --profile "$profile" --world "$world" --dry-run` and repeat without
 `--dry-run`. To roll back a binary change, select the earlier installation
 before calling `rollback`. Keep the referenced builds and input files.
-Live reload, package installation and switching the viewer's other
-programs remain outside this graph CLI.
+
+### Try the consolidated build
+
+If you have the local modules review checkout alongside this application,
+build it with a separate Latentverse checkout. Run from the application
+directory. The environment change below lasts for the subshell.
+
+```sh
+python3 ../modules/build.py --latentverse ../latentverse --with-life
+(
+  export SPLATIVERSE_INSTALLATIONS="$PWD/../modules/build/live/graphs.json"
+  ./splat module verify --all --profile region
+  ./splat graph --profile atlas --browse spiral
+)
+```
+
+The generated manifest includes an optional `bodyTools` object. Its
+`source` points to the Bodies resources and `bin` to the directory with
+the generator and its companion tools. The launcher uses both together.
+Omitting this object keeps sibling discovery for those tools. Graph
+selection still requires an explicit entry in `graphs` when using a manifest.
+Rebuild the manifest if you move its sources. The viewer still needs
+separate Navigator and Ray builds. Package installation and live reload
+remain outside this CLI.
 
 ## Query a region before rendering
 

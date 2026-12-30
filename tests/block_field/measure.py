@@ -6,13 +6,18 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 
 import numpy as np
 
+APP = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(APP))
+from runtime.installations import body_tools
+
 HERE = Path(os.environ['BLOCK_FIELD_OUTPUT'])
-BODIES = Path(__file__).resolve().parents[3] / 'bodies'
-LOOKS = BODIES / 'build/bin/looks'
+BODIES, BIN = body_tools(APP.parent)
+LOOKS = BIN / 'looks'
 SITES = {
     'Sterile': ('190', 'p12', .11, 1, 63796, 8041),
     'Inland': ('5158', 'p3', .5, 5, 53156, 24544),
@@ -29,7 +34,7 @@ FORMS = ('planet bare ice air scatter-v1 scatter-sample scatter-layered '
 
 def manifest(seed, body, binaries=None):
     looks = binaries/'looks' if binaries else LOOKS
-    system = binaries/'system' if binaries else BODIES/'build/bin/system'
+    system = binaries/'system' if binaries else BIN/'system'
     kept = seed == '190'
     cat = subprocess.check_output([system, '-' if kept else seed,
                                    '--with', 'climate', '--with', 'biosphere'],

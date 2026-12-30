@@ -50,8 +50,8 @@ def main():
         play = Path(__file__).resolve().with_name("play")
         defaults = ["--ray", os.environ["RAY"]] if os.environ.get("RAY") else []
         os.execv(play, [play, *defaults, *sys.argv[2:]])
-    bodies = parts / "bodies"
-    programs = bodies / "build/bin"
+    from runtime.installations import body_tools
+    bodies, programs = body_tools(parts)
     line = parts / "navigator/build/bin/ray_line"
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
                                      usage="splat [190|278|1797|kinds|sun|SEED|FILE] [options]",

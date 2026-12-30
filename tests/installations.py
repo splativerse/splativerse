@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 app = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(app))
-from runtime.installations import atlas_world, executable
+from runtime.installations import atlas_world, body_tools, executable
 
 
 class Installations(unittest.TestCase):
@@ -24,8 +24,54 @@ class Installations(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def install(self, graphs):
-        self.manifest.write_text(json.dumps(dict(format='splat.installations/1', graphs=graphs)))
+    def install(self, graphs, **options):
+        self.manifest.write_text(json.dumps(dict(format='splat.installations/1', graphs=graphs, **options)))
+
+    def test_body_tools_independent_directories(self):
+        source = self.root / 'provider sources'
+        binaries = self.root / 'tools'
+        source.mkdir()
+        binaries.mkdir()
+        self.install({}, bodyTools=dict(source=source.name, bin=str(binaries)))
+        self.assertEqual(body_tools(self.parts), (source, binaries))
+
+        # Capture the launcher's arguments without starting Navigator or Ray.
+        line = self.parts / 'navigator/build/bin/ray_line'
+        line.parent.mkdir(parents=True)
+        line.write_text('#!/usr/bin/env python3\nimport json, os, sys\n'
+                        'print(json.dumps([sys.argv[1:], os.environ["SPLATIVERSE_REGION_WORKER"]]))\n')
+        line.chmod(0o755)
+        env = dict(os.environ, SPLATIVERSE_PARTS=str(self.parts))
+        args, worker = json.loads(subprocess.check_output(
+            [app / 'splat', '190', '--no-session', '--no-prefetch'], env=env, timeout=5))
+        self.assertEqual(args[0], str(source / 'system/kept-190.jsonl'))
+        self.assertEqual(args[args.index('--generator') + 1], str(binaries / 'system'))
+        self.assertEqual(worker, str(binaries.resolve() / 'looks'))
+
+    def test_body_tools_defaults(self):
+        expected = self.parts / 'bodies', self.parts / 'bodies/build/bin'
+        self.install({'latentverse.scene': dict(executable=sys.executable)})
+        self.assertEqual(body_tools(self.parts), expected)
+        del os.environ['SPLATIVERSE_INSTALLATIONS']
+        self.assertEqual(body_tools(self.parts), expected)
+
+    def test_body_tools_requires_exactly_two_paths(self):
+        for invalid in [None, [], {}, dict(source='.'), dict(bin='.'),
+                        dict(source='.', bin='.', command='other'), dict(source=' ', bin='.'),
+                        dict(source='.', bin=['.']), dict(source='.', bin='bad\0path')]:
+            self.install({}, bodyTools=invalid)
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, 'bodyTools'):
+                body_tools(self.parts)
+
+    def test_body_tools_never_substitutes_missing_directories(self):
+        (self.parts / 'bodies/build/bin').mkdir(parents=True)
+        for field in ('source', 'bin'):
+            for path in ('missing', self.manifest.name):
+                tools = dict(source='.', bin='.')
+                tools[field] = path
+                self.install({}, bodyTools=tools)
+                with self.subTest(tools=tools), self.assertRaisesRegex(ValueError, f'bodyTools {field}'):
+                    body_tools(self.parts)
 
     def test_defaults_require_unset_variable(self):
         os.environ['SPLATIVERSE_INSTALLATIONS'] = ''
@@ -92,7 +138,8 @@ class Installations(unittest.TestCase):
         (self.root / 'survey').symlink_to(checkout / 'bodies/build/bin/sample')
         (self.root / 'catalog.jsonl').symlink_to(checkout / 'bodies/atlas/example.jsonl')
         self.install({'bodies.atlas': dict(executable='catalog reader', world='catalog.jsonl'),
-                      'bodies.sample': dict(executable='survey')})
+                      'bodies.sample': dict(executable='survey')},
+                     bodyTools=dict(source='offline', bin='offline/bin'))
         env = dict(os.environ, SPLATIVERSE_PARTS=str(self.parts))
 
         def query(*args):

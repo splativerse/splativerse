@@ -63,7 +63,9 @@ versions needs an explanation and a comparison of the affected paths.
 
 ## Delivery order
 
-The steps below are proposed. Start with the existing providers in place. The [field tests](milestone-7.md) describe
+Steps 1 and 2 are available on the application review branch. Steps 3a
+and 3b have a [local build for comparison](#migration-and-build-recovery).
+The [field tests](milestone-7.md) describe
 the outcomes we want on a planet. These steps describe how to ship them.
 Each step ends with an integration review against the last working build.
 
@@ -119,9 +121,9 @@ paths as controls. Neither establishes support for arbitrary material layers.
 
 ## One modules repository
 
-**Proposed home for first-party providers · `splativerse/modules`.** Bring
-Bodies, Life and Structures together. Include the Events design and give
-its future implementation the same home. One change can then update a
+**Local review repository · `modules` on `review/m71`.** The checkout
+combines Bodies, Life, Structures and the Events design. Publication as
+`splativerse/modules` remains a separate decision. One change can update a
 producer, its consumers and their shared fixtures. A user can still choose
 Structures alone or inspect a sterile world without installing Life.
 
@@ -159,10 +161,22 @@ Profiles select capabilities independently of workspace membership.
 
 ### Migration and build recovery
 
-**Temporary build failures are expected during the move.** Coordinate
-the changes on migration branches. Intermediate commits can break the
-combined build. Keep a runnable pre-move reference for comparisons and
-restore the integrated build before promoting the new layout.
+The [consolidated build](../../programs/README.md#try-the-consolidated-build)
+preserves each source history and licence under its previous repository
+name. Bodies and Life still use CMake. Structures is the first Cargo
+workspace member. Events contributes design notes. Use separate build
+directories for comparisons. Omit `--with-life` to generate
+`build/bare/graphs.json` and select landscape and regional ice alone.
+
+The clean checkout check used an explicit Latentverse path and an empty
+parts directory for graph queries. Disabling the biosphere removed 16
+registrations. Restoring it reproduced the 31,629-byte regional sample
+exactly. The authored scene and atlas also worked independently. To return
+to the original providers, unset `SPLATIVERSE_INSTALLATIONS` and reopen
+the profile pinned to that build. Keep both sets of binaries available.
+Downstream CI, viewer comparisons and source retirement still need review.
+
+Use the following checks when repeating the migration.
 
 1. Record source revisions, open branches, licences, saved selections
    and baseline results. Preserve Git history and map each old path to

@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import time
 
+from .installations import body_tools
 from .epoch import vector
 from .exploration import same_view, standing
 from .home import placement, settled_surface
@@ -23,7 +24,7 @@ def _sunset(trip, env, report, *, sunrise_after=None):
     if solar['unit'] != 'hour' or not solar['value'] > 0:
         raise ValueError('A coast with a known solar day is required')
     day = 3600 * solar['value']
-    tools = Path(env.get('SPLATIVERSE_PARTS', trip.app.parent.parent)) / 'bodies/build/bin'
+    _, tools = body_tools(Path(env.get('SPLATIVERSE_PARTS', trip.app.parent.parent)))
     data = b''.join(json.dumps(row).encode() + b'\n' for row in rows)
     camera = report['camera']
     position = camera['position']

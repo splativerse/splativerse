@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .discovery import provider
 from .exploration import Trip
 from .clock_metrics import timings
@@ -101,7 +102,7 @@ def envelope(app, folder, tmp, seeds):
     catalogs = provider(parts, folder, seeds)
     seed, body = candidate(catalogs)
     name = body['id']
-    tools = parts / 'bodies/build/bin'
+    _, tools = body_tools(parts)
     raw = (folder / f'{seed}-system.jsonl').read_bytes()
     with recording_display(folder, tmp) as (env, log, _), (folder / 'checks.jsonl').open('x') as checks:
         env['RAY_LOG_FRAMES'] = '1'

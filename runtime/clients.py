@@ -6,6 +6,8 @@ import os
 import socket
 import sys
 
+from .installations import body_tools
+
 
 def attach(parts, args):
     parser = argparse.ArgumentParser(prog="splat attach", description="Open Navigator on a running session.")
@@ -15,7 +17,7 @@ def attach(parts, args):
     navigator = parts / "navigator"
     window = navigator / "build/bin/ray_navigator"
     os.execv(window, [window, *(["--tell"] if options.tell else []), "--socket", options.socket, "--draw", navigator / "figure/navigator.py",
-                      "--regions", parts / "bodies/build/bin/regions"])
+                      "--regions", body_tools(parts)[1] / "regions"])
 
 
 def observe(args):

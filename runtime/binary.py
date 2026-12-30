@@ -7,6 +7,7 @@ import subprocess as sp
 from tempfile import TemporaryDirectory
 import time
 
+from .installations import body_tools
 from .control import control_launcher
 from .exploration import Trip, same_view
 from .program_capture import recording_display
@@ -215,7 +216,7 @@ def binary(app, folder, tmp, seeds):
     scenes = Path(os.environ.get('SCENES', parts / 'ray/scenes'))
     forms = sp.check_output([ray, '--forms'], text=True, timeout=15)
     (folder / 'forms.txt').write_text(forms)
-    seed, name, site, catalog, expected, center = discover(parts / 'bodies/build/bin', scenes, forms, folder, seeds)
+    seed, name, site, catalog, expected, center = discover(body_tools(parts)[1], scenes, forms, folder, seeds)
     with (recording_display(folder, tmp) as (env, log, recorder), TemporaryDirectory() as private,
           (folder / 'checks.jsonl').open('x') as checks):
         trip = Trip(app, folder, tmp, checks)

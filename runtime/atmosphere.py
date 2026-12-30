@@ -7,6 +7,7 @@ import socket
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .discovery import provider
 from .exploration import Trip, same_view
 from .program_capture import recording_display
@@ -40,7 +41,7 @@ def fallback(trip, parts, seed, row):
     """Check the adapter's refusal to silently clamp an over-limit atmosphere."""
     folder = trip.folder
     result = json.loads(sp.check_output([
-        parts / 'bodies/build/bin/looks', row['id'], '--place', 'surface',
+        body_tools(parts)[1] / 'looks', row['id'], '--place', 'surface',
         '--scenes', os.environ.get('SCENES', parts / 'ray/scenes'),
         '--ray-forms', (folder / 'forms.txt').read_text()],
         input=(folder / f'{seed}-system.jsonl').read_bytes(), timeout=30))

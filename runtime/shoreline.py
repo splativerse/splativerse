@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .control import control_launcher
 from .discovery import provider
 from .exploration import Trip, same_view
@@ -404,4 +405,4 @@ def shoreline(app, folder, tmp, seeds):
                 control = matte_control(trip, renderer, env, log, seed, body, place)
             with trip.session(env, log, label, '--no-session', '--browse', gui=True, seed=seed,
                               expected_refusal='rendered sea is frozen' if label == 'ice' else None):
-                visit(trip, parts / 'bodies/build/bin/regions', seed, body, place, control)
+                visit(trip, body_tools(parts)[1] / 'regions', seed, body, place, control)

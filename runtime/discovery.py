@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .exploration import Trip, same_view, standing
 from .program_capture import recording_display
 from .recovery import rendered
@@ -38,7 +39,7 @@ def contrast(catalogs):
 
 
 def provider(parts, folder, seeds):
-    tools = parts / 'bodies/build/bin'
+    _, tools = body_tools(parts)
     ray = os.environ.get('RAY', parts / 'ray/build/ray')
     scenes = os.environ.get('SCENES', parts / 'ray/scenes')
     forms = sp.check_output([ray, '--forms'], text=True, timeout=15)
@@ -193,7 +194,7 @@ def restore_event(event):
 
 def discover(app, folder, tmp, seeds):
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
-    generator = parts / 'bodies/build/bin/system'
+    generator = body_tools(parts)[1] / 'system'
     revision = hashlib.sha256(generator.read_bytes()).hexdigest()
     catalogs = provider(parts, folder, seeds)
     name, first, second = contrast(catalogs)

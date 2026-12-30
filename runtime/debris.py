@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .discovery import provider
 from .exploration import Trip
 from .program_capture import recording_display
@@ -88,7 +89,8 @@ def visit(trip, distribution, label, provider, rows, name):
 
 def debris(app, folder, tmp, seeds):
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
-    depth = parts / 'bodies/build/bin/debris-ray'
+    _, tools = body_tools(parts)
+    depth = tools / 'debris-ray'
     if not depth.is_file():
         raise ValueError('Build the Bodies debris-ray target for directional optical depth.')
     seed, body, initial = select(provider(parts, folder, seeds))
@@ -97,7 +99,7 @@ def debris(app, folder, tmp, seeds):
     seconds = round(primary['periodS']/8, 3)
     rows = (folder / f'{seed}-system.jsonl').read_bytes()
     compiled = json.loads(sp.check_output([
-        parts / 'bodies/build/bin/looks', '--quick', '--ray-forms', (folder / 'forms.txt').read_text(),
+        tools / 'looks', '--quick', '--ray-forms', (folder / 'forms.txt').read_text(),
         '--scenes', os.environ.get('SCENES', parts / 'ray/scenes'), '--epoch', str(seconds), name],
         input=rows, timeout=20))
     later = compiled['debris']

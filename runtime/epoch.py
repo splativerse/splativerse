@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .exploration import Trip, same_view
 from .program_capture import recording_display
 from .recovery import rendered
@@ -90,9 +91,9 @@ def preview(trip, initial, quarter):
 
 def epoch(app, folder, tmp):
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
-    tools = parts / 'bodies/build/bin'
+    bodies, tools = body_tools(parts)
     data = sp.check_output([tools / 'system', '-', '--with', 'climate', '--with', 'places'],
-                           input=(parts / 'bodies/system/kept-190.jsonl').read_bytes(), timeout=20)
+                           input=(bodies / 'system/kept-190.jsonl').read_bytes(), timeout=20)
     (folder / 'system.jsonl').write_bytes(data)
     day = next(r['day'] for r in map(json.loads, data.splitlines()) if r.get('id') == 'p12')
     if day['unit'] != 'hour' or day['value'] <= 0:

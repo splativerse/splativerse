@@ -12,6 +12,8 @@ import os
 from pathlib import Path
 import subprocess as sp
 
+from .installations import body_tools
+
 
 # Saved coast controls on the substitute plate maps, in degrees north and east.
 WALK = (39.2745271, -70.9218431)  # rounded on-foot address, slightly east of the survey
@@ -178,7 +180,7 @@ def main():
     parser.add_argument('--journey', type=Path, help='compare against a completed coast-orbit directory')
     opts = parser.parse_args()
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', Path(__file__).resolve().parents[2]))
-    tools = parts/'bodies/build/bin'
+    _, tools = body_tools(parts)
     ray = Path(os.environ.get('RAY', parts/'ray/build/ray')).resolve()
     scenes = Path(os.environ.get('SCENES', parts/'ray/scenes'))
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', SPLATIVERSE_REGION_WORKER=str((tools/'looks').resolve()))

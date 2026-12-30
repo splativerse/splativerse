@@ -8,6 +8,7 @@ import statistics
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .discovery import provider
 from .exploration import Trip
 from .program_capture import recording_display
@@ -131,7 +132,7 @@ def flotation(app, folder, tmp, seeds):
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
     seed, row = choose(provider(parts, folder, seeds))
     name = row['id']
-    tools = parts / 'bodies/build/bin'
+    _, tools = body_tools(parts)
     system = (folder / f'{seed}-system.jsonl').read_bytes()
     forms = (folder / 'forms.txt').read_text()
     if not any(line.split()[:2] == ['local-solid', 'box'] for line in forms.splitlines()):

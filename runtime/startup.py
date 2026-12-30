@@ -7,6 +7,7 @@ import shlex
 import shutil
 import time
 
+from .installations import body_tools
 from .program_capture import recording_display
 from .ray_controls import terminal
 from .virtual_ui import Input, private_display, viewer_windows
@@ -15,7 +16,7 @@ from .virtual_ui import Input, private_display, viewer_windows
 def delayed_generator(app, tmp, delay):
     """Slow only the first generation, forwarding real inputs and outputs."""
     parts = Path(os.environ.get('SPLATIVERSE_PARTS', app.parent.parent))
-    generator = (parts / 'bodies/build/bin/system').resolve()
+    generator = (body_tools(parts)[1] / 'system').resolve()
     wrapper = Path(tmp, 'generator')
     wrapper.write_text(
         '#!/bin/sh\nset -eu\n'

@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess as sp
 import time
 
+from .installations import body_tools
 from .discovery import provider, restore_event
 from .envelope import candidate
 from .exploration import Trip, same_view
@@ -14,7 +15,7 @@ from .recovery import rendered
 
 
 def reference(parts, folder, seed, name, seconds, place=None):
-    tools = parts / 'bodies/build/bin'
+    _, tools = body_tools(parts)
     maps = folder / 'maps'
     maps.mkdir(exist_ok=True)
     output = sp.check_output([

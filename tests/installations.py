@@ -48,6 +48,20 @@ class Installations(unittest.TestCase):
         self.assertEqual(args[args.index('--generator') + 1], str(binaries / 'system'))
         self.assertEqual(worker, str(binaries.resolve() / 'looks'))
 
+    def test_attached_navigator_and_delayed_start_use_selected_tools(self):
+        from runtime.clients import attach
+        from runtime.startup import delayed_generator
+        binaries = self.root / 'selected tools'
+        binaries.mkdir()
+        self.install({}, bodyTools=dict(source='.', bin=binaries.name))
+        with patch('os.execv') as launch:
+            attach(self.parts, ['test-socket'])
+        args = launch.call_args.args[1]
+        self.assertEqual(args[args.index('--regions') + 1], binaries / 'regions')
+        with patch.dict(os.environ, SPLATIVERSE_PARTS=str(self.parts)):
+            wrapper = delayed_generator(app / 'splat', self.root, 0)
+        self.assertIn(str(binaries / 'system'), wrapper.read_text())
+
     def test_body_tools_defaults(self):
         expected = self.parts / 'bodies', self.parts / 'bodies/build/bin'
         self.install({'latentverse.scene': dict(executable=sys.executable)})

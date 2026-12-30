@@ -1678,6 +1678,10 @@ Compare `optics.requestedProfile` with `optics.profile`. The first
 implementation supports landscape views at zero aperture on the primary
 disc path. Other views fall back to Clear. The Eye option is independent
 of the eye spectral mapping. Clear, dry and silent are the initial choices.
+On a wet lens, drops drain downwards at rest and spread radially by
+2 m/s of travel relative to the surface. The primary star can glint in
+the drops even with Clear optics. Compare a stationary camera in wind
+with motion through the same cloud. See the [flight review](../docs/reference/milestone-6.md#how-do-the-drops-move).
 Switch the two independent effects off with `set wet-lens off` and
 `set windscreen off`. For sound, check `windscreen.supported`, relative
 air speed and liquid contact. Audio plays locally and movies remain silent.

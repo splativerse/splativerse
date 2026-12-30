@@ -13,7 +13,113 @@ aliases: []
 
 [Tracking issue #44](https://github.com/splativerse/splativerse/issues/44) · [Work tree #10](https://github.com/splativerse/splativerse/issues/10) · [Baseline and limitations](milestone-5.md#acceptance-results--28-december-2026)
 
-**Status** · [Independent landing and orbit](#independent-landing-and-orbit) replayed on eight clean main checkouts. The [remaining limits](#release-criteria) include [other landing conditions](#detail-on-final-approach) and cloud streaking. The current opening and saved observers stay in place.
+**Status** · M6 shipped. [Independent landing and orbit](#independent-landing-and-orbit) replayed on eight clean main checkouts. The nine unfinished checks moved to the [M7 proposal](https://github.com/splativerse/splativerse/issues/50).
+
+## Final flight review
+
+The new renderer is [Ray fe2602ce](https://github.com/splativerse/ray/commit/fe2602ce).
+The application at [8204539](https://github.com/splativerse/splativerse/commit/8204539)
+includes the regional ice checks. The opening, saved observers and
+standalone scene format are unchanged. See the
+[seventh milestone proposal](milestone-7.md) for the remaining work.
+
+The clean build paired these revisions with Bodies `383fae3`, Life
+`a40866a`, Navigator `3b6d574`, Latentverse `25fa836`, Structures
+`74944ea` and Events `af2bd72`. All nine focused Ray tests passed.
+
+With `SPLATIVERSE_CLOCK_BLEND_MS=148`, `./splat journey coast-orbit`
+passed 68 checks. The restored observer had the same coordinates and
+view angles at the displayed precision. Height changed from 13.20 m to
+13.19 m. All 2,242 recorded frames matched telemetry across four clips,
+including 33 repeated Ray frame IDs. Both descents in
+`./splat journey deck --wind-source ascent` matched all 1,003 frames
+without repeated IDs. The visual review covered sampled frames from
+each clip.
+
+### Where did the square in the forest come from?
+
+![Forest during descent with a bright square on the left and continuous cover on the right](figures/descent-shadow-190.jpg)
+
+On 190/p12 a local shadow map advertised 5.9 km of ground coverage
+with just two pages of casters. The old test used distance from the
+camera in three dimensions. At altitude that left almost the entire
+ground footprint empty. The new test still uses altitude to decide
+when to switch on the grid, then collects pages across its horizontal
+footprint. The first 5.9 km map had 111 pages in the new 800 × 600 run.
+
+The images show two moving replays at 2,526 and 2,403 m above the
+datum. The bright rectangle disappeared. We also inspected the flight
+at 2464 × 1408. The underlying canopy still changes visibly as the
+renderer replaces distant stands with crowns. Ray uses the actual
+swapchain height and lens. The extra magnification for visible pages
+starts above 1,200 lines at 30 mm. Coast refinement separately uses the
+angle of a pixel. The two sizes have different aspect ratios.
+
+To repeat the descent in a fresh profile, launch `./splat 190 --no-session`
+and enter `go p12 orbit`. Once the view opens, run the following commands.
+Let the starting view settle before the final command.
+
+```text
+set exposure fixed 0
+ray lens 30 6 0
+ray goto 1-plates-sea0.11@33.776,35.239,46000,230.3,-89.9
+ray fly-to 1-plates-sea0.11@33.776,35.239,930,230.3,-89.9
+```
+
+### What happened to the grove on ascent?
+
+![Two moments during the old ascent above two after the horizon fix](figures/grove-ascent-17305.jpg)
+
+The upper row shows the first frame at 869.56 m and five video frames
+later. A distant tile crossed the horizon test. While it loaded, Ray
+replaced the entire branch with a level 14 ancestor. That ancestor
+has no forest. The camera log recorded zero submissions and then
+630,493. This explains the [earlier ambiguous frame](#from-the-grove-to-orbit-and-back).
+
+The lower row shows the same crossing after the change. Ray still
+requests the page. When all four quarters of the pending page remain
+beyond the horizon, visible siblings continue drawing. The new frames
+report 643,364 submissions each. The two runs had different wind times
+and page histories. Compare continuity within each row.
+
+Use `RAY_LOG_FRAMES=1 RAY_LOG_SHADE_TILE=1,46660,3008` on the
+[17305/p2 flight](../../programs/README.md#walk-rewind-fly-and-return).
+For a slow crossing, hold latitude 39.2745246°, longitude −70.9222159°,
+heading 269.10° and pitch 2.85°. Step from 820 to 869.56 m above the
+datum. Inspect `shade-visible` between video samples. A single video
+frame can miss the entire replacement.
+
+### How much of the atmosphere is visible?
+
+![Four 190/p12 orbital views before and after the meter and upper air changes](figures/orbit-rim-190.png)
+
+Each row shows the previous camera response on the left and the new
+one on the right. The camera moved from a sunlit crescent to two grazing
+views and a closer horizon. With automatic exposure the sparse meter
+sometimes missed a thin illuminated arc. Ray now estimates the light at
+16 points around a resolved limb before tone mapping. Integration of
+the legacy upper air reaches the existing 100 km table boundary.
+The meter leaves fixed exposure alone.
+
+At 1254 × 1248, a central 200 × 95 patch of the third view had 1,034
+pixels with a channel at or above 250 before the change and none after.
+The first row retained a peak of 247. These are samples of a reconstruction
+at 30 mm and camera exposure +0.5, with the third view at
+`1-plates-sea0.11@-10,-161.4,12400000,0,-90`. The lowest row still
+shows a broad blue edge. Cloudy worlds can still select a fallback sky.
+A common physical profile across worlds remains open.
+
+### How do the drops move?
+
+![Sun on opposite sides of a wet lens above two frames within a cloud](figures/wet-flight.jpg)
+
+Use `set wet-lens on` with [Clear optics](../../programs/README.md#adjust-the-observer).
+Each bead displaces the image behind it. In the lake recording a bead
+centred at x = 350 moved its brightest point from x = 345 to 355 as the
+primary crossed the view. During a vertical flight at 100 m/s over 99%
+of tracked bead movements were outward on both legs. Over 97% moved
+down at rest. The two recordings matched 547 camera samples and 18
+stills. They carried no sound. The glints currently follow one primary.
 
 ## Review the evidence
 
@@ -3619,6 +3725,14 @@ python3 tests/column_delivery.py
 ./splat journey deck
 ```
 
+The regional ice test compares the south pole at 36,000 s with the
+regional provider enabled and omitted. In each of three Life configurations,
+the ten worlds returned the same point and field observations.
+5158/p3 had a valid count of zero supported zones. The point estimate
+was unsupported. The living coast on 17305/p2 and the sterile site on
+9354/p6 had seven and eight supported zones respectively. The test keeps
+unknown and inapplicable results distinct.
+
 The [survey](../../tests/provider_survey.py) adds two living sites and
 one sterile coast to the seven physical controls. At epoch zero it
 compares the point and an 8 m footprint at the same body-fixed direction
@@ -3899,8 +4013,8 @@ Follow the rows from left to right. The first four frames span 16 to
 184 m above the datum. At 297 m the renderer still submitted individual
 trees. At 467 m it used the distant representation. Frame 41 at 870 m
 shows a veil over the view and records zero submitted vegetation.
-Submissions resume on the next frame. This crossing alone cannot
-establish whether any visible trees were dropped.
+Submissions resume on the next frame. The [later tile trace](#what-happened-to-the-grove-on-ascent)
+confirmed a temporary loss of the visible canopy.
 
 ![Coast before departure and after landing above the first and settled restart views](figures/walk-return-17305.jpg)
 

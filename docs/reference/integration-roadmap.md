@@ -16,6 +16,8 @@ aliases: []
 
 # Integration roadmap
 
+[Seventh milestone proposal · Atmosphere thickness, light and sound](milestone-7.md)
+
 [Sixth milestone · Continuous detail and planetary weather](milestone-6.md) · [Shared main checkpoint](milestone-6.md#shared-main-checkpoint)
 
 [Fifth milestone · Continuous worlds](milestone-5.md)

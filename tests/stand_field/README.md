@@ -100,3 +100,49 @@ An accepted neighbour may be farther away than the closest supplied one.
 The individual flower must retain its ID through the splat and mesh
 holds, return and restart. An entry in the tracing tree establishes
 eligibility for ray queries. Review the frames for occlusion and light.
+
+## Does a wider visual trunk displace a stone?
+
+Use Life `20ecca5` and Bodies `cd09dd4` on `feature/population-decisions`.
+Run from the application checkout alongside Life, Bodies and Latentverse.
+Reuse the survey directory containing the compiled `terrain` helper. The
+experiment changes one base ring in a private copy of Life. It leaves the
+growth scenario, height, palette keys and ordinary builds alone.
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/wide"
+git -C ../life archive 20ecca5 | tar -x -C "$work/wide"
+sed -i 's/1.42\*stem/2.84*stem/' "$work/wide/woody.cpp"
+cmake -S ../bodies -B "$work/stock" -DLIFE="$PWD/../life"
+cmake --build "$work/stock" --target looks system atlas -j4
+cmake -S ../bodies -B "$work/variant" -DLIFE="$work/wide" -DLATENTVERSE="$PWD/../latentverse"
+cmake --build "$work/variant" --target looks -j4
+python3 -B tests/stand_field/shared_ground.py /tmp/stands \
+  --bin "$work/stock/bin" --variant "$work/variant/bin/looks" --repeats 10
+```
+
+Add `--previous PATH` for a stock `looks` built from Bodies `67cd66a` with
+Life `ba9cf3b`. Omit `--repeats` outside Linux. Both workers consume the
+same manifest. Removing only `basalContactRevision` selects historical
+clearance. The positive control must lose chips there. The revised
+worker must return identical complete pages with either mesh, even
+after reversing the requests and restarting. The probes compare
+mixed census centres in the same chart as the survey. They clip full
+page records on the client and independently clip plant decisions at
+the worker. A compact plant reply cannot count stones.
+
+## Check placement and inventory at larger scales
+
+With the same stock binaries and Node, supply an independent checkout
+of [Studies at 7a3b1f6](https://github.com/splativerse/studies/tree/7a3b1f6)
+as the first argument. No study code enters the application.
+
+```sh
+node tests/stand_field/scale.mjs ../studies "$work/stock/bin"
+```
+
+The test checks one shared edge in the unwarped reference network, the
+authored atlas path and a separate orbital reference. It follows declared
+reads from three system properties with a cap of 32 distinct observations.
+See [the results and limits](../../docs/reference/graph-first-generation.md#shared-ground-results).

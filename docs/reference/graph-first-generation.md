@@ -21,8 +21,8 @@ same answer.
 
 Track [the three milestones in #51](https://github.com/splativerse/splativerse/issues/51)
 on [the work tree](https://github.com/splativerse/splativerse/issues/10).
-The [baseline](#what-works-today) uses existing tools. The
-[milestones](#milestones-and-review-points) propose further work.
+The [baseline](#what-works-today) uses existing tools. Review the
+[shared ground results](#shared-ground-results) before the meadow flight.
 [Milestone 7](milestone-7.md) remains queued.
 
 ## One small schema, many possible worlds
@@ -159,18 +159,10 @@ There is no continuous generated path from a cosmic filament to a flower yet.
   uses lineage and root ID for eligible ground tufts. This describes
   morphology. It does not predict flowering time or explain establishment.
 
-- One place that drops evidence is the
-  [regional sampler](https://github.com/splativerse/bodies/blob/383fae3/sample/region_population.cpp#L306-L349).
-  It skips failed candidates. An established population cannot report
-  which soil test a rejected candidate failed. Try replaying one bounded
-  cell with the original neighbour inputs and an optional trace before
-  considering any permanent records.
-- [The delivery worker](https://github.com/splativerse/bodies/blob/383fae3/looks/stream.cpp#L81-L92)
-  measures base width from woody prototype vertices. It reserves ground
-  for stems when placing fragments, including hidden stems. Before
-  changing the palette, test whether replacing a visual proxy can move
-  a rock. If so, give the physical footprint to its provider and version
-  any placement change.
+- The [first milestone](#measured-result) recovers rejected soil
+  candidates on demand. The [second](#shared-ground-results) replaces
+  trunk mesh measurements in new mixed resources with a Life declaration.
+  Both preserve bounded replay.
 
 ### Repeatable baseline
 
@@ -285,15 +277,119 @@ does not establish which plants a particular frame displayed.
 
 ### 2. Test the same rules at other scales
 
-Use a mineral fragment beside the second flower to test shared ground
-and exclusion. Compare a larger footprint with its subdivisions.
-Check how a filament meeting a wall in the
-[Cosmos reference](https://github.com/splativerse/studies/tree/main/cosmos) fits
-the atlas's single placement path. Keep a study-only relation labelled
-as such. Trace one planetary inventory back to its first independent
-draw. Report which declarations transfer unchanged, which facts are
-missing and the cost of each resolution. Defer a new cosmic simulation.
-Coordinate with [stellar populations #28](https://github.com/splativerse/splativerse/issues/28).
+#### Shared ground results
+
+**Milestone 2 is ready for review.** [Run the paired test](../../tests/stand_field/README.md#does-a-wider-visual-trunk-displace-a-stone)
+with [Life 20ecca5](https://github.com/splativerse/life/commit/20ecca5)
+and [Bodies cd09dd4](https://github.com/splativerse/bodies/commit/cd09dd4).
+On 17305/p2, the nearest chip to flower `growth-1-6472101788535306738`
+was `fragment-1-7011203388959755619`, 1.671 nominal metres away.
+Both centres lie on page `[1,46637,3005]` at epoch zero. The disk counts
+measure occupancy by centre. Fragment exclusion separately checks radii.
+
+Doubling just the visual flare at the base of each woody trunk changed
+which chips survived. No surviving record moved. Each row covers nine
+complete pages. The last two columns count losses against the stock mesh.
+
+| Host | Plants | Minerals | Legacy losses | Revised losses |
+| --- | ---: | ---: | ---: | ---: |
+| 17305/p2 | 164,718 | 4,355 | 56 | 0 |
+| 5158/p3 | 111,055 | 4,313 | 102 | 0 |
+
+New mixed manifests advertise `basalContactRevision: 1`. Life reserves
+4 cm around a tuft or shoot and 1.42 times the growth scenario's stem
+radius for a woody plant, using its resolved height. Bodies applies
+that disk to all established plants before display limits. The worker
+still verifies palette height. Missing revision selects the archived
+mesh rule, which needs the corresponding historical prototypes.
+Unknown revisions fail. The contact revision changes the mixed
+resource identity. Plant IDs and seed width stay unchanged.
+
+Reversing the page order and restarting with the wider mesh returned
+identical revised replies. Stock legacy replay matched the earlier
+worker. The original 27-page survey including sterile 9354/p6 also
+matched byte for byte. Sixteen Life tests, 29 Bodies checks with Life,
+two without and the provider comparison passed.
+
+**Limits.** A mineral still reserves the larger of its sampled and
+quantized widths. A change to that quantization needs a separate
+replay check. Stem reservations cover the owner page. Cross-page stem
+clearance and individual rejected fragment explanations remain open.
+A deliberately oversized visible trunk could overlap a valid stone.
+
+#### What subdivision costs
+
+On 17305/p2, the 2.5 m disk held 10 roots, 20 shoots, two flowers
+and two stones. Expanding to 16 m crossed onto a second page and
+found 283 roots, 450 shoots, 21 flowers and 25 stones. Flowers count
+within roots. The larger disk contained all the smaller disk's records.
+
+The plant trace allows 256 decisions per request. One owner considered
+973 and the other four. One quadrant of the larger disk on the main
+page still needed 296. We split the main page into eight half-open clips and
+the neighbouring sliver into two. All 977 decisions were recovered,
+including 244 fine-soil failures. Each of the 733 established IDs
+matched the mixed census. Clipping the mixed records separately
+recovered every supplied centre exactly once.
+
+| Radius and requests | Result | Median ms | Reply bytes | Peak worker KiB |
+| --- | --- | ---: | ---: | ---: |
+| 2.5 m, one page | Mixed facts | 44.05 | 1,337,174 | 53,312 |
+| 2.5 m, one page | Plant trace only | 32.47 | 16,868 | 48,316 |
+| 2.5 m, four clips | Plant traces only | 135.52 | 17,766 | 48,580 |
+| 16 m, two pages | Mixed facts | 89.50 | 2,730,138 | 56,684 |
+| 16 m, two pages | Plant trace only, truncated | 72.48 | 105,611 | 49,712 |
+| 16 m, ten clips | Complete plant traces only | 349.96 | 429,286 | 48,852 |
+| 16 m, ten clips | Mixed facts and complete traces | 447.67 | 13,912,366 | 55,832 |
+
+Ten warm queries per mode after two warmups on a Ryzen 9 9950X3D.
+Time includes pipe transfer and excludes terrain, startup and Python
+decoding. Each clip recomputes a full owner and halo. Request mixed
+facts once per owner and subdivide only when a trace needs more room.
+A compact trace omits minerals. A partial trace cannot establish absence.
+
+#### One position can have several memberships
+
+[Run the scale checks](../../tests/stand_field/README.md#check-placement-and-inventory-at-larger-scales).
+In the [Cosmos study](https://github.com/splativerse/studies/blob/7a3b1f6/cosmos/src/web.js)
+seed 17305 and structure 0.5 give 24 sites, 483 wall triangles, 131
+unique edges and 55 interior nodes. At one shared edge's midpoint
+`(0.709848, 0.565094, −0.110973)`, three sites were equally near
+(0.588495) and the fourth was farther (0.592181). The same point lies
+on a filament and three walls. This is a geometric test in the study's
+normalized box before bending and scatter. It assigns no galaxy to it.
+
+The authored atlas places `spiral` once under
+`world → arc → cluster → group`. Its separate `home` example has
+parent `binary` and orbital centre `centre`. Reuse the single parent,
+typed references, frame, epoch and identity. Overlapping membership
+would need a separate provider, region identities and a bounded spatial
+query. The atlas currently has no such wall or filament relation.
+[Stellar populations #28](https://github.com/splativerse/splativerse/issues/28)
+still needs a real regional identity and overlap test.
+
+#### Where the material history stops
+
+For system 17305, `p2.rock` is the remainder after `p2.ice` (0.0000807862)
+and `p2.iron` (0.389068), giving 0.610851 of the solid part. Iron reads
+only ice and draws the iron share of the remainder independently
+(die 0.857307). Ice draws 0.394318 with `cold = 0` at 1.08157 au inside
+the 3.01461 au frost line. Following the orbital and luminosity inputs
+reaches the independent stellar mass draw.
+
+A separate trace from `p2.mass` and `star.solids` reaches the same
+`star.metals` draw (0.270070, −0.122451 dex) with no upstream reads.
+The disk holds 35,180.9 Earth masses and the estimated solids total
+398.059 Earth masses. The graph exposes no birth enrichment parent,
+nor a transfer from this stock to the planet's iron share. Reuse
+the declared reads, units, source and draw. Leave that missing history
+unknown. The atlas example and generated system are independent.
+
+Five repeated runs after one warmup gave medians of 2.92 ms for
+the study network and overlap check, 1.69 ms for two atlas queries
+and 17.54 ms for 15 distinct system observations. The latter two
+include a fresh CLI process per observation. These costs describe
+the diagnostic, with no persistent expansion of the graph.
 
 ### 3. See the predicted meadow in ordinary play
 

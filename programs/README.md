@@ -1567,6 +1567,30 @@ measurements in `halo` for both exact detail levels. Check
 the ring out of sparse surveys where adjacent samples represent
 distant plots. See the [results](../docs/reference/milestone-6.md#stem-spacing-across-page-edges).
 
+### Explain a flower and a gap without a window
+
+From the application checkout, build the same prerequisites as the
+[stand survey](../tests/stand_field/README.md). Supply a new output
+directory and point to the Ray checkout. Reuse the directory for
+subsequent queries.
+
+```sh
+sh tests/stand_field/run.sh output/stand-survey ../ray
+python3 tests/stand_field/explain.py output/stand-survey
+python3 tests/stand_field/explain.py output/stand-survey --site gap --details
+python3 tests/stand_field/explain.py output/stand-survey --seed 17305
+python3 tests/stand_field/explain.py output/stand-survey --seed 9354 --site sterile
+```
+
+The first command prepares terrain and the independent reference counts.
+The remaining commands resolve fresh placement decisions. No viewer is
+required. The default report includes the nearest establishment and
+rejection when available. Use `--details` for all returned candidates.
+The default 5158 flower disk crosses two pages. Try `--pages 1` to see
+an incomplete answer. Only a complete living query can report an empty
+disk. The [checks and limitations](../tests/stand_field/README.md#explain-the-decisions)
+cover missing Life, subdivision, replay and costs.
+
 ### Check a flower and a nearby gap
 
 Build [Bodies with Life](#discover-and-pin-a-generated-coast) and Ray

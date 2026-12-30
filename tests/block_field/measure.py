@@ -27,14 +27,16 @@ FORMS = ('planet bare ice air scatter-v1 scatter-sample scatter-layered '
          'scatter-prototypes scatter-stream scatter-solid-stream\nsun toward')
 
 
-def manifest(seed, body):
+def manifest(seed, body, binaries=None):
+    looks = binaries/'looks' if binaries else LOOKS
+    system = binaries/'system' if binaries else BODIES/'build/bin/system'
     kept = seed == '190'
-    cat = subprocess.check_output([BODIES/'build/bin/system', '-' if kept else seed,
+    cat = subprocess.check_output([system, '-' if kept else seed,
                                    '--with', 'climate', '--with', 'biosphere'],
                                   input=(BODIES/'system/kept-190.jsonl').read_bytes() if kept else b'')
-    scene = json.loads(subprocess.check_output([LOOKS, body, '--scenes', BODIES/'looks/scenes',
+    scene = json.loads(subprocess.check_output([looks, body, '--scenes', BODIES/'looks/scenes',
                                                 '--ray-forms', FORMS], input=cat,
-                                               env=dict(os.environ, SPLATIVERSE_REGION_WORKER=str(LOOKS))))
+                                               env=dict(os.environ, SPLATIVERSE_REGION_WORKER=str(looks))))
     data = scene['files']['surface.json']
     assert json.loads(data)['plateFragments'] == 1
     return data

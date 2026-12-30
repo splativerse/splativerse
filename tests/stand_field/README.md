@@ -45,6 +45,45 @@ These chart distances exclude height and sphere distortion. An empty
 disk can still have overhanging leaves or shadows. Check visibility and
 eviction separately in the recorded journey.
 
+## Explain the decisions
+
+Run the [headless queries](../../programs/README.md#explain-a-flower-and-a-gap-without-a-window)
+after the two surveys above. Use the matching Life and Bodies builds
+with decision support. On Linux, pass an additional Bodies build
+compiled without Life to include the missing-provider check.
+
+```sh
+python3 tests/stand_field/explain.py /tmp/stands --seed 5158 --body p3 \
+  --home 5 53582 14218 --at 123.901 125.736 --radius 2.5
+python3 tests/stand_field/check_explanation.py /tmp/stands \
+  --without-life ../bodies/build-bare/bin --repeats 40
+```
+
+The address form accepts other generated mixed plate hosts at epoch zero.
+Supply the tangent cube face and page indices, then nominal east and
+south metres within that page. The CPU helper uses the reference plate
+sphere and requires a halo within the same face. Maximum radius is 16
+nominal metres. At most four owner pages intersect the disk. The helper
+samples neighbouring terrain to assemble the halo. Only the owner pages
+run population generation. Each uses 64 cells and 36 halo samples.
+
+`--pages` caps owner visits and `--limit` caps decisions per page
+(default 128, maximum 256). Truncation leaves `empty` null. `sterile`
+is a known world state. A build without the biosphere provider reports
+`missing-provider`. The result concerns plant centres after the initial
+candidate generator. An empty trace by itself cannot explain which
+earlier placement attempts were skipped or whether the soil is bare
+of minerals. The returned ID coordinates use provider precision.
+The ordinary placement stream rounds coordinates to floats.
+
+The check compares counts and home page digests to the independent
+survey. It repeats the trace in reverse order, after worker restart,
+in two half-open clips, and with deliberately insufficient budgets.
+The worker benchmark includes both pages, JSON encoding by the worker
+and pipe transfer. It excludes startup, terrain, Python decoding and
+rendering. Two warmups precede each series. Peak resident memory comes
+from the live worker's Linux `VmHWM`. Set `--repeats 0` to skip timing.
+
 ## Match the submitted views
 
 Use the [two paired flights and sterile control](../../programs/README.md#check-a-flower-and-a-nearby-gap).

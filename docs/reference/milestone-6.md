@@ -1459,7 +1459,8 @@ Use `survey` to check for `sizeModel` set to `bank-1` on mineral blocks.
 This assumes local detachment at the scale of the sampled cell. It
 does not explain isolated glacial deposits, long talus runs or parent
 rock. The fitted display mesh can differ from the sampled axes.
-Ice retained its previous placement and still fades early on ascent.
+Ice retained its previous placement. A [later ascent](#how-long-do-the-ice-shadows-last)
+tested the early loss of contrast separately.
 
 The [landscape report](../../programs/README.md#trace-a-potential-drainage-route)
 and the [placement worker](https://github.com/splativerse/bodies/blob/main/modules/substrate/README.md#query-the-bank-and-the-proposed-fragments)
@@ -1619,6 +1620,46 @@ This world still has a level ice surface. The spot on the disc is a
 reflection. The gas column is present and cloud cover is unknown, so
 the scene uses a clear preview. Partial seas, including the living
 coasts, retain their calibrated surface radius.
+
+### How long do the ice shadows last?
+
+The upper row shows 10/p13 on Ray `e608f3d9`. The lower row repeats the
+same views on `88ba46e4`. Read left to right at 180, 240, 400 and 525 m
+above the walking camera. All eight crops use a 30 mm lens and fixed
+exposure. The camera looks one degree off vertical.
+
+![The first pair matches closely. The new shadows soften earlier in the second pair and remain visible in the two rightmost frames where the old view flattens.](figures/ice-shadows.png)
+
+Two things changed. Ray blends sampled sunlight into the local shadow
+map over the last 60 m before the 250 m ray limit for low cover. In the
+second pair, the difference in mean gray between pixels at 247–249 m
+and 251–253 m from the camera fell from 2.72 to 0.60 on a 0–255 scale.
+The near side lost some contrast. Scenes with authored shadow casters
+keep their existing ray calculation.
+
+Compact pages now stay available through 900 m of page distance in the
+same horizontal footprint. Shadows fade with slant range from 450 to
+900 m and can also fade near the map edge. On the 30 mm ascent we
+projected the original +100 m patch onto each later image using the local
+plane, sampling 16 points per pixel. The share of the original contrast
+at +400 m rose from 26% to 39%, and at +600 m from 3% to 27%. This
+measures the combined appearance of the blocks and their shadows.
+
+The [short lens check](../../programs/README.md#compare-mineral-ground-and-frozen-water)
+holds the ground scale nearly constant. It uses heights above the ice
+datum, aligns the crops at nadir and measures the slope of the distant
+gray values against the close ones. The preserved `671121f4` build scored
+0.306 and the new renderer scored 0.459. The 0.35 threshold is specific
+to this view. The result can vary with the shadow map already in memory.
+
+At 800 × 600, GPU time at the 95th percentile rose from 3.32 to 3.72 ms
+on the frozen ascent. At about +700 m Ray still drew 192,214 field
+splats where the previous view drew none. The dry ascent measured 5.64
+and 4.85 ms respectively. These are single flights. The steady standalone
+Cornell scene measured a median 3.24 ms on both the preserved release
+and the new build. Oblique crossings, the last page boundary and
+separate measurements of the shadows remain open in
+[Ray #132](https://github.com/splativerse/ray/issues/132).
 
 ### Recorded review on 28 December
 

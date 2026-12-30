@@ -1,6 +1,7 @@
-"""Measure shadows on a forest and two natural ridges under changing viewpoints and light."""
+"""Measure shadows across forests, ridges and frozen ground as the view or light changes."""
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -31,6 +32,52 @@ def hold(trip, label, address, *, fly=False, delay=4):
                and all(e < limit for e, limit in zip(errors, (1e-5, 1e-5, 1, .1, .1)))
                and trip.capture(label) > 8, camera=v)
     return v
+
+
+def ice(trip, env, log):
+    """Compare a fixed patch before and after the last individual fragments retire."""
+    with trip.session(env, log, 'ice', '--no-session', '--browse', gui=True, seed='10'):
+        trip.wait(lambda e: e.get('changed') == 'startup' and e['to'] == {}, 45)
+        trip.send('set exposure fixed 2\nat p13')
+        trip.wait(lambda e: e.get('changed') == 'at' and e['to'] == 'p13')
+        trip.send('go p13 0 0')
+        trip.ready()
+        trip.settle()
+        datum = rendered(trip)['address'].split('@')[0]
+        trip.send('ray hud off')
+        patches = {}
+        source = None
+        with trip.film('shade-ice'):
+            for height, lens in ((100, 30), (240, 30), (400, 120), (600, 120)):
+                label = f'ice-{lens}-{height}'
+                trip.send(f'ray lens {lens} 6 0')
+                v = hold(trip, label, f'{datum}@0,0,{height},85.36,-89', delay=2)
+                t = v['terrain']
+                scatter = t['scatter']
+                if source is None:
+                    source = scatter['id']
+                trip.check(f'Check the frozen surface at {height} m',
+                           t['frozenSea'] and t['referenceRadiusM'] == 2949805
+                           and scatter['id'] == source and not t['surfaceStream']['failures']
+                           and abs(v['focalLengthMm'] - lens) < .01 and v['exposureStops'] == 2
+                           and abs(v['heightM'] - height) < .05)
+                # The camera looks one degree off vertical. Follow nadir down
+                # the image as the lens narrows. Compare equal ground scales.
+                if height in (100, 400):
+                    w, h = v['pixels']
+                    f = h / (2 * math.tan(math.radians(v['verticalFovDeg']) / 2))
+                    y = round(h/2 + f * math.tan(math.radians(90 + v['pitchDeg'])))
+                    with Image.open(trip.folder / (label + '.png')) as image:
+                        patches[height] = image.convert('L').crop((w//4, y-h//4, 3*w//4, y+h//4))
+
+        # Contrast gain on the original pattern. Unrelated noise earns no gain.
+        a, b = patches[100], patches[400]
+        near, far = ImageStat.Stat(a), ImageStat.Stat(b)
+        ma, mb = near.mean[0], far.mean[0]
+        covariance = sum((x-ma)*(y-mb) for x, y in zip(a.tobytes(), b.tobytes(), strict=True)) / near.count[0]
+        gain = covariance / near.var[0] if near.var[0] else 0
+        trip.check('Retain the ice pattern after changing lens and altitude',
+                   gain > .35, gain=gain, nearDeviation=near.stddev[0], farDeviation=far.stddev[0])
 
 
 def stand(trip, env, log):
@@ -285,14 +332,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--launcher', type=Path, default=ROOT / 'splat')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--leg', choices=('stand', 'crowns', 'ridge', 'valley', 'revisit', 'both'), default='both')
+    parser.add_argument('--leg', choices=('stand', 'crowns', 'ridge', 'valley', 'revisit', 'ice', 'both'), default='both')
     args = parser.parse_args()
     folder = args.output.resolve()
     folder.mkdir(mode=0o700, parents=True)
     with (tempfile.TemporaryDirectory() as tmp, recording_display(folder, tmp) as (env, log, _),
           (folder / 'checks.jsonl').open('x') as checks):
         env.update(RAY_LOG_FRAMES='1', RAY_LOG_LAND='1', PYTHONDONTWRITEBYTECODE='1')
-        legs = {'stand': stand, 'crowns': crowns, 'ridge': ridge, 'valley': valley, 'revisit': revisit}
+        legs = {'stand': stand, 'crowns': crowns, 'ridge': ridge, 'valley': valley, 'revisit': revisit, 'ice': ice}
         for name in (('stand', 'ridge') if args.leg == 'both' else (args.leg,)):
             trip = Trip(args.launcher.absolute(), folder, tmp, checks)
             legs[name](trip, env, log)

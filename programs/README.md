@@ -2072,7 +2072,20 @@ log. The first coarse page can show blocks and shadows after the small
 instance count reaches zero. A direct arrival there can omit the detailed
 digest. Land before comparing individual IDs.
 See the [matched frames](../docs/reference/milestone-6.md#native-rock-and-ice-shapes).
-The frozen ocean still uses a substitute Earth-sized display sphere.
+For a closer look at [shadows during ascent](../docs/reference/milestone-6.md#how-long-do-the-ice-shadows-last),
+run this from the application checkout with Pillow installed and a new output directory.
+
+```sh
+python3 tests/shadow_range.py --leg ice --output ice-review
+```
+
+The camera rises from 100 to 400 m while the lens changes from 30 to
+120 mm. Compare the two PNGs around the point directly below the camera.
+The test follows that point as the lens changes. Look for the same pattern
+of blocks and shadows. In `checks.jsonl`, a gain of 1 means the original
+pattern kept its contrast. A flat image scores zero. The intermediate
+240 m and final 600 m views show the transition and the remaining fade.
+
 The separate command `./splat journey sterile` visits 9354/p6, requests the biological profile and checks
 that an explicitly sterile liquid coast has no generated vegetation.
 This last control requires the Life build. The mineral and ice sessions

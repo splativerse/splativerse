@@ -148,7 +148,10 @@ One repository can supply multiple independently selected modules.
   Navigator clips with a matching sidecar. Check the radius against the
   graph and the camera on 10/p13, then compare the fragment digest before
   and after orbit. For older saves keep the same scene directory and
-  confirm the original radius and scene revision on restore.
+  confirm the original radius and scene revision on restore. Run
+  `python3 tests/shadow_range.py --leg ice --output DIR` to compare
+  contrast at matched ground scales. Inspect the 240 m and 600 m frames
+  separately from the 100 m and 400 m comparison.
 - For slope changes check the solid, liquid, unknown and unsupported
   cases in Bodies. Run `tests/regolith.py` with the Life build and verify
   that a full `tool site-report` preserves the original observation.

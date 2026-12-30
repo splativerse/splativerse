@@ -62,6 +62,46 @@ file. The Python launcher already implements commands such as `review`
 outside the session. A Python file placed in this directory has no
 effect on the session's vocabulary.
 
+## Check selected modules
+
+Run these commands from the shell. The default profile needs only the
+Latentverse scene executable. The atlas profiles use Bodies. The region
+profile requires a Bodies sampler built with Life.
+
+```sh
+./splat module verify --all
+./splat module list --profile region
+./splat module list --profile region -v
+./splat module info bodies.sample --profile region
+./splat module dependencies bodies.planets --profile atlas
+./splat module capabilities bodies.height --profile region
+./splat module check bodies.height --profile region
+./splat module test bodies.sea-covered --profile region
+./splat module verify --all --profile region --json > region-check.json
+```
+
+`list` shows the graph and profile selections. Add `-v` for every registered
+extension and observation provider or `-vv` for requirements and methods.
+A selector may enable several extensions. The current schema reports
+dependencies on kinds, edges and properties. It does not attribute every
+observation to an individual selector.
+
+`check` validates the profile's registration and looks up the requested ID.
+`test` exercises a supported fixture. `verify --all` runs all checks for the
+selected profile only. Local resolves the Cornell scene. Atlas checks its
+empty root. Region uses the gallery on the moon in `worlds/anchored.jsonl`.
+Compare the available zero for `bodies.sea-covered` with the unknown
+`bodies.loose-depth` and its reason. These checks exercise the response
+contract at one point. They leave broader physical accuracy and live
+renderer use untested.
+
+Reports go to stdout. With `--json`, read the `splat.module/1` report's
+`items` and optional `evidence`. A null revision means the export omitted
+it. Session activity is unknown. A bad registration, absent ID, missing
+executable or unsupported test returns a nonzero status with an `error`
+in JSON or a diagnostic on stderr in text mode. Each probe is limited
+to five seconds and 4 MiB of combined output.
+
 ## Query a region before rendering
 
 Run from the application checkout with Bodies built with Life. Each query

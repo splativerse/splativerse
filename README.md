@@ -121,6 +121,10 @@ This session still uses the generated system model. The general graph browser, i
 
 ## Inspect a graph without a window
 
+[Check selected modules](programs/README.md#check-selected-modules) with
+`./splat module list --profile region` or run `./splat module verify --all`
+to test the local scene resolver. Both work without a display.
+
 [Query a world before rendering it](docs/reference/graph-first-generation.md)
 walks through the current checks from the atlas to a flower and a gap.
 It also records what a single query cannot yet explain.

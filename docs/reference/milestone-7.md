@@ -22,10 +22,10 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 The named worlds and routes below document earlier runs. Choose equivalent
 conditions in the current universe and pin each comparison to its inputs.
 
-**Next** · Inventory and verify existing capabilities through the application.
-Cover scene, catalogue and regional queries. Then exercise disabling a
-provider and restoring the pinned selection. These are the first two steps
-in the [module plan](module-delivery.md#delivery-order).
+**In review** · [Inspect registrations and run bounded checks](../../programs/README.md#check-selected-modules)
+for scene, catalogue and regional queries. Next exercise disabling a provider
+and restoring a pinned selection in a separate profile. Follow the
+[module plan](module-delivery.md#delivery-order).
 
 **First port comparison** · [Place a stone, a tuft and a flower](module-delivery.md#one-patch-four-independent-providers)
 using Lithos, Plantae and Botanist. Resolve their material contributions

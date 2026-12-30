@@ -94,8 +94,10 @@ application checkout and use the installed Ray executable.
 ../ray/build/ray --forms
 ```
 
-The regional review exported 47 extensions, 106 observation providers and
-225 properties. These are rows in one selected schema. An extension may
+The regional review exported 44 extensions, 103 observation providers and
+225 properties without the CPU terrain probe. Setting `SPLATIVERSE_TERRAIN_PROBE`
+to the built `wind_fetch` executable raised those counts to 47, 106 and
+225 respectively. These are rows in one selected schema. An extension may
 appear in several profiles. A successful export establishes registration.
 It says nothing about a particular site's suitability or the pixels on screen.
 
@@ -232,17 +234,22 @@ the world, including provider and generator revisions, configuration,
 resource digests and seed scheme. Preserve identities and random streams
 through source moves. Version intentional changes to generation separately.
 
-## Proposed CLI
+<a id="proposed-cli"></a>
 
-**Design only.** Implement the first two rows before adding writes.
-Use the same application service for headless operation and session queries.
+## Module CLI
+
+**Available for review.** The [read-only commands](../../programs/README.md#check-selected-modules)
+inspect the current graph selection and run bounded headless checks.
+The schema distinguishes profile selectors, extensions and observation
+providers. Unknown attribution stays explicit. Session integration,
+selection changes and the remaining diagnostics below are planned.
 
 | Command under `splat module` | Result |
 | --- | --- |
-| `list`, `info ID`, `capabilities ID`, `dependencies ID`, `graph` | Selected profile, providers, declared outputs, missing inputs, dependencies and reasons for selection. |
-| `check ID`, `test ID`, `verify --all`, `doctor` | Check registration and compatibility, run one module's fixtures, exercise the selected profile, or diagnose missing and conflicting requirements. |
-| `explain ID --at ADDRESS` | Trace one bounded request from the selected world through decisions, omissions, fallback and observed delivery. Include time, footprint and resolution where relevant. |
-| `install PATH`, `enable ID`, `disable ID`, `update ID`, `reload ID`, `remove ID` | Manage a trusted local installation or profile selection. Show the affected consumers and saved revisions with `--dry-run`. |
+| `list`, `info ID`, `capabilities ID`, `dependencies ID` | Selected graph, providers, declared outputs and exported requirements. |
+| `check ID`, `test ID`, `verify --all` | Check registration, run a supported fixture or exercise the selected profile. |
+| Planned · `graph`, `doctor`, `explain ID --at ADDRESS` | Trace one bounded request through selection, conflicts, omissions, fallback and observed delivery. Include time, footprint and resolution where relevant. |
+| Planned · `install PATH`, `enable ID`, `disable ID`, `update ID`, `reload ID`, `remove ID` | Manage a trusted local installation or profile selection. Show the affected consumers and saved revisions with `--dry-run`. |
 
 Default to one line per module. Use `-v` for evidence and refusal reasons,
 `-vv` for individual decisions, and versioned `--json` for automation.

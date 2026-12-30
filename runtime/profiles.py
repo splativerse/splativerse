@@ -11,6 +11,11 @@ APP = Path(__file__).resolve().parents[1]
 
 
 def selection(name, parts):
+    return resolve_profile(name, parts)[1]
+
+
+def resolve_profile(name, parts):
+    """Read the profile once and return its declarations and trusted command."""
     # Profiles select capabilities. Only the host maps them to programs.
     bundled = {p.stem: p for p in (APP / 'profiles').glob('*.json')}
     path = bundled.get(name, Path(name))
@@ -25,7 +30,7 @@ def selection(name, parts):
     if graph == 'latentverse.scene':
         if modules:
             raise ValueError(f'{graph} cannot install {modules[0]}')
-        return [parts / 'latentverse/build/scene']
+        return profile, [parts / 'latentverse/build/scene']
     resolvers = {'bodies.atlas': 'atlas', 'bodies.sample': 'sample'}
     if not isinstance(graph, str) or graph not in resolvers:
         raise ValueError(f'unknown graph provider {graph}')
@@ -41,7 +46,7 @@ def selection(name, parts):
             command.append('--with=' + name)
         else:
             command.extend(['--with', name])
-    return command
+    return profile, command
 
 
 def paired_sample(command, source, frame, point, target, options):

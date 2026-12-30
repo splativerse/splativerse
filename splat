@@ -43,6 +43,9 @@ def main():
     if sys.argv[1:2] == ["graph"]:
         from runtime.profiles import query
         sys.exit(query(parts, sys.argv[2:]))
+    if sys.argv[1:2] == ["module"]:
+        from runtime.modules import inspect_modules
+        sys.exit(inspect_modules(parts, sys.argv[2:]))
     if sys.argv[1:2] == ["play"]:
         play = Path(__file__).resolve().with_name("play")
         defaults = ["--ray", os.environ["RAY"]] if os.environ.get("RAY") else []
@@ -52,7 +55,7 @@ def main():
     line = parts / "navigator/build/bin/ray_line"
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
                                      usage="splat [190|278|1797|kinds|sun|SEED|FILE] [options]",
-                                     epilog="Use splat graph --help for headless queries or splat play --help for catalog scenes. Use splat journey --help for UI tests and splat review --help for movies. "
+                                     epilog="Use splat module --help to inspect providers, splat graph --help for headless queries or splat play --help for catalog scenes. Use splat journey --help for UI tests and splat review --help for movies. "
                                            "Other options pass through to ray_line. Use --session-help to list them. "
                                             "Start with --socket FILE for splat attach FILE and --watch-socket PATH for splat observe PATH.")
     mode = parser.add_mutually_exclusive_group()

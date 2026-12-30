@@ -215,7 +215,7 @@ of one query or frame time.
 
 ### 1. Explain a flower and an open patch
 
-**Next task.** Trace the existing 5158/p3 root above from its worker
+**At evidence review.** Trace the existing 5158/p3 root above from its worker
 record to the registered population, lineage, suitability, establishment
 and morphology decisions. Start with one 2.5 m disk, its required
 neighbours and one decision trace. Use the nine-page survey as an
@@ -223,7 +223,7 @@ independent comparison. Preserve the current palette, seeds and saves.
 Check the tracing cost against a run with identical inputs and no trace.
 Avoid work proportional to the number of objects outside the query.
 
-Acceptance for the subsequent implementation is a bounded, headless
+The acceptance test uses a bounded, headless
 query that returns the same root and explains one rejected candidate
 or reports why no such evidence is available. Compare the adjacent gap,
 17305/p2, 9354/p6, missing Life and a deliberately truncated search.
@@ -235,6 +235,53 @@ the existing nine pages per host plus their required halo. Fail the
 comparison if an incomplete search reports a proven gap, a trace changes
 the census, or a query requires loading the entire planet. Review before
 adding traits.
+
+#### Measured result
+
+Use the matching [Life decisions](https://github.com/splativerse/life/commit/ba9cf3b),
+[Bodies sampler](https://github.com/splativerse/bodies/commit/67cd66a)
+and [client](https://github.com/splativerse/splativerse/commit/61691f8).
+The [commands](../../programs/README.md#explain-a-flower-and-a-gap-without-a-window)
+and [checks](../../tests/stand_field/README.md#explain-the-decisions)
+use ordinary mixed terrain and the registered `life.population`.
+
+| Disk | Owner pages | Established roots and shoots | Rejected by soil |
+| --- | ---: | ---: | ---: |
+| 5158/p3 flower | 2 | 18 | 5 |
+| 5158/p3 gap | 1 | 0 | 10 |
+| 17305/p2 flower | 1 | 30 | 7 |
+| 17305/p2 gap | 1 | 0 | 11 |
+
+The 5158 flowering root saw 0.50385 fine soil. Its establishment chance
+was 1. The 0.721 m primary tuft drew 7 in 64 against a threshold of 8.
+Nearby, candidate `growth-1-7839098254421862222` saw 0.18448 fine soil.
+The chance fell to 0.01401. Its 0.57354 draw failed. The 17305 flower
+passed at 0.72810 probability with a 0.10770 draw and a separate
+flowering draw of 0 below 2. Both empty disks had actual proposals.
+
+The original 27-page JSON report remained byte-identical. The checks
+compared traced replies with untraced records, split each disk, reversed
+the page order and restarted the worker. A separate weak-reference test
+verified population release with the trace retained. A truncated trace,
+a missing biosphere provider and a sterile host all withheld an emptiness
+claim. Sixteen Life checks, 25 Bodies checks with Life and two without
+Life passed. No new renderer route was required.
+
+On the same Ryzen CPU, 40 warm two-page queries after two warmups per
+mode gave these worker measurements. Each row used a fresh worker.
+
+| Reply | Bytes | Median ms | p95 ms | Peak worker KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary facts | 1,866,276 | 62.35 | 66.81 | 50,076 |
+| Facts with trace | 1,876,911 | 62.21 | 68.76 | 49,048 |
+| Trace alone | 10,685 | 48.07 | 54.67 | 47,576 |
+
+The compact reply skips fragment and display record delivery. Full
+owner pages and halos still resolve. Treat the small differences between
+ordinary facts and facts with trace as inconclusive. This is a bounded
+provider diagnostic. It starts after initial placement and spread, so
+it cannot explain candidates those generators never emitted. It also
+does not establish which plants a particular frame displayed.
 
 ### 2. Test the same rules at other scales
 

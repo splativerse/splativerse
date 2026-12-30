@@ -19,7 +19,8 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 ## M7 goal register
 
 **Goal 1 started.** The [seed 190 baseline](#seed-190-baseline)
-pairs light and sound. The [woodland review](graph-first-generation.md#woodland-review)
+pairs light and sound. The [live flights](#live-ascent-and-return) and
+[shore replay](#shore-replay) are the first integration checks. The [woodland review](graph-first-generation.md#woodland-review)
 and [rock silhouettes](graph-first-generation.md#fracture-variety-review)
 remain controls for later integration. Keep the open [#51](https://github.com/splativerse/splativerse/issues/51)
 findings separate from the five review points tracked in [#50](https://github.com/splativerse/splativerse/issues/50).
@@ -68,6 +69,34 @@ a direct jump with accelerated playback to the same epoch, then rewind
 and reload. Check the declared time-dependent observations at each stop
 and the identities and locations of the underlying features throughout.
 Compare water extent separately from the phase of individual ripples.
+
+### Shore replay
+
+Run [the terminal check](../../tests/region_time.py) with the CPU terrain
+probe available and the biosphere installed. Supply a new output directory.
+
+```sh
+python3 -B tests/region_time.py "$(mktemp -d)/shore"
+```
+
+At 5158/p3, 22.6957669°, −151.4135428°, the 960 m survey used a 2 m
+filter. We played through one day, one week and 365 days at 86,400×,
+604,800× and 1,000,000×, then reversed through day 364 at −86,400×.
+The clock advances between requesting a pause and observing it. Replaying
+each **reported** stop by direct jump in a fresh terminal reproduced the
+entire site sample. Rewinding and reloading also recovered epoch zero.
+
+Separate jumps to exactly days 0, 1, 7 and 365 gave primary elevations
+of −59.06°, −3.20°, +13.31° and −39.64°. Only slope illumination changed
+among the returned observations. Relief stayed at 29.997 m, catchment
+area at 12,288 m², drainage length at 128 m and regolith depth at 0.500 m.
+The lineage pool held through a further jump to day 365,000.
+
+The wet share stayed at 0.60. The shoreline survey changed only its
+timestamp. This establishes a repeatable land and water boundary for
+this query. Testing moving water extent, cloud motion and individual
+plant or stone identities needs separate observations. Column pressure
+is unsupported at this survey radius. Query the point separately.
 
 ### Regional registration trial
 
@@ -229,11 +258,47 @@ These are digital sample amplitudes. This run exercises the tables and
 synthesizer directly. It leaves live mixer delivery, perceived loudness,
 limb brightness, liquid impacts and synchronized ascents unverified.
 
-**Decision for goal 1.** First expose the reference radius, altitude,
-column source and assumed scale height alongside the actual audio input.
-Compare the two sites through a recorded ascent and reversal before
-changing pressure, wind gain or fallback behavior. Keep missing
-observations distinct from vacuum. Goals 2 through 5 await review.
+### Live ascent and return
+
+The private instrumented build of Ray 88e6061b recorded camera frame
+numbers, the optical table supplied to the renderer, Sonus inputs and
+the stereo PCM accepted by Qt. At each seed 190 landing above, enable
+the windscreen, fix exposure at 0, use a 30 mm lens, heading 90° and
+pitch −6°. Fly through the heights below, reverse at 105 km and hold
+each stop for at least 1.35 s. Compare the last half second of each
+hold. Both films used 800 × 600 at 25 fps with a private audio sink.
+
+| p12 height (km) | Zenith transmission at 550 nm | Horizontal transmission at 550 nm | Sonus air input | Wind RMS up / down |
+| --- | ---: | ---: | ---: | ---: |
+| 0.4 | 0.994028 | 0.788464 | 0.038367 | 0.000150 / 0.000156 |
+| 1.2 | 0.994837 | 0.830803 | 0.034716 | 0.000139 / 0.000148 |
+| 8 | 0.997424 | 0.931190 | 0.014838 | 0.000055 / 0.000057 |
+| 40 | 0.999969 | 0.998828 | 0.000272 | 0 / 0 |
+| 105 | 1 | 1 | 0 | 0 |
+
+On p5 both transmissions stayed at one. All 2,686,848 stereo frames
+were zero despite a reported 9 m/s relative speed at rest. On p12
+the resting speed was 8.91 m/s. Motion below 1.2 km raised RMS to
+0.000718 outbound and 0.000731 inbound for speeds above 90 m/s.
+No liquid contact occurred. Every audio block matched its source frame.
+The recordings measure signed 16-bit output at submission. The p12
+signal was already silent at 40 km while its air input was still positive.
+The 100 km cutoff alone cannot explain the audible range. These runs
+leave device playback, perceived loudness and liquid impacts untested.
+
+Both scenes used the scalar path. Ray projected scene wind into the
+local frame and subtracted it from smoothed observer velocity. Sonus
+used the 8 km fallback and capped each velocity component at 1,000 m/s.
+At the turnaround, looking horizontally from 105 km gave unit table
+transmission while a lower line of sight still crossed the bright limb.
+A table lookup alone cannot predict the brightness of that view.
+
+**Next decision.** Keep gain and defaults unchanged. Compare a point
+with an explicit vertical profile to one with missing temperature.
+Trace the reference radius, column source, scale height and local
+wind through the graph and the actual scene. Preserve unknowns.
+Use the same epoch and location to join the point to the regional
+survey before testing moving water over fixed terrain.
 
 ### Wet optics in motion
 

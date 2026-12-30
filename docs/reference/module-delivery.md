@@ -65,6 +65,7 @@ versions needs an explanation and a comparison of the affected paths.
 
 Steps 1 and 2 are available on the application review branch. Steps 3a
 and 3b have a [local build for comparison](#migration-and-build-recovery).
+Step 4 has a [headless pilot](#inspect-the-rust-pilot).
 The [field tests](milestone-7.md) describe
 the outcomes we want on a planet. These steps describe how to ship them.
 Each step ends with an integration review against the last working build.
@@ -483,6 +484,47 @@ a change in which roots survived.
 <a id="one-patch-three-independent-providers"></a>
 
 ## One patch, four independent providers
+
+### Inspect the Rust pilot
+
+From the application checkout, use the local modules review branch,
+Latentverse and the Ray CPU terrain probe. Each generator has its own
+Rust crate and tests. A private adapter links the four into the sampler.
+The profile selects which observations to register. Both the build option
+and the selectors are opt-in.
+
+```sh
+(
+  cd ../modules
+  python3 build.py --latentverse ../latentverse --with-life --with-patch
+  cargo build --release --locked -p scene-attach --target-dir target
+  python3 patch/review.py --splat ../splativerse/splat --terrain ../ray/build/wind_fetch
+)
+```
+
+Append `--json` to the last command to read the full sample. An isolated
+profile pins the marker world, disables Materia and verifies exact replay
+after rollback. The sample centre is four metres east of the survey marker
+on 5158/p3. The observations describe a one-metre square with a 0.5 m
+survey radius. Inspect the input resolutions before interpreting the
+fine detail. The soil model estimates seasonal moisture across a region.
+
+| Observation | First result and interpretation |
+| --- | --- |
+| `lithos.fragments` | One 17.4 mm stone. The same 24 decisions were recovered in a build without Life. |
+| `plantae.flower-height` | A 0.449 m flower and a 0.325 m grass tuft were possible under these conditions. The wet study control reached 1.385 m and 0.993 m respectively. |
+| `botanist.established` | One flower and one tuft passed. Flower `5587872293754469063` drew 0.098 against an establishment probability of 0.116 and cleared the reserved bases. |
+| `materia.ground-roughness` | The non-ice ground recipe changed from 0.94 to 0.9134. Removing it left every other observation unchanged. |
+
+The Rust tests include a separate locked-finish check for the marker's
+ochre and chalk and a compact ice sphere in two prescribed liquid states.
+It floats 91.7% submerged in the water fixture and sinks in the methane
+fixture. The pilot uses a reference granite and two meadow forms. It
+does not establish species or rock identity for this planet. Neighbour
+ownership, canopy shade, material layers, glass and metal, live fluid
+inputs and renderer comparisons are still open.
+
+### Full patch acceptance
 
 Find a [test site](#choosing-a-test-world) with exposed mineral, usable
 soil and flowering ground cover. Start with one square metre and its

@@ -102,6 +102,61 @@ executable or unsupported test returns a nonzero status with an `error`
 in JSON or a diagnostic on stderr in text mode. Each probe is limited
 to five seconds and 4 MiB of combined output.
 
+### Try a profile change
+
+Create an isolated profile from a known selection. This example also pins
+the input world. Keep the same `--world` for changes and instance queries.
+The CLI never edits the original profile or the world in this sequence.
+
+```sh
+work=$(mktemp -d)
+profile="$work/region.json"
+world=worlds/anchored.jsonl
+./splat module pin --profile region --world "$world" --output "$profile"
+./splat module disable bodies.biosphere --profile "$profile" --world "$world" --dry-run -v
+./splat module disable bodies.biosphere --profile "$profile" --world "$world"
+./splat module verify --all --profile "$profile"
+./splat module rollback --profile "$profile" --world "$world"
+./splat graph --profile "$profile" --world "$world" --sample gallery 0 0 0 0 0 satellite
+```
+
+`enable ID` and `disable ID` change profile selectors. An individual
+observation like `bodies.height` is not a selector. Use `--dry-run` to verify
+a change without publishing it and `-v` to see affected registrations.
+The CLI checks the candidate's schema and fixture and resolves the pinned
+world root if supplied. A failed check leaves the previous file intact.
+The first pin needs a new file in an existing directory. Later edits replace
+that file atomically and retain one previous selection for rollback.
+Use a separate file for each session. Start a new process to test a change.
+
+### Use a different graph installation
+
+Set `SPLATIVERSE_INSTALLATIONS` to a host-controlled JSON file to select
+trusted programs explicitly. Paths are relative to that file or absolute.
+An omitted graph is unavailable. Unset the variable to resume sibling
+checkout lookup. Only use a manifest and binaries you trust.
+
+```json
+{
+  "format": "splat.installations/1",
+  "graphs": {
+    "latentverse.scene": {"executable": "bin/scene"},
+    "bodies.atlas": {"executable": "bin/atlas", "world": "data/example.jsonl"},
+    "bodies.sample": {"executable": "bin/sample"}
+  }
+}
+```
+
+Pins check executable bytes, ordered arguments, the optional sampler
+terrain probe and the optional world. They do not contain executable paths,
+libraries or asset archives. A changed executable fails the next pinned
+query. To accept a new sampler, preview `./splat module update bodies.sample
+--profile "$profile" --world "$world" --dry-run` and repeat without
+`--dry-run`. To roll back a binary change, select the earlier installation
+before calling `rollback`. Keep the referenced builds and input files.
+Live reload, package installation and switching the viewer's other
+programs remain outside this graph CLI.
+
 ## Query a region before rendering
 
 Run from the application checkout with Bodies built with Life. Each query

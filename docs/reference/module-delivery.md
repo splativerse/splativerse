@@ -240,16 +240,19 @@ through source moves. Version intentional changes to generation separately.
 
 **Available for review.** The [read-only commands](../../programs/README.md#check-selected-modules)
 inspect the current graph selection and run bounded headless checks.
+[Isolated profiles](../../programs/README.md#try-a-profile-change) support
+staged selector changes with one previous selection for rollback.
 The schema distinguishes profile selectors, extensions and observation
 providers. Unknown attribution stays explicit. Session integration,
-selection changes and the remaining diagnostics below are planned.
+package installation and the remaining diagnostics below are planned.
 
 | Command under `splat module` | Result |
 | --- | --- |
 | `list`, `info ID`, `capabilities ID`, `dependencies ID` | Selected graph, providers, declared outputs and exported requirements. |
 | `check ID`, `test ID`, `verify --all` | Check registration, run a supported fixture or exercise the selected profile. |
 | Planned · `graph`, `doctor`, `explain ID --at ADDRESS` | Trace one bounded request through selection, conflicts, omissions, fallback and observed delivery. Include time, footprint and resolution where relevant. |
-| Planned · `install PATH`, `enable ID`, `disable ID`, `update ID`, `reload ID`, `remove ID` | Manage a trusted local installation or profile selection. Show the affected consumers and saved revisions with `--dry-run`. |
+| `pin --output FILE`, `enable ID`, `disable ID`, `update ID`, `rollback` | Create a managed profile, change selectors, accept a new trusted graph build or restore the prior selection. Preview with `--dry-run -v`. |
+| Planned · `install PATH`, `reload ID`, `remove ID` | Manage packages and report consumers and saved revisions that depend on them. |
 
 Default to one line per module. Use `-v` for evidence and refusal reasons,
 `-vv` for individual decisions, and versioned `--json` for automation.

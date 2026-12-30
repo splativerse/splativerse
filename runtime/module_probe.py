@@ -48,7 +48,7 @@ def _finite_number(token):
     return value
 
 
-def run_json(command, *, source=None, timeout=5, limit=4194304) -> dict:
+def run_json(command, *, source=None, timeout=5, limit=4194304, expect=dict):
     """Run trusted argv once. Bound elapsed seconds and combined output bytes."""
     if not command or isinstance(command, (str, bytes)):
         raise ValueError('expected probe argument list')
@@ -76,8 +76,9 @@ def run_json(command, *, source=None, timeout=5, limit=4194304) -> dict:
         result = json.loads(output.decode('utf-8'), parse_constant=_finite_number, parse_float=_finite_number)
     except (ValueError, RecursionError) as error:
         raise ValueError('probe returned invalid JSON') from error
-    if not isinstance(result, dict):
-        raise ValueError('expected a JSON object from probe')
+    if not isinstance(result, expect):
+        raise ValueError('expected a JSON object from probe' if expect is dict else
+                         'expected a JSON array from probe')
     return result
 
 

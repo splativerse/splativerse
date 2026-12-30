@@ -1,8 +1,9 @@
-"""Inspect the registrations selected by a trusted graph profile without launching Ray."""
+"""Inspect graph registrations and manage isolated profiles without launching Ray."""
 import argparse
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 from .module_probe import check_atlas, check_sample, check_scene, run_json
 from .profiles import resolve_profile
@@ -38,25 +39,30 @@ def registrations(profile, schema):
 
 def inspect_profile(parts, args):
     profile, command = resolve_profile(args.profile, parts)
+    return inspect_selection(profile, command, args.action, args.id)
+
+
+def inspect_selection(profile, command, action, subject=None):
     schema = run_json([*command, '--schema'])
     problems = issues(schema)
     if problems:
         raise ValueError('invalid registration: ' + ' / '.join(problems[:5]))
-    if schema['module'] != command[0].name:
-        raise ValueError(f"expected {command[0].name} schema, received {schema['module']}")
+    expected = profile['graph'].split('.')[1]
+    if schema['module'] != expected:
+        raise ValueError(f"expected {expected} schema, received {schema['module']}")
     graph = profile['graph']
     rows = list(registrations(profile, schema))
-    if args.id:
-        rows = [r for r in rows if r['id'] == args.id]
+    if subject:
+        rows = [r for r in rows if r['id'] == subject]
         if not rows:
-            raise ValueError(f'{args.id} is not selected or registered in profile {args.profile}')
-    result = dict(graph=graph, executable=str(command[0]), schema=schema['format'],
+            raise ValueError(f'{subject} is not selected or registered in {graph}')
+    result = dict(graph=graph, root=schema['root'], executable=str(command[0]), schema=schema['format'],
                   revision=schema['version'], registration='passed', items=rows,
                   observation='untested', active=None)
-    if args.action in ('test', 'verify'):
-        subjects = [r for r in schema['providers'] if args.id in (None, graph, r['name'])]
-        if args.id not in (None, graph) and not subjects:
-            raise ValueError(f'no observation fixture for {args.id} in profile {args.profile}')
+    if action in ('test', 'verify'):
+        subjects = [r for r in schema['providers'] if subject in (None, graph, r['name'])]
+        if subject not in (None, graph) and not subjects:
+            raise ValueError(f'no observation fixture for {subject} in {graph}')
         if graph == 'latentverse.scene':
             evidence = check_scene(command)
         elif graph == 'bodies.atlas':
@@ -135,20 +141,40 @@ def show(report, args):
                 print('  outputs not attributed to this entry by the schema')
 
 
+def show_change(report, args):
+    action = 'Preview' if report['dryRun'] else 'Saved'
+    print(f"{action} · {report['target']} · {report['graph']} r{report['revision']}")
+    print('  selectors: ' + (', '.join(report['modules']) or 'graph only'))
+    print(f"  registrations: +{len(report['added'])} -{len(report['removed'])}")
+    if args.verbose:
+        for label in ('added', 'removed'):
+            for entry in report[label]:
+                print(f'  {label} {entry}')
+
+
 def inspect_modules(parts, argv):
     parser = argparse.ArgumentParser(
         prog='splat module', description=__doc__, allow_abbrev=False,
         epilog='Use -v to list extensions and providers. Verification covers registration '
                'and available fixtures only. Session activity is unknown.')
-    parser.add_argument('action', choices=('list', 'info', 'capabilities', 'dependencies',
+    changes = ('pin', 'enable', 'disable', 'update', 'rollback')
+    parser.add_argument('action', choices=changes + ('list', 'info', 'capabilities', 'dependencies',
                                            'check', 'test', 'verify'))
     parser.add_argument('id', metavar='ID', nargs='?', help='exact ID from list -v')
     parser.add_argument('--profile', default='local', help='bundled name or JSON profile')
+    parser.add_argument('--output', type=Path, help='new isolated profile file for pin')
+    parser.add_argument('--world', type=Path, help='pin or check this JSONL world during a change')
+    parser.add_argument('--dry-run', action='store_true', help='verify a proposed change without writing')
     parser.add_argument('--all', action='store_true', help='verify the selected profile')
     parser.add_argument('--json', action='store_true', help='versioned report including all selected entries')
     parser.add_argument('-v', '--verbose', action='count', default=0)
     args = parser.parse_intermixed_args(argv)
-    if args.action in ('list', 'verify'):
+    changing = args.action in changes
+    if bool(args.output) != (args.action == 'pin'):
+        parser.error('use pin --output FILE to create a profile')
+    if not changing and (args.dry_run or args.world):
+        parser.error('--dry-run and --world require a profile change')
+    if args.action in ('list', 'verify', 'pin', 'rollback'):
         if args.id:
             parser.error(f'{args.action} takes no ID')
     elif not args.id:
@@ -157,7 +183,11 @@ def inspect_modules(parts, argv):
         parser.error('use verify --all to check the selected profile')
     report = dict(format='splat.module/1', profile=args.profile, action=args.action)
     try:
-        report.update(inspect_profile(parts, args))
+        if changing:
+            from .lifecycle import change
+            report.update(change(parts, args, inspect_selection))
+        else:
+            report.update(inspect_profile(parts, args))
     except (OSError, ValueError) as error:
         if not args.json:
             print(f'splat module: {error}', file=sys.stderr)
@@ -165,6 +195,8 @@ def inspect_modules(parts, argv):
         report['error'] = str(error)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, separators=(',', ':')))
+    elif changing:
+        show_change(report, args)
     else:
         show(report, args)
     return int('error' in report)

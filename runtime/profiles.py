@@ -7,6 +7,9 @@ import os
 from pathlib import Path
 import subprocess
 
+from .installations import atlas_world, executable
+from .profile_pin import fingerprint, require_pin
+
 APP = Path(__file__).resolve().parents[1]
 
 
@@ -16,10 +19,35 @@ def selection(name, parts):
 
 def resolve_profile(name, parts):
     """Read the profile once and return its declarations and trusted command."""
-    # Profiles select capabilities. Only the host maps them to programs.
+    profile, command, _ = load_selection(name, parts)
+    return profile, command
+
+
+def read_profile(name):
     bundled = {p.stem: p for p in (APP / 'profiles').glob('*.json')}
     path = bundled.get(name, Path(name))
-    profile = json.loads(path.read_text(encoding='utf-8'))
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def load_selection(name, parts):
+    document = read_profile(name)
+    if isinstance(document, dict) and document.get('format') == 'splat.profile/1':
+        current = document.get('current')
+        if not isinstance(current, dict) or not isinstance(current.get('pin'), dict):
+            raise ValueError('invalid pinned profile')
+        profile, pin = current.get('selection'), current['pin']
+    else:
+        profile, pin = document, None
+    command = command_for(profile, parts)
+    if pin is not None:
+        # Schema and fixture probes do not consume the user's world file.
+        require_pin({k: v for k, v in pin.items() if k != 'worldSha256'},
+                    fingerprint(command, graph=profile['graph']))
+    return profile, command, pin
+
+
+def command_for(profile, parts):
+    # Profiles select capabilities. Only the trusted host maps IDs to programs.
     if not isinstance(profile, dict) or set(profile) != {'graph', 'modules'}:
         raise ValueError('a profile needs exactly graph and modules')
     graph, modules = profile['graph'], profile['modules']
@@ -30,14 +58,13 @@ def resolve_profile(name, parts):
     if graph == 'latentverse.scene':
         if modules:
             raise ValueError(f'{graph} cannot install {modules[0]}')
-        return profile, [parts / 'latentverse/build/scene']
-    resolvers = {'bodies.atlas': 'atlas', 'bodies.sample': 'sample'}
-    if not isinstance(graph, str) or graph not in resolvers:
+        return [executable(parts, graph)]
+    if graph not in ('bodies.atlas', 'bodies.sample'):
         raise ValueError(f'unknown graph provider {graph}')
     # With no selectors the atlas executable would install every extension.
     if graph == 'bodies.atlas' and not modules:
         raise ValueError('select at least one atlas module or use the local profile')
-    command = [parts / 'bodies/build/bin' / resolvers[graph]]
+    command = [executable(parts, graph)]
     for module in modules:
         provider, _, name = module.partition('.')
         if provider != 'bodies' or not name:
@@ -46,7 +73,7 @@ def resolve_profile(name, parts):
             command.append('--with=' + name)
         else:
             command.extend(['--with', name])
-    return profile, command
+    return command
 
 
 def paired_sample(command, source, frame, point, target, options):
@@ -119,8 +146,16 @@ def query(parts, argv):
         args.near = [value.strip() for value in args.near]
     if args.schema and args.world:
         parser.error('--schema reads registrations only, omit --world')
-    command = selection(args.profile, parts)
-    sampling = command[0].name == 'sample'
+    profile, command, pin = load_selection(args.profile, parts)
+    sampling = profile['graph'] == 'bodies.sample'
+    pinned_source = None
+    if pin and 'worldSha256' in pin and not args.schema:
+        if not args.world:
+            parser.error('this profile requires its pinned --world file')
+        # Verify the exact bytes sent to the graph even if the file is replaced.
+        pinned_source = args.world.read_bytes()
+        if hashlib.sha256(pinned_source).hexdigest() != pin['worldSha256']:
+            raise ValueError('pinned worldSha256 changed')
     if sampling and not args.schema and not args.world:
         parser.error('the sample provider needs --world for instance queries')
     options = {k: getattr(args, k) for k in ('resolution', 'reality', 'revision')}
@@ -131,17 +166,17 @@ def query(parts, argv):
         if not frame or not target or frame.startswith('--') or target.startswith('--'):
             parser.error('expected a sample frame and target ID')
         if args.include_point:
-            pair = paired_sample(command, args.world.read_bytes(), frame, point, target, options)
+            source = pinned_source if pinned_source is not None else args.world.read_bytes()
+            pair = paired_sample(command, source, frame, point, target, options)
             print(json.dumps(pair, separators=(',', ':')))
             return 0
         command.extend([frame, *point])
         command.extend(f'--{k}={v}' for k, v in options.items() if v is not None)
-        with args.world.open('rb') as source:
-            return subprocess.call([*command, target], stdin=source)
+        return run_world([*command, target], args.world, pinned_source)
     if any(v is not None for v in options.values()):
         parser.error('--resolution, --reality and --revision require --sample')
     browsing = args.browse is not None or args.near is not None
-    if browsing and (command[0].name != 'atlas' or args.with_ray):
+    if browsing and (profile['graph'] != 'bodies.atlas' or args.with_ray):
         parser.error('browse and near require an atlas provider without --with-ray')
     if args.with_ray:
         ray = os.environ.get('RAY', parts / 'ray/build/ray')
@@ -151,13 +186,19 @@ def query(parts, argv):
         command.extend(['--register', 'ray', forms.stdout])
     if args.schema:
         return subprocess.call([*command, '--schema'], stdin=subprocess.DEVNULL)
-    world = args.world or (parts / 'bodies/atlas/example.jsonl' if args.profile == 'atlas'
+    world = args.world or (atlas_world(parts) if args.profile == 'atlas'
                            else APP / 'worlds/showcase.jsonl')
+    if browsing:
+        options = ['--browse', args.browse] if args.near is None else ['--near', *args.near]
+        return run_world([*command, *options], world, pinned_source)
+    for key in ('path', 'resolve', 'inspect'):
+        value = getattr(args, key)
+        if value is not None:
+            return run_world([*command, '--' + key, value], world, pinned_source)
+
+
+def run_world(command, world, pinned_source):
+    if pinned_source is not None:
+        return subprocess.run(command, input=pinned_source).returncode
     with world.open('rb') as source:
-        if browsing:
-            options = ['--browse', args.browse] if args.near is None else ['--near', *args.near]
-            return subprocess.call([*command, *options], stdin=source)
-        for key in ('path', 'resolve', 'inspect'):
-            value = getattr(args, key)
-            if value is not None:
-                return subprocess.call([*command, '--' + key, value], stdin=source)
+        return subprocess.call(command, stdin=source)

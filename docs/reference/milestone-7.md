@@ -172,6 +172,32 @@ page digest matched. Trace contact and display selection before increasing
 ground density. Keep the profile optional and the learned relief guide
 offline pending partition-independent drainage checks.
 
+### Next · Continuous surface materials and object-to-material decomposition
+
+First compare soil, thatch and mineral grit on native terrain while keeping
+the same plants, stones and display budgets. Use the habitat profile on
+5158/p3 near 22.784°, −151.512°, heading 321.4°. Record an approach,
+an angled pause, a downward view and a return at 2020 × 1200.
+
+The control page `5/53512/14168` matched the worker digest through 258
+recorded frames. It supplied 16,872 ground plants and Ray accepted 6,216.
+All 72 canopy plants, 339 chips and five blocks passed. Both small-object
+budgets filled. The camera reported 0.624 fines and 0.749 organic mat.
+These signals can overlap. They already include provider contributions
+before display selection.
+
+1. Evaluate material colour, surface slopes and roughness together as
+   fine elements fall below pixel scale. Compare direct and grazing light.
+2. Have providers register supported surface properties and coverage.
+   Keep biological and geological rules with their owners. Preserve
+   missing inputs, stable placement keys and archived resources.
+3. Trace individual contact and selection decisions. Test the contribution
+   of unresolved objects without counting the same cover or shadow twice.
+   Preserve genuinely bare ground. Compare with a material-only view.
+4. Recheck the same motion at full and reduced resolution, a dense stand,
+   sterile minerals and ice. Check page boundaries, temporal stability,
+   median and p95 GPU cost before deciding on defaults.
+
 ### Sparse checks by default
 
 Use the tables as a menu of contrasts across the milestone. For an

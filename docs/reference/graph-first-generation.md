@@ -348,6 +348,24 @@ decoding. Each clip recomputes a full owner and halo. Request mixed
 facts once per owner and subdivide only when a trace needs more room.
 A compact trace omits minerals. A partial trace cannot establish absence.
 
+#### Stone size follow-up
+
+The measurements above used fixed 12 cm chips. [Bodies 68791cc](https://github.com/splativerse/bodies/commit/68791cc)
+adds `chipSizeRevision: 1` for new mineral and ice resources. Equivalent
+diameter is the square root of major times minor axis. The size draw
+varies it continuously from 12 to 24 cm independently of shape. Smaller
+pieces are more frequent. This is an illustrative distribution. The
+bank and intact-span constraints on larger blocks are unchanged.
+
+At the same 17305/p2 flower the two chips measured 22.3 and 16.7 cm.
+The 16 m disk still held all 733 plants, with 24 fragments. Over nine
+pages each on 5158/p3, 17305/p2 and 9354/p6, the worker supplied
+10,139 chips and 259 blocks. Every plant and block record matched
+the fixed-size control. Both small open patches stayed empty.
+Measured block diameters ranged from 0.658 to 1.552 m in this sample.
+The [paired check](../../tests/stand_field/README.md#does-a-wider-visual-trunk-displace-a-stone)
+keeps the original mesh experiment reproducible.
+
 #### One position can have several memberships
 
 [Run the scale checks](../../tests/stand_field/README.md#check-placement-and-inventory-at-larger-scales).

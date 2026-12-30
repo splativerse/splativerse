@@ -25,16 +25,31 @@ def perturb(stand, args, seed):
     body, sea, home, _, flower = stand.SITES[seed]
     data = stand.measure.manifest(seed, body, args.bin)
     manifest = json.loads(data)
-    assert manifest.pop('basalContactRevision') == 1
     pool = manifest['pool']
+    # Hold chip sizing at the original milestone 2 revision for the
+    # historical loss counts. Also compare the current size distribution.
+    varied = manifest.pop('chipSizeRevision', None)
+    assert varied in (None, 1)
+    fixed = json.dumps(manifest)
+    assert manifest.pop('basalContactRevision') == 1
     legacy = json.dumps(manifest)
     requests = list(stand.requests(home, stand.measure.landscape(sea, *home), pool))
     looks = args.bin/'looks'
-    baseline = explain.worker(looks, data, requests)
+    baseline = explain.worker(looks, fixed, requests)
     assert baseline == explain.worker(looks, legacy, requests)
     if args.previous:
         assert baseline == explain.worker(args.previous, legacy, requests)
-    assert baseline == explain.worker(args.variant, data, requests[::-1])[::-1]
+    assert baseline == explain.worker(args.variant, fixed, requests[::-1])[::-1]
+    if varied:
+        revised = explain.worker(looks, data, requests)
+        assert revised == explain.worker(args.variant, data, requests[::-1])[::-1]
+
+        def retained(reply):
+            return [item for item in stand.decode(reply, pool)[1]
+                    if item['properties'].get('layer') != 'chip']
+
+        for old, new in zip(baseline, revised, strict=True):
+            assert retained(old) == retained(new)
     # Positive control. The same perturbation must affect historical clearance.
     current = census(stand, baseline, pool)
     wide = census(stand, explain.worker(args.variant, legacy, requests), pool)
@@ -102,7 +117,8 @@ def disk(stand, args, flower, radius):
     assert nearest == 'fragment-1-7011203388959755619'
     shoots = sum('parentId' in rows[k] for k in plants)
     flowers = sum(rows[k]['properties'].get('morphology') == 'flowering-herb' for k in plants)
-    expected = (10, 20, 2, 2, 37) if radius == 2.5 else (283, 450, 21, 25, 977)
+    fragments = 24 if json.loads(data).get('chipSizeRevision') == 1 else 25
+    expected = (10, 20, 2, 2, 37) if radius == 2.5 else (283, 450, 21, fragments, 977)
     assert (len(plants)-shoots, shoots, flowers, len(stones), len(decisions)) == expected
     print(radius, 'owners', len(owners), 'clips', len(children), 'roots', len(plants)-shoots,
           'shoots', shoots, 'flowers', flowers, 'stones', len(stones), 'nearest', nearest,

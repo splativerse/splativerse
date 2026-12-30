@@ -103,7 +103,8 @@ eligibility for ray queries. Review the frames for occlusion and light.
 
 ## Does a wider visual trunk displace a stone?
 
-Use Life `20ecca5` and Bodies `cd09dd4` on `feature/population-decisions`.
+Use Life `20ecca5` and Bodies `68791cc` on `feature/population-decisions`.
+For the original fixed chip sizes use Bodies `cd09dd4`.
 Run from the application checkout alongside Life, Bodies and Latentverse.
 Reuse the survey directory containing the compiled `terrain` helper. The
 experiment changes one base ring in a private copy of Life. It leaves the
@@ -124,13 +125,21 @@ python3 -B tests/stand_field/shared_ground.py /tmp/stands \
 
 Add `--previous PATH` for a stock `looks` built from Bodies `67cd66a` with
 Life `ba9cf3b`. Omit `--repeats` outside Linux. Both workers consume the
-same manifest. Removing only `basalContactRevision` selects historical
-clearance. The positive control must lose chips there. The revised
+same manifest. The script removes `chipSizeRevision` to replay the
+original fixed chip control. Removing `basalContactRevision` from
+that control selects historical clearance. The positive control must lose chips there. The revised
 worker must return identical complete pages with either mesh, even
 after reversing the requests and restarting. The probes compare
 mixed census centres in the same chart as the survey. They clip full
 page records on the client and independently clip plant decisions at
 the worker. A compact plant reply cannot count stones.
+
+With variable chip sizes, the test also compares revised pages against
+the wider mesh and checks that every plant and block matches the fixed
+control. On 17305/p2 the 16 m disk holds 24 fragments with variable
+sizes and 25 with fixed sizes. The 2.5 m disk holds the same two
+stones. Run the Bodies `looks-fragments` and `looks-stream-replay`
+tests for the scale values, shape bins and archived resource checks.
 
 ## Check placement and inventory at larger scales
 

@@ -7,6 +7,7 @@ image. A person and an agent can collect the same evidence.
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
 | [Explore a seasonal sky and a living coast](../docs/tutorials/sky-and-coast.md) | `./splat 704 --no-session` | Add Life for the separate 5158 landing |
+| [Query a region before rendering](#query-a-region-before-rendering) | `./splat graph --profile region --schema` | Bodies with Life, optional CPU terrain probe |
 | [Replay the physical comparisons](#replay-the-physical-comparisons) | Run the route list from a clean build | Linux with the private displays |
 | [Check interactive startup](#check-interactive-startup) | `./splat journey startup` | Linux with virtual KWin and Xwayland |
 | [Discover and pin a generated coast](#discover-and-pin-a-generated-coast) | `./splat journey home` | Private display with Life enabled in Bodies |
@@ -60,6 +61,43 @@ panel share one command language. Directives such as `wait` belong in a
 file. The Python launcher already implements commands such as `review`
 outside the session. A Python file placed in this directory has no
 effect on the session's vocabulary.
+
+## Query a region before rendering
+
+Run from the application checkout with Bodies built with Life. Each query
+uses the same world file and starts a fresh sampler. The optional terrain
+probe supplies ground measurements without a viewer. For a different
+build layout, set `SPLATIVERSE_TERRAIN_PROBE` to the absolute path of
+`wind_fetch` first. Unset it to see which observations survive without it.
+
+```sh
+work=$(mktemp -d)
+export SPLATIVERSE_TERRAIN_PROBE="${SPLATIVERSE_TERRAIN_PROBE:-$(realpath ../ray/build/wind_fetch)}"
+./splat graph --profile region --schema > "$work/schema.json"
+python3 ../latentverse/schema.py < "$work/schema.json" > "$work/schema.html"
+../bodies/build/bin/system 5158 --with climate --with biosphere > "$work/world.jsonl"
+echo '{"id":"spot","kind":"scene","parent":"p3","asset":"survey/reference","latitude":22.7011208,"longitude":-151.4149915,"height":0}' >> "$work/world.jsonl"
+./splat graph --profile region --world "$work/world.jsonl" --sample spot 0 0 0 0 0 p3 > "$work/point.json"
+./splat graph --profile region --world "$work/world.jsonl" --sample spot 0 0 0 0 960 p3 --resolution 2 > "$work/region.json"
+```
+
+The sample arguments are frame, three local offsets in metres, epoch in
+seconds, radius in metres and target ID. The added scene names a coordinate
+frame. It supplies no climate, terrain or organisms. For a point use radius
+zero and omit resolution. For a footprint check each observation's reported
+resolution and units. The provider may use a different working scale.
+Supply `--reality ID` and `--revision ID` to carry the caller's identifiers.
+
+Inspect `targets[0]["bodies.column-pressure"]` at the point and
+`targets[0]["life.cover"]` in the region. Unsupported pressure at a given
+radius cannot establish vacuum. Missing terrain cannot establish bare ground.
+Read `status` and the reason in `none` before consuming a value.
+An unavailable profile fails the command. Use a custom selection for
+a build without Life. The viewer's `--with-ray` form registration
+is independent of CPU observations and cannot be added to `--sample`.
+
+Run `python3 tests/region.py` for the [joint review](../docs/reference/milestone-7.md#regional-registration-trial).
+It prints a compact JSON report and exits unsuccessfully on a mismatch.
 
 ## Replay the physical comparisons
 

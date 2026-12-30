@@ -71,6 +71,14 @@ class Profiles(unittest.TestCase):
             self.assertIn('unregistered kind star', graph('--world', world, '--path', 'sun', reject=True))
         self.assertIn('missing-ray', graph('--with-ray', '--schema', reject=True))
 
+    def test_sample_requires_a_world_and_compatible_resolver(self):
+        request = ('--sample', 'spot', '0', '0', '0', '0', '8', 'p3')
+        self.assertIn('bodies.sample', graph(*request, reject=True))
+        self.assertIn('--world', graph('--profile', 'region', *request, reject=True))
+        self.assertIn('require --sample', graph('--resolution', '2', '--schema', reject=True))
+        self.assertIn('without --with-ray', graph('--profile', 'region', '--with-ray',
+                                                 '--world', 'unused', *request, reject=True))
+
     def test_invalid_selection(self):
         with tempfile.TemporaryDirectory() as d:
             profile = Path(d) / 'test.json'

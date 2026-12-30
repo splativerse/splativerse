@@ -1,0 +1,4 @@
+{
+  "graph": "bodies.sample",
+  "modules": ["bodies.landscape", "bodies.regional-ice", "bodies.biosphere"]
+}

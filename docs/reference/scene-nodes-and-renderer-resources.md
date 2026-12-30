@@ -161,6 +161,7 @@ question about the world.
 | --- | --- | --- | --- |
 | `local` (default) | Latentverse scene | Base frames and scenes | Application showcase |
 | `planet` | Bodies atlas | Planets and moons | Application showcase |
+| `region` | Bodies sample | Landscape, regional ice and biosphere | Explicit `--world` required for instances |
 | `atlas` | Bodies atlas | Seven named extensions | Bodies atlas example |
 
 Select one of `--schema`, `--path ID`, `--resolve ID` or `--inspect ID.PROPERTY`. Schema export reads no instances. Its `extensions` list gives the registered names and requirements. Other queries accept `--world FILE` to override the example. A module makes a kind available. The selected world still has to supply or generate the instance.
@@ -171,7 +172,15 @@ For a custom selection, pass `--profile FILE.json` with the same two keys as the
 {"graph":"bodies.atlas","modules":["bodies.stars","bodies.planets"]}
 ```
 
-Custom profiles default to the showcase. The application maps provider IDs to installed binaries. Profiles cannot name executables. An empty atlas selection is an error because the underlying atlas command would enable every module. A local scene requires an empty extension list. Run `python3 tests/profiles.py` in the application checkout with Latentverse and Bodies built to verify profile selection. These profiles currently apply to graph queries only. The generated system session and catalog playback keep their own configurations.
+The [region profile](../../profiles/region.json) selects registered
+providers in a Life-enabled Bodies build. A custom profile such as
+`{"graph":"bodies.sample","modules":["bodies.landscape"]}` works without
+Life. An empty sampler selection keeps its base providers. Use
+[`--sample`](../../programs/README.md#query-a-region-before-rendering)
+for a point or footprint. All sampler instance queries require
+a world file, including custom selections.
+
+Custom atlas and local profiles default to the showcase. The application maps provider IDs to installed binaries. Profiles cannot name executables. An empty atlas selection is an error because the underlying atlas command would enable every module. A local scene requires an empty extension list. Run `python3 tests/profiles.py` in the application checkout with Latentverse and Bodies built to verify profile selection. These profiles currently apply to graph queries only. The generated system session and catalog playback keep their own configurations.
 
 ## Compare the schemas
 

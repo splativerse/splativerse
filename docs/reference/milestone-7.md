@@ -24,6 +24,60 @@ and [rock silhouettes](graph-first-generation.md#fracture-variety-review)
 remain controls for later integration. Keep the open [#51](https://github.com/splativerse/splativerse/issues/51)
 findings separate from the five review points tracked in [#50](https://github.com/splativerse/splativerse/issues/50).
 
+### Register a world before depicting it
+
+Eight areas of work share the five review points below. Start each
+with a question the graph can answer without a viewer. Use the
+[region profile](../../programs/README.md#query-a-region-before-rendering)
+to check contributions together. Keep missing evidence explicit.
+The study names describe responsibilities. Only executable registrations
+establish what is available.
+
+| Work | First question | Review |
+| --- | --- | --- |
+| Physical atmosphere | Which medium and reference surface feed light and sound here? | 1 |
+| Geography | Which seeded structures, material resistance and wear explain this valley? | 2 |
+| Hydros | Where can liquid collect, freeze, drain or leave sediment? | 2 |
+| Lithos | Which source and transport path explain the clasts or exposed bed here? | 3a |
+| Plantae | Which lineages fit the available space, moisture and support? | 3b |
+| Regional weather | Where are the fronts, cloud layers and precipitation at this epoch? | 4 |
+| Ray | Which observations reach the actual scene, sound and detail levels? | 5 |
+| Integration | Can independent queries recover the same causes, IDs and omissions after eviction? | All |
+
+**A seed describes a geological snapshot.** Formation, uplift, erosion,
+deposition and accumulated soil development can be inferred or generated
+in bounded steps. Record the revision, assumptions and stable causes needed
+to reconstruct them. Advancing or reversing the clock must leave the
+ridge, channels, deposits and established roots in place. Evaluate orbital
+motion, lighting, wind, waves and weather at the requested time. A storm
+can change today's surface wetness. A permanent change to a deposit would
+need separate persistence. Live geological evolution is outside M7.
+
+### Regional registration trial
+
+On 5158/p3 the combined sampler registered 47 extensions and 106
+observation providers with the CPU terrain probe. At the flower site
+the point reported 136,648 Pa. The 8 m radius survey reported ground
+and canopy cover of 31% and 71%. At 960 m these were 14% and 43%.
+The layers can overlap. This is a scale comparison at a single site.
+
+Of the 106 observations at 960 m, 42 were available, 43 unsupported,
+15 unknown and 6 inapplicable. Pressure requires a point. Substrate
+material stayed unknown. At 43,200 s the slope received direct light
+after starting in darkness. Relief, contributing area, regolith depth
+and lineage pool were unchanged. Reversing the profile list recovered
+the same schema and original sample. Leaving Life unselected removed
+its fields while preserving the tested terrain values. Omitting the
+probe left cover missing and point pressure available.
+
+This tests composition in one regional resolver. The atlas, generated
+system, individual Life patch and rendering adapters still export
+separate contracts. Linking a birth environment to a material inventory,
+tracing a patch to individual plants and connecting the live sound input
+remain separate checks. Structures and Events have design notes only.
+Keep provider-specific measurements out of the host and the renderer
+independent of graph evaluation.
+
 ### Sparse checks by default
 
 Use the tables as a menu of contrasts across the milestone. For an

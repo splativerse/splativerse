@@ -24,26 +24,33 @@ def selection(name, parts):
         if modules:
             raise ValueError(f'{graph} cannot install {modules[0]}')
         return [parts / 'latentverse/build/scene']
-    if graph != 'bodies.atlas':
+    resolvers = {'bodies.atlas': 'atlas', 'bodies.sample': 'sample'}
+    if not isinstance(graph, str) or graph not in resolvers:
         raise ValueError(f'unknown graph provider {graph}')
     # With no selectors the atlas executable would install every extension.
-    if not modules:
+    if graph == 'bodies.atlas' and not modules:
         raise ValueError('select at least one atlas module or use the local profile')
-    command = [parts / 'bodies/build/bin/atlas']
+    command = [parts / 'bodies/build/bin' / resolvers[graph]]
     for module in modules:
         provider, _, name = module.partition('.')
         if provider != 'bodies' or not name:
             raise ValueError(f'{graph} cannot install {module}')
-        command.extend(['--with', name])
+        if graph == 'bodies.sample':
+            command.append('--with=' + name)
+        else:
+            command.extend(['--with', name])
     return command
 
 
 def query(parts, argv):
     parser = argparse.ArgumentParser(prog='splat graph', description='Inspect a graph without starting a UI.',
                                      allow_abbrev=False)
-    parser.add_argument('--profile', default='local', help='local, planet, atlas or a profile JSON file')
+    parser.add_argument('--profile', default='local', help='local, planet, atlas, region or a profile JSON file')
     parser.add_argument('--world', type=Path, help='read instances from this JSON Lines file')
     parser.add_argument('--with-ray', action='store_true', help='include forms from the configured Ray build')
+    parser.add_argument('--resolution', help='requested sample spacing in metres')
+    parser.add_argument('--reality', help='sample reality identifier')
+    parser.add_argument('--revision', help='sample world revision')
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--schema', action='store_true', help='export the registered vocabulary')
     action.add_argument('--path', metavar='ID', help='show placement and typed references')
@@ -51,6 +58,8 @@ def query(parts, argv):
     action.add_argument('--inspect', metavar='ID.PROPERTY', help='explain a property')
     action.add_argument('--browse', metavar='ID', help='show the atlas frame and its children and siblings')
     action.add_argument('--near', nargs=4, metavar=('KIND', 'X', 'Y', 'Z'), help='find the nearest placed atlas frame')
+    action.add_argument('--sample', nargs=7, metavar=('FRAME', 'X', 'Y', 'Z', 'SECONDS', 'RADIUS', 'TARGET'),
+                        help='query registered observations in a world frame, with distances in metres')
     # Older argparse versions treat a negative CELL:METRES as a switch.
     # Prefix negative axis tokens only while parsing this fixed-arity option.
     argv = list(argv)
@@ -65,6 +74,22 @@ def query(parts, argv):
     if args.schema and args.world:
         parser.error('--schema reads registrations only, omit --world')
     command = selection(args.profile, parts)
+    sampling = command[0].name == 'sample'
+    if sampling and not args.schema and not args.world:
+        parser.error('the sample provider needs --world for instance queries')
+    options = {k: getattr(args, k) for k in ('resolution', 'reality', 'revision')}
+    if args.sample:
+        if not sampling or args.with_ray:
+            parser.error('--sample needs a bodies.sample profile without --with-ray')
+        frame, *point, target = args.sample
+        if not frame or not target or frame.startswith('--') or target.startswith('--'):
+            parser.error('expected a sample frame and target ID')
+        command.extend([frame, *point])
+        command.extend(f'--{k}={v}' for k, v in options.items() if v is not None)
+        with args.world.open('rb') as source:
+            return subprocess.call([*command, target], stdin=source)
+    if any(v is not None for v in options.values()):
+        parser.error('--resolution, --reality and --revision require --sample')
     browsing = args.browse is not None or args.near is not None
     if browsing and (command[0].name != 'atlas' or args.with_ray):
         parser.error('browse and near require an atlas provider without --with-ray')

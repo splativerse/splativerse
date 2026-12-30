@@ -155,3 +155,28 @@ The test checks one shared edge in the unwarped reference network, the
 authored atlas path and a separate orbital reference. It follows declared
 reads from three system properties with a cap of 32 distinct observations.
 See [the results and limits](../../docs/reference/graph-first-generation.md#shared-ground-results).
+
+## Compare the fracture palettes
+
+Use Bodies 68791cc as the first build and b0dd13d as the second, both
+with Life 20ecca5. The two builds must agree on the worker revision.
+Install Pillow alongside NumPy. Run from the application checkout with
+the two binary directories and a fresh output path.
+
+```sh
+python3 tests/stand_field/fragment_shapes.py BEFORE/bin AFTER/bin OUTPUT
+```
+
+The [comparison](fragment_shapes.py) uses one catalogue per pair. It
+checks the whole manifest, prototype declarations, materials and other
+assets for equality. The fragment OBJ files and scatter ID must change.
+Both sets of OBJ and MTL files remain in the output for inspection.
+`comparison.json` records the median overlap and the number of pairs
+with at least 90% overlap across matching side, end and plan views.
+
+Each mask is the union of the projected triangles in its own 256 × 256
+bounding box. Intersection over union removes the shared empty background.
+Each axis is scaled independently to exclude changes in size or aspect
+alone. These views include the buried base. The test measures variety in
+the available palette. Placement frequency, rotation, lighting and
+occlusion still affect the user's view.

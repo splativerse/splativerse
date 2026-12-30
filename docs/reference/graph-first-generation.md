@@ -366,6 +366,65 @@ Measured block diameters ranged from 0.658 to 1.552 m in this sample.
 The [paired check](../../tests/stand_field/README.md#does-a-wider-visual-trunk-displace-a-stone)
 keeps the original mesh experiment reproducible.
 
+#### Fracture variety review
+
+[Bodies b0dd13d](https://github.com/splativerse/bodies/commit/b0dd13d)
+changes the fracture planes in Lithos. The graph still resolves which
+stones belong at a site. The adapter chooses a mesh by body and prototype
+tag, fits its exposed height and burial, and keeps it inside the reserved
+disk. Broad slabs, leaning faces and broken shoulders can share the same
+nominal dimensions. They are illustrative shapes. The exposed form does
+not establish the age or transport history of the material.
+
+[Repeat the palette comparison](../../tests/stand_field/README.md#compare-the-fracture-palettes)
+against 68791cc. Across six bodies, the number of projected pairs with
+at least 90% overlap fell from 1,649 to 241 out of 2,448. Each pair is
+compared along three axes after normalizing the projected dimensions.
+The 96 prototypes still have 320 triangles each. Total fragment OBJ
+size went from 991,765 to 991,788 bytes.
+
+| System and body | Projections | Close before | Close after | Median overlap before and after |
+| --- | ---: | ---: | ---: | --- |
+| Kept 190/p12 | 198 | 152 | 11 | 0.916 → 0.823 |
+| Kept 190/p5 | 828 | 520 | 61 | 0.909 → 0.823 |
+| 10/p13 | 828 | 588 | 103 | 0.914 → 0.846 |
+| 5158/p3 | 198 | 135 | 12 | 0.913 → 0.816 |
+| 17305/p2 | 198 | 122 | 34 | 0.908 → 0.870 |
+| 9354/p6 | 198 | 132 | 20 | 0.914 → 0.834 |
+
+The two workers returned identical replies over 38 pages with reversed
+request order. This included nine terrain pages per plate host and one
+controlled flat page each for dry rock and frozen water. Of 294,080
+records, 16,931 were chips and 1,376 were blocks. Equivalent diameters
+ranged from 12 to 24 cm for chips and 0.658 to 1.564 m for blocks.
+The most frequent 190/p12 block mesh still accounted for 56 of 523
+blocks. The same tag repeats at different sizes and spins. Each plate
+palette has 12 mineral slots. Uniform dry and frozen surfaces have 24.
+
+For the four launcher checks, start with the biosphere profile selected.
+Use `go BODY LAT LON`, wait for Ray and use `ray goto` with the local
+address prefix, the same coordinates, height 0 and the heading and pitch
+below. Append `surface` to the command. Use fixed exposure 2 for the ice
+and planted views. Read the scatter ID and placement digest separately
+in `whereami`. The resource ID changed at every landing. The accepted
+counts and digests matched, with no surface worker failures.
+
+| System and body | Latitude, longitude | Heading, pitch | Accepted | Scene prototypes | Digest prefix |
+| --- | --- | --- | ---: | ---: | --- |
+| Kept 190/p5 | −7.3377269, −28.3366886 | 85.36, −30.49 | 1,157 | 24 | `6d5c6ef7` |
+| Kept 190/p12 | 26.3638710, −47.3892361 | 248, −18 | 549 | 12 | `49367d16` |
+| 10/p13 | 0, 0 | 265, −30 | 1,532 | 24 | `67586ddb` |
+| 17305/p2 | 39.2835605, −70.9526185 | 29, −46 | 6,944 | 60 | `ff8d14b0` |
+
+Let the planted view settle. Early submissions varied despite the same
+digest. After an extra seven seconds both runs submitted 950,136.
+On a Radeon RX 7900 XTX at 800 × 600 the last 60 positive GPU frame
+samples per landing had medians within 0.03 ms of the corresponding
+control. This small stationary check cannot predict flight performance
+at desktop resolution. Six alternating timed exports per build per
+host gave median changes below 1.3 ms including process startup.
+These checks leave the operator build and the meadow flight for review.
+
 #### One position can have several memberships
 
 [Run the scale checks](../../tests/stand_field/README.md#check-placement-and-inventory-at-larger-scales).

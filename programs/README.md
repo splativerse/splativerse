@@ -1740,6 +1740,41 @@ measurements in `halo` for both exact detail levels. Check
 the ring out of sparse surveys where adjacent samples represent
 distant plots. See the [results](../docs/reference/milestone-6.md#stem-spacing-across-page-edges).
 
+### Inspect the live ground
+
+With a surface-capable installation, start a session and choose fresh
+socket paths if you want to follow it from another terminal.
+
+```sh
+session=$(mktemp -d)
+echo "$session"
+./splat 5158 --browse --with biosphere --no-session \
+  --socket "$session/control" --watch-socket "$session/watch"
+```
+
+In the session, run `graph walk p3 cloud` to see the current cloud setting
+and its origin. Try `go p3 22.753 -151.474`. Wait for the surface to load,
+then compare these queries.
+
+```text
+graph walk
+graph walk here
+graph walk here flower
+graph walk here shrub
+```
+
+The first command follows Navigator's focus. The others follow Ray.
+Compare the provider trials and the worker's individual draws in the same
+window. Shared stands can carry blooms even when no individual flower
+record was sent. A missing proposal for a form only describes that window.
+Check the nearby search for omissions before concluding the area is empty.
+
+Run `./splat observe /path/to/session/watch events` with the printed
+directory to follow results. A local client can send a newline-terminated
+command to the private control socket. Look for `entry.details.walk` on
+completed body entries or a separate `walk` event for a ground sample.
+The watch endpoint stays read-only.
+
 ### Explain a flower and a gap without a window
 
 From the application checkout, build the same prerequisites as the

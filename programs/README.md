@@ -157,11 +157,15 @@ before calling `rollback`. Keep the referenced builds and input files.
 
 ### Try the consolidated build
 
-If you have the local modules review checkout alongside this application,
-build it with a separate Latentverse checkout. Run from the application
-directory. The environment change below lasts for the subshell.
+From the application directory, clone [modules](https://github.com/splativerse/modules)
+and [Latentverse](https://github.com/splativerse/latentverse) alongside it.
+Skip either clone if you already have that checkout. See the
+[build prerequisites](https://github.com/splativerse/modules#try-the-consolidated-providers).
+The installation selection lasts for the subshell.
 
 ```sh
+git clone https://github.com/splativerse/modules.git ../modules
+git clone https://github.com/splativerse/latentverse.git ../latentverse
 python3 ../modules/build.py --latentverse ../latentverse --with-life
 (
   export SPLATIVERSE_INSTALLATIONS="$PWD/../modules/build/live/graphs.json"

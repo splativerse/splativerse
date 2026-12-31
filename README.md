@@ -156,7 +156,8 @@ combines the installed atmosphere, landscape and living cover providers.
 Use `./splat graph --profile region --schema` to inspect the registrations.
 This profile requires the Life-enabled Bodies sampler.
 The [consolidated build instructions](programs/README.md#try-the-consolidated-build)
-explain how to select a local modules checkout for one shell.
+explain how to build [splativerse/modules](https://github.com/splativerse/modules)
+and select its providers for one shell.
 
 The default profile uses Latentverse alone. The planet and atlas profiles select different extensions from one Bodies build. The example positions and classifications come from Bodies. The atlas scans its small named world, measures distance to each placed frame and returns at most 128 children and 128 siblings. Unplaced entries can still be opened by name. Use `graph near any 0 0 0` to start a fresh path or replace `any` with a kind and supply three `CELL:METRES` axes. The example origin is independent of the live camera.
 

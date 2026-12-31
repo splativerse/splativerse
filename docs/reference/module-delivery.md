@@ -64,8 +64,8 @@ versions needs an explanation and a comparison of the affected paths.
 
 ## Delivery order
 
-Steps 1 and 2 are available on the application review branch. Steps 3a
-and 3b have a [local build for comparison](#migration-and-build-recovery).
+Steps 1 and 2 are available on application `main`. Steps 3a
+and 3b have a [consolidated build for comparison](#migration-and-build-recovery).
 Step 4 has a [headless pilot](#inspect-the-rust-pilot).
 The [field tests](milestone-7.md) describe
 the outcomes we want on a planet. These steps describe how to ship them.
@@ -123,9 +123,9 @@ paths as controls. Neither establishes support for arbitrary material layers.
 
 ## One modules repository
 
-**Local review repository · `modules` on `review/m71`.** The checkout
-combines Bodies, Life, Structures and the Events design. Publication as
-`splativerse/modules` remains a separate decision. One change can update a
+[splativerse/modules](https://github.com/splativerse/modules) brings
+Bodies, Life, Structures and the Events design together on public `main`.
+One change can update a
 producer, its consumers and their shared fixtures. A user can still choose
 Structures alone or inspect a sterile world without installing Life.
 
@@ -512,8 +512,8 @@ a change in which roots survived.
 
 ### Inspect the Rust pilot
 
-From the application checkout, use the local modules review branch,
-Latentverse and the Ray CPU terrain probe. Each generator has its own
+From the application checkout, use the [sibling checkouts](../../programs/README.md#try-the-consolidated-build)
+and the Ray CPU terrain probe. Each generator has its own
 Rust crate and tests. A private adapter links the four into the sampler.
 The profile selects which observations to register. Both the build option
 and the selectors are opt-in.
@@ -551,7 +551,7 @@ inputs and streamed viewer comparisons are still open.
 
 ### Trace the pilot into Ray
 
-Use the same local modules branch and the preparation commands above.
+Use the same modules checkout and the preparation commands above.
 From the modules directory, export the verified sample into a fresh
 directory and inspect its named objects.
 

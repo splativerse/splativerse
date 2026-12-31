@@ -3,6 +3,7 @@ id: 01.009.R
 domain: world
 mode: reference
 related:
+  - "[[ADR-113]]"
   - "[[ADR-110]]"
   - "[[ADR-109]]"
 aliases: []
@@ -17,6 +18,14 @@ order. The field checks here define what those modules must explain together.
 The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
+
+**M7.3** · [Resource delivery](module-delivery.md#m73-resource-delivery).
+Start with procedural PBR textures and a headless material query from one
+observation. Track executable GPU offers and other consumers separately.
+
+**M7.2** · [Studies audit](module-delivery.md#m73-resource-delivery).
+Catalogue and standalone execution checks passed. Use the two live ground
+windows as placement controls while connecting new resources.
 
 **M7.1** · [Independent modules and material foundations](module-delivery.md#choosing-a-test-world).
 The named worlds and routes below document earlier runs. Choose equivalent

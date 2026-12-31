@@ -3,6 +3,7 @@ id: 01.002.R
 domain: world
 mode: reference
 related:
+  - "[[ADR-113]]"
   - "[[ADR-107]]"
   - "[[ADR-106]]"
   - "[[ADR-105]]"
@@ -16,11 +17,10 @@ aliases: []
 
 # Integration roadmap
 
-**Current priority** · [Independent modules and verification](module-delivery.md).
-Begin with a read-only inventory of the existing graph and renderer contracts.
-A developer should be able to distinguish an absent provider, a failed
-observation, an empty patch and a display limit. The [delivery order](module-delivery.md#delivery-order)
-covers lifecycle changes, Rust ports and retiring redundant code.
+**Current priority** · [M7.3 resource delivery](module-delivery.md#m73-resource-delivery).
+Trace a module's procedural surface through the graph, a headless material
+query and a lit view in Ray. The [delivery order](module-delivery.md#delivery-order)
+retains the lifecycle, Rust port and retirement checks.
 
 The [M7 goal register](milestone-7.md#m7-goal-register) retains the field
 checks for atmosphere, terrain, deposits, living cover and regional weather.

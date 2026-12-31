@@ -3,6 +3,7 @@ id: 01.011.R
 domain: world
 mode: reference
 related:
+  - "[[ADR-113]]"
   - "[[ADR-105]]"
   - "[[ADR-106]]"
   - "[[ADR-108]]"
@@ -12,6 +13,65 @@ aliases: []
 ---
 
 # Independent modules and verification
+
+## M7.3 Resource delivery
+
+**Goal.** Follow one physical observation from a selected Rust module to
+a reusable procedural material in Ray and a headless consumer. Establish
+where the output came from, what it cost and which consumer used it.
+[ADR-113](../architecture/world/ADR-113-let-modules-offer-typed-resources-on-demand.md)
+proposes the ownership and resource contract. This work extends step 4
+of the [delivery order](#delivery-order).
+
+**M7.2 baseline.** At Studies `f75310d` the audit covered 14 catalogue
+entries. Eleven optional compute providers ran through a standalone
+Vulkan runner. The live woodland and prairie workers listed those eleven
+registrations and five active detail generators. The woodland window
+had no shrub proposals. All 506 admitted flowers shared stands. Track
+missing proposals separately from resource delivery.
+
+### First proof
+
+Start with one Lithos surface and its dry roughness. Use a measured
+moisture input or state the test value explicitly. Offer an aligned
+procedural PBR tile set from the owning module. Let Materia apply wetting
+where permitted. Keep the physical roughness query available without a
+texture bake. One CPU implementation and an existing Ray form are enough
+to prove this boundary. A GPU path has its own execution check below.
+
+| Stage | Deliverable | Check before advancing |
+| --- | --- | --- |
+| 1 · Discover | Publish a provider-owned, versioned material offer with its dependencies, scale, channel conventions, cost bounds and supported forms. Inspect it through the selected graph. | With Ray closed, distinguish absent, unsupported, measured zero and missing moisture. Trace dry and effective roughness to the same source. Verify an unrelated provider still works when this one is disabled. |
+| 2 · Produce | Resolve a bounded tile on demand. Use one seed and physical frame for base colour, normal, roughness, height and occlusion. Record the actual channels and sizes. | Repeat a sample after eviction. Check alignment at a shared edge and two resolutions. Compare physical roughness with the declared texture response before filtering. Keep a locked finish unchanged. |
+| 3 · Consume | Deliver through the normal Looks and Ray path under an opt-in profile. Record the selected form, generation, binding and use. | Hold the camera and compare two lighting directions with the current material control. Capture a grazing approach and return. Verify stable placement keys, reported fallback with the offer disabled, bounded memory and frame cost. |
+
+Stages 1–3 are the first goal. Use a mineral control without Life and
+one mixed patch. Reuse the [continuous surface review](milestone-7.md#continuous-surface-materials-and-object-to-material-decomposition).
+Preserve the previous profile and report unsupported channels honestly.
+An exported texture, a registration record or a successful dispatch alone
+cannot close stage 3.
+
+### Follow-on goals
+
+1. **Module-owned GPU work.** Move one kernel and its input packer behind
+   its provider's offer. Have Ray validate the declared layouts and bounds,
+   schedule it and reuse the result on device. Compare a Plantae stand
+   against a pinned reference and exercise a device without that feature.
+   Keep the shared shader pack as a comparison until the replacement passes.
+2. **Multiple views of one population.** Request detailed geometry,
+   aggregate Gaussians and material coverage independently for primary,
+   reflected and shadow views. Check that a distant request skips leaf
+   expansion. Track shrubs, litter and windfalls from proposal through
+   consumption at the two M7.2 sites and an authored clearing.
+3. **Shared fields and other consumers.** Resolve a Planet Lab weather
+   observation and pass an unlit parcel to Atmos. Compare integrated
+   extinction and a relit view. Exercise a physics or sound consumer of
+   the same material properties without a renderer.
+4. **Independent installation.** Add a second provider using the existing
+   forms, such as a crystal deposit with a procedural finish and collision
+   shape. Swap it through a profile with unchanged engine binaries. Test a
+   rejected version and restore the original selection before
+   [retiring duplicated paths](#when-code-can-leave).
 
 ## M7.1 · Independent modules and material foundations
 

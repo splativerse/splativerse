@@ -31,3 +31,4 @@ _Contracts shared by graph modules, the application and the renderer_
 | [ADR-110](./world/ADR-110-observe-local-sound.md) | Observe local sound | proposed |
 | [ADR-111](./world/ADR-111-offer-optional-observer-optics.md) | Offer optional observer optics | proposed |
 | [ADR-112](./world/ADR-112-share-one-session-scripting-contract.md) | Share one session scripting contract | proposed |
+| [ADR-113](./world/ADR-113-let-modules-offer-typed-resources-on-demand.md) | Let modules offer typed resources on demand | proposed |

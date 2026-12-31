@@ -1889,15 +1889,24 @@ interval (0–200 ms) takes precedence. For a timed view, enter `clock set 0`,
 wait for the scene, then use `clock speed 120` and `clock play`.
 Use `clock pause` to return to a resolved scene.
 
+### Resize a live Ray view
+
+Use `ray resolution` to see the current pixel dimensions and nearby
+sizes aligned to 16 × 16 workgroups. Try `ray resolution 1280 800` to
+reduce a 1600 × 1000 view by 36% in pixel count. Width alone, as in
+`ray resolution 1280`, keeps the current aspect ratio. The standalone
+viewer returns to windowed mode. Query again after a few frames to
+check the actual size the desktop applied.
+
 ### Measure input at different clock rates
 
 Mouse look and right-drag orbit combine pointer events once per frame.
 Ray applies the full turn by default. Try `set pointer-ease 6` live.
 Use `set pointer-ease none` to follow Ray's local preference again.
 
-Use 0 to disable it or 1–20 ms for the decay time. Ray carries at most
-half a new turn into one more frame. A reversal or release settles the
-remainder. The setting leaves keyboard movement alone.
+Use 0 to disable it or 1–20 ms for the averaging window. Ray weights
+pointer movement by elapsed time. A reversal or release settles the
+remainder immediately. The setting leaves keyboard movement alone.
 
 On foot, the camera interpolates between 120 Hz physics steps. Flight
 integrates movement over elapsed time each frame. In superhero mode,

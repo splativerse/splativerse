@@ -51,6 +51,24 @@ Preserve the previous profile and report unsupported channels honestly.
 An exported texture, a registration record or a successful dispatch alone
 cannot close stage 3.
 
+### What the first proof replaces
+
+Trace the active caller before changing a rule. The following boundaries
+come from Modules `a67ba32`. Preserve the existing default during the
+opt-in comparison. Decide on promotion, revision or removal at its review.
+
+| Current path | Decision for M7.3 | Evidence at review |
+| --- | --- | --- |
+| `patch/src/lib.rs` supplies dry roughness 0.94 for the original non-ice sample | Keep that value in the pinned control. A selected mineral source supplies its own roughness. Reuse Materia's wetting rule for both the query and maps. | Change the source once and trace both results. A missing source must not silently pick up the pilot constant. |
+| `bodies/looks/main.cpp` calls `attachPatch` with streaming off | Keep the fixed coast test as a control. Deliver the new resource through the normal streaming route in `bodies/looks/stream.cpp`. | Trace the resource from the worker receipt to a Ray binding. With streaming on and the old patch switch off, the same observation must reach Ray. |
+| Optional material selection and fallback | Record which current surface contribution the offer covers. Replace that contribution once. Preserve independent layers and the supported no-provider case. | Disable the offer and verify the original control. Enable it and prove the covered contribution is not evaluated or applied twice. Report the selected source and fallback reason. |
+
+When the new route becomes the default, remove the trial selector and
+any duplicated rule in the same change. If the trial is rejected, remove
+its production hooks and keep the comparison outside the runtime. If a
+specific caller still needs the previous path, record that caller and its
+remaining migration test in the [retirement record](#when-code-can-leave).
+
 ### Follow-on goals
 
 1. **Module-owned GPU work.** Move one kernel and its input packer behind
@@ -139,7 +157,7 @@ Each step ends with an integration review against the last working build.
 | 3b · Consolidate providers | Move the reviewed providers into [one modules repository](#one-modules-repository). Coordinate build, host and contract changes on migration branches. | Restore a clean build from the new layout, compare the step 3a observations and verify that partial profiles still work. |
 | 4 · First Rust providers | Port Lithos, Plantae and Botanist samples alongside a first Materia resolver. Use existing substrate and moisture observations and an authored Structures asset. | Compare the [shared patch](#one-patch-four-independent-providers) with enrichment on and off. Run the [ice boulder check](#ice-boulder-check) headlessly. Substitute each provider independently and publish parity gaps. |
 | 5 · Extend the world | Complete the remaining generator families. Connect Orbis, Atmos, Hydros and Sonus to the same material queries. Trace inventory to Astra, Cosmos and Nebulae as evidence becomes available. | Repeat on exposed rock, frozen ground, vacuum and a non-water medium. Explain missing formation inputs. Verify moving weather, local buoyancy and audible response independently at the requested epoch. |
-| 6 · Review and retire | Compare ordinary flights, actual page budgets and clean restores. Remove superseded paths individually. | Each removal passes the [retirement test](#when-code-can-leave). A new checkout reproduces the supported routes with the old path absent. |
+| 6 · Verify removals | Audit the removals made during each migration. Compare ordinary flights, actual page budgets and clean restores. | A new checkout reproduces the supported routes with the old paths absent. Explain every remaining compatibility branch by its consumer. |
 
 A verified step can ship independently. Keep experimental changes to
 habitat, appearance, placement budgets and Ray defaults separately selectable
@@ -683,10 +701,18 @@ as the baseline before changing renderer defaults.
 
 ## When code can leave
 
-Keep a retirement record with the old entry point, its consumers, replacement,
-last compatible revision, test evidence and recovery route. Retire one
-production path per review. Preserve independent experiments, reference
-assets, saved data and unmerged work.
+Start the retirement record when introducing a replacement. Record the old
+entry point, supported callers, new owner, last compatible revision, cutover
+test and recovery route. At each promotion, switch callers and remove the
+redundant implementation, switches, build targets and stale instructions.
+Keep regression inputs and expected results. Run the affected route from a
+clean build without the retired path. A successful comparison with both
+implementations present can hide an accidental fallback.
+
+Use a pinned build for historical reproduction. Keep a compatibility path
+in production only for a supported consumer or saved format. Exercise that
+case explicitly. Preserve independent experiments, reference assets, saved
+data and unmerged work.
 
 | Candidate | Action and proof |
 | --- | --- |

@@ -131,6 +131,21 @@ results and release resources after their final use. Report unsupported,
 unavailable, empty, deferred and failed results separately. Use a compatible
 fallback only when declared and record why it was chosen.
 
+### Replace one decision at a time
+
+Give each domain decision one authoritative implementation in a selected
+profile. Several representations may consume it. A comparison build may
+run a second implementation for measurement, with no effect on the world.
+Record the incumbent, its callers and the condition for removing the
+comparison switch when introducing its replacement.
+
+At promotion, move supported callers and remove superseded runtime branches,
+selectors and build wiring together. Keep a pinned revision and a replay
+fixture for historical comparison. When a supported reader needs an older
+format, translate at the boundary where possible. Keep a distinct fallback
+only for a named capability gap, with a test that exercises it and a report
+that identifies the selected path.
+
 ## Consequences
 
 A new module using existing forms should require only installation and

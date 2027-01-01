@@ -3833,17 +3833,30 @@ cache reset reserve
 cache reset
 ```
 
-Set any subset of the three keys. Sizes are whole MiB or GiB, with
+Set any subset of the keys. Sizes are whole MiB or GiB, with
 MiB assumed for a bare number. The limit must be positive, the reserve
 can be zero and the target is a percentage from 1 to 99. A single
 invalid value rejects the whole update. `cache config` shows the source
 of each effective value. An environment override takes precedence over
 the saved value in that process. `cache reset` clears all saved limits.
 
-Changes apply at the next storage check across sessions sharing the
+Changes apply at the next budget check across sessions sharing the
 directory. A worker waiting for space retries when the effective policy
 changes. To reclaim space immediately after lowering the budget, run
 `cache prune`. An active prediction can finish before cleanup.
+
+The producer also accepts `get cache.ram`, `get cache.vram`, and
+`cache set ram 6GiB vram 4608MiB`. Those are the defaults. The RAM
+limit applies to sampled process memory for terrain generation. The
+VRAM limit caps Torch allocations on the selected GPU. Ray has its
+own tile controls. Use `unset cache.vram` to clear just the saved GPU
+override. Active predictions keep their starting limits.
+
+`tool terrain-status` explains when a prediction has been deferred.
+Speculative neighbours need more free memory than requested surveys.
+The worker checks published surveys first, so you can still travel
+through fully cached areas on a tight generation budget. Change the
+budget or revisit the site after freeing memory to retry.
 
 The default budget is 8 GiB across all generator versions, with 20 GiB
 of free space reserved. Cleanup targets 80% of the budget. The worker

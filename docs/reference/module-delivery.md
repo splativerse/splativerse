@@ -102,9 +102,13 @@ flowchart LR
    ordinary generated worlds. Repeat with the installation manifest alone.
 - [x] Test partial builds. Modules `2f49cd0` passed seven focused tests
    with native Patch, six without it and eleven with placement enabled.
+- [x] [Bind regional placement to signed terrain](#regional-placement-checkpoint)
+   on both generated coasts. Reject mismatched geography and replay
+   the original page after movement and a long seek.
+- [ ] Move close-up ground windows and explicit stand profiles to physical
+   radii. Verify root contact and density across cube seams.
 - [ ] Migrate [standalone scenes](#before-removing-the-standalone-generator)
-   and the remaining generated scenes. Verify placement on the same
-   geography before changing that default. Delete the duplicate weather
+   and the remaining generated scenes. Delete the duplicate weather
    generator after replay passes. Keep one path for representation and lighting.
 
 ### Generated body checkpoint
@@ -128,10 +132,11 @@ SPLATIVERSE_SETTINGS="$(mktemp -d)" ./splat 704 --no-session --browse
 ```
 
 Looks selects local surveys on partial liquid water worlds with native
-Patch and no placement. A declared zero cloud cover stays clear. Inspect
+Patch. See the [placement requirements](#regional-placement-checkpoint)
+for builds with regional populations. A declared zero cloud cover stays clear. Inspect
 `weatherFallback` and scene notices for missing renderer capabilities or
-an unavailable automatic observation. Placement still samples older
-terrain. To reproduce the original opt-in check with placement suppressed,
+an unavailable automatic observation. To reproduce the original opt-in
+check with placement suppressed,
 set `SPLATIVERSE_PLANET_PROFILE='{"body":"p2","forcing":"body"}'` before
 launch. An unavailable explicitly selected survey fails the request.
 
@@ -168,6 +173,44 @@ flight and replay had median GPU times of 5.48 and 5.64 ms and 95th
 percentiles of 12.63 and 12.59 ms. Three GPU timestamps were missing
 from the first flight. The four surface selections and weather digest
 returned after eviction.
+
+### Regional placement checkpoint
+
+Modules `264b489` and Ray `6c106df0` passed the two generated coasts and
+the 39 Mixed coast checks. The control at 800 × 600 measured 5.59 ms
+median GPU time on the first pass and 4.99 ms on replay. The first pass
+lacked its last three GPU timestamps. The original region journey passed
+33 checks with automatic height selection disabled.
+
+From the Modules checkout, use a Ray advertising
+`planet height-source-stream-v1` and build the regional worker.
+
+```sh
+python3 build.py --latentverse ../latentverse --with-life --with-patch
+export SPLATIVERSE_INSTALLATIONS="$PWD/build/live-patch/graphs.json"
+unset SPLATIVERSE_PLANET_PROFILE SPLATIVERSE_PLANET_RELIEF SPLATIVERSE_HEIGHT_PROVIDER
+unset SPLATIVERSE_SURFACE_PROFILE SPLATIVERSE_REGION_WORKER
+SPLATIVERSE_SETTINGS="$(mktemp -d)" ../splativerse/splat 17305 --no-session --browse --with biosphere
+```
+
+Run `clock set 0; at p2; go p2 7.7 45`. Copy the terrain address up to
+`@` from `whereami`. Use that prefix with `ray goto` at latitude 7.7°
+and longitudes 45°, 45.012°, then 45° at the surface. Repeat on 704/p2
+at 25.3125° N and 92.8125° E, moving 0.012° east and back. At the first
+pose advance to 10,800,010,800 seconds and rewind to zero.
+
+Planet supplies one signed height snapshot. Ray samples it and passes the
+digest and physical radius to the worker on local pages and canopy surveys.
+Compare `terrain.surfaceStream` after the renderer reports `renderResident`.
+The first world crossed from cube face 4 to 0 and back. The two original
+pages recovered 1,199 and 2,531 accepted records respectively. Both restored
+the original page digest, first ID and weather hash after rewind. Check
+`looks-body-weather` for missing or stale terrain IDs and radius mismatch.
+
+The regional population covers trees, smaller plants and minerals.
+Close-up stand windows still use nominal distances. A named surface
+profile keeps its original terrain and reports `weatherFallback`, as does
+a placement build without a compatible worker or renderer.
 
 ### What shapes the ground
 

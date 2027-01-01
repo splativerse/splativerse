@@ -219,9 +219,33 @@ The provider combines plate relief, erosion, hills, uplift, basins and
 gorge cuts. Ray uses the signed result directly and connects samples
 with triangles. Shared vertices use the same height at every level.
 
-Generated recipes currently set `detailPct` to zero. They add seeded
-multi-scale noise proportional to positive elevation, so low plains
-receive little fine relief. The Mixed coast control sets `detailPct`
+Generated plate worlds use `reliefModel: "geologic-v1"` with
+`detailPct` zero. Planet samples the continuous layers behind the
+Studies Geologist contours. Inspect `observation.landforms` for uplift,
+mountain building, subsidence, basin fill, margin change, loose material
+and depth below the drainage spill. The derived sediment, ridge and
+smooth floor weights are estimates. The provider has no salt classifier.
+
+Eight seeded bands from 480 m to about 1.9 m blend rounded relief with
+folded crests. Settled interiors at full smooth floor weight receive no
+added displacement. Exposed cuts can regain detail. The height change
+tapers near the coast, preserves the sign of each sample and leaves the
+broad weather boundary intact. The terrain ID includes the model.
+
+For a regression check on 704/p2, sample 4,096 m east to west at one-metre
+intervals. Measure the RMS difference between the actual midpoint and
+the mean of each pair of endpoints 16 m apart.
+
+| Site | Centre | Earlier model | Geologic model |
+| --- | --- | ---: | ---: |
+| Plain, nine parallels spaced 0.015° apart | 25.3125° N, 92.8125° E | 3.9 mm | 12.3 cm |
+| Filled basin | 81.7147776° N, 168.1599456° E | 3.6 mm | 0.003 mm |
+| Eroded margin | 78.1869541° N, 28.8431833° E | 1.6 mm | 30.0 cm |
+
+#### Earlier offers and sampled relief
+
+Saved offers without `reliefModel` retain the earlier elevation-scaled
+noise at zero detail. The Mixed coast control sets `detailPct`
 to 80. It uses a cached elevation sample as a source of local variation.
 Planet interpolates that sample bilinearly in three projections, with
 seeded rotations, offsets and warping at pitches of 870, 90, 11 and
@@ -236,7 +260,7 @@ order and verify identical heights. For the second pass retain the
 same body and land seed, select 80% detail with the Mixed coast relief
 sample and recompute the survey identity.
 
-| Endpoint spacing | Generated RMS difference | With optional relief |
+| Endpoint spacing | Earlier generated RMS difference | With optional relief |
 | --- | ---: | ---: |
 | 64 m | 0.0160 m | 0.8111 m |
 | 16 m | 0.0036 m | 0.2134 m |

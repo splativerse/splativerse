@@ -105,7 +105,7 @@ flowchart LR
 - [x] [Bind regional placement to signed terrain](#regional-placement-checkpoint)
    on both generated coasts. Reject mismatched geography and replay
    the original page after movement and a long seek.
-- [ ] Move close-up ground windows and explicit stand profiles to physical
+- [x] [Move close-up ground windows and explicit stand profiles](#physical-ground-windows) to physical
    radii. Verify root contact and density across cube seams.
 - [ ] Migrate [standalone scenes](#before-removing-the-standalone-generator)
    and the remaining generated scenes. Delete the duplicate weather
@@ -208,9 +208,41 @@ the original page digest, first ID and weather hash after rewind. Check
 `looks-body-weather` for missing or stale terrain IDs and radius mismatch.
 
 The regional population covers trees, smaller plants and minerals.
-Close-up stand windows still use nominal distances. A named surface
-profile keeps its original terrain and reports `weatherFallback`, as does
-a placement build without a compatible worker or renderer.
+
+### Physical ground windows
+
+Modules `f5aeca5` and Ray `12b704f7` support named ground profiles on
+the same signed survey. Repeat the regional placement commands above
+with `SPLATIVERSE_SURFACE_PROFILE=community-v3` exported before launch.
+Check for `height-source-detail-v1` and `scatter-detail-v1` in Ray's
+planet capabilities. Older renderers keep the previous terrain for
+named profiles and report `weatherFallback`.
+
+The worker keeps the page chart fixed. It scales the number of proposal
+plots with the planet radius, resolves contacts and exclusions in metres
+and converts the selected centres back to page coordinates. The fine grid
+has at most 32 plots per habitat cell axis. A positive wet fraction suppresses
+extra dry detail for that cell. Where one neighbouring cell cannot cover
+the 1.25 m competition distance, check `standFallback` for regional placement.
+
+At clock zero, check `terrain.surfaceStream.detail.populationProvider`
+for `botanist.population`. Compare the home tile, nearest ID, detail bounds,
+accepted count and digest after returning. The same 2 m disk observed
+from faces 4 and 0 returned identical decisions in `looks-body-weather`.
+This test also changes grade, rejects a wrong radius, checks wet cells
+and maps the emitted records back to their proposals.
+
+| Body | Plots per cell axis | Initial detail supplied | East | GPU median at first hold |
+| --- | ---: | ---: | ---: | ---: |
+| 17305/p2 | 15 | 1,026 | 1,980 | 10.68 ms |
+| 704/p2 | 10 | 28 | 28 | 3.73 ms |
+
+The first site crosses a cube seam with half a window on the observer's
+page. The second site has a closed canopy. Counts describe supplied
+detail on that page before Ray's selection. Timings cover the last 60
+frames of each hold at 800 × 600. For ten nearest grass and stone
+contacts, reconstructing the signed terrain triangle at the recorded
+coordinates agreed with Ray within 0.023 mm.
 
 ### What shapes the ground
 

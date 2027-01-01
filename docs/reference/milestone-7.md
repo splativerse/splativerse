@@ -19,6 +19,14 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
 
+**M7.5** · [Planet-driven weather checklist](module-delivery.md#weather-acceptance-checklist).
+Move circulation, water coupling and cloud offers to independent providers.
+Verify the data path before retiring Ray's duplicate generation.
+
+**M7.4** · [Mixed coast control](module-delivery.md#m75-planet-driven-weather).
+The integrated orbit-to-shore flight passed with pinned wind snapshots.
+Keep the paired crossings, time advance, seek and replay for M7.5.
+
 **M7.3** · [Resource delivery](module-delivery.md#m73-resource-delivery).
 Start with procedural PBR textures and a headless material query from one
 observation. Track executable GPU offers and other consumers separately.

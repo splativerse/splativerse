@@ -14,6 +14,70 @@ aliases: []
 
 # Independent modules and verification
 
+## M7.5 Planet-driven weather
+
+**Goal.** Change a planet’s geography, air, liquid, rotation, seed or epoch
+and have all consumers observe the same resulting weather. A new world
+should require data alone within the supported physical range.
+
+M7.4 established an end-to-end control using Studies `e282acb`, Mixed coast
+side B, land seed 12, weather seed 1729 and ticks 64 → 65 → 64. Keep those
+values and independent exports in the tests. No runtime dependency on
+Studies, reference files or a named planet is acceptable for weather.
+
+| Owner | Responsibility |
+|---|---|
+| Planet | Resolve physical inputs and signed geography once. Distinguish ocean, land, ice, vacuum and unsupported media. |
+| Atmos | Generate bounded, time-addressable circulation, thermodynamics, cloud forms, phase, optical depth and upper layers. |
+| Hydros | Resolve water state, moisture supply, currents, wave energy and swell history from geography and wind. |
+| Graph and worker | Bind typed observations to a body, epoch, units, stable identity and provider revisions. Reuse a snapshot for probes and exports. |
+| Ray | Validate inputs, select representations and detail, scale and instance unlit shapes, and compute lighting, visibility, shadows and reflections. |
+
+### Weather acceptance checklist
+
+Use this as the shared checklist. For each completed item record the
+provider and renderer revisions, reproduction command, observations and
+remaining limits. Keep generated frames and timings outside Git.
+
+```mermaid
+flowchart LR
+    Planet -->|physical inputs| Atmos
+    Planet -->|terrain and water mask| Hydros
+    Atmos -->|wind history| Hydros
+    Hydros -->|moisture and ice| Columns[Atmos cloud columns]
+    Atmos --> Columns
+    Columns -->|unlit offer| Graph[Graph and worker]
+    Hydros -->|sea state| Graph
+    Graph --> Inspector
+    Graph --> Ray
+```
+
+- [x] Establish the Mixed coast reference. Modules `1a3784a` and Ray
+  `d54c81dd` passed the timed control with two external wind snapshots.
+  Ray `60ab8c35` passed 38 flight checks including replay. These checks
+  cover one water world and leave provider independence open.
+
+- [ ] Separate domain implementations behind shared field types. Replace
+   compiled wind digests and fixed time windows with seeded generation.
+   Test the control against independent wind, column, wave and terrain
+   observations. Compare a second radius, seed and climate, epoch boundaries,
+   a distant seek and a cold return. A weather change must leave terrain IDs intact.
+- [ ] Carry the selection through the ordinary inspector and scene worker.
+   Reject incompatible or missing inputs explicitly. Trace the hash consumed
+   by Ray and replay the four seam crossings. Measure cold and steady costs.
+- [ ] Offer unlit morphology, composition, extinction and layer data through
+   [ADR-113](../architecture/world/ADR-113-let-modules-offer-typed-resources-on-demand.md).
+   Compare shallow and convective layers, the upper veil, two light directions,
+   a reflected view and projected shadow coverage across the LOD transition.
+- [ ] Exercise dry, frozen, airless and non-water controls, including a gas
+   envelope without a ground surface. Keep unsupported cases explicit.
+   Inventory standalone scenes and partial builds before switching defaults.
+   Delete duplicate Ray weather synthesis after replacement and replay checks
+   cover its consumers. Retain one representation and lighting path.
+
+Seed 42 Plantae remains an independent follow-on. The existing resource
+and provider substitution checks still apply.
+
 ## M7.3 Resource delivery
 
 **Goal.** Follow one physical observation from a selected Rust module to

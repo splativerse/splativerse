@@ -17,9 +17,10 @@ aliases: []
 
 # Integration roadmap
 
-**Current priority** · [M7.3 resource delivery](module-delivery.md#m73-resource-delivery).
-Trace a module's procedural surface through the graph, a headless material
-query and a lit view in Ray. The [delivery order](module-delivery.md#delivery-order)
+**Current priority** · [M7.5 planet-driven weather](module-delivery.md#m75-planet-driven-weather).
+Use the [weather acceptance checklist](module-delivery.md#weather-acceptance-checklist)
+to track domain separation, deterministic seeks, renderer delivery and
+retirement of duplicate generation. The [delivery order](module-delivery.md#delivery-order)
 retains the lifecycle, Rust port and retirement checks.
 
 The [M7 goal register](milestone-7.md#m7-goal-register) retains the field

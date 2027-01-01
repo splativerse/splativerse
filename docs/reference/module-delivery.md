@@ -141,9 +141,33 @@ proposed, so raising the drawing budget cannot fill this gap.
 Modules `f79bc43` uses a smooth temperature limit for the current warm
 spreading palette. The same 256 root positions and turns produced 224
 firs, 17 oaks and 15 other broadleaf trees. Both the ground and ridge
-views loaded the updated page in Ray. Follow up on individual lineage
-suitability, a warm stand, dated ice, local finishes, shrubs and the
-Plantae lifecycle. These observations cover one cold stand.
+views loaded the updated page in Ray.
+
+Modules `00c6907` adds forest floor claims to community profiles. In the
+same 2 m radius the worker accepted 4 ferns, 2 shrubs, 14 litter clusters
+and 2 small branches. All 254 stone decisions and 256 regional canopy
+IDs stayed fixed. Five Ray views reported zero stream failures. Looking
+down at heading 330°, pitch −29°, Ray submitted meshes for 5 ferns,
+3 shrubs, 27 litter clusters and 2 branches. The frame covers a different
+area than the disk. Submission alone cannot establish pixel visibility.
+
+Botanist uses moisture, canopy fraction and estimated local shade to
+vary establishment without a diversity quota. Plantae supplies shared
+meshes and a living parent's foliage and normalized development. Stones
+take priority over deposits. Only admitted deposits can prevent rooting.
+For example, a fir sheltered a fern site and shed needles in the next
+plot. Their centres were 9.36 cm apart inside a combined 13 cm contact
+radius. Look for `surface_deposit`, `blocked_by` and `blocked_by_parent`
+in the ground decisions. The `looks-ground-window` test covers overlapping
+pages, rejected recruits, a synthetic gap, a clearing and legacy replay.
+
+This first pass evaluates CPU geometry in the near detail window. The
+fern test checks the seeded frond layout against Studies `Pinnate fern`
+at seed 1729. Field meshes simplify the leaflets. Shelter currently uses
+the nearest accepted tree within the plot's habitat cell. Test adjacent
+cell crowns, a warm control and individual lineage suitability next.
+Development is fixed per living tree. Snags, whole logs, seasonal litter,
+decay, dated ice, material response and distant coverage remain open.
 
 ## M7.5 Planet-driven weather
 

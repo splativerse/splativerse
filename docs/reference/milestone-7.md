@@ -20,10 +20,11 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 ## M7 goal register
 
 **M7.6** · [Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
-The catalogue and registration audit is complete. Next, trace one
-[field case](module-delivery.md#first-field-case) through Planet and Geologist,
-Lithos, Botanist and Plantae. Verify which resources the consumer actually
-uses, then repeat for each applicable capability. Keep Studies independent.
+The catalogue and registration audit is complete. The first
+[field case](module-delivery.md#first-field-results) traces dry substrate,
+stones, competing understory and fallen material through to Ray. Extend
+it to a warm stand, terminal growth stages and distant materials. Verify
+each consumer separately and keep Studies independent.
 
 **M7.5** · [Planet-driven weather checklist](module-delivery.md#weather-acceptance-checklist).
 The provider migration retired Ray's duplicate weather generation.

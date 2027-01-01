@@ -18,9 +18,10 @@ aliases: []
 # Integration roadmap
 
 **Current priority** · [M7.6 Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
-Trace a stand of firs from the underlying geology to the litter on the
-ground. Check the registered inputs, resource requests and evidence of use
-at each step. Return reproducible findings to independently runnable Studies.
+Use the [fir stand](module-delivery.md#first-field-results) to check how
+geology, living crowns and fallen material affect recruitment. Follow the
+same identities through growth stages and changes in viewing distance.
+Return reproducible findings to independently runnable Studies.
 Keep the [weather controls](module-delivery.md#weather-acceptance-checklist)
 and the [delivery order](module-delivery.md#delivery-order) for regression
 and retirement checks.

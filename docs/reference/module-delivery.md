@@ -117,9 +117,11 @@ flowchart LR
    positions and repeat the coupled flight.
 - [x] [Move four storm controls to Atmos](#sparse-storm-cells). Verify positions,
    angular spacing, materials, transfer to distant splats and reload.
-- [ ] Migrate [inherited standalone skies](#before-removing-the-standalone-generator)
-   and the remaining generated scenes. Delete the duplicate weather
-   generator after replay passes. Keep one path for representation and lighting.
+- [x] Separate the [standalone skies and generated templates](#standalone-skies-and-generated-templates).
+   Check the valley, the plate world, the partial adapter and the coupled replay.
+- [ ] Replace the remaining local weather consumers, including named
+   weather in direct scenes and test tools. Delete the duplicate generator
+   after replay passes. Keep one path for representation and lighting.
 
 ### Generated body checkpoint
 
@@ -226,8 +228,8 @@ explains each omission. A clear preview can retain gas. The ice surface
 on 704/p4 remains frozen. Its estimated cloud fraction of 0.00000468652
 previously became 0.05 in the scalar preview. The native route now
 reports that fraction and omits the unsupported field. Explicit requests
-for unavailable surveys still fail. Older renderers, partial installations
-and standalone scenes can still use local weather.
+for unavailable surveys still fail. Earlier renderers can still use the scalar
+preview. See [partial installations](#standalone-skies-and-generated-templates).
 
 ### Regional placement checkpoint
 
@@ -318,6 +320,11 @@ folded crests. Settled interiors at full smooth floor weight receive no
 added displacement. Exposed cuts can regain detail. The height change
 tapers near the coast, preserves the sign of each sample and leaves the
 broad weather boundary intact. The terrain ID includes the model.
+
+The regression in Modules `48299d2` checks 257 points across the same
+filled basin at six sampling footprints from zero to 1 km. Each height
+must match the broad survey exactly. A change to the classifier cannot
+silently move the check to a different basin.
 
 For a regression check on 704/p2, sample 4,096 m east to west at one-metre
 intervals. Measure the RMS difference between the actual midpoint and
@@ -686,11 +693,47 @@ The coupled survey includes convection in its lower columns. Keep
 the two contributions separate until the provider can allocate
 condensate between them.
 
-The remaining inherited control, `continents`, doubles as the Looks
-scene template. Keep authored weather out of generated bodies. Check
-the shared `world.inc` consumers and the partial adapter's
-`cloudsOf` fallback before retiring the local generator. Preserve
-independent scene loading and archived grid decoding.
+### Standalone skies and generated templates
+
+Ray `44d34851` splits the resources. Upgrade Looks to Modules
+`3e21d2b` or later first. It reads `planet/continents.inc` and still accepts earlier installations
+with only the original `continents.scene`. The new standalone scene adds a
+fair Atmos sounding to the same plate template. The 21 valley examples
+that previously inherited weather use `fair-world.inc`. Keep `world.inc`
+neutral for custom skies.
+
+When Ray advertises both `planet cloud-field-v1` and `cover-zero`, Looks
+reports any positive climate fraction in `said` and supplies a clear
+preview if the provider is missing. A supported native survey
+still supplies the coupled grid. With older capabilities the adapter
+retains the scalar preview. An explicit unavailable survey still fails.
+
+Check the `continents` and `forest` cameras on reload. Both should report
+`terrain.cloudSource` as `cloud-field`, with the same digest, address and a
+new scene serial. A uniform sounding can move with scene wind. Geographic
+grids and storm bands keep their supplied positions.
+
+For the light shaft comparison, keep the camera at 4,873 m above the sea.
+The ordinary fair deck lies below the observer, where its bright tops
+obscure shadows in the haze. Use the elevated Atmos sounding with a
+5,482 m base and fix exposure at zero stops for both surfaces.
+The matte view measured 4.14 levels along the sun rays and 2.47 residual.
+The open sea added 12.37 levels in the lower third while the sky changed
+by less than 0.01 on average, on a scale of 255.
+
+The forest kept its 0.99 px splat width as the wind brought new clouds
+into view. For the crystal occlusion check, the new camera looks through
+the edge of a bank with the light behind the camera. Removing the crystals
+changed 139 pixels above the eight-level threshold. The largest block
+difference between the glass passes was one level.
+
+The Mixed coast check passed all 39 assertions with the same weather
+bytes as before. Median GPU times at 800 × 600 were 4.57 and 4.65 ms
+on the flight and replay. Three first-flight samples were missing.
+
+Retain the archived grid reader. Direct authored weather and scalar
+cover still exercise Ray's local weather code. Check those callers
+before retiring that code.
 
 ### Native weather checkpoint
 

@@ -119,9 +119,9 @@ flowchart LR
    angular spacing, materials, transfer to distant splats and reload.
 - [x] Separate the [standalone skies and generated templates](#standalone-skies-and-generated-templates).
    Check the valley, the plate world, the partial adapter and the coupled replay.
-- [ ] Replace the remaining local weather consumers, including named
-   weather in direct scenes and test tools. Delete the duplicate generator
-   after replay passes. Keep one path for representation and lighting.
+- [x] [Retire local weather synthesis](#one-weather-renderer). Keep named
+   weather, scalar cover and archived grids usable through the same
+   projection and lighting path as provider fields.
 
 ### Generated body checkpoint
 
@@ -731,9 +731,41 @@ The Mixed coast check passed all 39 assertions with the same weather
 bytes as before. Median GPU times at 800 × 600 were 4.57 and 4.65 ms
 on the flight and replay. Three first-flight samples were missing.
 
-Retain the archived grid reader. Direct authored weather and scalar
-cover still exercise Ray's local weather code. Check those callers
-before retiring that code.
+### One weather renderer
+
+Ray `0e584ca7` removed the second weather generator. Planet, Atmos
+and Hydros own the world state. Ray projects a supplied field, selects
+detail and computes light. Archived grids still load. Standalone
+[scene names and cover](https://github.com/splativerse/ray/blob/0e584ca7/docs/scene-format.md#clouds-without-a-water-survey)
+select bundled Atmos snapshots. These are examples. To change seed,
+location or time, request a new field from the providers. No request
+leaves authored geometry alone. Explicit zero cover also suppresses
+cloud samples in a Gaussian file.
+
+The bank and storm representations share one table of 24 shapes.
+At 120 sites spanning 26 km each, levels 6 through 9 hid 26.7%, 27.7%,
+26.2% and 26.9% of the sky. The largest regional difference from
+individual banks fell from 12.3 to 3.4 percentage points. All 16,243
+sampled deck positions cleared the ground. Five crowded storm banks
+still hid less sky than five unconstrained banks, 69.2% versus 83.1%.
+
+To repeat the CPU checks from a built Ray checkout, run
+
+```sh
+ctest --test-dir build -j4 -R '^(weather|kinds|high_clouds|reference|same_tiles_.*|scene-.*|ground_split|cloud_.*|distant)$' --output-on-failure
+```
+
+All 101 checks passed. The standalone reload control verified fresh
+frames with device retention enabled and disabled. The known Qt
+presentation semaphore diagnostic remains open.
+
+Modules `3e21d2b` and Ray `0e584ca7` passed 39 Mixed coast checks
+through the launcher. The 3,457,724 weather bytes matched after
+eviction and replay. With the build idle, GPU medians at 800 × 600
+were 5.43 and 5.54 ms. The 95th percentiles were 10.76 and 11.16 ms.
+Three trailing GPU samples were missing on the first flight. Investigate
+the 19% increase in median time versus the previous control. It was
+already visible before the projected coverage correction.
 
 ### Native weather checkpoint
 

@@ -17,11 +17,13 @@ aliases: []
 
 # Integration roadmap
 
-**Current priority** · [M7.5 planet-driven weather](module-delivery.md#m75-planet-driven-weather).
-Use the [weather acceptance checklist](module-delivery.md#weather-acceptance-checklist)
-to track domain separation, deterministic seeks, renderer delivery and
-retirement of duplicate generation. The [delivery order](module-delivery.md#delivery-order)
-retains the lifecycle, Rust port and retirement checks.
+**Current priority** · [M7.6 Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
+Trace a stand of firs from the underlying geology to the litter on the
+ground. Check the registered inputs, resource requests and evidence of use
+at each step. Return reproducible findings to independently runnable Studies.
+Keep the [weather controls](module-delivery.md#weather-acceptance-checklist)
+and the [delivery order](module-delivery.md#delivery-order) for regression
+and retirement checks.
 
 The [M7 goal register](milestone-7.md#m7-goal-register) retains the field
 checks for atmosphere, terrain, deposits, living cover and regional weather.

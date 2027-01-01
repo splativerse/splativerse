@@ -19,9 +19,16 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
 
+**M7.6** · [Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
+The catalogue and registration audit is complete. Next, trace one
+[field case](module-delivery.md#first-field-case) through Planet and Geologist,
+Lithos, Botanist and Plantae. Verify which resources the consumer actually
+uses, then repeat for each applicable capability. Keep Studies independent.
+
 **M7.5** · [Planet-driven weather checklist](module-delivery.md#weather-acceptance-checklist).
-Move circulation, water coupling and cloud offers to independent providers.
-Verify the data path before retiring Ray's duplicate generation.
+The provider migration retired Ray's duplicate weather generation.
+Keep the [moving map comparison](module-delivery.md#moving-map-replacement)
+for remaining direct-light changes.
 
 **M7.4** · [Mixed coast control](module-delivery.md#m75-planet-driven-weather).
 The integrated orbit-to-shore flight passed with pinned wind snapshots.

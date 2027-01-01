@@ -14,6 +14,121 @@ aliases: []
 
 # Independent modules and verification
 
+## M7.6 Studies capabilities through modules
+
+**Goal.** At a given place and time, explain why a particular plant, rock
+or patch of bare ground is there. Follow its identity through the graph,
+the requested representation and the consumer. Use the same test for
+each applicable [Studies capability](https://github.com/splativerse/modules/blob/main/shaders/STUDIES.md).
+
+Studies and Splativerse inform each other. Keep each study runnable with
+its own tools and fixtures. When a field test reveals a flaw in a study,
+reduce it to a seed, inputs and expected result that reproduce there.
+Fix the reference or shader there, retest it independently, then compare
+the rebuilt module against the revised fixture. Keep adapter, placement
+and renderer fixes with their owners. A normal installation runs without
+a Studies checkout. No study needs the application to run its tests.
+
+Under [proposed ADR-113](../architecture/world/ADR-113-let-modules-offer-typed-resources-on-demand.md)
+the Rust module registers requirements, deterministic observations and
+versioned offers. Include identity, frame, units, footprint, time and
+revision. A headless query can describe a resource without creating it.
+The worker requests a bounded representation. The host resolves trusted
+installed programs, validates layouts and owns device execution. Ray
+chooses detail, visibility, lighting and transitions. Audio and other
+consumers can request their own representations of the same observation.
+
+PBR describes how a material responds to light. A module can evaluate it
+procedurally, supply baked maps or combine both. Compare detail in motion,
+response under two lights, generation and sampling costs, memory and cache
+reuse before choosing per material. Keep a cheaper fallback identifiable.
+
+### Registration and delivery checks
+
+- [x] Compare the 14 catalogue entries at [Studies e282acb](https://github.com/splativerse/studies/tree/e282acb)
+  with the 12 CLI and Vulkan entries and the 11 installed compute owners.
+  The pack shares 18 distinct shader stages. Keep exclusions explicit.
+- [x] Check an empty selection, every owner alone, all 55 pairs in both
+  orders and the full pack. Compare exact forms, targets and hashes.
+  Reject duplicate, unknown, partly invalid and conflicting selections
+  without publishing a partial schema.
+- [x] Verify the four bundled profiles, the shader profile and seven ground
+  profiles alone and alongside the pack. Ground profiles require a terrain
+  probe with footprint support.
+  Without it, report the missing `bodies.shore-fragment-area` in m².
+  A missing input must never turn into a zero stone count.
+- [x] Run one standalone Vulkan fixture per packaged owner. Validate the
+  exported programs against the reference buffers or growth counts.
+- [ ] For each live consumer record the offer, request, dispatch or CPU
+  evaluation, returned resource and actual use. Show skipped work,
+  budget cuts, failed inputs and fallback separately. Check removal and
+  substitution. Retire duplicate generators once the replacement passes.
+
+Use `splat module capabilities plantae.compute --profile PROFILE --json`
+with the shader installation. The exact offer contains its output and
+stage forms. Use `dependencies` for extension requirements. A successful
+registration can still have an untested observation and unknown activity.
+The standalone runner exercises the pack outside Ray. Existing native
+paths, including [M7.5 weather](#m75-planet-driven-weather), have their
+own evidence of use.
+
+| Catalogue entry | Standalone output or scope | Next evidence of use |
+| --- | --- | --- |
+| Planet | Upper transfer and veil | Relate coupled weather and ground samples at the same tick |
+| Geologist | Part of Planet Lab, no separate kernel | Trace relief and substrate across tile boundaries into Lithos |
+| Lithos | Surface moments | Local clasts, weathering and mineral response on the surveyed surface |
+| Botanist | Ground claims | Climate eligibility, competition, understory and rejection reasons |
+| Plantae | Growth primitives, poses and vertices | Living and dead forms, fallen material and surface response |
+| Atmos | Extinction per metre | Compare the same parcel before lighting and in a lit view |
+| Hydros | Height, foam and ice | Trace one shelf and a freezing boundary in motion |
+| Orbis | Gaussian and light records | Connect body history to the selected planet |
+| Astra | Same layout | Compare stellar spectrum and actual illumination |
+| Nebulae | Same layout | Preserve separate extinction and embedded lights |
+| Cosmos | Same layout | Trace a group from atlas address to projected field |
+| Sonus | Stereo at 24 kHz | Check the active listener and captured signal |
+| Animalia | Studies acoustics fixture only | Define a biological source and consumer before adding a selector |
+| Small | Study UI and measurements only | Identify a useful ring or small-body export and test its consumer |
+
+### First field case
+
+Use system 704, p2, 30° N 68° W, tick 0, `community-v3`. The control
+page contained 224 firs among 256 accepted trees and five coconut palms.
+At 279.04 K mean liquid-season temperature, the broad crown category
+alone allowed palms. Four ground samples under closed canopy reported
+zero grass. The worker proposed only stones. Check these observations
+before changing any density budget. Counts describe the control only.
+
+1. **Planet and Geologist** supply the settled height, water depth,
+   drainage, climate and substrate for the same body revision and area.
+   Compare the [tile weights](https://github.com/splativerse/studies/blob/e282acb/planet/TILES.md)
+   at shared parent, child and rotated edges. Linear RGBA8 holds volcanic
+   rock, basement, sediment and ice, summing to 255. Preserve the ice
+   channel through upload. Keep the [filled basin and eroded margin](#what-shapes-the-ground)
+   controls so refinement preserves flats and resolves rough slopes.
+2. **Lithos** takes those weights, exposure, slope and wetness to propose
+   local rock, fractures, weathering, loose fragments and occupied area.
+   Report where evidence is insufficient. A reference granite finish
+   alone cannot establish local lithology. Keep large relief with Planet
+   and apply each displacement once.
+3. **Botanist** filters lineages by climate and rooting conditions before
+   choosing forms. Resolve canopy, stones, grass, shrubs, litter and
+   authored clearings against the same area. Compare the cold stand to
+   a warm site and a canopy gap. Explain rejected claims and genuinely
+   bare ground. Life supplies occurrence evidence only.
+4. **Plantae** supplies geometry, organ anchors and material recipes by
+   lineage and stage. Compare Coastal conifers, Fir, seed 1729 in Studies
+   at age 50 and forced standing snag and fallen trunk at 100. Keep
+   normalized development distinct from simulation time. Trace shed
+   leaves, branches, logs and fruit to their parent and ground contact.
+   Keep the seed 42 prairie stand as a separate shared-instance control.
+5. **Materia and the consumer** resolve interactions such as wetting
+   from the source materials. Compare bark, foliage, rock and litter at
+   ground level, overhead and at grazing angles. Check coverage and
+   lighting through geometry, Gaussians and distant materials. Revisit
+   after eviction and rewind. Require stable IDs and decisions, bounded
+   work and a trace from admitted records to actual drawing. A texture
+   can depict litter while a queryable log needs its own identity.
+
 ## M7.5 Planet-driven weather
 
 **Goal.** Change a planet’s geography, air, liquid, rotation, seed or epoch
@@ -1198,7 +1313,7 @@ Track four independent facts for each capability.
 | Active | A session actually invoked the provider for this request. Report generated, admitted and presented counts separately when observed. |
 
 For example, a verified provider may return zero plants on a sterile coast.
-With Life disabled, the same question has no selected provider. If a worker
+With the plant provider disabled, report the missing selection. If a worker
 returns 100 tufts and the viewer admits 60, the report should identify the
 40 omissions and the relevant budget. If no presentation evidence exists,
 leave presentation unknown. A valid fallback verifies only the path exercised.

@@ -107,6 +107,9 @@ flowchart LR
    the original page after movement and a long seek.
 - [x] [Move close-up ground windows and explicit stand profiles](#physical-ground-windows) to physical
    radii. Verify root contact and density across cube seams.
+- [x] [Separate cloud cover from the water survey](#clear-skies-and-unsupported-media).
+   Verify zero cover, an unsupported medium, vacuum and cold replay
+   through the launcher. Preserve atmospheric gas and sea phase.
 - [ ] Migrate [standalone scenes](#before-removing-the-standalone-generator)
    and the remaining generated scenes. Delete the duplicate weather
    generator after replay passes. Keep one path for representation and lighting.
@@ -173,6 +176,51 @@ flight and replay had median GPU times of 5.48 and 5.64 ms and 95th
 percentiles of 12.63 and 12.59 ms. Three GPU timestamps were missing
 from the first flight. The four surface selections and weather digest
 returned after eviction.
+
+### Clear skies and unsupported media
+
+Modules `4c207aa` and Ray `452d6b76` passed 14 checks in eight fresh
+sessions. Use the installation in the [generated body checkpoint](#generated-body-checkpoint)
+and run these commands on system 704.
+
+```text
+clock set 0
+at p2
+go p2 22.5 84.375
+whereami
+```
+
+In a fresh session insert `state p2.cloud 0` before `at p2`. Repeat the
+original commands in a third session. Inspect `terrain.cloudSource`
+and `terrain.cloudsActive`. All three views used `weather-grid` and
+the same terrain digest. Only the middle view disabled both cloud
+layers and produced empty `bankTilesByLevel` and `sheetTilesByLevel`.
+The original weather digest returned on replay. The local significant
+wave height was 0.247 m throughout. At 50 km, heading 90° and pitch
+−42°, median GPU time was 7.78, 1.96 and 7.68 ms respectively at
+800 × 600. These are whole frames during a hold.
+
+The graph forwards zero cloud cover as `forcing.clear`. The weather
+revision gains `/clear-v1`. The provider removes both optical layers
+and the inset while retaining wind, wave energy and ice. Ray checks
+all cells before skipping cloud work. A clear observer cell alone
+cannot disable a distant bank.
+
+| System and body | Reason the coupled model declined | Ray cloud source |
+| --- | --- | --- |
+| 704/p4 | Solid sea | clear |
+| 685713/p2 | Methane condensate | clear |
+| 6675/p2 | No active atmosphere | vacuum |
+| 6675/p1 | Dry surface | clear |
+| 1/p3 | Climate outside the pressure model | clear |
+
+For an automatic request with compatible providers, `weatherFallback`
+explains each omission. A clear preview can retain gas. The ice surface
+on 704/p4 remains frozen. Its estimated cloud fraction of 0.00000468652
+previously became 0.05 in the scalar preview. The native route now
+reports that fraction and omits the unsupported field. Explicit requests
+for unavailable surveys still fail. Older renderers, partial installations
+and standalone scenes can still use local weather.
 
 ### Regional placement checkpoint
 
@@ -510,8 +558,18 @@ cover or a suspended substance. Start with the nine `weather-*` cases,
 defaults and generated scenes. This count only includes explicit forms.
 The archived grid reader and standalone scene synthesis are separate
 compatibility concerns.
-The 12 explicit scenes passed loading checks through Ray `295ca502`.
-Visual replay and removal of the standalone generator remain open.
+
+Ray `452d6b76` rendered all 12 explicit scenes and the inherited
+`continents` case with `terrain.cloudSource` set to `local`. To repeat
+the baseline, set epoch zero before including each scene. Keep its
+camera at 480 × 360. Use fixed zero exposure for landscapes and the
+authored zero stops for the two solid scenes. Capture after four
+seconds and again one second later. Confirm the address stays fixed
+and clouds stay active. The mean absolute RGB difference between
+holds ranged from 0.054 to 1.27 on a scale of 255. Animation can
+continue during the hold. Both `cloud-receiver` and `mirror-ring`
+reported Vulkan semaphore reuse (`VUID-vkQueueSubmit-pSignalSemaphores-00067`).
+These pairs establish the baseline for a future provider replay.
 
 For each consumer record its replacement, a passing replay or scene
 check, and the obsolete code removed. A bare Ray checkout must still

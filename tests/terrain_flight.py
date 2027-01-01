@@ -52,7 +52,11 @@ class Flight:
         raise TimeoutError(f"No reply to {command} in {timeout} s")
 
     def pose(self):
-        return json.loads(self.request("whereami", '{"address"'))
+        view = json.loads(self.request("whereami", '{"address"'))
+        grid = view["terrain"].get("weatherGrid", {})
+        if grid.get("currentSpans", 0) and grid.get("currentHeight") != view["terrain"]["heightSource"]:
+            raise RuntimeError("Current geometry belongs to a different terrain revision")
+        return view
 
     def survey(self, before, timeout):
         end = time.monotonic() + timeout
@@ -134,7 +138,9 @@ class Flight:
                 raise RuntimeError("Changed resolution, lighting, exposure or survey during replay")
         if math.dist(back["position"], orbit["position"]) > 1:
             raise RuntimeError("Camera missed the return position")
+        grid = ground["terrain"].get("weatherGrid", {})
         return dict(marks=self.marks, transfer=delta, height=orbit["terrain"]["heightSource"],
+                    currentSpans=grid.get("currentSpans", 0), currentMotion=grid.get("currentMotion", False),
                     ground=ground["address"], epoch=epoch, exposure=orbit["exposureMode"])
 
 
@@ -186,8 +192,12 @@ def main():
                     p.terminate()
     if p.returncode:
         raise RuntimeError(f"Splat exited with code {p.returncode}")
+    # The synchronous screenshot writer can add over 100 ms on a hold.
+    # Include the settling frames on each leg, ending before its capture.
+    marks = result["marks"]
+    legs = [(start + marks[a], start + marks[b]) for a, b in (("down", "ground"), ("up", "return"))]
     with events.open() as data:
-        stats = measure(map(json.loads, data), start + result["marks"]["down"])
+        stats = measure(map(json.loads, data), windows=legs)
     result["firstFrameSeconds"] = stats.pop("firstHandoff") - start
     result["loads"] = loads
     result["motionCaptures"] = args.motion

@@ -3924,7 +3924,12 @@ namespace and omit `--studies`.
 Each run saves three screenshots, a session log, events and
 `results.json`. Check the terrain digest, epoch, resolution and camera
 before comparing runs. Add `--motion` on a separate run for pictures
-during both legs. Taking pictures can affect frame intervals.
+during both legs. The flight report counts active frames from each
+travel command through settling, ending before the screenshot at the
+next hold. Extra captures during motion can affect frame intervals.
+The standalone frame tool includes the whole log by default. On every
+camera sample the flight checks that any current spans belong to the
+reported terrain revision.
 Ray's first handoff, the host's loading interval and active frame
 percentiles measure different parts of the visit. The loading interval
 uses the observed loading events, polled every 5 ms. It includes any
@@ -3933,9 +3938,11 @@ These timings stop short of desktop presentation.
 
 The default clock is 18000 seconds. Use `--epoch 0` for a sunlit
 sterile coast. Ray's `surface` arrival puts the camera 2 m above dry
-ground or 30 m above open water. Use `--height 2` for a lower view
+ground or a surveyed current and 30 m above open water.
+Use `--height 2` for a lower view
 at sea level. This height is absolute above the reference radius.
-For a brook use the surveyed water level plus the desired clearance.
+For an explicit height above a brook, add the desired clearance to the
+surveyed water level.
 
 To measure the coast in the current **Ray view**, right-click Navigator's
 session history and choose **List diagnostics**. **Insert** fills an

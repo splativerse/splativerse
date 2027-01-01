@@ -67,7 +67,7 @@ def compare(a, b):
     }
 
 
-def measure(events, since=None, until=None):
+def measure(events, since=None, until=None, *, windows=None):
     """The interval logged by Ray resets on idle. Never subtract across an idle gap."""
     intervals, gpu = [], []
     serials, sources, changes = set(), {}, []
@@ -81,6 +81,8 @@ def measure(events, since=None, until=None):
             if first_frame is None:
                 first_frame = at
             if (since is not None and at < since) or (until is not None and at > until):
+                continue
+            if windows is not None and not any(a <= at < b for a, b in windows):
                 continue
             args = line.split()
             interval, cost = float(args[1]), float(args[5])

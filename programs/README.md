@@ -4,6 +4,13 @@ Use a command file to repeat an exploration. Use a diagnostic tool when
 you need to compute something from a graph query, a camera sample or an
 image. A person and an agent can collect the same evidence.
 
+For a short route, paste `at p3; go p3 -1.7747275 -169.9358368;` at the session
+prompt and press Enter. Each command works like a separate line. The final
+semicolon is optional. Empty segments are ignored. Quotes and backslashes
+can protect a semicolon and stay in the text. Tab completes the last command.
+For a pause between views, use a command file with explicit waits and one
+command per line.
+
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
 | [Explore a seasonal sky and a living coast](../docs/tutorials/sky-and-coast.md) | `./splat 704 --no-session` | Add Life for the separate 5158 landing |
@@ -53,7 +60,7 @@ image. A person and an agent can collect the same evidence.
 | [Sequence commands](#writing-a-program) | `run NAME` in a session, with directives in `NAME.splat` | Available |
 | [Investigate a moving defect](#investigate-a-moving-defect) | `ray record` in the session and `./splat review` from the shell | Available |
 | Inspect a live session without steering | [`./splat observe`](../README.md#observe-without-steering) | Available |
-| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Available with Ray’s `wind_fetch` target |
+| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Wind comparisons require Ray’s `wind_fetch` target |
 
 `./splat` examples are shell commands from the application checkout.
 Inside a running session, the terminal, Navigator and Ray's command
@@ -1937,6 +1944,19 @@ reduce a 1600 × 1000 view by 36% in pixel count. Width alone, as in
 viewer returns to windowed mode. Query again after a few frames to
 check the actual size the desktop applied.
 
+For a larger window at the same render budget, try
+`ray resolution 1280 1024 1.5` (1920 × 1536 display pixels) or
+`ray resolution 1280 1024 2x` (2560 × 2048). Dragging the window keeps
+the scale. Omit the scale on the next resize to restore 1×. Check
+`pixels`, `displayPixels` and `scale` with `ray resolution`.
+
+Press **Ctrl+Shift+P** in Ray or type `ray screenshot` to save a PNG at
+render resolution without the HUD. Set `ray.screenshotDirectory` in
+your profile's `config.json` to an absolute path to override the default
+Screenshots folder under Pictures. The PNG's EXIF Software identifies
+the Ray build. ImageDescription contains compact JSON with the recorded
+frame, camera settings and planetary address when available.
+
 ### Measure input at different clock rates
 
 Mouse look and right-drag orbit combine pointer events once per frame.
@@ -3735,7 +3755,101 @@ For a handoff, include the recording name, time interval, frame numbers,
 what changed and the smallest replay you have. Keep raw recordings in
 the output directory. Check for local paths before sharing camera logs.
 
+## Read and change settings
+
+Use `list settings` or press Tab after `get ` to discover keys.
+The same commands work at the prompt and in a saved program.
+
+| Operation | Navigator profile | Shared terrain cache |
+| --- | --- | --- |
+| Read the effective preference | `get land-wait` | `get cache.limit` |
+| Save a value | `set land-wait 200` | `set cache.limit 16GiB` |
+| Remove one override | `unset land-wait` | `unset cache.limit` |
+
+Use `get` for a read without a prompt. The older interactive `set mode`
+still asks for a value, and `set mode none` still clears it. Ray's
+`reset` command acts on the physics scene. Use `unset` for preferences.
+
+For automation, read `entry.details.property` on a successful completed
+entry. The same fields appear after reads, writes, repeated writes and
+unsets. For example, after `set cache.limit 2GiB` the result could be
+
+```json
+{"key":"cache.limit","scope":"cache","value":"2048MiB","saved":"2048MiB","source":"saved"}
+```
+
+`value` is the effective preference as text. `saved` is the override as
+text or JSON null. `source` is `default`, `saved` or `environment`.
+`scope` is `profile` or `cache`. Check for refusal before using a result.
+For the point of effect and override order, see the storage and Ray
+sections below. From a shell, `./splat cache get limit --json` returns
+the record under `property`.
+
+## Manage terrain storage
+
+Inside Splat, run `cache status` for usage and protected bytes,
+`cache verify` to check cached artifacts, and `cache prune` to remove
+eligible entries down to the low-water mark. Verification records
+damage. Re-entering a site requests repair. For shell scripts, use
+`./splat cache status --json`, `./splat cache verify --json` or
+`./splat cache prune --json`. Keep `SPLATIVERSE_TERRAIN_CACHE` set to
+the same parent directory as your online session.
+
+Use the following commands at the prompt, in a command file, or after
+`./splat` in the shell. These examples change the shared disk policy.
+
+```text
+cache config
+cache set limit 16GiB reserve 24GiB target 75
+cache status
+cache reset reserve
+cache reset
+```
+
+Set any subset of the three keys. Sizes are whole MiB or GiB, with
+MiB assumed for a bare number. The limit must be positive, the reserve
+can be zero and the target is a percentage from 1 to 99. A single
+invalid value rejects the whole update. `cache config` shows the source
+of each effective value. An environment override takes precedence over
+the saved value in that process. `cache reset` clears all saved limits.
+
+Changes apply at the next storage check across sessions sharing the
+directory. A worker waiting for space retries when the effective policy
+changes. To reclaim space immediately after lowering the budget, run
+`cache prune`. An active prediction can finish before cleanup.
+
+The default budget is 8 GiB across all generator versions, with 20 GiB
+of free space reserved. Cleanup targets 80% of the budget. The worker
+keeps live terrain and saved observer checkpoints. Protect older or
+exported scenes with `./splat cache pin DIGEST`. Release that manual
+reference with `./splat cache unpin DIGEST`. See the
+[Planet storage settings](https://github.com/splativerse/modules/blob/main/planet/README.md#manage-the-online-terrain-cache)
+for overrides, eviction order and deferred work.
+
+### Terrain preferences for Ray
+
+Use `list settings` to inspect the current Navigator profile. These
+options apply when a new Ray process starts. Loading a different scene
+in the same process keeps the previous values.
+
+| Session command | Effect on the next launch | Environment fallback |
+| --- | --- | --- |
+| `set land-memory 750` | Allow 750 decimal MB for unused terrain tiles in system RAM. Active tiles stay resident as needed. | `RAY_LAND_MEMORY`, otherwise automatic |
+| `set land-wait 200` | Give initial terrain detail 200 ms before showing available coarse land. | `RAY_LAND_WAIT`, otherwise 600 ms |
+| `set cover-wavelets on` | Use wavelet detail in terrain cover. | `RAY_COVER_WAVELETS`, otherwise on |
+
+Use `set land-memory none` to restore the launch environment or Ray's
+automatic sizing. The same reset works for each preference.
+
 ## Tool registration and composition
+
+With an installation that supplies Planet heights and a configured
+[Q8 producer](https://github.com/splativerse/modules/blob/main/planet/README.md#prepare-terrain-during-an-approach),
+start with `--online-terrain STUDIES`. Add `--terrain-gpu PYTHON` to use
+a compatible GPU runner. After `go`, enter `tool terrain-status` to see
+which terrain the last approach selected, what the worker has cached or
+published, and any failure. Re-enter the site to adopt a finer result
+or retry. The command reads session state and needs no wind sampler.
 
 To measure the coast in the current **Ray view**, right-click Navigator's
 session history and choose **List diagnostics**. **Insert** fills an

@@ -75,11 +75,13 @@ class Flight:
         self.request("ray screenshot", "Saved screenshot ")
         time.sleep(1)
 
-    def leg(self, orbit, position, descend):
+    def leg(self, orbit, position, descend, height=None):
         phase = "down" if descend else "up"
         planet = orbit["address"].split("@")[0]
         self.mark(phase)
         address = "0,130,-12 surface" if descend else "5000000,0,-90"
+        if descend and height is not None:
+            address = f"{height},130,-12"
         print(f"ray fly-to {planet}@{position},{address}", file=self.process.stdin, flush=True)
         time.sleep(1)
         end = time.monotonic() + 60
@@ -103,9 +105,9 @@ class Flight:
             time.sleep(.5)
         raise TimeoutError(f"Did not finish {phase}")
 
-    def replay(self, site, online, timeout):
+    def replay(self, site, online, timeout, epoch, height):
         _, body, position = SITES[site]
-        command = f"clock set 18000; at {body}; go {body} {position.replace(',', ' ')} orbit"
+        command = f"clock set {epoch}; at {body}; go {body} {position.replace(',', ' ')} orbit"
         self.request(command, "Ray shows ", 90)
         self.mark("loaded")
         print("ray resolution 960 600", file=self.process.stdin, flush=True)
@@ -117,12 +119,14 @@ class Flight:
                 delta["upDelta"] > 1e-6 or not delta["sameLens"] or not delta["sameEpoch"]):
             raise RuntimeError(f"Camera changed during preparation {delta}")
         self.capture("orbit")
-        ground = self.leg(orbit, position, True)
+        ground = self.leg(orbit, position, True, height)
+        if height is not None and abs(ground["heightM"] - height) > .25:
+            raise RuntimeError(f"Missed requested height {height}")
         self.capture("ground")
         back = self.leg(orbit, position, False)
         self.capture("return")
         for view in (orbit, ground, back):
-            if (view["pixels"] != [960, 600] or view["epochSeconds"] != 18000 or
+            if (view["pixels"] != [960, 600] or view["epochSeconds"] != epoch or
                     view["exposureMode"] != initial["exposureMode"] or
                     view["exposureStops"] != initial["exposureStops"] or
                     view["sceneSerial"] != orbit["sceneSerial"] or
@@ -131,7 +135,7 @@ class Flight:
         if math.dist(back["position"], orbit["position"]) > 1:
             raise RuntimeError("Camera missed the return position")
         return dict(marks=self.marks, transfer=delta, height=orbit["terrain"]["heightSource"],
-                    ground=ground["address"], exposure=orbit["exposureMode"])
+                    ground=ground["address"], epoch=epoch, exposure=orbit["exposureMode"])
 
 
 def main():
@@ -143,6 +147,8 @@ def main():
     parser.add_argument("--gpu", type=Path)
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--timeout", type=float, default=1200)
+    parser.add_argument("--height", type=float, help="Absolute destination in metres above the reference radius")
+    parser.add_argument("--epoch", type=int, default=18000, help="Hold the physical clock at this second")
     parser.add_argument("--motion", action="store_true", help="Capture extra frames during travel. Exclude from timings.")
     args = parser.parse_args()
     if args.gpu and not args.studies:
@@ -170,7 +176,7 @@ def main():
     with observe_loads(events) as loads, (folder / "session.log").open("w") as log, subprocess.Popen(
             command, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True) as p:
         try:
-            result = Flight(p, folder, start, args.motion).replay(args.site, bool(args.studies), args.timeout)
+            result = Flight(p, folder, start, args.motion).replay(args.site, bool(args.studies), args.timeout, args.epoch, args.height)
         finally:
             if p.poll() is None:
                 print("quit yes", file=p.stdin, flush=True)

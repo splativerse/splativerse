@@ -3931,6 +3931,12 @@ uses the observed loading events, polled every 5 ms. It includes any
 wait for camera confirmation. Idle timer resets are counted separately.
 These timings stop short of desktop presentation.
 
+The default clock is 18000 seconds. Use `--epoch 0` for a sunlit
+sterile coast. Ray's `surface` arrival puts the camera 2 m above dry
+ground or 30 m above open water. Use `--height 2` for a lower view
+at sea level. This height is absolute above the reference radius.
+For a brook use the surveyed water level plus the desired clearance.
+
 To measure the coast in the current **Ray view**, right-click Navigator's
 session history and choose **List diagnostics**. **Insert** fills an
 empty prompt with the operation name. Enter the arguments and press

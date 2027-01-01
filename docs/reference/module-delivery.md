@@ -85,7 +85,7 @@ flowchart LR
 - [x] [Separate reflected light and direct transmission](#cloud-shadow-transition)
    at the level 8 to 9 handoff. Repeat with identical lighting and wave
    phase, checking both cached maps and fresh ones.
-- [ ] Reduce jumps when a moving observer replaces the whole cloud map.
+- [x] Reduce jumps when a moving observer replaces the whole cloud map.
    Check the raw frames on both [oblique climbs](#cloud-shadow-transition).
 - [x] [Resolve two generated liquid water coasts](#generated-body-checkpoint)
    through the graph and scene worker. Verify the terrain radius, weather
@@ -600,6 +600,42 @@ With the production renderer and Modules `4c207aa`, all 39 launcher
 checks passed. Median GPU times at 800 × 600 were 4.63 and 4.64 ms
 for the flight and replay. The 95th percentiles were 8.17 and 8.39 ms.
 Three initial GPU samples were unavailable.
+
+#### Moving map replacement
+
+Ray `07a39db8` measures the local fade from current eye height and
+distance. The texture boundary still guards reads. Rough reflections
+sample the entire column of the outer shadow map before using the
+global mean. Both changes reuse the current frame's data.
+
+Repeat the two climbs above twice each. Track 12 × 12 pixel water
+patches through six raw frames around each upload. With Modules
+`3e21d2b` the control on Ray `0e584ca7` caught 17 uploads and the
+new renderer caught 16. Neither run repeated any samples.
+
+| Largest patch change in percentage points | Control | Camera fade alone | With outer map |
+| --- | ---: | ---: | ---: |
+| Reflected sky coverage | 21.68 | 9.41 | 3.09 |
+| Direct transmission | 7.88 | 4.27 | 5.98 |
+
+For each upload, average the absolute change over visible patches.
+The median of those averages for reflected coverage fell from 2.74
+points to 0.11, similar to ordinary frames. The fade alone gave 3.19.
+Direct light still needs work. The worst westbound patch rose from
+3.40 to 4.08 points. Uploads occurred at different heights.
+
+At the settled 112.1 to 112.3 km transition, the worst changes in 293
+matched patches were 0.40 points for transmission and 0.21 for coverage.
+Both clear holds showed full transmission and no reflected cloud signal
+in over 56,000 open water pixels each. Only count pixels whose entire
+7 × 7 neighbourhood is inside the frame and over water.
+
+All 39 Mixed coast delivery checks passed. Flight and replay each
+crossed four seams and used byte-identical weather. At 800 × 600
+the GPU medians were 4.60 and 4.71 ms, with 95th percentiles of
+8.25 and 8.35 ms. Three initial GPU samples were unavailable.
+Earlier runs reached 5.54 ms median, so compare costs under matched
+load before attributing a speed change to the shader.
 
 ### Before removing the standalone generator
 

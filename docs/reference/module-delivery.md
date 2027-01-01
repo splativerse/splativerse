@@ -92,6 +92,9 @@ flowchart LR
 - [x] [Verify regional ice at a shoreline](#regional-ice-checkpoint) separately from an entirely
    frozen sea. Compare moisture supply and rendered coverage on both sides.
    Keep unsupported condensates explicit.
+- [x] [Follow regional wave energy](#regional-wave-checkpoint) across a
+   cell edge, rebase and return. Match the provider's climate seed in
+   the inspector, snapshot and camera log. Preserve older snapshots.
 - [x] [Isolate the streaks](#cloud-motion-checkpoint) over 704/p2 at 50 km. Repeat with each cloud
    layer disabled separately and compare the underlying surface under
    fixed illumination before changing the water model.
@@ -233,7 +236,8 @@ The partial view fell between the two controls. Mean absolute red-channel
 differences were 58.30 and 27.02 out of 255, versus 0.00068 on repeat.
 The fully frozen 704/p4 reported `fullSea` and `frozenSea` without a
 liquid grid. Regional ice changes shading and moisture. Individual
-floes, collision and a travelling wave anchor remain outside this check.
+floes and collision remain outside this check. The subsequent
+[wave check](#regional-wave-checkpoint) moves beyond the survey anchor.
 
 All 17 generated-world checks, 39 Mixed coast checks and 22 focused Ray
 tests passed. At 800 × 600, median GPU times were 6.22 and 6.18 ms,
@@ -241,6 +245,47 @@ with 95th percentiles of 11.90 and 11.89 ms. The first run lacked three
 trailing GPU timings. Vulkan flagged possible reuse of two presentation
 semaphores during the first diagnostic launch. The high views still show
 streaks. Neither observation has an established cause.
+
+### Regional wave checkpoint
+
+Ray `f945fbc9` replaces the fixed survey spectrum with a mix of the
+four Hydros samples around the observer. Ray caches their wave modes,
+mixes energy by wet area and preserves phase when the local origin moves.
+It combines nearby frequencies within the 48-mode limit, retaining both
+height and slope variance. The whole visible sea still shares one local
+spectrum per frame. A distant shore can therefore inherit the observer's
+waves. The [moving reflection check](#cloud-motion-checkpoint) stays open.
+
+Modules `229a161` sends the climate seed with the grid. Ray `f4deb3c2`
+uses it for the cloud banks, sheets and wind waves. A time change keeps
+the random sequence while Atmos and Hydros update the field. Archived
+snapshots without a seed retain the previous scene and station defaults.
+
+Repeat the [generated body route](#generated-body-checkpoint) and the
+[ice sites](#regional-ice-checkpoint), then return to open water. Compare
+`terrain.weatherGrid.seed` to `planet.conditions.patch.seed` at each
+tick. The anchor's significant height remains in `terrain.weatherGrid`.
+Over water, compare `terrain.seaSurface.significantHeightM` and four
+times `terrain.heightRmsM` with the local Hydros observation. Below
+half wet coverage the packet tapers toward zero and the local estimate
+is absent.
+
+On 704/p2, seed 121251697 gave 0.24674 m on open water, 0.20610 m
+on partial ice and zero on solid ice. The open-water reading repeated
+exactly after leaving and returning. On 17305/p2 the seed was 1260755857.
+Both seeds stayed fixed through the jump to tick 1,000,001.
+The native, placement and partial builds passed 7, 11 and 6 checks
+respectively. All 23 focused Ray tests passed.
+
+On the Mixed coast flight, repeat the four cube crossings, advance
+from tick 64 to 65, return to 64, evict the scene and replay. Seed
+1729 passed all 39 checks. Across 890 frames and 886 on replay, the
+maximum significant height error against an independent interpolation
+of the supplied field was below 0.000001 m. The old fixed anchor missed
+by up to 0.0117 m on this route. This checks energy transfer only.
+At 800 × 600 median GPU time was 6.06 and 6.19 ms, with 95th percentiles
+of 12.23 and 12.25 ms. Three trailing GPU timestamps were missing on
+the first pass.
 
 ### Thin cloud checkpoint
 

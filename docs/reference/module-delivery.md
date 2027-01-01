@@ -82,9 +82,11 @@ flowchart LR
    only the suspected lower samples removed. Check levels 7 through 10.
 - [x] [Trace both cloud levels and shadow uploads](#cloud-motion-checkpoint)
    during ascent, a sea pan and a shoreline crossing.
-- [ ] Validate moving reflections and shadow continuity across a level
-   change. Measure duplicate captures with identical lighting and
-   wave phase before assigning differences to a particular effect.
+- [x] [Separate reflected light and direct transmission](#cloud-shadow-transition)
+   at the level 8 to 9 handoff. Repeat with identical lighting and wave
+   phase, checking both cached maps and fresh ones.
+- [ ] Reduce jumps when a moving observer replaces the whole cloud map.
+   Check the raw frames on both [oblique climbs](#cloud-shadow-transition).
 - [x] [Resolve two generated liquid water coasts](#generated-body-checkpoint)
    through the graph and scene worker. Verify the terrain radius, weather
    digest and replay in Ray. Report dry ground, frozen seas, vacuum,
@@ -401,7 +403,7 @@ mixes energy by wet area and preserves phase when the local origin moves.
 It combines nearby frequencies within the 48-mode limit, retaining both
 height and slope variance. The whole visible sea still shares one local
 spectrum per frame. A distant shore can therefore inherit the observer's
-waves. The [moving reflection check](#cloud-motion-checkpoint) stays open.
+waves. See the [moving reflection measurements](#cloud-shadow-transition).
 
 Modules `229a161` sends the climate seed with the grid. Ray `f4deb3c2`
 uses it for the cloud banks, sheets and wind waves. A time change keeps
@@ -540,8 +542,8 @@ The largest frame-to-frame change in mean red from 109 to 116 km was
 0.74 on a scale of 255. The duplicate sea pan differed by 0.07 on
 average in the lower water region. These means can hide local flicker
 and combine reflected light with changes in illumination. Qt framebuffer
-capture also emitted two known Vulkan memory diagnostics. Keep the
-moving reflection and shadow check open.
+capture also emitted two known Vulkan memory diagnostics. The
+[follow-up](#cloud-shadow-transition) measures the signals separately.
 
 For 704/p2 at 50 km, repeat the regional ice views with the same layer
 controls. Removing lower banks cleared the long dark streaks under low
@@ -549,6 +551,43 @@ sun. Removing upper sheets cleared thin wisps. At the partial ice site,
 the dark streak direction was 98° from horizontal against a projected
 solar direction of 94°. The shadows became rounder at higher sun.
 Shadow extent and intensity still need independent checks.
+
+### Cloud shadow transition
+
+Ray `1e9cec30` transfers optical depth from four fine streak tiles to
+their resident sheet over the last eighth of the split range. All four
+use the same parent distance. The camera draws one level. This changes
+the shadow maps and leaves the Atmos field and cloud selection intact.
+
+For the Mixed coast ascent above, stop at 111, 111.6, 111.9, 112.1,
+112.3, 112.5, 112.7, 113 and 113.6 km. Repeat in reverse. After each
+jump, wait for a new global map and at least four more frames. Track
+fixed ocean patches across all poses. In a diagnostic copy of the sea
+pass, isolate reflected cloud light, direct sun transmission and
+reflected sky occlusion before camera haze and glint. Check a clear sky
+at 112.1 and 112.7 km for full transmission and zero cloud contribution.
+
+At 112.1 to 112.3 km the last four level 8 tiles retired. Across 293
+matched patches, the largest change in mean direct transmission fell
+from 5.25 percentage points on Ray `452d6b76` to 0.28. Reflected sky
+occlusion fell from a 2.07 point change to 0.18. The short moving
+ascent reused its shadow map. These figures describe rebuilt maps at
+held poses.
+
+To force replacements in motion, climb from 86 to 138 km at the same
+latitude, heading and pitch. Fly from 45.06° E to 45.10° E, then repeat
+the climb in the opposite direction. Save raw frames alongside the
+camera log. Two passes each way caught 16 global uploads. The largest
+local changes at upload reached 8.8 percentage points for direct sun
+and 22.9 for reflected sky occlusion. Investigate the moving map extent,
+its filtered cells and the fallback beyond them separately. Use the raw
+frames for this check. On a shoreline pass a decoded H.264 patch jumped
+87 levels out of 255 while the encoder input changed by 0.14.
+
+With the production renderer and Modules `4c207aa`, all 39 launcher
+checks passed. Median GPU times at 800 × 600 were 4.63 and 4.64 ms
+for the flight and replay. The 95th percentiles were 8.17 and 8.39 ms.
+Three initial GPU samples were unavailable.
 
 ### Before removing the standalone generator
 

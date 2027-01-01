@@ -20,10 +20,12 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 ## M7 goal register
 
 **M7.8** · [Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
-Approach a new body without waiting for inference. Return after restart
-with the same terrain digest and zero generator starts. Release in stages
-with evidence for repair, storage limits, shared boundaries, safe adoption
-and frame cost. Keep the current scene pinned until the flight tests pass.
+Complete the [five release gates](module-delivery.md#release-gates).
+Join adjacent predictions and measure their memory cost first. Bound RAM
+and VRAM, verify that all providers use the joined terrain, then upgrade
+the active scene without re-entry. Replay the fir stand, dry wash and
+sterile coast before recommending a default. Keep recovery, bounded disk
+use and zero inference on a fully cached restart as regression checks.
 
 **M7.7** · [Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
 Reproduce the terrain and weather evidence first. Extend Geologist,

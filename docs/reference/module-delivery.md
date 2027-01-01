@@ -67,42 +67,64 @@ reset and an invalid value through the CLI.
 
 ### Release gates
 
-1. **Observe and recover.** Report the most recent scene selection separately
-   from worker progress, cache hits and failures. Exercise cold, warm, corrupt
-   and misdirected entries, a failed job, two terminals and A → B → A. Require
-   one producer at a time per cache, zero warm launches and no automatic
-   retry loop. A fresh request must be able to repair the same destination.
-2. **Bound persistent storage.** Account separately for raw predictions,
-   packed surveys, scratch space and resident fields. Key by graph owner,
-   recipe, fixed guide, generator, model, runtime and precision. Keep CPU
-   and GPU results separate. Give active sessions and saved scenes durable
-   references to immutable digests. Under a test quota smaller than three
-   regions, evict unused entries, restart and replay a pinned scene. When
-   pins exhaust the quota, defer new work and explain why.
-3. **Join terrain before switching.** Use body coordinates and a fixed
-   overlap rule independent of arrival order. Compare the same points
-   from both pages, including rotated cube edges and corners. Require
-   identical shared heights and wet masks. Check slopes, outlet continuity
-   and the 0/20/100% protected fan controls. Recompute drainage, Geologist
-   layers, Hydros contact, Atmos boundary inputs and Botanist/Lithos
-   placement against the agreed revision. Verify stable Plantae IDs on
-   return and keep quiet deposits flat.
-4. **Schedule and adopt during travel.** Prioritize observer demand over
+**Goal.** Fly across prediction boundaries from orbit to ground and back
+without re-entering a site. Each visible surface and its dependents must
+agree on one terrain revision. Return after restart with the same terrain
+and zero inference for a fully cached route.
+
+**Passed controls.** Keep [recovery and disk limits](#runtime-verification)
+in regression coverage. Retest corrupt and misdirected entries, interrupted
+work, simultaneous terminals, rapid A → B → A travel, saved pins and a
+quota smaller than three regions. Preserve CPU and GPU isolation, one
+cold producer per cache, explicit retry on a new visit after failure and
+visible deferral when pins exhaust the budget.
+
+Complete these priorities in order. Start collecting memory measurements
+with the first pair of fields. Record the tested revisions, commands,
+observations and remaining failures for each item.
+
+1. **Join adjacent predictions.** Start with two real cached Q8 fields.
+   Compare the same body positions from both sides before and after
+   joining. Define overlap and ownership in body coordinates independently
+   of arrival order. Repeat with reversed requests, eviction and restart,
+   multiple footprints, rotated cube edges and corners. Require identical
+   signed heights and wet masks at shared samples. Check slope and outlet
+   continuity against a single continuous reference. Preserve flat deposits
+   and the 0/20/100% protected fan controls.
+2. **Bound RAM and VRAM.** Measure resident surveys, overlap buffers,
+   transient inference and Ray allocations separately during generation
+   and travel. Compare one region with adjacent regions and repeat under
+   constrained budgets. Set limits from the measurements. Show that
+   speculative work backs off before displacing active data, memory
+   stabilizes across repeated crossings, and a refused job leaves usable
+   terrain and an observable reason.
+3. **Verify every terrain consumer.** Resolve drainage, Geologist layers,
+   Hydros contact, Atmos boundary inputs and Botanist/Lithos placement
+   from the agreed revision. Compare the same sites from both pages and
+   trace the revision through the graph, worker and Ray. Check the same
+   Plantae IDs on return and no detail placement in submerged controls.
+   Keep sign-preserving detail separate from regional changes that can
+   redirect drainage.
+4. **Adopt complete revisions during flight.** Prioritize observer demand over
    speculation, coalesce repeated requests and cancel obsolete work.
    Use the broad field during approach. Keep inference and disk waits
    off the frame path. Prepare complete provider and renderer resources
    before swapping revisions together. Defer unsafe changes underfoot.
    Reverse the flight, seek, change bodies and interrupt the producer.
-   Require no missing tiles, camera jumps or mixed revisions.
-5. **Measure before rollout.** Replay 704/p2 fir (30, −68), dry wash
+   Require no missing tiles, camera jumps or mixed revisions. Demonstrate
+   a live upgrade without another travel command and retain the previous
+   surface when a replacement fails.
+5. **Replay and decide on rollout.** Replay 704/p2 fir (30, −68), dry wash
    (35.75657858, −68.01558495) and 9354/p6 sterile coast (−5.6371012,
    67.4764364) from orbit to eye height and back. Compare procedural,
    cold CPU, cold GPU and warm runs at matched exposure and resolution.
    Record time to first frame and each field, cache bytes, peak RAM/VRAM,
-   worker starts and frame p95/p99 against the warm control. Throttle
+   inference starts and frame p95/p99 against the warm control. Throttle
    prefetch when it misses the frame budget. Review motion and pauses
    before making online generation the default or retiring the pilot.
-   Preserve explicit profiles for reference and offline replay.
+   Preserve explicit profiles for reference and offline replay. Publish
+   the comparison and a recommendation. Keep online terrain opt-in while
+   any release check remains unresolved.
 
 ## M7.7 Planet Lab field loop
 

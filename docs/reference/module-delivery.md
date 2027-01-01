@@ -65,23 +65,94 @@ flowchart LR
 - [x] Carry the selection through the ordinary inspector and scene worker.
    Reject incompatible or missing inputs explicitly. Trace the hash consumed
    by Ray and replay the four seam crossings. Measure cold and steady costs.
-- [ ] Offer unlit morphology, composition, extinction and layer data through
-   [ADR-113](../architecture/world/ADR-113-let-modules-offer-typed-resources-on-demand.md).
-   Compare shallow and convective layers, the upper veil, two light directions,
-   a reflected view and projected shadow coverage across the LOD transition.
-- [ ] Exercise dry, frozen, airless and non-water controls, including a gas
-   envelope without a ground surface. Keep unsupported cases explicit.
-   Inventory standalone scenes and partial builds before switching defaults.
-   Delete duplicate Ray weather synthesis after replacement and replay checks
-   cover its consumers. Retain one representation and lighting path.
+- [x] Deliver the unlit lower column and an independently transported
+   upper layer through the [typed resource contract](../architecture/world/ADR-113-let-modules-offer-typed-resources-on-demand.md).
+   Compare shallow and convective columns with Studies. Verify the
+   worker digest, optical moments, materials and layer visibility in Ray.
+- [x] Compare both layers with a lower-only control under two sun
+   directions. Check the reflected scene, shoreline shadows and
+   projected coverage across four levels of detail.
+- [ ] Validate moving reflections and shadow continuity across a level
+   change. Measure duplicate captures with identical lighting and
+   wave phase before assigning differences to a particular effect.
+- [ ] Resolve the atmosphere and surface from the body. Separate dry
+   ground, regional ice, fully frozen seas, vacuum and non-water
+   condensates. Test an envelope with no solid surface. A missing or
+   unsupported input must stay visible in the inspector.
+- [x] Test partial builds. Four checks passed in Bodies with native
+   Patch and no Life. A fresh build with native Patch disabled passed
+   six checks covering land, thermal fields, substrate and scene delivery.
+- [ ] Verify ordinary generated worlds and direct Ray scenes before
+   switching defaults. Migrate remaining scene consumers
+   and delete the duplicate weather generator only after replay passes.
+   Keep one path for representation and lighting.
+
+### Cloud layer checkpoint
+
+Modules `7539dae` supplies the `weather-grid-v2` resource. Ray
+`b117db4a` accepts that resource and retains an archived v1 reader.
+See `planet/README.md` in Modules for the provider comparison and
+`docs/scene-format.md` in Ray for the renderer layout.
+
+Atmos supplies the lower fractional area, optical depth, vertical
+centroid, free rise and outflow spread. The provider tests compare
+spread with the Studies recipe at every cloudy site on both surfaces
+at ticks 64, 65 and 64 again. Studies supplies the upper wind and veil
+strength. Atmos estimates the ice layer's altitude, thickness and
+optical depth. Those three estimates have no Studies reference yet.
+
+Ray selects the Gaussian models and draws the upper field as streaks
+and sheets. With an upper fraction of 0.4 and optical depth of 0.5,
+projected coverage was 18.00%, 18.00%, 16.30% and 16.31% at levels
+7 through 10. The target was 15.74%. The largest change was 1.70
+percentage points. Run the focused tests in Ray with
+
+```sh
+cmake --build build --parallel 4 --target ray scenecheck weather_test high_clouds_test
+ctest --test-dir build --output-on-failure -R '^(weather|high_clouds|cloud_shade|cloud_between|cloud_near|scene-cloud-receiver|scene-weather-.*)$'
+```
+
+For the lighting comparison, keep the signed grid, anchor and clock
+fixed. Make a second snapshot with only upper coverage (slot 3) zeroed
+and update its SHA-256 in the scene. Compare the original sun with
+world direction (0.53, 0.52, 0.67). At the shore use heading 55° and
+look 14° up, then 12° down from 45 m. Repeat at 1,500 m
+and above at 35 km using the flight addresses. The upper streaks
+disappeared in the lower-only control. Lighting changed in the water
+and on the shore. Moving waves and changes in indirect light limit
+what these captures establish about reflection alone.
+
+The integrated run passed all 39 checks at 800 × 600. The first frame
+took 863 ms wall time and 61.26 ms GPU time. Three GPU samples were
+missing from the first flight. The 3,457,712-byte tick 64 snapshot and
+all four held addresses returned after a seek and scene eviction.
+
+| Run | Median GPU | 95th percentile GPU | Shore hold median GPU |
+| --- | ---: | ---: | ---: |
+| Earlier single layer | 5.07 ms | 12.12 ms | 14.01 ms |
+| Two layers | 5.62 ms | 12.61 ms | 14.85 ms |
+| Two layers after eviction | 5.90 ms | 12.69 ms | 14.63 ms |
+
+### Before removing the standalone generator
+
+At Ray `b117db4a`, 12 committed scene files explicitly name weather,
+cover or a suspended substance. Start with the nine `weather-*` cases,
+`cloud-receiver`, `storm-front` and `mirror-ring`. Also trace inherited
+defaults and generated scenes. This count only includes explicit forms.
+The archived grid reader and standalone scene synthesis are separate
+compatibility concerns.
+
+For each consumer record its replacement, a passing replay or scene
+check, and the obsolete code removed. A bare Ray checkout must still
+open direct scenes without a graph host. A selected provider whose
+resource is unavailable must report the missing input.
 
 ### Native weather checkpoint
 
 Modules `397bdbf` separates Atmos, Hydros and their spherical grid.
 Planet still composes both through one graph observation. The selected
-profile supplies climate settings explicitly. Automatic climate selection,
-other atmospheric compositions and separate rendering of the upper layer
-remain open.
+profile supplies climate settings explicitly. Automatic climate selection
+and other atmospheric compositions remain open.
 
 Use the Modules checkout's `planet/README.md` to generate the independent
 controls at Studies `e282acb`. With those directories set, run

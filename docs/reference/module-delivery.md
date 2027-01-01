@@ -14,6 +14,182 @@ aliases: []
 
 # Independent modules and verification
 
+## M7.8 Runtime terrain diffusion
+
+A cold arrival can use procedural ground immediately. A warm arrival
+should use the same signed heights after a process restart with **zero
+inference**. Planet owns survey identity and ground. The application
+schedules work. Ray consumes a complete revision and chooses how much
+detail to display. Studies remains a stand-alone reference.
+
+The [online pilot](#online-terrain-checks) uses `--online-terrain STUDIES`
+and optionally `--terrain-gpu PYTHON`. A worker prepares a six-face Q8
+field, a fixed 1024 × 1024 region at 90 m spacing and at most one adjacent
+region. Re-enter the site to adopt a finer result. A running scene keeps
+its original digest. This is the control for each gate below.
+
+### Runtime verification
+
+Use `tool terrain-status` after an approach. It reports the last survey
+selection separately from completed work. `cached` means the packed
+survey passed validation. `published` may reuse raw fields. Consult
+the worker log to count actual model runs.
+
+The first gate passed on the fir, dry wash and coast controls for warm
+selection. On the fir approach a swapped index and a truncated survey
+both fell back to global terrain. Repacking recovered the original digest.
+Damaging the raw prediction as well required one local GPU prediction.
+Fresh processes reused all three surveys after a round trip. The queue
+tests cover competing sessions, a superseded destination and retry after
+a failure.
+
+[Storage controls](../../programs/README.md#manage-terrain-storage)
+passed a live pruning and restore trial. With a 12 MiB test budget,
+a 115.8 MiB cache fell to 9.5 MiB. At restart with a 10 MiB limit the
+fir checkpoint restored the same terrain and camera. The neighbour
+was deferred. This covers disk admission and eviction. Continue to
+measure transient RAM and VRAM during travel separately.
+
+### Configuration ownership
+
+Review environment variables when promoting an experiment. Document
+the type, allowed range, default, owner, precedence and point of effect
+for each user-facing setting. Exercise a saved value, an override, a
+reset and an invalid value through the CLI.
+
+| Scope | Examples | Decision |
+| --- | --- | --- |
+| Shared storage | Terrain limit, free reserve and cleanup percentage | `cache config` and `cache set` apply per cache root. Explicit process overrides win. |
+| Observer profile | Tile memory, first terrain wait and wavelets | Navigator `set` supplies validated values to the next Ray process. Unset preferences inherit launch defaults. |
+| Provider policy | `SPLATIVERSE_MINERAL_SIDE`, `SPLATIVERSE_MINERAL_FINISH`, `SPLATIVERSE_SURFACE_PROFILE`, `SPLATIVERSE_UNDERGROWTH` | Candidates for typed provider properties. Check advertised choices, graph identity and replay before promoting. |
+| Comparison and tracing | `RAY_CROWN_BLEND`, `SPLATIVERSE_ICE_CACHE_TRACE` | Distinguish repeatable quality options from per-run diagnostics. |
+| Installation and session | Worker executables, shader paths, control sockets, lease and request directories | Keep installation selection with the launcher. Recreate session handles every run. |
+
+### Release gates
+
+1. **Observe and recover.** Report the most recent scene selection separately
+   from worker progress, cache hits and failures. Exercise cold, warm, corrupt
+   and misdirected entries, a failed job, two terminals and A → B → A. Require
+   one producer at a time per cache, zero warm launches and no automatic
+   retry loop. A fresh request must be able to repair the same destination.
+2. **Bound persistent storage.** Account separately for raw predictions,
+   packed surveys, scratch space and resident fields. Key by graph owner,
+   recipe, fixed guide, generator, model, runtime and precision. Keep CPU
+   and GPU results separate. Give active sessions and saved scenes durable
+   references to immutable digests. Under a test quota smaller than three
+   regions, evict unused entries, restart and replay a pinned scene. When
+   pins exhaust the quota, defer new work and explain why.
+3. **Join terrain before switching.** Use body coordinates and a fixed
+   overlap rule independent of arrival order. Compare the same points
+   from both pages, including rotated cube edges and corners. Require
+   identical shared heights and wet masks. Check slopes, outlet continuity
+   and the 0/20/100% protected fan controls. Recompute drainage, Geologist
+   layers, Hydros contact, Atmos boundary inputs and Botanist/Lithos
+   placement against the agreed revision. Verify stable Plantae IDs on
+   return and keep quiet deposits flat.
+4. **Schedule and adopt during travel.** Prioritize observer demand over
+   speculation, coalesce repeated requests and cancel obsolete work.
+   Use the broad field during approach. Keep inference and disk waits
+   off the frame path. Prepare complete provider and renderer resources
+   before swapping revisions together. Defer unsafe changes underfoot.
+   Reverse the flight, seek, change bodies and interrupt the producer.
+   Require no missing tiles, camera jumps or mixed revisions.
+5. **Measure before rollout.** Replay 704/p2 fir (30, −68), dry wash
+   (35.75657858, −68.01558495) and 9354/p6 sterile coast (−5.6371012,
+   67.4764364) from orbit to eye height and back. Compare procedural,
+   cold CPU, cold GPU and warm runs at matched exposure and resolution.
+   Record time to first frame and each field, cache bytes, peak RAM/VRAM,
+   worker starts and frame p95/p99 against the warm control. Throttle
+   prefetch when it misses the frame budget. Review motion and pauses
+   before making online generation the default or retiring the pilot.
+   Preserve explicit profiles for reference and offline replay.
+
+## M7.7 Planet Lab field loop
+
+Make a measurable difference in the landscape follow from a change in
+the world. Revisit the same body, direction, footprint and time in
+[Planet Lab](https://github.com/splativerse/studies/tree/e282acb/planet),
+the Rust providers, the worker and Ray. Record the input recipe, source
+revisions and output identities alongside each comparison. When a result
+differs, isolate the first stage at which it changes. Keep Studies runnable
+on its own and keep generation dependencies out of the viewer.
+
+### First acceptance cases
+
+| Site | Vary one input | Evidence required |
+| --- | --- | --- |
+| 9354/p6, sterile basin near −3°, 70° | Geologic relief, a wind-cut deposit, fixed Q8 region | Compare equal height above ground, deposit and exposure, sky line, dry materials and absence of recruitment with the biosphere loaded. |
+| 9354/p6, coast near −5.7°, 67.5° | 0%, 20%, 100% shelf on the same raw raster | Compare signed heights to Studies, count mouths and sign changes, inspect protected paths and hold a common camera over the shore. |
+| Rain shadow, land 35, weather 1729, tick 71, site 163 | Super uplift 0% and 94%, then change local detail alone | Check wind, humidity, lift, parcel type and time reversal. Preserve the regional weather response when only the detail changes. |
+| 704/p2 fir stand and a warm control | Substrate, litter and canopy openings | Trace exposure, recruitment, organ material and lifecycle through the near and far representations. |
+| 5158/p3 skyline and a barren control | Distance, angle and low sun | Record the crest, colour, projected coverage and shadow through the same moving and held views. |
+
+### Delivery gates
+
+1. **Planet and Geologist.** Bind the Q8 guide and one fixed 90 m
+   region to a body recipe. Check axes, metres, shared cube vertices,
+   stale assets, crop sensitivity and regional overlap. Cache predictions
+   independently of the shelf slider. Next, give adjacent regions shared
+   ownership and test the same boundary after eviction and restart.
+   Use the [Geologist vector survey](https://github.com/splativerse/studies/blob/e282acb/planet/src/geologic-map.js)
+   as the feature reference. Match the regional contours and stable
+   point and path IDs alongside continuous local samples. Distinguish
+   sediment fill, the deep-basin mask and hydrological floodplains.
+   Trace the coast against the final signed terrain.
+   Compare geological layers, drainage, exposures, basalt and impacts
+   against Geologist individually before offering each capability.
+2. **Atmos and Hydros.** Keep broad orographic ascent, inflow and
+   humidity distinct from local relief. Check both sides of the ridge,
+   air and water currents, cloud bases and ice through seek and replay.
+   Sample the final signed land mask for local shore, fetch and placement.
+   Verify changes to regional forcing separately. Track outlets leaving
+   the predicted footprint as incomplete. Measure whether narrow paths
+   survive resampling before declaring them navigable.
+3. **Lithos.** Follow Geologist's exposed strata, loose depth, grade and
+   erosion into rock and surface recipes. At the mesa measure a cap,
+   a steep source, the foot and a quiet floor. Use friction, cohesion,
+   gravity and available depth for transfer. Check conservation across
+   a page edge. A fan weight alone proves no sediment transport.
+4. **Botanist and Plantae.** Compare dry, wet, sheltered and open plots
+   with the same material and weather inputs. Explain each recruitment
+   decision, including gaps, mixed niches, litter and competition.
+   Trace an accepted identity through growth, snag, fallen log and ground
+   cover. Compare geometry, cutouts, material response and projected
+   area with independently generated Studies fixtures.
+5. **Ray.** Reuse those sites to compare procedural, baked PBR and
+   hybrid offers at matched exposure. Measure spatial contrast, coverage,
+   brightness steps, motion shimmer, CPU and GPU cost and residency
+   through ground detail, mixed geometry and splats, aggregates and far
+   materials. Run the sterile case with canopy shading both enabled and
+   disabled. Keep biome selection and generation in providers. Retire
+   superseded paths once the controls pass through the normal launcher.
+
+Record a reference match, a graph observation, an accepted resource and a
+visible result separately. A new shader or registration alone closes
+none of the downstream checks. Each trial should produce a small replay
+or a reproducible mismatch for the next pass.
+
+### Online terrain checks
+
+- [x] Queue a six-face guide, the destination and one neighbouring
+  prediction from a body survey. Keep inference outside the frame
+  loop and pin each scene to a complete field. Check damaged cache
+  entries and A → B → A after restarting the consumer.
+- [x] Compare CPU and ROCm Q8 predictions and their water masks.
+  Keep separate caches because floating-point differences at sea
+  level can move a coast. Compare frame intervals while the worker
+  and Ray share the GPU.
+- [x] Apply geology-dependent fine relief to prepared fields. Compare
+  the signed mask against unmodified Planet Lab predictions on 9354/p6
+  and 704/p2. The filled basin stayed fixed. The fir region gained
+  0.273 m RMS of relief. Neither changed wet cells at the sampled centres.
+- [ ] Give adjacent fields shared ownership of a continuous height,
+  substrate and drainage surface. Test cross-face flight, backtracking
+  and restart before replacing a survey in flight. Budget speculative
+  work against busy frames. An active scene still uses one immutable survey.
+- [x] Bound shared persistent storage and check pruning under a live
+  observer, restoration, low disk space and isolated damage recovery.
+
 ## M7.6 Studies capabilities through modules
 
 **Goal.** At a given place and time, explain why a particular plant, rock

@@ -19,6 +19,24 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
 
+**M7.8** · [Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
+Approach a new body without waiting for inference. Return after restart
+with the same terrain digest and zero generator starts. Release in stages
+with evidence for repair, storage limits, shared boundaries, safe adoption
+and frame cost. Keep the current scene pinned until the flight tests pass.
+
+**M7.7** · [Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
+Reproduce the terrain and weather evidence first. Extend Geologist,
+Atmos, Lithos, Botanist and Plantae against the same named sites. Use
+contrasts between barren and living ground to improve Ray's shared
+materials, representation choices and lighting. Record which observation
+changed and what consumed it. Return a minimal independent case to
+Studies whenever it exposes a reference defect.
+
+The [online terrain checks](module-delivery.md#online-terrain-checks)
+track the transition from prepared scenes to live travel. Preserve
+signed coasts and level floors when adding detail below model resolution.
+
 **M7.6** · [Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
 The catalogue and registration audit is complete. The first
 [field case](module-delivery.md#first-field-results) traces dry substrate,

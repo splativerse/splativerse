@@ -17,14 +17,25 @@ aliases: []
 
 # Integration roadmap
 
-**Current priority** · [M7.6 Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
-Use the [fir stand](module-delivery.md#first-field-results) to check how
-geology, living crowns and fallen material affect recruitment. Follow the
-same identities through growth stages and changes in viewing distance.
-Return reproducible findings to independently runnable Studies.
+**Current priority** · [M7.8 Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
+Recovery and bounded disk caching passed the fir checkpoint trial.
+Next, verify a continuous surface across predictions
+before switching terrain under an active observer.
+
+**Field controls** · [M7.7 Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
+Compare the same site in Studies, the graph, the worker and Ray. Start
+with Q8 relief, a coastal fan and an Atmos rain shadow. Carry that
+evidence into substrate and recruitment decisions, then test how well
+Ray preserves each landscape from a walk to orbit. Keep the
+[M7.6 registration checks](module-delivery.md#m76-studies-capabilities-through-modules)
+and [fir stand](module-delivery.md#first-field-results) as controls.
 Keep the [weather controls](module-delivery.md#weather-acceptance-checklist)
 and the [delivery order](module-delivery.md#delivery-order) for regression
 and retirement checks.
+
+[Online terrain checks](module-delivery.md#online-terrain-checks) cover
+cache reuse on approach. The next step is a consistent surface across
+adjacent predictions during a continuous flight.
 
 The [M7 goal register](milestone-7.md#m7-goal-register) retains the field
 checks for atmosphere, terrain, deposits, living cover and regional weather.

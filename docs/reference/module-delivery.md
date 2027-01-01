@@ -75,10 +75,13 @@ flowchart LR
 - [ ] Validate moving reflections and shadow continuity across a level
    change. Measure duplicate captures with identical lighting and
    wave phase before assigning differences to a particular effect.
-- [ ] Resolve the atmosphere and surface from the body. Separate dry
-   ground, regional ice, fully frozen seas, vacuum and non-water
-   condensates. Test an envelope with no solid surface. A missing or
-   unsupported input must stay visible in the inspector.
+- [x] [Resolve two generated liquid water coasts](#generated-body-checkpoint)
+   through the graph and scene worker. Verify the terrain radius, weather
+   digest and replay in Ray. Report dry ground, frozen seas, vacuum,
+   methane, an unknown climate and an envelope without ground in the inspector.
+- [ ] Verify regional ice at a shoreline separately from an entirely
+   frozen sea. Compare moisture supply and rendered coverage on both sides.
+   Keep unsupported condensates explicit.
 - [x] Test partial builds. Four checks passed in Bodies with native
    Patch and no Life. A fresh build with native Patch disabled passed
    six checks covering land, thermal fields, substrate and scene delivery.
@@ -86,6 +89,56 @@ flowchart LR
    switching defaults. Migrate remaining scene consumers
    and delete the duplicate weather generator only after replay passes.
    Keep one path for representation and lighting.
+
+### Generated body checkpoint
+
+Modules `15501ed` and Ray `746cd02a` support an opt-in body profile.
+Use the installation with native Patch, the height provider and a Ray
+that advertises `height-source-radius-v1` and `weather-grid-v2`.
+Run the following from the application checkout with the Modules
+checkout alongside it. Select the matching Ray executable and scenes
+through `RAY` and `SCENES`. This example uses the `bare-patch` build
+directory. Use a separate settings directory for each run.
+
+```sh
+export SPLATIVERSE_PLANET_PROFILE='{"body":"p2","forcing":"body"}'
+export SPLATIVERSE_HEIGHT_PROVIDER="$PWD/../modules/target/release/libplanet_height.so"
+export SPLATIVERSE_INSTALLATIONS="$PWD/../modules/build/bare-patch/graphs.json"
+export SPLATIVERSE_REGION_WORKER="$PWD/../modules/build/bare-patch/bodies/bin/looks"
+unset SPLATIVERSE_PLANET_RELIEF
+SPLATIVERSE_SETTINGS="$(mktemp -d)" ./splat 704 --no-session --browse
+```
+
+In the session run `clock set 0; at p2; go p2 7.7 45`. Once loaded,
+use `whereami` to check `terrain.referenceRadiusM`, `heightSource`
+and `weatherGrid`. Set `clock set 10800010800`, wait for the new scene
+and use `clock set 0` to return. Repeat with seed 17305.
+
+| Seed | Radius in metres | Sea coverage | Weather tick sequence |
+| --- | ---: | ---: | --- |
+| 704 | 3,902,524 | 66% | 0 → 1,000,001 → 0 |
+| 17305 | 5,865,722 | 34% | 0 → 1,000,001 → 0 |
+
+Both sessions matched the worker weather digest and recovered the
+original terrain and weather after seeking. Ray rejected each survey
+with its radius changed by one metre. The `looks-body-weather` test
+in Modules checks the inspector, worker and unavailable inputs without
+a display. Six checks passed with native Patch enabled and six with
+it disabled. Ray passed 15 cloud and scene tests.
+
+Atmos derives circulation from rotation, tilt and size using a bounded
+approximation. Humidity starts at 80%. Ray uses Earth-like scattering.
+The body profile selects a settled liquid water coast and leaves other
+media outside this model. The physical checks above do not establish
+visual continuity between cloud levels. At 50 km above 7.7° N, 45° E
+on 17305/p2, a rectangular group of small clouds remained visible after
+a 14-second hold. Track that transition separately from replay identity.
+
+The Mixed coast control passed all 39 checks. At 800 × 600 the first
+flight and replay had median GPU times of 5.48 and 5.64 ms and 95th
+percentiles of 12.63 and 12.59 ms. Three GPU timestamps were missing
+from the first flight. The four surface selections and weather digest
+returned after eviction.
 
 ### Cloud layer checkpoint
 
@@ -150,9 +203,9 @@ resource is unavailable must report the missing input.
 ### Native weather checkpoint
 
 Modules `397bdbf` separates Atmos, Hydros and their spherical grid.
-Planet still composes both through one graph observation. The selected
-profile supplies climate settings explicitly. Automatic climate selection
-and other atmospheric compositions remain open.
+Planet composes both through one graph observation. This earlier
+control supplies climate settings explicitly. The generated body
+checkpoint above exercises automatic selection for liquid water.
 
 Use the Modules checkout's `planet/README.md` to generate the independent
 controls at Studies `e282acb`. With those directories set, run

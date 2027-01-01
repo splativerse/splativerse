@@ -995,7 +995,7 @@ poses need more information. Camera poses remain in observer checkpoints.
 
 ## Scan nearby systems and preview a planet
 
-Start `./splat 190 --fresh` and enter the following in the console.
+Start `./splat 190 --browse` and enter the following in the console.
 
 ```text
 find near 30.66 16 kind=planet sea>0 sea<1

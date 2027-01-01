@@ -3849,7 +3849,8 @@ start with `--online-terrain STUDIES`. Add `--terrain-gpu PYTHON` to use
 a compatible GPU runner. After `go`, enter `tool terrain-status` to see
 which terrain the last approach selected, what the worker has cached or
 published, and any failure. A `joined` selection lists the local and
-neighbour digests in that order. Saving a checkpoint protects both.
+nearest neighbour digests first, followed by any additional corner
+surveys. Saving a checkpoint protects every contributing survey.
 Re-enter the site to adopt a finer result
 or retry. The command reads session state and needs no wind sampler.
 

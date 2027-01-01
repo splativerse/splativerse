@@ -30,15 +30,17 @@ def run(args, session, folder, ray):
                   site=request.get("site"))
     pieces = [f"Last approach selected {selected}" + (f" {digest[:12]}" if digest else "")]
     if selected == "joined":
-        status["neighborDigest"] = request["neighborDigest"]
-        pieces[0] += " + " + request["neighborDigest"][:12]
+        for key in ("neighborDigest", "sideDigest", "diagonalDigest"):
+            if key in request:
+                status[key] = request[key]
+                pieces[0] += " + " + request[key][:12]
     work = " ".join(filter(None, [status.get("device", "").upper(), status["state"], status.get("stage")]))
     pieces.append(work + (" (" + status["error"] + ")" if status.get("error") else ""))
     pieces.extend(f"{stage} {result['origin']} {result['digest'][:12]}"
                   for stage, result in results.items())
     if status["state"] == "failed":
         pieces.append("Re-enter the site to retry")
-    elif any(k in results and results[k]["digest"] != digest
-             for k in (["local", "global"] if selected == "procedural" else ["local"])):
+    elif any(result["digest"] != (digest if k in ("global", "local") else request.get(k+"Digest"))
+             for k, result in results.items() if k != "global" or selected == "procedural"):
         pieces.append("Re-enter the site to use the prepared field")
     return {"summary": ". ".join(pieces) + ".", "details": status}

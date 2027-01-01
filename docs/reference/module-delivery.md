@@ -120,6 +120,17 @@ observations and remaining failures for each item.
    Plantae IDs on return and no detail placement in submerged controls.
    Keep sign-preserving detail separate from regional changes that can
    redirect drainage.
+
+   Include Navigator in the comparison. Compose `find` and
+   [nearby graph searches](https://github.com/splativerse/navigator/blob/main/line/neighborhood-search.md)
+   with system selection. Keep host budgets and report incomplete
+   catalogue coverage. Scanning must never start terrain inference or
+   render every result. On selection, draw the focused body first,
+   then fill in the system thumbnails asynchronously. Compare coasts
+   and relief with Planet at the same footprint, including a cached
+   global guide. Label approximations. Changing selection must leave
+   Ray, its terrain queue and checkpoint pins alone. Check rapid A → B
+   → A browsing, return to the saved search and first thumbnail latency.
 5. **Adopt complete revisions during flight.** Prioritize observer demand over
    speculation, coalesce repeated requests and cancel obsolete work.
    Use the broad field during approach. Keep inference and disk waits

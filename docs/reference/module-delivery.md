@@ -112,6 +112,9 @@ flowchart LR
 - [x] [Separate cloud cover from the water survey](#clear-skies-and-unsupported-media).
    Verify zero cover, an unsupported medium, vacuum and cold replay
    through the launcher. Preserve atmospheric gas and sea phase.
+- [x] [Supply standalone cloud fields](#independent-cloud-fields) without
+   coupling them to water. Compare eight skies at their archived camera
+   positions and repeat the coupled flight.
 - [ ] Migrate [standalone scenes](#before-removing-the-standalone-generator)
    and the remaining generated scenes. Delete the duplicate weather
    generator after replay passes. Keep one path for representation and lighting.
@@ -614,6 +617,46 @@ For each consumer record its replacement, a passing replay or scene
 check, and the obsolete code removed. A bare Ray checkout must still
 open direct scenes without a graph host. A selected provider whose
 resource is unavailable must report the missing input.
+
+### Independent cloud fields
+
+Modules `2ae67cf` shares the Atmos column solver and optical layout
+between the Planet survey and the standalone exporter. Ray `9c479f88`
+loads a digest-checked `cloud-field-v1` snapshot directly. See
+[the format](https://github.com/splativerse/ray/blob/9c479f88/docs/scene-format.md#clouds-without-a-water-survey)
+and [the exporter](https://github.com/splativerse/modules/blob/2ae67cf/atmos/README.md).
+From Ray, try the fair sky with
+
+```sh
+./build/ray --view --scene scenes/planet/weather-fair.scene
+```
+
+Fair, overcast, warm front, wisps, dust, smoke, mirror ring and cloud
+receiver now use four authored soundings. The viewer needs only the
+scene and its assets. Each example supplies one column for the planet.
+The reader also accepts 128 × 65 columns. A snapshot fixes the weather
+at its tick. Use the coupled provider for evolution and regional detail.
+Smoke and dust retain the authored aerosol override.
+
+Repeat the 13 baseline poses above. Check `terrain.cloudSource` is
+`cloud-field` for those eight scenes. Confirm `terrain.cloudField`
+matches the file digest, seed, tick and both optical depths, and that
+there is no `weatherGrid`. All 13 kept their camera addresses. Direct
+sunlight crossed the new fair bank with the original contrast thresholds.
+Presentation semaphore reuse was reported on both solid scenes and on
+the warm front and dust captures.
+
+Mixed coast kept the previous coupled file byte for byte. All 39 checks
+passed again with four seam crossings per clip. At 800 × 600 the flight and replay had median GPU costs of
+5.52 and 5.72 ms and 95th percentiles of 10.99 and 10.88 ms. The previous
+control was faster. Recheck under matched load before attributing the
+difference. Three first-flight GPU samples were missing.
+
+Keep `weather-storm`, `weather-storm-line`, `weather-thunderstorm`
+and `storm-front` as local controls until the provider can place
+localized storm cells and anvils. Then migrate inherited skies including
+`continents`, check the generated scene templates and partial builds,
+and remove the local synthesizer. Preserve archived grid decoding.
 
 ### Native weather checkpoint
 

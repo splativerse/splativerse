@@ -72,6 +72,9 @@ flowchart LR
 - [x] Compare both layers with a lower-only control under two sun
    directions. Check the reflected scene, shoreline shadows and
    projected coverage across four levels of detail.
+- [x] [Check thin lower layers and cirrus coverage](#thin-cloud-checkpoint)
+   against the provider's projected area. Compare the same scene with
+   only the suspected lower samples removed. Check levels 7 through 10.
 - [ ] Validate moving reflections and shadow continuity across a level
    change. Measure duplicate captures with identical lighting and
    wave phase before assigning differences to a particular effect.
@@ -132,13 +135,55 @@ The body profile selects a settled liquid water coast and leaves other
 media outside this model. The physical checks above do not establish
 visual continuity between cloud levels. At 50 km above 7.7° N, 45° E
 on 17305/p2, a rectangular group of small clouds remained visible after
-a 14-second hold. Track that transition separately from replay identity.
+a 14-second hold. The [thin cloud comparison](#thin-cloud-checkpoint)
+traces those spots to the rendering of faint lower samples.
 
 The Mixed coast control passed all 39 checks. At 800 × 600 the first
 flight and replay had median GPU times of 5.48 and 5.64 ms and 95th
 percentiles of 12.63 and 12.59 ms. Three GPU timestamps were missing
 from the first flight. The four surface selections and weather digest
 returned after eviction.
+
+### Thin cloud checkpoint
+
+With Modules `15501ed`, use seed 17305 and body p2 as above. Start at
+tick 0 and 7.7° N, 45° E, height 50 km, heading 90°, pitch −42°.
+Use fixed exposure at zero stops. Capture two identical runs, then
+zero just the seven lower fields in the 97 × 97 inset at zero-based
+columns 56–61 and rows 46–51. Update the weather hash on the diagnostic
+copy only. Keep the upper layer, wave data, geography and lighting fixed.
+
+The bright spots and dark dots disappeared when those 36 samples were
+removed. The central sample had 18% area at optical depth 0.0675, enough
+to obscure 1.17% of the ground. Ray `234783ad` shares transmission
+between translucent sheets and individual banks. The patch now produces
+a faint veil. The uniform test measured 1.22% projected coverage across
+levels 7–10. Both generated worlds passed all six checks each. The
+Mixed coast flight passed 39 checks with median GPU times of 6.22 ms
+and 5.73 ms on replay at 800 × 600. Three timestamps were missing from
+the first flight. These timings precede the cirrus change below.
+
+Ray `7dfd4cf4` scales the cirrus overlap correction with optical depth.
+In the same uniform ice test described below, projected coverage at
+levels 7–10 became 16.00%, 16.00%, 16.30% and 16.31%. The change across
+levels 8 and 9 fell from 1.70 to 0.30 percentage points. Run the
+[focused Ray checks](#cloud-layer-checkpoint) to reproduce both tests.
+All 15 passed. Camera reports now include
+`terrain.weatherGrid.sheetTilesByLevel`. This counts selected tiles
+including empty ones. It cannot establish image continuity on its own.
+
+For a stepped comparison, pin the Mixed coast tick 64 snapshot, add
+`(epoch 0)` to its standalone scene and use `exposure fixed 0`. Repeat
+the same pass twice, then omit only the upper fraction as described
+below. At 7.7058157° N, 45.08° E, heading 270°, pitch −76°, the count of
+level 8 tiles dropped from 16 at 110 km to zero at 115 km. All 45
+captures matched the requested camera, wave phase and primary light.
+At the 55° shore view the mean absolute red channel difference over
+the lower half was 0.28 out of 255 between duplicates and 3.49 with
+upper coverage removed. At 1,500 m and 44.994° E the corresponding
+values were 0.05 and 3.10. These differences include indirect light.
+A continuous flight still needs to separate reflection, cloud shadows
+and changes in the lower deck during the ascent.
 
 ### Cloud layer checkpoint
 

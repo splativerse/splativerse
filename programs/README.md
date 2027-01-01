@@ -3891,8 +3891,16 @@ which terrain the last approach selected, what the worker has cached or
 published, and any failure. A `joined` selection lists the local and
 nearest neighbour digests first, followed by any additional corner
 surveys. Saving a checkpoint protects every contributing survey.
-Re-enter the site to adopt a finer result
-or retry. The command reads session state and needs no wind sampler.
+
+For a live update, try `clock set 18000; at p2; go p2 30 -68 orbit` on
+seed 704. Hold the flight camera steady at least 100 km above the
+reference radius. Navigator prepares the full scene once the survey group
+is complete. Moving more than 10 km along the surface and holding again
+requests a new footprint. The old ground stays visible during preparation.
+Check `whereami` for the terrain actually on screen. The status command
+describes the latest provider request, which can be ahead of the view.
+Re-enter a site to retry a failure or adopt the latest selection near the
+ground. Restored checkpoints keep their saved survey until a new visit.
 
 To measure the coast in the current **Ray view**, right-click Navigator's
 session history and choose **List diagnostics**. **Insert** fills an

@@ -40,7 +40,12 @@ def run(args, session, folder, ray):
                   for stage, result in results.items())
     if status["state"] == "failed":
         pieces.append("Re-enter the site to retry")
+    elif status.get("bindings") and any(request.get(k) != v for k, v in status["bindings"].items()):
+        pieces.append("Hold the flight camera steady above 100 km after a coordinate visit, or re-enter the site")
     elif any(result["digest"] != (digest if k in ("global", "local") else request.get(k+"Digest"))
              for k, result in results.items() if k != "global" or selected == "procedural"):
-        pieces.append("Re-enter the site to use the prepared field")
+        if status["state"] == "ready":
+            pieces.append("Re-enter the site to use the prepared field")
+        else:
+            pieces.append("Waiting for the complete survey group")
     return {"summary": ". ".join(pieces) + ".", "details": status}

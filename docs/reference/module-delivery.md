@@ -24,11 +24,11 @@ detail to display. Studies remains a stand-alone reference.
 
 The [online pilot](#online-terrain-checks) uses `--online-terrain STUDIES`
 and optionally `--terrain-gpu PYTHON`. A worker prepares a six-face Q8
-field, a fixed 1024 × 1024 region at 90 m spacing and at most one adjacent
-region. Re-enter the site to adopt a finer result. A running scene keeps
-its original selection. A warm pair now uses a shared signed surface
-with both survey digests pinned. The single-field recipe remains the
-comparison for the boundary checks below.
+field and up to four incident 1024 × 1024 surveys at 90 m spacing.
+After a coordinate visit, a high flight hold can adopt a complete group
+through a camera-preserving scene change. The pilot defers changes while
+moving or below 100 km. The previous revision stays active while the
+producer runs. The single-field recipe remains the boundary control.
 
 ### Runtime verification
 

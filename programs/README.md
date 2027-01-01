@@ -3848,7 +3848,9 @@ With an installation that supplies Planet heights and a configured
 start with `--online-terrain STUDIES`. Add `--terrain-gpu PYTHON` to use
 a compatible GPU runner. After `go`, enter `tool terrain-status` to see
 which terrain the last approach selected, what the worker has cached or
-published, and any failure. Re-enter the site to adopt a finer result
+published, and any failure. A `joined` selection lists the local and
+neighbour digests in that order. Saving a checkpoint protects both.
+Re-enter the site to adopt a finer result
 or retry. The command reads session state and needs no wind sampler.
 
 To measure the coast in the current **Ray view**, right-click Navigator's

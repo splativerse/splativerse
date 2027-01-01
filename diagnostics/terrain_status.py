@@ -29,6 +29,9 @@ def run(args, session, folder, ray):
     status.update(selected=selected, selectedDigest=digest, owner=request["height"]["owner"],
                   site=request.get("site"))
     pieces = [f"Last approach selected {selected}" + (f" {digest[:12]}" if digest else "")]
+    if selected == "joined":
+        status["neighborDigest"] = request["neighborDigest"]
+        pieces[0] += " + " + request["neighborDigest"][:12]
     work = " ".join(filter(None, [status.get("device", "").upper(), status["state"], status.get("stage")]))
     pieces.append(work + (" (" + status["error"] + ")" if status.get("error") else ""))
     pieces.extend(f"{stage} {result['origin']} {result['digest'][:12]}"

@@ -26,7 +26,9 @@ The [online pilot](#online-terrain-checks) uses `--online-terrain STUDIES`
 and optionally `--terrain-gpu PYTHON`. A worker prepares a six-face Q8
 field, a fixed 1024 × 1024 region at 90 m spacing and at most one adjacent
 region. Re-enter the site to adopt a finer result. A running scene keeps
-its original digest. This is the control for each gate below.
+its original selection. A warm pair now uses a shared signed surface
+with both survey digests pinned. The single-field recipe remains the
+comparison for the boundary checks below.
 
 ### Runtime verification
 
@@ -35,8 +37,7 @@ selection separately from completed work. `cached` means the packed
 survey passed validation. `published` may reuse raw fields. Consult
 the worker log to count actual model runs.
 
-The first gate passed on the fir, dry wash and coast controls for warm
-selection. On the fir approach a swapped index and a truncated survey
+Warm selection passed on the fir, dry wash and coast controls. On the fir approach a swapped index and a truncated survey
 both fell back to global terrain. Repacking recovered the original digest.
 Damaging the raw prediction as well required one local GPU prediction.
 Fresh processes reused all three surveys after a round trip. The queue
@@ -49,6 +50,15 @@ a 115.8 MiB cache fell to 9.5 MiB. At restart with a 10 MiB limit the
 fir checkpoint restored the same terrain and camera. The neighbour
 was deferred. This covers disk admission and eviction. Continue to
 measure transient RAM and VRAM during travel separately.
+
+In the paired test, the separate Q8 beds differed by up to 97.115 m
+at the fir boundary, 52.093 m at the wash and 117.197 m at the coast.
+The same pair loaded in either direction reproduced every sample at
+0, 15 and 90 m footprints. The 401 centre samples per route had no
+disputed water classifications. A synthetic shore checks that case.
+The ordinary launcher restored the fir pair under a 12 MiB quota,
+retaining 17.5 MiB of pinned surveys. Still test changes of neighbours,
+rotated edges, corners and downstream routing before closing gate 1.
 
 ### Configuration ownership
 

@@ -98,14 +98,19 @@ observations and remaining failures for each item.
    speculative work backs off before displacing active data, memory
    stabilizes across repeated crossings, and a refused job leaves usable
    terrain and an observable reason.
-3. **Verify every terrain consumer.** Resolve drainage, Geologist layers,
+3. **Route water on the joined surface.** Implement the
+   [watershed checks](#watersheds-and-moving-water) below. Trace from
+   a supplied brook through a confluence to a lake or sea, including
+   a rotated seam. Follow the same catchment upstream from its outlet.
+   Compare the wet case with a dry wash on unchanged terrain.
+4. **Verify every terrain consumer.** Resolve drainage, Geologist layers,
    Hydros contact, Atmos boundary inputs and Botanist/Lithos placement
    from the agreed revision. Compare the same sites from both pages and
    trace the revision through the graph, worker and Ray. Check the same
    Plantae IDs on return and no detail placement in submerged controls.
    Keep sign-preserving detail separate from regional changes that can
    redirect drainage.
-4. **Adopt complete revisions during flight.** Prioritize observer demand over
+5. **Adopt complete revisions during flight.** Prioritize observer demand over
    speculation, coalesce repeated requests and cancel obsolete work.
    Use the broad field during approach. Keep inference and disk waits
    off the frame path. Prepare complete provider and renderer resources
@@ -114,9 +119,9 @@ observations and remaining failures for each item.
    Require no missing tiles, camera jumps or mixed revisions. Demonstrate
    a live upgrade without another travel command and retain the previous
    surface when a replacement fails.
-5. **Replay and decide on rollout.** Replay 704/p2 fir (30, −68), dry wash
-   (35.75657858, −68.01558495) and 9354/p6 sterile coast (−5.6371012,
-   67.4764364) from orbit to eye height and back. Compare procedural,
+6. **Replay and decide on rollout.** Replay 704/p2 fir (30, −68), dry wash
+   (35.75657858, −68.01558495), 9354/p6 sterile coast (−5.6371012,
+   67.4764364) and a pinned wet watershed from orbit to eye height and back. Compare procedural,
    cold CPU, cold GPU and warm runs at matched exposure and resolution.
    Record time to first frame and each field, cache bytes, peak RAM/VRAM,
    inference starts and frame p95/p99 against the warm control. Throttle
@@ -125,6 +130,40 @@ observations and remaining failures for each item.
    Preserve explicit profiles for reference and offline replay. Publish
    the comparison and a recommendation. Keep online terrain opt-in while
    any release check remains unresolved.
+
+### Watersheds and moving water
+
+Use Planet Lab’s [basin map](https://github.com/splativerse/studies/blob/e282acb/planet/src/basins.js),
+[post-erosion network](https://github.com/splativerse/studies/blob/e282acb/planet/src/rivers.js)
+and [surface tests](https://github.com/splativerse/studies/blob/e282acb/planet/test/surface.test.js)
+as independent controls. Planet already routes contributing area for
+erosion. Keep that geological history intact. Derive surface drainage
+from the final signed ground after regional edits and protected fans.
+
+- **Planet** owns the receiver network, divides, contributing area, basin
+  floors, spill elevations and outlets. Reuse the existing flood traversal.
+  Resolve flats deterministically and connect local refinements to the
+  body network. Preserve upstream contributions across unloaded regions.
+  Check for cycles, duplicate catchment area and false sinks at page edges.
+  Trace stable basin and reach IDs through refinement, eviction and return.
+- **Atmos and Hydros** supply climate inputs and water balance. Start with
+  [weighted flow accumulation](https://grass.osgeo.org/grass-stable/manuals/r.watershed.html).
+  Integrate rain and available melt over cell area and time. Use existing
+  runoff where available and account for infiltration, evaporation and
+  storage once. Report missing inputs and distinguish relative study rates
+  from calibrated discharge. Only excess above a lake’s spill level flows
+  onward. Test dry, closed and overflowing depressions, a sea outlet and a
+  planet without sea. Balance inputs against losses, storage change and
+  outflow within a documented numerical tolerance at every confluence and
+  across the catchment. A change of weather must reuse the terrain cache.
+- **Graph and Ray** share the resulting reach, direction, width, water
+  level, depth, phase and discharge. Inspect a seeded watershed by ID
+  and record its address, epoch, upstream area, fluxes and terminal outlet.
+  Check matching depths and IDs at both sides of a seam. Follow visible
+  downstream motion in brooks, streams and rivers into standing water.
+  Verify contact, banks and masks at eye height and continuity from orbit.
+  Include frozen and dry controls. Sterile terrain may still carry water.
+  Measure routing, updates, memory and rendering costs independently.
 
 ## M7.7 Planet Lab field loop
 
@@ -1897,7 +1936,6 @@ data and unmerged work.
 
 Do not discard working C++ systems by language or age. Keep the existing
 graph runtime, observer controls, Vulkan renderer, frame math and fast terrain
-sampling unless a measured replacement warrants changing them. Defer live
-terrain diffusion, moving runoff over terrain, a general curved primitive,
+sampling unless a measured replacement warrants changing them. Defer a general curved primitive,
 camera focus and Animalia. Human-scale motion can advance while the seeded
 geological snapshot stays fixed.

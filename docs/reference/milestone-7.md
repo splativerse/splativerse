@@ -20,11 +20,12 @@ The [Ray study](#curved-gaussian-study-results) is complete.
 ## M7 goal register
 
 **M7.8** · [Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
-Complete the [five release gates](module-delivery.md#release-gates).
+Complete the [six release gates](module-delivery.md#release-gates).
 Join adjacent predictions and measure their memory cost first. Bound RAM
-and VRAM, verify that all providers use the joined terrain, then upgrade
-the active scene without re-entry. Replay the fir stand, dry wash and
-sterile coast before recommending a default. Keep recovery, bounded disk
+and VRAM, route precipitation through watersheds and lakes, verify
+that all providers use the joined terrain, then upgrade
+the active scene without re-entry. Replay the fir stand, dry wash,
+sterile coast and wet watershed before recommending a default. Keep recovery, bounded disk
 use and zero inference on a fully cached restart as regression checks.
 
 **M7.7** · [Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
@@ -310,7 +311,7 @@ budget or camera must leave the survey intact.
 | Goal | Scope and owners | Evidence for review |
 | --- | --- | --- |
 | 1. Atmosphere, light and sound | Bodies, Latentverse, Ray, Sonus and Navigator share a vertical reference. Include wet optics and impacts. | [Matched ascents](#proposed-first-journey) from vacuum to deep gas, including missing inputs. Measure transmission, limb brightness, wind amplitude and streak direction through reversal, exit and restart. |
-| 2. Landforms and phase boundaries | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) reports liquid identity, phase and boundaries on fixed terrain. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Defer moving runoff. Record a decision even if the procedural control wins. |
+| 2. Landforms and phase boundaries | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) reports liquid identity, phase and boundaries on fixed terrain. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Check [moving runoff](module-delivery.md#watersheds-and-moving-water) in M7.8. Record a decision even if the procedural control wins. |
 | 3a. Deposits and ground detail | [Lithos and substrate](https://github.com/splativerse/bodies/issues/8) connect source scale and exposure to deposit extent, size, shape, burial and wear. | Follow a scarp through a talus fan to sorted fines. Compare ice debris, exposed slabs beneath sand and dunes. Check size distributions by distance from source, repeat rates, open pockets and generation skipped under dense blocks. |
 | 3b. Living cover | Compare Plantae and Botanist against Life. Resolve [local communities](https://github.com/splativerse/life/issues/2) from planet lineages and [growth limits](https://github.com/splativerse/life/issues/3) from transport, gravity and wind. | On one planet compare a patchy meadow, an opening and a dense stand. Inspect short grass below tall blades, flowers, shrubs, mixed canopy heights, litter and clear soil. Repeat the water and shelter changes on a second body and retain sterile controls. |
 | 4. Regional weather | [Atmos and Bodies](https://github.com/splativerse/bodies/issues/9) connect moving fronts, moisture, lift, shear and pressure layers. | Track one front across pages and over the ridge. Reverse wind, inspect cloud shadows, check for doubled layers and compare a dry control with an independent gas deck. Rewind without relocating established plants or rocks. |

@@ -19,10 +19,11 @@ aliases: []
 
 **Current priority** · [M7.8 Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
 Recovery and bounded disk caching passed the fir checkpoint trial.
-Follow the [five remaining priorities](module-delivery.md#release-gates)
-in order. Join adjacent predictions, bound RAM and VRAM, verify every
+Follow the [six remaining priorities](module-delivery.md#release-gates)
+in order. Join adjacent predictions, bound RAM and VRAM, route water through
+[watersheds and lakes](module-delivery.md#watersheds-and-moving-water), verify every
 terrain consumer, adopt complete revisions during flight, then replay
-the three field controls and decide on rollout. Measure memory from the
+the four field controls and decide on rollout. Measure memory from the
 first overlap test.
 
 **Field controls** · [M7.7 Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).

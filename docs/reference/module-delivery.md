@@ -152,6 +152,31 @@ observations and remaining failures for each item.
    the comparison and a recommendation. Keep online terrain opt-in while
    any release check remains unresolved.
 
+### High flight handoff
+
+During a coordinate visit Navigator waits for a steady flight camera at
+least 100 km above the reference radius. A 10 km surface displacement
+requests a fresh footprint at the next hold. The provider prepares the
+scene off the session thread. Navigator checks the survey bindings and
+samples the camera again before sending Ray the new scene and restore
+token together. The first rendered receipt releases the hold. Travel,
+low holds and saved checkpoints defer the change.
+
+At 210 km, three cached switches from fir to wash, back and out again
+kept XYZ, lens and epoch. Direction changed by at most 2.8e-16. Each
+scene serial had one height source and returning to the same footprint
+restored that source. The host took 4.95, 4.81 and 5.30 s from requesting
+the camera to acknowledging the replacement. This includes renderer
+setup. Each visit uploaded about 640 MB of meshes and rebuilt 1.5 million
+Gaussians. Reuse of those resources requires checking the actual assets
+and dependencies. Equal counts alone cannot establish identity.
+
+Keep automatic changes restricted to high holds. The [replay tools](../../programs/README.md#tool-registration-and-composition)
+report the hold separately because idle resets hide it from active frame
+percentiles. Desktop presentation timing was unavailable on the test
+build. These checks establish continuity of the camera and revision.
+They leave uninterrupted rendering during a replacement unverified.
+
 ### Watersheds and moving water
 
 Use Planet Lab’s [basin map](https://github.com/splativerse/studies/blob/e282acb/planet/src/basins.js),

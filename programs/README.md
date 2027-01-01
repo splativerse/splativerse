@@ -3902,6 +3902,35 @@ describes the latest provider request, which can be ahead of the view.
 Re-enter a site to retry a failure or adopt the latest selection near the
 ground. Restored checkpoints keep their saved survey until a new visit.
 
+To replay the same descent and ascent on a display, use a fresh output
+directory per visit. From this checkout with a configured installation,
+run the following commands. Set `STUDIES` to the Studies checkout.
+
+```sh
+work=$(mktemp -d)
+python3 tests/terrain_flight.py fir "$work/base"
+python3 tests/terrain_flight.py fir "$work/cold" --studies "$STUDIES" --cache "$work/cache"
+python3 tests/terrain_flight.py fir "$work/warm" --studies "$STUDIES" --cache "$work/cache"
+python3 tests/terrain_frames.py "$work/cold/events.jsonl"
+```
+
+Use `--app` to select a workspace launcher. Repeat the pair with
+`--gpu PYTHON` for GPU inference. The other site names are `wash`,
+`coast` and `wet`. The last selects the brook coordinates only. To
+replay its signed banks supply the matching pinned Planet profile and
+height provider in the environment, point `--cache` at the corresponding
+namespace and omit `--studies`.
+
+Each run saves three screenshots, a session log, events and
+`results.json`. Check the terrain digest, epoch, resolution and camera
+before comparing runs. Add `--motion` on a separate run for pictures
+during both legs. Taking pictures can affect frame intervals.
+Ray's first handoff, the host's loading interval and active frame
+percentiles measure different parts of the visit. The loading interval
+uses the observed loading events, polled every 5 ms. It includes any
+wait for camera confirmation. Idle timer resets are counted separately.
+These timings stop short of desktop presentation.
+
 To measure the coast in the current **Ray view**, right-click Navigator's
 session history and choose **List diagnostics**. **Insert** fills an
 empty prompt with the operation name. Enter the arguments and press

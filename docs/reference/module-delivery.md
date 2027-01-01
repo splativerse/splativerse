@@ -115,7 +115,9 @@ flowchart LR
 - [x] [Supply standalone cloud fields](#independent-cloud-fields) without
    coupling them to water. Compare eight skies at their archived camera
    positions and repeat the coupled flight.
-- [ ] Migrate [standalone scenes](#before-removing-the-standalone-generator)
+- [x] [Move four storm controls to Atmos](#sparse-storm-cells). Verify positions,
+   angular spacing, materials, transfer to distant splats and reload.
+- [ ] Migrate [inherited standalone skies](#before-removing-the-standalone-generator)
    and the remaining generated scenes. Delete the duplicate weather
    generator after replay passes. Keep one path for representation and lighting.
 
@@ -652,11 +654,43 @@ passed again with four seam crossings per clip. At 800 × 600 the flight and rep
 control was faster. Recheck under matched load before attributing the
 difference. Three first-flight GPU samples were missing.
 
-Keep `weather-storm`, `weather-storm-line`, `weather-thunderstorm`
-and `storm-front` as local controls until the provider can place
-localized storm cells and anvils. Then migrate inherited skies including
-`continents`, check the generated scene templates and partial builds,
-and remove the local synthesizer. Preserve archived grid decoding.
+### Sparse storm cells
+
+Modules `fd62ba0` solves a prescribed convective sounding, then places
+cells along a great circle using the body radius, seed and band salt.
+Ray `832cba28` accepts the cells in `cloud-field-v2` and rejects a
+mismatched radius. See [the atmospheric inputs](https://github.com/splativerse/modules/blob/fd62ba0/atmos/README.md#localized-convection)
+and [the row layout](https://github.com/splativerse/ray/blob/832cba28/docs/scene-format.md#localized-storm-cells).
+
+`storm-front`, `weather-thunderstorm` and `weather-storm-line` share
+11 linked cells. `weather-storm` uses eight isolated cells. This
+completes the 12 explicit standalone examples. For a direct check
+from Ray, run
+
+```sh
+./build/ray --view --scene scenes/planet/storm-front.scene
+ctest --test-dir build -R '^(distant|high_clouds|scene-weather-.*|scene-storm-front)$' --output-on-failure
+```
+
+Inspect `terrain.cloudField.stormCount`, the digest and camera address
+before and after reload. All four poses retained these values and
+advanced the scene serial. The largest mean absolute RGB change was
+0.545 on a scale of 255. The ground view also passed with
+`RAY_RETAIN_DEVICE=0`. The depth test found zero incorrect culls over
+120 measured tropical frames. The high cloud test follows an isolated
+cell at levels 7, 10 and 12, checking the optical weight through the
+transition to two Gaussians. The exporter reproduced all six snapshots.
+
+These snapshots prescribe the band courses and launch elevations.
+The coupled survey includes convection in its lower columns. Keep
+the two contributions separate until the provider can allocate
+condensate between them.
+
+The remaining inherited control, `continents`, doubles as the Looks
+scene template. Keep authored weather out of generated bodies. Check
+the shared `world.inc` consumers and the partial adapter's
+`cloudsOf` fallback before retiring the local generator. Preserve
+independent scene loading and archived grid decoding.
 
 ### Native weather checkpoint
 

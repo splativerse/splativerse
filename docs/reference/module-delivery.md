@@ -82,9 +82,12 @@ flowchart LR
    through the graph and scene worker. Verify the terrain radius, weather
    digest and replay in Ray. Report dry ground, frozen seas, vacuum,
    methane, an unknown climate and an envelope without ground in the inspector.
-- [ ] Verify regional ice at a shoreline separately from an entirely
+- [x] [Verify regional ice at a shoreline](#regional-ice-checkpoint) separately from an entirely
    frozen sea. Compare moisture supply and rendered coverage on both sides.
    Keep unsupported condensates explicit.
+- [ ] Isolate the streaks over 704/p2 at 50 km. Repeat with each cloud
+   layer disabled separately and compare the underlying surface under
+   fixed illumination before changing the water model.
 - [x] Test partial builds. Four checks passed in Bodies with native
    Patch and no Life. A fresh build with native Patch disabled passed
    six checks covering land, thermal fields, substrate and scene delivery.
@@ -98,6 +101,7 @@ flowchart LR
 Modules `15501ed` and Ray `746cd02a` support an opt-in body profile.
 Use the installation with native Patch, the height provider and a Ray
 that advertises `height-source-radius-v1` and `weather-grid-v2`.
+Generated profiles with regional ice also require `weather-sea-ice-v1`.
 Run the following from the application checkout with the Modules
 checkout alongside it. Select the matching Ray executable and scenes
 through `RAY` and `SCENES`. This example uses the `bare-patch` build
@@ -144,6 +148,47 @@ percentiles of 12.63 and 12.59 ms. Three GPU timestamps were missing
 from the first flight. The four surface selections and weather digest
 returned after eviction.
 
+### Regional ice checkpoint
+
+Modules `63f4a2e` and Ray `62f94991` verified the generated body profile
+on both seeds above. Atmos integrates the available air temperature
+history over at most 24 hours. Hydros uses a two-degree band around
+freezing to estimate fractional ice and reduce moisture supply.
+The explicit Studies control keeps its prescribed thermal bands.
+
+In the 704/p2 session, return to clock zero, leave the survey anchored
+at 7.7° N, 45° E and run `ray exposure fixed 0`. Copy the portion of
+the current address before `@` as `GROUND`. For each row use
+`ray goto GROUND@LAT,LON,50000,90,-75` and inspect `whereami` after
+the move. Check that `terrain.weatherGrid.sha256` stays fixed. Compare
+`terrain.seaSurface` with the inspector's water observation at the same
+coordinates. Ice is a fraction of the wet area.
+
+| Site | LAT | LON | Ice | Moisture supply |
+| --- | ---: | ---: | ---: | ---: |
+| Open water | 22.5 | 84.375 | 0% | 0.36309 |
+| Partial ice | 28.125 | 84.375 | 54.16% | 0.16644 |
+| Solid ice | 33.75 | 84.375 | 100% | 0 |
+| Coast | 25.3125 | 90 | 55.73% | 0.16075 |
+| Land | 25.3125 | 92.8125 | No water | Unavailable |
+
+For the image control, anchor at the partial site and look down from
+800 m at heading 90°, pitch −72°, epoch zero. On diagnostic copies
+replace the entire `seaIce` array with zero or the wet area respectively
+and recompute the weather digest. Keep the light and wave phase fixed.
+The partial view fell between the two controls. Mean absolute red-channel
+differences were 58.30 and 27.02 out of 255, versus 0.00068 on repeat.
+The fully frozen 704/p4 reported `fullSea` and `frozenSea` without a
+liquid grid. Regional ice changes shading and moisture. Individual
+floes, collision and a travelling wave anchor remain outside this check.
+
+All 17 generated-world checks, 39 Mixed coast checks and 22 focused Ray
+tests passed. At 800 × 600, median GPU times were 6.22 and 6.18 ms,
+with 95th percentiles of 11.90 and 11.89 ms. The first run lacked three
+trailing GPU timings. Vulkan flagged possible reuse of two presentation
+semaphores during the first diagnostic launch. The high views still show
+streaks. Neither observation has an established cause.
+
 ### Thin cloud checkpoint
 
 With Modules `15501ed`, use seed 17305 and body p2 as above. Start at
@@ -169,7 +214,7 @@ levels 7–10 became 16.00%, 16.00%, 16.30% and 16.31%. The change across
 levels 8 and 9 fell from 1.70 to 0.30 percentage points. Run the
 [focused Ray checks](#cloud-layer-checkpoint) to reproduce both tests.
 All 15 passed. Camera reports now include
-`terrain.weatherGrid.sheetTilesByLevel`. This counts selected tiles
+`terrain.sheetTilesByLevel`. This counts selected tiles
 including empty ones. It cannot establish image continuity on its own.
 
 For a stepped comparison, pin the Mixed coast tick 64 snapshot, add

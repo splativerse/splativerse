@@ -57,12 +57,12 @@ flowchart LR
   Ray `60ab8c35` passed 38 flight checks including replay. These checks
   cover one water world and leave provider independence open.
 
-- [ ] Separate domain implementations behind shared field types. Replace
+- [x] Separate domain implementations behind shared field types. Replace
    compiled wind digests and fixed time windows with seeded generation.
    Test the control against independent wind, column, wave and terrain
    observations. Compare a second radius, seed and climate, epoch boundaries,
    a distant seek and a cold return. A weather change must leave terrain IDs intact.
-- [ ] Carry the selection through the ordinary inspector and scene worker.
+- [x] Carry the selection through the ordinary inspector and scene worker.
    Reject incompatible or missing inputs explicitly. Trace the hash consumed
    by Ray and replay the four seam crossings. Measure cold and steady costs.
 - [ ] Offer unlit morphology, composition, extinction and layer data through
@@ -74,6 +74,34 @@ flowchart LR
    Inventory standalone scenes and partial builds before switching defaults.
    Delete duplicate Ray weather synthesis after replacement and replay checks
    cover its consumers. Retain one representation and lighting path.
+
+### Native weather checkpoint
+
+Modules `397bdbf` separates Atmos, Hydros and their spherical grid.
+Planet still composes both through one graph observation. The selected
+profile supplies climate settings explicitly. Automatic climate selection,
+other atmospheric compositions and separate rendering of the upper layer
+remain open.
+
+Use the Modules checkout's `planet/README.md` to generate the independent
+controls at Studies `e282acb`. With those directories set, run
+
+```sh
+cargo test --release --locked -p planet -p atmos -- --include-ignored --nocapture
+python3 bodies/sample/planet_test.py build/bare-patch/bodies/bin/sample "$PLANET_REFERENCE"
+```
+
+The two Mixed coast wind grids matched all nine channels. A 4,200 km
+world with seed 311 matched wind and history at ticks 0, 23, 24, 31, 32
+and 1,000,001. The graph test changes the climate seed on a second body,
+checks that terrain identity survives, and returns after a cold seek.
+
+Ray `60ab8c35` passed 38 checks on the 800 × 600 Mixed coast flight.
+Hold the clock at zero, cross longitude 45° at latitude 7.7058157°,
+descend from 500 km to 45 m, and return. Advance 10,800 s, seek back,
+then replay after scene eviction. Compare the weather digest and four
+held addresses. The first frame used 816 ms CPU wall time and 59.32 ms
+GPU time. Flight and replay medians were 5.07 and 5.03 ms GPU respectively.
 
 Seed 42 Plantae remains an independent follow-on. The existing resource
 and provider substitution checks still apply.

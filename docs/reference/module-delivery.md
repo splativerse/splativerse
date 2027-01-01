@@ -177,6 +177,101 @@ percentiles. Desktop presentation timing was unavailable on the test
 build. These checks establish continuity of the camera and revision.
 They leave uninterrupted rendering during a replacement unverified.
 
+### Terrain flight results
+
+**Keep online terrain opt-in.** The camera returned within 8 mm on all
+20 flights. We measured 31,522 active frame intervals. No sampled
+flight mixed terrain revisions. Fully cached returns started zero
+predictions. A warm renderer replacement took 4.81–5.30 s. The
+water test still needs explicitly selected banks.
+Keep procedural visits, pinned surveys and the high hold restriction.
+
+Run the [flight controls](../../programs/README.md#manage-terrain-storage)
+with Modules `9c77c0e`, Navigator `d1913d2`, Splativerse `82248a6`
+and Ray `e522b784`. Early dry controls used Ray `1e620952`, before
+the current arrival fix. Use 960 × 600, epoch 18000 s and eye
+adaptation at zero stops. Wait for the requested survey in orbit,
+descend to the surface and return to 5,000 km.
+The table reports seconds from launch to Ray's first frame
+handoff and to the settled orbital sample. That sample includes polling,
+renderer adoption and a settling delay. Each pair gives p95 / p99 in
+milliseconds over the active descent and ascent, including settling
+before the screenshots. Idle resets and the orbital wait are separate.
+
+| Site | Source | First frame (s) | Orbit (s) | Active p95 / p99 (ms) | GPU p95 (ms) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Fir | Procedural | 4.71 | 6.96 | 17.11 / 20.38 | 6.38 |
+| Fir | CPU first | 4.96 | 314.27 | 9.42 / 15.73 | 5.31 |
+| Fir | CPU return | 4.89 | 12.21 | 17.37 / 21.61 | 6.33 |
+| Fir | GPU first | 4.81 | 58.21 | 17.35 / 30.27 | 8.85 |
+| Fir | GPU return | 4.79 | 12.21 | 17.30 / 27.14 | 6.82 |
+| Wash | Procedural | 4.73 | 6.96 | 17.30 / 26.84 | 9.15 |
+| Wash | CPU first | 4.95 | 494.34 | 9.91 / 16.32 | 5.80 |
+| Wash | CPU return | 4.99 | 12.21 | 17.25 / 23.29 | 9.87 |
+| Wash | GPU first | 5.47 | 78.72 | 17.68 / 25.86 | 9.94 |
+| Wash | GPU return | 5.01 | 12.46 | 17.26 / 26.98 | 10.10 |
+| Coast | Procedural | 2.44 | 4.71 | 17.03 / 17.62 | 5.13 |
+| Coast | CPU first | 2.51 | 304.03 | 8.77 / 13.98 | 4.69 |
+| Coast | CPU return | 2.56 | 9.95 | 17.23 / 19.30 | 5.35 |
+| Coast | GPU first | 2.51 | 51.96 | 17.16 / 18.09 | 5.37 |
+| Coast | GPU return | 2.63 | 9.95 | 17.24 / 18.63 | 5.41 |
+| Brook | Procedural | 4.76 | 7.21 | 17.80 / 26.23 | 10.66 |
+| Brook | CPU prepared | 6.20 | 8.46 | 17.96 / 29.62 | 9.91 |
+| Brook | CPU return | 6.16 | 8.46 | 17.91 / 30.20 | 9.65 |
+| Brook | GPU prepared | 6.20 | 8.46 | 17.83 / 32.85 | 9.43 |
+| Brook | GPU return | 6.23 | 8.46 | 18.05 / 30.77 | 9.44 |
+
+The first CPU visits to fir, wash and coast used a 120 Hz desktop.
+The rest used an isolated 60 Hz output on the same
+Ryzen 9 9950X3D and Radeon RX 7900 XTX.
+Compare CPU frame intervals only within a display mode. Some early
+GPU preparation overlapped a renderer build. These are individual
+observations. Frame tails exceed 16.67 ms even on cached visits with
+no speculative inference. Keep generation serial and demand first.
+The active legs here cannot establish how much frame time an adaptive
+prefetch limit would recover.
+
+The following seconds come from the producer log, in publication order.
+Fir includes the global guide. Wash and brook reuse it. Coast has its
+own guide. Each regional entry covers a separate prediction.
+
+| Site | CPU fields (s) | GPU fields (s) |
+| --- | --- | --- |
+| Fir | 58.84, 123.20, 122.70 | 13.57, 17.09, 18.10 |
+| Wash | 117.17, 122.74, 120.18, 124.44 | 19.36, 18.61, 17.34, 16.09 |
+| Coast | 59.85, 118.42, 117.43 | 11.81, 16.59, 16.34 |
+| Brook | 123.71, 127.21, 114.40, 112.64, 119.44 | 18.35, 17.85, 16.85, 17.35, 17.61 |
+
+Each main cache held 15 surveys, including two global guides.
+Survey files and raw float fields used 176,953,512 bytes per backend.
+The producer started 15 GPU and 16 CPU jobs including one cancelled
+CPU request. A separate clean GPU coast pair supplied the coast timings
+above, with three starts followed by none on restart. CPU and GPU use
+separate identities. Each returned its own exact terrain digest.
+Sampling every 250 ms gave peaks of 5,539 MiB process tree RSS,
+5,084 MiB Ray resident VRAM and 3,584 MiB producer resident VRAM.
+These are independent maxima. RSS can count shared mappings twice
+and sampling can miss brief allocations.
+
+For the brook, prepare five charts across two approaches to the
+rotated seam before loading the signed profile. This took 597.40 s on
+CPU or 88.01 s on GPU in total producer time. Both flight timings
+exclude that preparation. The procedural control visits the coordinates
+without a channel override. The watershed supplies runoff. The test
+selects reach 75840, sets width to 1.35 m and requests a 5 m bank cut.
+All four signed flights reported 886 current spans with motion and the
+same revision as their terrain throughout. At the crossing the previous
+arrival was 9 cm underwater. Ray now clears the moving surface by
+1.99 m. The channel is straight and subpixel from orbit. Automatic
+bank selection and continuous confinement remain open.
+
+Fir retains strong shadows but shows repeated trunks. The wash includes
+exposed ground and patches of low vegetation. The sterile coast was
+dark at the shared epoch. A separate daylight pass at epoch zero, 2 m
+above sea level, showed the headland and repetitive wave patterns.
+Review those captures separately from timing. The camera samples and
+Ray handoffs cannot certify uninterrupted desktop presentation.
+
 ### Watersheds and moving water
 
 Use Planet Lab’s [basin map](https://github.com/splativerse/studies/blob/e282acb/planet/src/basins.js),

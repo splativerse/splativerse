@@ -50,7 +50,7 @@ def main():
         play = Path(__file__).resolve().with_name("play")
         defaults = ["--ray", os.environ["RAY"]] if os.environ.get("RAY") else []
         os.execv(play, [play, *defaults, *sys.argv[2:]])
-    from runtime.installations import body_tools
+    from runtime.installations import body_tools, height_provider
     bodies, programs = body_tools(parts)
     line = parts / "navigator/build/bin/ray_line"
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
@@ -119,6 +119,10 @@ def main():
     os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"] = str(ray)
     # The launcher selects the provider binary. Scene files carry data only.
     os.environ["SPLATIVERSE_REGION_WORKER"] = str((programs / "looks").resolve())
+    if "SPLATIVERSE_HEIGHT_PROVIDER" not in os.environ:
+        provider = height_provider()
+        if provider is not None:
+            os.environ["SPLATIVERSE_HEIGHT_PROVIDER"] = str(provider)
     # Independent CPU sampling is optional even when the renderer is available.
     probe = ray.with_name("wind_fetch")
     if probe.is_file() and os.access(probe, os.X_OK):

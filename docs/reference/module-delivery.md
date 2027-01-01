@@ -33,6 +33,11 @@ Studies, reference files or a named planet is acceptable for weather.
 | Graph and worker | Bind typed observations to a body, epoch, units, stable identity and provider revisions. Reuse a snapshot for probes and exports. |
 | Ray | Validate inputs, select representations and detail, scale and instance unlit shapes, and compute lighting, visibility, shadows and reflections. |
 
+The [proposed resource contract](../architecture/world/ADR-113-let-modules-offer-typed-resources-on-demand.md)
+applies to every provider. Use the [study port checks](#porting-a-study) for
+new resources and the [retirement checks](#when-code-can-leave) before
+deleting the previous producer.
+
 ### Weather acceptance checklist
 
 Use this as the shared checklist. For each completed item record the
@@ -75,6 +80,8 @@ flowchart LR
 - [x] [Check thin lower layers and cirrus coverage](#thin-cloud-checkpoint)
    against the provider's projected area. Compare the same scene with
    only the suspected lower samples removed. Check levels 7 through 10.
+- [x] [Trace both cloud levels and shadow uploads](#cloud-motion-checkpoint)
+   during ascent, a sea pan and a shoreline crossing.
 - [ ] Validate moving reflections and shadow continuity across a level
    change. Measure duplicate captures with identical lighting and
    wave phase before assigning differences to a particular effect.
@@ -85,36 +92,45 @@ flowchart LR
 - [x] [Verify regional ice at a shoreline](#regional-ice-checkpoint) separately from an entirely
    frozen sea. Compare moisture supply and rendered coverage on both sides.
    Keep unsupported condensates explicit.
-- [ ] Isolate the streaks over 704/p2 at 50 km. Repeat with each cloud
+- [x] [Isolate the streaks](#cloud-motion-checkpoint) over 704/p2 at 50 km. Repeat with each cloud
    layer disabled separately and compare the underlying surface under
    fixed illumination before changing the water model.
-- [x] Test partial builds. Four checks passed in Bodies with native
-   Patch and no Life. A fresh build with native Patch disabled passed
-   six checks covering land, thermal fields, substrate and scene delivery.
-- [ ] Verify ordinary generated worlds and direct Ray scenes before
-   switching defaults. Migrate remaining scene consumers
-   and delete the duplicate weather generator only after replay passes.
-   Keep one path for representation and lighting.
+- [x] [Verify automatic selection](#generated-body-checkpoint) on two
+   ordinary generated worlds. Repeat with the installation manifest alone.
+- [x] Test partial builds. Modules `2f49cd0` passed seven focused tests
+   with native Patch, six without it and eleven with placement enabled.
+- [ ] Migrate [standalone scenes](#before-removing-the-standalone-generator)
+   and the remaining generated scenes. Verify placement on the same
+   geography before changing that default. Delete the duplicate weather
+   generator after replay passes. Keep one path for representation and lighting.
 
 ### Generated body checkpoint
 
-Modules `15501ed` and Ray `746cd02a` support an opt-in body profile.
-Use the installation with native Patch, the height provider and a Ray
-that advertises `height-source-radius-v1` and `weather-grid-v2`.
-Generated profiles with regional ice also require `weather-sea-ice-v1`.
-Run the following from the application checkout with the Modules
-checkout alongside it. Select the matching Ray executable and scenes
-through `RAY` and `SCENES`. This example uses the `bare-patch` build
-directory. Use a separate settings directory for each run.
+Modules `2f49cd0` and Ray `62f94991` passed 17 checks through the
+application launcher on a fresh native Patch installation. The launcher
+resolves `bodyTools.heightProvider` relative to the trusted installation
+manifest. An explicit `SPLATIVERSE_HEIGHT_PROVIDER` takes precedence.
+An empty value disables automatic selection.
+
+From the application checkout with sibling Modules and Latentverse
+checkouts, select the matching Ray executable and scenes through `RAY`
+and `SCENES`. Ray needs `height-source-v1`, `height-source-radius-v1`,
+`weather-grid-v2` and `weather-sea-ice-v1`. Use fresh settings for each run.
 
 ```sh
-export SPLATIVERSE_PLANET_PROFILE='{"body":"p2","forcing":"body"}'
-export SPLATIVERSE_HEIGHT_PROVIDER="$PWD/../modules/target/release/libplanet_height.so"
+python3 ../modules/build.py --latentverse ../latentverse --with-patch
 export SPLATIVERSE_INSTALLATIONS="$PWD/../modules/build/bare-patch/graphs.json"
-export SPLATIVERSE_REGION_WORKER="$PWD/../modules/build/bare-patch/bodies/bin/looks"
-unset SPLATIVERSE_PLANET_RELIEF
+unset SPLATIVERSE_PLANET_PROFILE SPLATIVERSE_PLANET_RELIEF SPLATIVERSE_HEIGHT_PROVIDER
 SPLATIVERSE_SETTINGS="$(mktemp -d)" ./splat 704 --no-session --browse
 ```
+
+Looks selects local surveys on partial liquid water worlds with native
+Patch and no placement. A declared zero cloud cover stays clear. Inspect
+`weatherFallback` and scene notices for missing renderer capabilities or
+an unavailable automatic observation. Placement still samples older
+terrain. To reproduce the original opt-in check with placement suppressed,
+set `SPLATIVERSE_PLANET_PROFILE='{"body":"p2","forcing":"body"}'` before
+launch. An unavailable explicitly selected survey fails the request.
 
 In the session run `clock set 0; at p2; go p2 7.7 45`. Once loaded,
 use `whereami` to check `terrain.referenceRadiusM`, `heightSource`
@@ -126,7 +142,9 @@ and use `clock set 0` to return. Repeat with seed 17305.
 | 704 | 3,902,524 | 66% | 0 → 1,000,001 → 0 |
 | 17305 | 5,865,722 | 34% | 0 → 1,000,001 → 0 |
 
-Both sessions matched the worker weather digest and recovered the
+The automatic and explicitly selected surveys produced byte-identical
+initial weather grids for each seed. Both sessions matched the worker
+weather digest and recovered the
 original terrain and weather after seeking. Ray rejected each survey
 with its radius changed by one metre. The `looks-body-weather` test
 in Modules checks the inspector, worker and unavailable inputs without
@@ -147,6 +165,41 @@ flight and replay had median GPU times of 5.48 and 5.64 ms and 95th
 percentiles of 12.63 and 12.59 ms. Three GPU timestamps were missing
 from the first flight. The four surface selections and weather digest
 returned after eviction.
+
+### What shapes the ground
+
+Planet evaluates a body-fixed direction for each requested vertex.
+The provider combines plate relief, erosion, hills, uplift, basins and
+gorge cuts. Ray uses the signed result directly and connects samples
+with triangles. Shared vertices use the same height at every level.
+
+Generated recipes currently set `detailPct` to zero. They add seeded
+multi-scale noise proportional to positive elevation, so low plains
+receive little fine relief. The Mixed coast control sets `detailPct`
+to 80. It uses a cached elevation sample as a source of local variation.
+Planet interpolates that sample bilinearly in three projections, with
+seeded rotations, offsets and warping at pitches of 870, 90, 11 and
+1.4 metres. These displacements change geometry. The survey identity
+includes the relief digest.
+
+To check the difference with Modules `2f49cd0`, sample the signed height
+interface at one-metre intervals along the parallel through 25.3125° N,
+92.8125° E on 704/p2. Cover 2,048 metres east and west. Compare each
+midpoint with the average of its two endpoints, then reverse the query
+order and verify identical heights. For the second pass retain the
+same body and land seed, select 80% detail with the Mixed coast relief
+sample and recompute the survey identity.
+
+| Endpoint spacing | Generated RMS difference | With optional relief |
+| --- | ---: | ---: |
+| 64 m | 0.0160 m | 0.8111 m |
+| 16 m | 0.0036 m | 0.2134 m |
+| 4 m | 0.0006 m | 0.0507 m |
+
+This measures the terrain between coarse samples at one site. It does
+not measure screen error, and the two recipes can move the shoreline.
+Keep the optional relief outside the generated default until geography,
+placement, water and weather can share its identity.
 
 ### Regional ice checkpoint
 
@@ -276,6 +329,35 @@ all four held addresses returned after a seek and scene eviction.
 | Two layers | 5.62 ms | 12.61 ms | 14.85 ms |
 | Two layers after eviction | 5.90 ms | 12.69 ms | 14.63 ms |
 
+### Cloud motion checkpoint
+
+Ray `295ca502` adds `terrain.bankTilesByLevel` and
+`terrain.cloudShadowFrames` alongside `terrain.sheetTilesByLevel`.
+Record selection and upload times separately from weather identity.
+
+On the Mixed coast control, hold epoch, exposure and wave phase at zero.
+At 7.7058157° N, 45.08° E ascend from 99 to 126 km at heading 270°
+and pitch −76°. Repeat at 45 m above 45.00001° E with a pan from 50°
+to 60° and pitch −12°. Fly east from 44.990° to 44.998° E with both
+endpoints at 1,500 m, heading 90° and pitch −60°. Include a lead-in and
+hold. Repeat the full sky, then compare lower only, upper only and clear.
+
+In 15 captures at 480 × 360, neither shadow map updated during motion.
+The first ascent lost its last eight level 8 sheet tiles at 112.43 km.
+The largest frame-to-frame change in mean red from 109 to 116 km was
+0.74 on a scale of 255. The duplicate sea pan differed by 0.07 on
+average in the lower water region. These means can hide local flicker
+and combine reflected light with changes in illumination. Qt framebuffer
+capture also emitted two known Vulkan memory diagnostics. Keep the
+moving reflection and shadow check open.
+
+For 704/p2 at 50 km, repeat the regional ice views with the same layer
+controls. Removing lower banks cleared the long dark streaks under low
+sun. Removing upper sheets cleared thin wisps. At the partial ice site,
+the dark streak direction was 98° from horizontal against a projected
+solar direction of 94°. The shadows became rounder at higher sun.
+Shadow extent and intensity still need independent checks.
+
 ### Before removing the standalone generator
 
 At Ray `b117db4a`, 12 committed scene files explicitly name weather,
@@ -284,6 +366,8 @@ cover or a suspended substance. Start with the nine `weather-*` cases,
 defaults and generated scenes. This count only includes explicit forms.
 The archived grid reader and standalone scene synthesis are separate
 compatibility concerns.
+The 12 explicit scenes passed loading checks through Ray `295ca502`.
+Visual replay and removal of the standalone generator remain open.
 
 For each consumer record its replacement, a passing replay or scene
 check, and the obsolete code removed. A bare Ray checkout must still

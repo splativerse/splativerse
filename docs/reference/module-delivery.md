@@ -129,6 +129,22 @@ before changing any density budget. Counts describe the control only.
    work and a trace from admitted records to actual drawing. A texture
    can depict litter while a queryable log needs its own identity.
 
+#### First field results
+
+Modules `1b73959` carries the dry substrate from the pinned Planet
+survey into Lithos. The four bytes agreed with the independent Studies
+sampler at 1,631 unfiltered sites without water overlays. Only admitted
+clasts block roots. In the 2 m fir stand survey the same 254 stone trial
+IDs yielded 15 admissions, down from 16. No understory plants were
+proposed, so raising the drawing budget cannot fill this gap.
+
+Modules `f79bc43` uses a smooth temperature limit for the current warm
+spreading palette. The same 256 root positions and turns produced 224
+firs, 17 oaks and 15 other broadleaf trees. Both the ground and ridge
+views loaded the updated page in Ray. Follow up on individual lineage
+suitability, a warm stand, dated ice, local finishes, shrubs and the
+Plantae lifecycle. These observations cover one cold stand.
+
 ## M7.5 Planet-driven weather
 
 **Goal.** Change a planet’s geography, air, liquid, rotation, seed or epoch

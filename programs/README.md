@@ -993,6 +993,33 @@ Only an unedited generated planet or moon can supply a pinned orbit in
 this version. Kept worlds, nearby host overrides, named places and camera
 poses need more information. Camera poses remain in observer checkpoints.
 
+## Scan nearby systems and preview a planet
+
+Start `./splat 190 --fresh` and enter the following in the console.
+
+```text
+find near 30.66 16 kind=planet sea>0 sea<1
+```
+
+This searches for planets with both land and sea within about 100
+light-years. The radius is in parsecs and 16 is the host budget for this
+page. Only the inner 5 pc around home has complete catalogue coverage.
+Use `find near more` for the next page or `find save coasts` to keep
+the table. Select a result in Navigator or try this result from seed 190.
+
+```text
+near s20-3 p14
+why p14.map
+picture p14
+```
+
+The scan checks graph properties. Opening the result draws the selected
+planet first, then the other bodies in that system. The Planet provider
+can supply coarse elevations and coasts for partial-sea worlds. The
+portrait estimates colours, ice and clouds. Use `why p14.map` to check
+the map source and its limits. `near home` returns to the original system.
+Browsing leaves Ray at its current location.
+
 ## Find a moon and fly there
 
 To plan a flight yourself, open a generated system with `./splat 2612097`.

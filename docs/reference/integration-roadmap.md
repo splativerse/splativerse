@@ -17,10 +17,13 @@ aliases: []
 
 # Integration roadmap
 
-**Integration baseline** · [M8 deterministic environmental diversity](module-delivery.md#m8-deterministic-environmental-diversity).
-Replay two lifeless wet worlds before changing the providers that generate
-their weather, signed ground, flowing water and mineral cover. Compare what
-the graph predicts with what the visitor can see and touch. Keep
+**Integration priority** · Compare the [local Studies](https://github.com/splativerse/studies)
+with ordinary visits across the range of generated systems. Trace each
+capability from a reproducible experiment through its provider and graph
+registration to a visible or audible result. Look for lost variation
+between world generation, orbital views and nearby geometry and materials.
+Use the [M8 river cases](module-delivery.md#m8-deterministic-environmental-diversity)
+for flow and replay regressions only. Keep
 [online terrain](module-delivery.md#m78-runtime-terrain-diffusion) opt-in
 and retain its separate [release gates](module-delivery.md#release-gates).
 

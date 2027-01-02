@@ -16,11 +16,13 @@ aliases: []
 
 ## M8 Deterministic environmental diversity
 
-Two generated worlds exercise the same providers. On each, follow moisture
-from the sea to a divide and compare the headwater with the lee. Follow
-the channel downhill and look for exposed rock, loose debris and deposited
-sediment. Both bodies resolve as sterile when queried with Life. An
-ordinary visit can omit Life and still receive the mineral field.
+Run comparisons locally. Start with a contrasting pair from the relevant
+Study and trace its inputs through a generated system. Inspect an ordinary
+visit at multiple scales and keep the approach, motion and a settled view.
+Use [meadow to moon](../tutorials/meadow-to-moon.md) for a crossing,
+[gas envelopes](../../programs/README.md#inspect-a-gas-envelope) for a
+different atmosphere and [debris belts](../../programs/README.md#inspect-a-debris-belt)
+for small bodies. Registration alone leaves the rendered result untested.
 
 Use sibling checkouts of the application, [Modules](https://github.com/splativerse/modules),
 [Ray](https://github.com/splativerse/ray), [Navigator](https://github.com/splativerse/navigator),
@@ -36,6 +38,19 @@ export SPLATIVERSE_INSTALLATIONS="$PWD/modules/build/m8/graphs.json"
 export SPLATIVERSE_SETTINGS="$(mktemp -d)"
 cd splativerse
 ./splat module verify --all
+./splat module verify --all --profile region
+./splat module verify --all --profile ../modules/shaders/profile.json
+./splat journey exploration
+```
+
+### River regression controls
+
+Use these two sterile cases to detect changes in water transport, mineral
+delivery and replay. They establish no visual quality threshold. Both
+worlds resolve as sterile when queried with Life. An ordinary visit can
+omit Life and still receive the mineral field.
+
+```sh
 ./splat 9354 --terminal --no-session
 ```
 

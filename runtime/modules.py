@@ -54,6 +54,14 @@ def inspect_selection(profile, command, action, subject=None):
     rows = list(registrations(profile, schema))
     if subject:
         rows = [r for r in rows if r['id'] == subject]
+        if action == 'capabilities':
+            # The schema names the owner of each offer explicitly. It can
+            # share an extension's ID without supplying an observation.
+            for offer in schema['capabilities']:
+                if offer['provider'] == subject:
+                    rows = [r for r in rows if r['role'] in ('graph', 'provider')]
+                    rows.append(dict(id=subject, role='capability', revision=None,
+                                     capabilities=dict(forms=offer['forms'])))
         if not rows:
             raise ValueError(f'{subject} is not selected or registered in {graph}')
     result = dict(graph=graph, root=schema['root'], executable=str(command[0]), schema=schema['format'],
@@ -90,6 +98,9 @@ def describe(row):
         return f"{len(row['requires'])} requirements"
     if role == 'selector':
         return 'requested by profile'
+    if role == 'capability':
+        count = len(caps['forms'])
+        return f"{count} declared form{'s' if count != 1 else ''}"
     flags = [', '.join(caps['kinds']), caps['unit']]
     if caps['footprints']:
         flags.append('footprints')
@@ -133,6 +144,7 @@ def show(report, args):
             caps = row.get('capabilities')
             if role == 'graph':
                 print('  kinds: ' + ', '.join(caps['kinds']))
+            if role in ('graph', 'capability'):
                 for form in caps['forms']:
                     print('  ' + json.dumps(form, ensure_ascii=False))
             elif role == 'provider':

@@ -11,6 +11,7 @@ from unittest.mock import patch
 app = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(app))
 from runtime.module_probe import check_sample
+from runtime.modules import inspect_selection
 
 
 def module(*args, parts=None, reject=False, text=False):
@@ -34,6 +35,30 @@ def module(*args, parts=None, reject=False, text=False):
 
 
 class Modules(unittest.TestCase):
+    @patch('runtime.modules.run_json')
+    def test_named_capability_uses_declared_owner(self, run):
+        forms = [dict(name='mesh', fields=['vertices'])]
+        run.return_value = dict(format='latentverse.schema/1', module='sample', version=1,
+                                root=dict(kind='planet', id='p'), kinds=['planet'],
+                                properties=[], edges=[], providers=[],
+                                extensions=[dict(name='x.compute', requires=[])],
+                                capabilities=[dict(provider='x.compute', forms=forms),
+                                              dict(provider='other.compute', forms=forms)])
+        profile = dict(graph='bodies.sample', modules=['shader-x'])
+        for owner in ('x.compute', 'other.compute'):
+            report = inspect_selection(profile, ['sample'], 'capabilities', owner)
+            row, = report['items']
+            self.assertEqual((row['role'], row['id']), ('capability', owner))
+            self.assertEqual(row['capabilities']['forms'], forms)
+            self.assertEqual(report['observation'], 'untested')
+            self.assertIsNone(report['active'])
+        row, = inspect_selection(profile, ['sample'], 'dependencies', 'x.compute')['items']
+        self.assertEqual(row['role'], 'extension')
+        with self.assertRaisesRegex(ValueError, 'no observation fixture'):
+            inspect_selection(profile, ['sample'], 'test', 'x.compute')
+        with self.assertRaisesRegex(ValueError, 'not selected or registered'):
+            inspect_selection(profile, ['sample'], 'capabilities', 'compute')
+
     def test_discovery_does_not_imply_active_use(self):
         report = module('list')
         self.assertEqual(report['graph'], 'latentverse.scene')

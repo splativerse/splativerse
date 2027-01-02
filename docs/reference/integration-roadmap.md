@@ -3,6 +3,7 @@ id: 01.002.R
 domain: world
 mode: reference
 related:
+  - "[[ADR-113]]"
   - "[[ADR-107]]"
   - "[[ADR-106]]"
   - "[[ADR-105]]"
@@ -16,11 +17,29 @@ aliases: []
 
 # Integration roadmap
 
-**Current priority** · [Independent modules and verification](module-delivery.md).
-Begin with a read-only inventory of the existing graph and renderer contracts.
-A developer should be able to distinguish an absent provider, a failed
-observation, an empty patch and a display limit. The [delivery order](module-delivery.md#delivery-order)
-covers lifecycle changes, Rust ports and retiring redundant code.
+**Integration priority** · Compare the [local Studies](https://github.com/splativerse/studies)
+with ordinary visits across the range of generated systems. Trace each
+capability from a reproducible experiment through its provider and graph
+registration to a visible or audible result. Look for lost variation
+between world generation, orbital views and nearby geometry and materials.
+Use the [M8 river cases](module-delivery.md#m8-deterministic-environmental-diversity)
+for flow and replay regressions only. Keep
+[online terrain](module-delivery.md#m78-runtime-terrain-diffusion) opt-in
+and retain its separate [release gates](module-delivery.md#release-gates).
+
+**Field controls** · [M7.7 Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
+Compare the same site in Studies, the graph, the worker and Ray. Start
+with Q8 relief, a coastal fan and an Atmos rain shadow. Carry that
+evidence into substrate and recruitment decisions, then test how well
+Ray preserves each landscape from a walk to orbit. Keep the
+[M7.6 registration checks](module-delivery.md#m76-studies-capabilities-through-modules)
+and [fir stand](module-delivery.md#first-field-results) as controls.
+Keep the [weather controls](module-delivery.md#weather-acceptance-checklist)
+and the [delivery order](module-delivery.md#delivery-order) for regression
+and retirement checks.
+
+[Online terrain checks](module-delivery.md#online-terrain-checks) retain
+the current approach and re-entry behavior as a comparison for live travel.
 
 The [M7 goal register](milestone-7.md#m7-goal-register) retains the field
 checks for atmosphere, terrain, deposits, living cover and regional weather.

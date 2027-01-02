@@ -4,6 +4,13 @@ Use a command file to repeat an exploration. Use a diagnostic tool when
 you need to compute something from a graph query, a camera sample or an
 image. A person and an agent can collect the same evidence.
 
+For a short route, paste `at p3; go p3 -1.7747275 -169.9358368;` at the session
+prompt and press Enter. Each command works like a separate line. The final
+semicolon is optional. Empty segments are ignored. Quotes and backslashes
+can protect a semicolon and stay in the text. Tab completes the last command.
+For a pause between views, use a command file with explicit waits and one
+command per line.
+
 | I want to… | Entry point | Availability |
 | --- | --- | --- |
 | [Explore a seasonal sky and a living coast](../docs/tutorials/sky-and-coast.md) | `./splat 704 --no-session` | Add Life for the separate 5158 landing |
@@ -53,7 +60,7 @@ image. A person and an agent can collect the same evidence.
 | [Sequence commands](#writing-a-program) | `run NAME` in a session, with directives in `NAME.splat` | Available |
 | [Investigate a moving defect](#investigate-a-moving-defect) | `ray record` in the session and `./splat review` from the shell | Available |
 | Inspect a live session without steering | [`./splat observe`](../README.md#observe-without-steering) | Available |
-| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Available with Ray’s `wind_fetch` target |
+| Call a registered Python diagnostic from a prompt or a program | [Tool registration and composition](#tool-registration-and-composition) | Wind comparisons require Ray’s `wind_fetch` target |
 
 `./splat` examples are shell commands from the application checkout.
 Inside a running session, the terminal, Navigator and Ray's command
@@ -986,6 +993,33 @@ Only an unedited generated planet or moon can supply a pinned orbit in
 this version. Kept worlds, nearby host overrides, named places and camera
 poses need more information. Camera poses remain in observer checkpoints.
 
+## Scan nearby systems and preview a planet
+
+Start `./splat 190 --browse` and enter the following in the console.
+
+```text
+find near 30.66 16 kind=planet sea>0 sea<1
+```
+
+This searches for planets with both land and sea within about 100
+light-years. The radius is in parsecs and 16 is the host budget for this
+page. Only the inner 5 pc around home has complete catalogue coverage.
+Use `find near more` for the next page or `find save coasts` to keep
+the table. Select a result in Navigator or try this result from seed 190.
+
+```text
+near s20-3 p14
+why p14.map
+picture p14
+```
+
+The scan checks graph properties. Opening the result draws the selected
+planet first, then the other bodies in that system. The Planet provider
+can supply coarse elevations and coasts for partial-sea worlds. The
+portrait estimates colours, ice and clouds. Use `why p14.map` to check
+the map source and its limits. `near home` returns to the original system.
+Browsing leaves Ray at its current location.
+
 ## Find a moon and fly there
 
 To plan a flight yourself, open a generated system with `./splat 2612097`.
@@ -1423,10 +1457,14 @@ Clone `splativerse/life` beside Bodies and [enable its optional profile](#discov
 From the application checkout run the following command.
 
 ```sh
-SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-orbit
+SPLATIVERSE_HEIGHT_PROVIDER='' SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-orbit
 ```
 
-This is a regression route for the discovered plate coast. A changed
+This is a regression route for the discovered plate coast. The empty
+height provider selects that terrain for this command only. With a signed
+height field the named coast can still be an approach above open water.
+On 17305/p2 the survey reported a camera height of 9,002 m at the equator
+and a water depth of 4,208 m. Check the survey before walking. A changed
 search winner or a shifted shoreline can require a new surveyed transect.
 The journey checks the actual contact and vegetation at each stop.
 
@@ -1740,6 +1778,41 @@ measurements in `halo` for both exact detail levels. Check
 the ring out of sparse surveys where adjacent samples represent
 distant plots. See the [results](../docs/reference/milestone-6.md#stem-spacing-across-page-edges).
 
+### Inspect the live ground
+
+With a surface-capable installation, start a session and choose fresh
+socket paths if you want to follow it from another terminal.
+
+```sh
+session=$(mktemp -d)
+echo "$session"
+./splat 5158 --browse --with biosphere --no-session \
+  --socket "$session/control" --watch-socket "$session/watch"
+```
+
+In the session, run `graph walk p3 cloud` to see the current cloud setting
+and its origin. Try `go p3 22.753 -151.474`. Wait for the surface to load,
+then compare these queries.
+
+```text
+graph walk
+graph walk here
+graph walk here flower
+graph walk here shrub
+```
+
+The first command follows Navigator's focus. The others follow Ray.
+Compare the provider trials and the worker's individual draws in the same
+window. Shared stands can carry blooms even when no individual flower
+record was sent. A missing proposal for a form only describes that window.
+Check the nearby search for omissions before concluding the area is empty.
+
+Run `./splat observe /path/to/session/watch events` with the printed
+directory to follow results. A local client can send a newline-terminated
+command to the private control socket. Look for `entry.details.walk` on
+completed body entries or a separate `walk` event for a ground sample.
+The watch endpoint stays read-only.
+
 ### Explain a flower and a gap without a window
 
 From the application checkout, build the same prerequisites as the
@@ -1875,13 +1948,17 @@ Compare `optics.requestedProfile` with `optics.profile`. The first
 implementation supports landscape views at zero aperture on the primary
 disc path. Other views fall back to Clear. The Eye option is independent
 of the eye spectral mapping. Clear, dry and silent are the initial choices.
-On a wet lens, drops drain downwards at rest and spread radially by
-2 m/s of travel relative to the surface. The primary star can glint in
-the drops even with Clear optics. Compare a stationary camera in wind
+On a wet lens, small drops cling while larger drops drain at rest.
+By 2 m/s of travel relative to the surface, moving drops spread radially.
+At higher speeds water leaves narrow trails and the glass clears.
+The primary star can glint in the drops even with Clear optics.
+Compare a stationary camera in wind
 with motion through the same cloud. See the [flight review](../docs/reference/milestone-6.md#how-do-the-drops-move).
 Switch the two independent effects off with `set wet-lens off` and
 `set windscreen off`. For sound, check `windscreen.supported`, relative
 air speed and liquid contact. Audio plays locally and movies remain silent.
+If sound is enabled but quiet, check Ray's mute switch in the desktop
+volume mixer while the viewer is running.
 
 Set either motion value to zero to disable it. Use `set clock-blend none`
 to return to the environment setting or the 148 ms default. A saved
@@ -1897,6 +1974,19 @@ reduce a 1600 × 1000 view by 36% in pixel count. Width alone, as in
 `ray resolution 1280`, keeps the current aspect ratio. The standalone
 viewer returns to windowed mode. Query again after a few frames to
 check the actual size the desktop applied.
+
+For a larger window at the same render budget, try
+`ray resolution 1280 1024 1.5` (1920 × 1536 display pixels) or
+`ray resolution 1280 1024 2x` (2560 × 2048). Dragging the window keeps
+the scale. Omit the scale on the next resize to restore 1×. Check
+`pixels`, `displayPixels` and `scale` with `ray resolution`.
+
+Press **Ctrl+Shift+P** in Ray or type `ray screenshot` to save a PNG at
+render resolution without the HUD. Set `ray.screenshotDirectory` in
+your profile's `config.json` to an absolute path to override the default
+Screenshots folder under Pictures. The PNG's EXIF Software identifies
+the Ray build. ImageDescription contains compact JSON with the recorded
+frame, camera settings and planetary address when available.
 
 ### Measure input at different clock rates
 
@@ -3696,7 +3786,167 @@ For a handoff, include the recording name, time interval, frame numbers,
 what changed and the smallest replay you have. Keep raw recordings in
 the output directory. Check for local paths before sharing camera logs.
 
+## Read and change settings
+
+Use `list settings` or press Tab after `get ` to discover keys.
+The same commands work at the prompt and in a saved program.
+
+| Operation | Navigator profile | Shared terrain cache |
+| --- | --- | --- |
+| Read the effective preference | `get land-wait` | `get cache.limit` |
+| Save a value | `set land-wait 200` | `set cache.limit 16GiB` |
+| Remove one override | `unset land-wait` | `unset cache.limit` |
+
+Use `get` for a read without a prompt. The older interactive `set mode`
+still asks for a value, and `set mode none` still clears it. Ray's
+`reset` command acts on the physics scene. Use `unset` for preferences.
+
+For automation, read `entry.details.property` on a successful completed
+entry. The same fields appear after reads, writes, repeated writes and
+unsets. For example, after `set cache.limit 2GiB` the result could be
+
+```json
+{"key":"cache.limit","scope":"cache","value":"2048MiB","saved":"2048MiB","source":"saved"}
+```
+
+`value` is the effective preference as text. `saved` is the override as
+text or JSON null. `source` is `default`, `saved` or `environment`.
+`scope` is `profile` or `cache`. Check for refusal before using a result.
+For the point of effect and override order, see the storage and Ray
+sections below. From a shell, `./splat cache get limit --json` returns
+the record under `property`.
+
+## Manage terrain storage
+
+Inside Splat, run `cache status` for usage and protected bytes,
+`cache verify` to check cached artifacts, and `cache prune` to remove
+eligible entries down to the low-water mark. Verification records
+damage. Re-entering a site requests repair. For shell scripts, use
+`./splat cache status --json`, `./splat cache verify --json` or
+`./splat cache prune --json`. Keep `SPLATIVERSE_TERRAIN_CACHE` set to
+the same parent directory as your online session.
+
+Use the following commands at the prompt, in a command file, or after
+`./splat` in the shell. These examples change the shared disk policy.
+
+```text
+cache config
+cache set limit 16GiB reserve 24GiB target 75
+cache status
+cache reset reserve
+cache reset
+```
+
+Set any subset of the keys. Sizes are whole MiB or GiB, with
+MiB assumed for a bare number. The limit must be positive, the reserve
+can be zero and the target is a percentage from 1 to 99. A single
+invalid value rejects the whole update. `cache config` shows the source
+of each effective value. An environment override takes precedence over
+the saved value in that process. `cache reset` clears all saved limits.
+
+Changes apply at the next budget check across sessions sharing the
+directory. A worker waiting for space retries when the effective policy
+changes. To reclaim space immediately after lowering the budget, run
+`cache prune`. An active prediction can finish before cleanup.
+
+The producer also accepts `get cache.ram`, `get cache.vram`, and
+`cache set ram 6GiB vram 4608MiB`. Those are the defaults. The RAM
+limit applies to sampled process memory for terrain generation. The
+VRAM limit caps Torch allocations on the selected GPU. Ray has its
+own tile controls. Use `unset cache.vram` to clear just the saved GPU
+override. Active predictions keep their starting limits.
+
+`tool terrain-status` explains when a prediction has been deferred.
+Speculative neighbours need more free memory than requested surveys.
+The worker checks published surveys first, so you can still travel
+through fully cached areas on a tight generation budget. Change the
+budget or revisit the site after freeing memory to retry.
+
+The default budget is 8 GiB across all generator versions, with 20 GiB
+of free space reserved. Cleanup targets 80% of the budget. The worker
+keeps live terrain and saved observer checkpoints. Protect older or
+exported scenes with `./splat cache pin DIGEST`. Release that manual
+reference with `./splat cache unpin DIGEST`. See the
+[Planet storage settings](https://github.com/splativerse/modules/blob/main/planet/README.md#manage-the-online-terrain-cache)
+for overrides, eviction order and deferred work.
+
+### Terrain preferences for Ray
+
+Use `list settings` to inspect the current Navigator profile. These
+options apply when a new Ray process starts. Loading a different scene
+in the same process keeps the previous values.
+
+| Session command | Effect on the next launch | Environment fallback |
+| --- | --- | --- |
+| `set land-memory 750` | Allow 750 decimal MB for unused terrain tiles in system RAM. Active tiles stay resident as needed. | `RAY_LAND_MEMORY`, otherwise automatic |
+| `set land-wait 200` | Give initial terrain detail 200 ms before showing available coarse land. | `RAY_LAND_WAIT`, otherwise 600 ms |
+| `set cover-wavelets on` | Use wavelet detail in terrain cover. | `RAY_COVER_WAVELETS`, otherwise on |
+
+Use `set land-memory none` to restore the launch environment or Ray's
+automatic sizing. The same reset works for each preference.
+
 ## Tool registration and composition
+
+With an installation that supplies Planet heights and a configured
+[Q8 producer](https://github.com/splativerse/modules/blob/main/planet/README.md#prepare-terrain-during-an-approach),
+start with `--online-terrain STUDIES`. Add `--terrain-gpu PYTHON` to use
+a compatible GPU runner. After `go`, enter `tool terrain-status` to see
+which terrain the last approach selected, what the worker has cached or
+published, and any failure. A `joined` selection lists the local and
+nearest neighbour digests first, followed by any additional corner
+surveys. Saving a checkpoint protects every contributing survey.
+
+For a live update, try `clock set 18000; at p2; go p2 30 -68 orbit` on
+seed 704. Hold the flight camera steady at least 100 km above the
+reference radius. Navigator prepares the full scene once the survey group
+is complete. Moving more than 10 km along the surface and holding again
+requests a new footprint. The old ground stays visible during preparation.
+Check `whereami` for the terrain actually on screen. The status command
+describes the latest provider request, which can be ahead of the view.
+Re-enter a site to retry a failure or adopt the latest selection near the
+ground. Restored checkpoints keep their saved survey until a new visit.
+
+To replay the same descent and ascent on a display, use a fresh output
+directory per visit. From this checkout with a configured installation,
+run the following commands. Set `STUDIES` to the Studies checkout.
+
+```sh
+work=$(mktemp -d)
+python3 tests/terrain_flight.py fir "$work/base"
+python3 tests/terrain_flight.py fir "$work/cold" --studies "$STUDIES" --cache "$work/cache"
+python3 tests/terrain_flight.py fir "$work/warm" --studies "$STUDIES" --cache "$work/cache"
+python3 tests/terrain_frames.py "$work/cold/events.jsonl"
+```
+
+Use `--app` to select a workspace launcher. Repeat the pair with
+`--gpu PYTHON` for GPU inference. The other site names are `wash`,
+`coast` and `wet`. The last selects the brook coordinates only. To
+replay its signed banks supply the matching pinned Planet profile and
+height provider in the environment, point `--cache` at the corresponding
+namespace and omit `--studies`.
+
+Each run saves three screenshots, a session log, events and
+`results.json`. Check the terrain digest, epoch, resolution and camera
+before comparing runs. Add `--motion` on a separate run for pictures
+during both legs. The flight report counts active frames from each
+travel command through settling, ending before the screenshot at the
+next hold. Extra captures during motion can affect frame intervals.
+The standalone frame tool includes the whole log by default. On every
+camera sample the flight checks that any current spans belong to the
+reported terrain revision.
+Ray's first handoff, the host's loading interval and active frame
+percentiles measure different parts of the visit. The loading interval
+uses the observed loading events, polled every 5 ms. It includes any
+wait for camera confirmation. Idle timer resets are counted separately.
+These timings stop short of desktop presentation.
+
+The default clock is 18000 seconds. Use `--epoch 0` for a sunlit
+sterile coast. Ray's `surface` arrival puts the camera 2 m above dry
+ground or a surveyed current and 30 m above open water.
+Use `--height 2` for a lower view
+at sea level. This height is absolute above the reference radius.
+For an explicit height above a brook, add the desired clearance to the
+surveyed water level.
 
 To measure the coast in the current **Ray view**, right-click Navigator's
 session history and choose **List diagnostics**. **Insert** fills an

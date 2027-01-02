@@ -68,6 +68,24 @@ flowchart LR
   Result --> Host
 ```
 
+### Read and change a preference
+
+Use `get KEY`, `set KEY VALUE` and `unset KEY` in a session or a
+saved program. A read never prompts for input or changes the preference.
+Unset removes only the named override. Keep keys discoverable through
+`list settings` and completion. Existing profile names keep their spelling.
+Qualify shared properties by owner, starting with `cache.limit`,
+`cache.reserve` and `cache.target`. The owner validates and stores the
+value. A profile edit cannot grant permission to set an arbitrary
+process environment variable.
+
+All three operations return the same [property record](../../../programs/README.md#read-and-change-settings)
+in `details.property`, even when the requested value already holds.
+Report the effective preference separately from the saved override.
+A successful write acknowledges the preference. A running renderer
+may still have a previous value until its next launch. Keep actions
+such as eviction and physics reset separate from preference changes.
+
 ### Save a route
 
 Offer an explicit selection of commands to save as a named user program.

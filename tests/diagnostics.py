@@ -36,6 +36,51 @@ class Registry(unittest.TestCase):
             self.assertIn("Unknown", self.invoke(dict(name=name, args=[], session={}))["error"])
         self.assertFalse((self.root/"reports").exists())
 
+    def test_terrain_progress_belongs_to_latest_visit(self):
+        request = dict(name="terrain-status", args=[], session={})
+
+        def inspect():
+            task = subprocess.run([sys.executable, "-I", app/"diagnostics/runner.py", "--run"],
+                                  input=json.dumps(request), env=self.env, cwd=self.root,
+                                  capture_output=True, text=True, timeout=5, check=True)
+            return json.loads(task.stdout)
+
+        self.env.pop("SPLATIVERSE_TERRAIN_SESSION", None)
+        self.assertEqual(inspect()["details"]["state"], "disabled")
+        self.env["SPLATIVERSE_TERRAIN_SESSION"] = str(self.root)
+        self.assertEqual(inspect()["details"]["state"], "idle")
+        visit = dict(requestId="B", selected="procedural", height={"owner": "7"})
+        (self.root/"request.json").write_text(json.dumps(visit))
+        progress = dict(requestId="A", state="ready", results={"local": {"digest": "a"*64, "origin": "cached"}})
+        path = self.root/"status.json"
+        path.write_text(json.dumps(progress))
+        self.assertEqual(inspect()["details"]["state"], "queued")
+        progress["requestId"] = "B"
+        path.write_text(json.dumps(progress))
+        result = inspect()
+        self.assertEqual(result["details"]["selected"], "procedural")
+        self.assertIn("Re-enter", result["summary"])
+        self.assertIn("local cached", result["summary"])
+        path.write_text(json.dumps(dict(progress, bindings={"selected":"local"})))
+        self.assertIn("100 km", inspect()["summary"])
+        path.write_text(json.dumps(dict(progress, state="preparing")))
+        self.assertIn("complete survey group", inspect()["summary"])
+        path.write_text(json.dumps(progress))
+        visit.update(selected="joined", selectedDigest="a"*64, neighborDigest="b"*64)
+        (self.root/"request.json").write_text(json.dumps(visit))
+        result = inspect()
+        self.assertIn("joined " + "a"*12 + " + " + "b"*12, result["summary"])
+        self.assertEqual(result["details"]["neighborDigest"], "b"*64)
+        self.assertNotIn("Re-enter", result["summary"])
+        visit.update(sideDigest="c"*64, diagonalDigest="d"*64)
+        (self.root/"request.json").write_text(json.dumps(visit))
+        result = inspect()
+        self.assertIn(" + ".join(k*12 for k in "abcd"), result["summary"])
+        self.assertEqual(result["details"]["diagonalDigest"], "d"*64)
+        path.write_text(json.dumps(dict(progress, state="failed", stage="neighbor", error="interrupted")))
+        self.assertIn("interrupted", inspect()["summary"])
+        self.assertIn("without arguments", self.invoke(dict(request, args=["/tmp"]))["error"])
+
     def test_request_limits(self):
         for args in (["1"]*33, ["x"*4097], ["x"*65536], [1], ["\x00"]):
             self.invoke(dict(name="wind-fetch", args=args, session={}))

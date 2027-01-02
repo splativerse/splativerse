@@ -36,11 +36,11 @@ def _read(manifest):
         raise ValueError(f'{manifest} needs format splat.installations/1 and a graphs object')
     if 'bodyTools' in data:
         tools = data['bodyTools']
-        if not isinstance(tools, dict) or set(tools) != {'source', 'bin'}:
-            raise ValueError('bodyTools needs exactly source and bin')
+        if not isinstance(tools, dict) or set(tools) - {'heightProvider'} != {'source', 'bin'}:
+            raise ValueError('bodyTools needs source and bin and accepts an optional heightProvider')
         for field, value in tools.items():
             if not isinstance(value, str) or not value.strip() or '\0' in value:
-                raise ValueError(f'bodyTools {field} needs a directory path')
+                raise ValueError(f'bodyTools {field} needs a path')
     for graph, entry in data['graphs'].items():
         if graph not in _DEFAULTS:
             raise ValueError(f'unknown graph provider {graph}')
@@ -90,3 +90,17 @@ def body_tools(parts: Path) -> tuple[Path, Path]:
         if not path.is_dir():
             raise ValueError(f'unavailable bodyTools {field} directory {path}')
     return source, binaries
+
+
+def height_provider() -> Path | None:
+    """Only the trusted installation can add a native library to a Ray session."""
+    manifest = _manifest()
+    if manifest is None:
+        return None
+    name = _read(manifest).get('bodyTools', {}).get('heightProvider')
+    if name is None:
+        return None
+    path = manifest.parent / name
+    if not path.is_file():
+        raise ValueError(f'unavailable bodyTools heightProvider file {path}')
+    return path.resolve()

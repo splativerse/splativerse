@@ -50,12 +50,27 @@ def main():
         play = Path(__file__).resolve().with_name("play")
         defaults = ["--ray", os.environ["RAY"]] if os.environ.get("RAY") else []
         os.execv(play, [play, *defaults, *sys.argv[2:]])
-    from runtime.installations import body_tools
+    from runtime.installations import body_tools, height_provider
     bodies, programs = body_tools(parts)
+    cache_tool = bodies.resolve().parent / "planet/tools/cache_store.py"
+    if not cache_tool.is_file():
+        cache_tool = parts / "modules/planet/tools/cache_store.py"
+    os.environ["SPLATIVERSE_CACHE_TOOL"] = str(cache_tool.resolve())
+    if sys.argv[1:2] == ["cache"]:
+        from runtime.terrain import inspect
+        import json
+        cli = argparse.ArgumentParser(prog="splat cache", description="Manage the online Planet terrain cache.")
+        cli.add_argument("action", choices=("status", "verify", "prune", "config", "get", "set", "unset", "reset", "pin", "unpin"))
+        cli.add_argument("values", nargs="*", help="get/unset KEY, set limit 8GiB reserve 20GiB target 80, reset [KEY], or pin/unpin DIGEST")
+        cli.add_argument("--json", action="store_true")
+        opts = cli.parse_args(sys.argv[2:])
+        result = inspect([opts.action, *opts.values])
+        print(json.dumps(result["details"]) if opts.json else result["summary"])
+        return
     line = parts / "navigator/build/bin/ray_line"
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
                                      usage="splat [190|278|1797|kinds|sun|SEED|FILE] [options]",
-                                     epilog="Use splat module --help to inspect providers, splat graph --help for headless queries or splat play --help for catalog scenes. Use splat journey --help for UI tests and splat review --help for movies. "
+                                     epilog="Use splat cache --help for terrain storage, splat module --help to inspect providers, splat graph --help for headless queries or splat play --help for catalog scenes. Use splat journey --help for UI tests and splat review --help for movies. "
                                            "Other options pass through to ray_line. Use --session-help to list them. "
                                             "Start with --socket FILE for splat attach FILE and --watch-socket PATH for splat observe PATH.")
     mode = parser.add_mutually_exclusive_group()
@@ -69,6 +84,10 @@ def main():
     saved.add_argument("--restore", action="store_true", help="try a saved observer even in a terminal-only session")
     saved.add_argument("--fresh", action="store_true", help="skip restore and allow a new checkpoint on exit")
     saved.add_argument("--no-session", action="store_true", help="skip both ordinary observer restore and saving")
+    parser.add_argument("--online-terrain", type=Path, metavar="STUDIES",
+                        help="prepare Planet Lab Q8 surveys on body approaches")
+    parser.add_argument("--terrain-gpu", type=Path, metavar="PYTHON",
+                        help="use a ROCm or CUDA Python for --online-terrain")
     parser.add_argument("--no-prefetch", action="store_true", help="skip shader file read-ahead")
     # Existing session options also determine where and how to validate an opening.
     parser.add_argument("--settings", help=argparse.SUPPRESS)
@@ -119,6 +138,10 @@ def main():
     os.environ["SPLATIVERSE_DIAGNOSTIC_RAY"] = str(ray)
     # The launcher selects the provider binary. Scene files carry data only.
     os.environ["SPLATIVERSE_REGION_WORKER"] = str((programs / "looks").resolve())
+    if "SPLATIVERSE_HEIGHT_PROVIDER" not in os.environ:
+        provider = height_provider()
+        if provider is not None:
+            os.environ["SPLATIVERSE_HEIGHT_PROVIDER"] = str(provider)
     # Independent CPU sampling is optional even when the renderer is available.
     probe = ray.with_name("wind_fetch")
     if probe.is_file() and os.access(probe, os.X_OK):
@@ -165,6 +188,14 @@ def main():
         command.extend(["--plates", os.environ["SPLATIVERSE_PLATES"]])
     if not options.no_prefetch and ray.is_file():
         prefetch(ray.parent / "shaders")
+    if options.terrain_gpu and not options.online_terrain:
+        parser.error("--terrain-gpu requires --online-terrain STUDIES")
+    if options.online_terrain:
+        from runtime import terrain
+        try:
+            terrain.start(bodies, options.online_terrain, options.terrain_gpu)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     # Preserve stdin, stdout, stderr, terminal graphics and signal delivery.
     os.execv(line, command + extra)
 

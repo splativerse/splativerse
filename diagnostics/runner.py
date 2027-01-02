@@ -7,11 +7,17 @@ import tempfile
 
 # Neither the command-file directory nor the report directory is an import root.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from runtime import terrain
 import site_report
+import terrain_status
 import wind_fetch
 
 
 TOOLS = {
+    "cache": (terrain.inspect, "Inspect, configure or prune the online terrain cache.",
+              "cache status|verify|prune|config|get KEY|set KEY VALUE ...|unset KEY|reset [KEY]"),
+    "terrain-status": (terrain_status.run, "Show the last terrain selection and background cache progress.", "terrain-status"),
     "site-report": (site_report.run, "Export the last inspected site at its recorded time as HTML and JSON.", "site-report"),
     "wind-fetch": (wind_fetch.run, "Estimate waves at the current shoreline, optionally at two speeds.",
                    "wind-fetch SPEED TOWARD [SECOND_SPEED]"),

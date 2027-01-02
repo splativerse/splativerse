@@ -3,6 +3,7 @@ id: 01.009.R
 domain: world
 mode: reference
 related:
+  - "[[ADR-113]]"
   - "[[ADR-110]]"
   - "[[ADR-109]]"
 aliases: []
@@ -17,6 +18,51 @@ order. The field checks here define what those modules must explain together.
 The [Ray study](#curved-gaussian-study-results) is complete.
 
 ## M7 goal register
+
+**M7.8** · [Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
+Complete the [six release gates](module-delivery.md#release-gates).
+Join adjacent predictions and measure their memory cost first. Bound RAM
+and VRAM, route precipitation through watersheds and lakes, verify
+that all providers use the joined terrain, then upgrade
+the active scene without re-entry. Replay the fir stand, dry wash,
+sterile coast and wet watershed before recommending a default. Keep recovery, bounded disk
+use and zero inference on a fully cached restart as regression checks.
+
+**M7.7** · [Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
+Reproduce the terrain and weather evidence first. Extend Geologist,
+Atmos, Lithos, Botanist and Plantae against the same named sites. Use
+contrasts between barren and living ground to improve Ray's shared
+materials, representation choices and lighting. Record which observation
+changed and what consumed it. Return a minimal independent case to
+Studies whenever it exposes a reference defect.
+
+The [online terrain checks](module-delivery.md#online-terrain-checks)
+track the transition from prepared scenes to live travel. Preserve
+signed coasts and level floors when adding detail below model resolution.
+
+**M7.6** · [Studies capabilities through modules](module-delivery.md#m76-studies-capabilities-through-modules).
+The catalogue and registration audit is complete. The first
+[field case](module-delivery.md#first-field-results) traces dry substrate,
+stones, competing understory and fallen material through to Ray. Extend
+it to a warm stand, terminal growth stages and distant materials. Verify
+each consumer separately and keep Studies independent.
+
+**M7.5** · [Planet-driven weather checklist](module-delivery.md#weather-acceptance-checklist).
+The provider migration retired Ray's duplicate weather generation.
+Keep the [moving map comparison](module-delivery.md#moving-map-replacement)
+for remaining direct-light changes.
+
+**M7.4** · [Mixed coast control](module-delivery.md#m75-planet-driven-weather).
+The integrated orbit-to-shore flight passed with pinned wind snapshots.
+Keep the paired crossings, time advance, seek and replay for M7.5.
+
+**M7.3** · [Resource delivery](module-delivery.md#m73-resource-delivery).
+Start with procedural PBR textures and a headless material query from one
+observation. Track executable GPU offers and other consumers separately.
+
+**M7.2** · [Studies audit](module-delivery.md#m73-resource-delivery).
+Catalogue and standalone execution checks passed. Use the two live ground
+windows as placement controls while connecting new resources.
 
 **M7.1** · [Independent modules and material foundations](module-delivery.md#choosing-a-test-world).
 The named worlds and routes below document earlier runs. Choose equivalent
@@ -265,7 +311,7 @@ budget or camera must leave the survey intact.
 | Goal | Scope and owners | Evidence for review |
 | --- | --- | --- |
 | 1. Atmosphere, light and sound | Bodies, Latentverse, Ray, Sonus and Navigator share a vertical reference. Include wet optics and impacts. | [Matched ascents](#proposed-first-journey) from vacuum to deep gas, including missing inputs. Measure transmission, limb brightness, wind amplitude and streak direction through reversal, exit and restart. |
-| 2. Landforms and phase boundaries | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) reports liquid identity, phase and boundaries on fixed terrain. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Defer moving runoff. Record a decision even if the procedural control wins. |
+| 2. Landforms and phase boundaries | [Terrain Diffusion](https://github.com/splativerse/bodies/issues/11) as a candidate regional guide. [Hydros](https://github.com/splativerse/bodies/issues/10) reports liquid identity, phase and boundaries on fixed terrain. | Follow a catchment across a rotated seam to a shore. Compare procedural, learned and compact guides at generated relief. Check drainage, phase limits, dry fracture, ice, contact, late anchors and regeneration cost. Check [moving runoff](module-delivery.md#watersheds-and-moving-water) in M7.8. Record a decision even if the procedural control wins. |
 | 3a. Deposits and ground detail | [Lithos and substrate](https://github.com/splativerse/bodies/issues/8) connect source scale and exposure to deposit extent, size, shape, burial and wear. | Follow a scarp through a talus fan to sorted fines. Compare ice debris, exposed slabs beneath sand and dunes. Check size distributions by distance from source, repeat rates, open pockets and generation skipped under dense blocks. |
 | 3b. Living cover | Compare Plantae and Botanist against Life. Resolve [local communities](https://github.com/splativerse/life/issues/2) from planet lineages and [growth limits](https://github.com/splativerse/life/issues/3) from transport, gravity and wind. | On one planet compare a patchy meadow, an opening and a dense stand. Inspect short grass below tall blades, flowers, shrubs, mixed canopy heights, litter and clear soil. Repeat the water and shelter changes on a second body and retain sterile controls. |
 | 4. Regional weather | [Atmos and Bodies](https://github.com/splativerse/bodies/issues/9) connect moving fronts, moisture, lift, shear and pressure layers. | Track one front across pages and over the ridge. Reverse wind, inspect cloud shadows, check for doubled layers and compare a dry control with an independent gas deck. Rewind without relocating established plants or rocks. |

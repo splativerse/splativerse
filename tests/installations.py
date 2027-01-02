@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 app = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(app))
-from runtime.installations import atlas_world, body_tools, executable
+from runtime.installations import atlas_world, body_tools, executable, height_provider
 
 
 class Installations(unittest.TestCase):
@@ -69,7 +69,30 @@ class Installations(unittest.TestCase):
         del os.environ['SPLATIVERSE_INSTALLATIONS']
         self.assertEqual(body_tools(self.parts), expected)
 
-    def test_body_tools_requires_exactly_two_paths(self):
+    def test_optional_height_library(self):
+        self.install({}, bodyTools=dict(source='.', bin='.'))
+        self.assertIsNone(height_provider())
+        for bad in ('', [], 'bad\0path', '.', 'missing'):
+            self.install({}, bodyTools=dict(source='.', bin='.', heightProvider=bad))
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'bodyTools heightProvider'):
+                height_provider()
+        library = self.root / 'height provider.so'
+        library.touch()
+        self.install({}, bodyTools=dict(source='.', bin='.', heightProvider=library.name))
+        line = self.parts / 'navigator/build/bin/ray_line'
+        line.parent.mkdir(parents=True)
+        line.write_text('#!/usr/bin/env python3\nimport os\nprint(os.environ["SPLATIVERSE_HEIGHT_PROVIDER"])\n')
+        line.chmod(0o755)
+        env = dict(os.environ, SPLATIVERSE_PARTS=str(self.parts))
+        env.pop('SPLATIVERSE_HEIGHT_PROVIDER', None)
+        for override, expected in [(None, str(library.resolve())), ('', ''), ('/other.so', '/other.so')]:
+            if override is not None:
+                env['SPLATIVERSE_HEIGHT_PROVIDER'] = override
+            result = subprocess.check_output([app / 'splat', '190', '--no-session', '--no-prefetch'],
+                                             text=True, env=env, timeout=5)
+            self.assertEqual(result.rstrip(), expected)
+
+    def test_body_tools_requires_both_directories(self):
         for invalid in [None, [], {}, dict(source='.'), dict(bin='.'),
                         dict(source='.', bin='.', command='other'), dict(source=' ', bin='.'),
                         dict(source='.', bin=['.']), dict(source='.', bin='bad\0path')]:

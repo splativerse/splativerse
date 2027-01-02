@@ -1457,10 +1457,14 @@ Clone `splativerse/life` beside Bodies and [enable its optional profile](#discov
 From the application checkout run the following command.
 
 ```sh
-SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-orbit
+SPLATIVERSE_HEIGHT_PROVIDER='' SPLATIVERSE_CLOCK_BLEND_MS=148 ./splat journey coast-orbit
 ```
 
-This is a regression route for the discovered plate coast. A changed
+This is a regression route for the discovered plate coast. The empty
+height provider selects that terrain for this command only. With a signed
+height field the named coast can still be an approach above open water.
+On 17305/p2 the survey reported a camera height of 9,002 m at the equator
+and a water depth of 4,208 m. Check the survey before walking. A changed
 search winner or a shifted shoreline can require a new surveyed transect.
 The journey checks the actual contact and vegetation at each stop.
 

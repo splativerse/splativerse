@@ -17,14 +17,12 @@ aliases: []
 
 # Integration roadmap
 
-**Current priority** · [M7.8 Runtime terrain diffusion](module-delivery.md#m78-runtime-terrain-diffusion).
-Recovery and bounded disk caching passed the fir checkpoint trial.
-Follow the [six remaining priorities](module-delivery.md#release-gates)
-in order. Join adjacent predictions, bound RAM and VRAM, route water through
-[watersheds and lakes](module-delivery.md#watersheds-and-moving-water), verify every
-terrain consumer, adopt complete revisions during flight, then replay
-the four field controls and decide on rollout. Measure memory from the
-first overlap test.
+**Integration baseline** · [M8 deterministic environmental diversity](module-delivery.md#m8-deterministic-environmental-diversity).
+Replay two lifeless wet worlds before changing the providers that generate
+their weather, signed ground, flowing water and mineral cover. Compare what
+the graph predicts with what the visitor can see and touch. Keep
+[online terrain](module-delivery.md#m78-runtime-terrain-diffusion) opt-in
+and retain its separate [release gates](module-delivery.md#release-gates).
 
 **Field controls** · [M7.7 Planet Lab field loop](module-delivery.md#m77-planet-lab-field-loop).
 Compare the same site in Studies, the graph, the worker and Ray. Start

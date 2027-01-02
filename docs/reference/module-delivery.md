@@ -14,6 +14,63 @@ aliases: []
 
 # Independent modules and verification
 
+## M8 Deterministic environmental diversity
+
+Two generated worlds exercise the same providers. On each, follow moisture
+from the sea to a divide and compare the headwater with the lee. Follow
+the channel downhill and look for exposed rock, loose debris and deposited
+sediment. Both bodies resolve as sterile when queried with Life. An
+ordinary visit can omit Life and still receive the mineral field.
+
+Use sibling checkouts of the application, [Modules](https://github.com/splativerse/modules),
+[Ray](https://github.com/splativerse/ray), [Navigator](https://github.com/splativerse/navigator),
+Latentverse and Studies. Build Ray with its planet models and build Navigator.
+From the directory containing the checkouts, select the shader-enabled
+installation and an isolated profile. The build reads the Studies shader
+sources. The visits run without a model server or online terrain prediction.
+
+```sh
+python3 modules/build.py --latentverse latentverse --with-life --with-patch \
+  --studies studies --out modules/build/m8
+export SPLATIVERSE_INSTALLATIONS="$PWD/modules/build/m8/graphs.json"
+export SPLATIVERSE_SETTINGS="$(mktemp -d)"
+cd splativerse
+./splat module verify --all
+./splat 9354 --terminal --no-session
+```
+
+At the prompt, set the clock in seconds and approach the first headwater.
+
+```text
+clock set 43200
+at p6
+go p6 5.15337630674064 -162.890625 orbit
+```
+
+For the second visit start `./splat 1505 --terminal --no-session` with
+fresh settings and use the same clock, `at p13` and
+`go p13 -5.510965472874154 -70.078125 orbit`. Compare both locations
+at 43,200 s, advance to 54,000 s, then rewind and return after restart.
+These addresses select a view. The providers derive the course and flow.
+
+| M8 observation | 9354/p6 | 1505/p13 |
+| --- | ---: | ---: |
+| Rain-bearing cells out of 221,184 | 62,342 | 123,051 |
+| Six-hour headwater rain (kg/m²) | 0.519 | 0.115 |
+| Initial headwater discharge (m³/s) | 29.43 | 6.08 |
+| Supported current intervals | 749 | 892 |
+
+The second planet has more rain-bearing cells but less rain at this head.
+For a causal comparison, hold the ground fixed and change the weather
+forcing separately. Check the dry bed, submerged bed and missing water
+support independently. After a restart compare the signed ground, wet
+finish and placement identities at the same epoch.
+
+The detailed river survey covers a selected main stem of up to six links.
+Event stores start empty. The two flights still show triangulated shorelines,
+smooth fragments and cloud-obscured terrain. Neither sustained 60 fps
+throughout. Keep these limits visible when comparing later providers.
+
 ## M7.8 Runtime terrain diffusion
 
 A cold arrival can use procedural ground immediately. A warm arrival
